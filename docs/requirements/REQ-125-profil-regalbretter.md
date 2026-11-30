@@ -1,7 +1,7 @@
 ---
 id: REQ-125
 titel: Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

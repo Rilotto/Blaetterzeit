@@ -1,7 +1,7 @@
 ---
 id: REQ-123
 titel: Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

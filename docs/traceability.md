@@ -408,6 +408,8 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-058 | Reiter „Details“ – Fenster „Format“ für Format, Sonderausgabe und Exemplar | Implementiert | AK-7 | 1 | 0 | tests/acceptance/REQ-058-fenster-format.test.tsx |
 | REQ-058 | Reiter „Details“ – Fenster „Format“ für Format, Sonderausgabe und Exemplar | Implementiert | AK-8 | 2 | 0 | tests/acceptance/REQ-058-fenster-format.test.tsx |
 | REQ-058 | Reiter „Details“ – Fenster „Format“ für Format, Sonderausgabe und Exemplar | Implementiert | AK-9 | 5 | 0 | tests/acceptance/REQ-058-fenster-format.test.tsx |
+| REQ-058 | Reiter „Details“ – Fenster „Format“ für Format, Sonderausgabe und Exemplar | Implementiert | AK-10 | 4 | 0 | tests/acceptance/REQ-058-fenster-format.test.tsx |
+| REQ-058 | Reiter „Details“ – Fenster „Format“ für Format, Sonderausgabe und Exemplar | Implementiert | AK-11 | 1 | 0 | tests/acceptance/REQ-058-fenster-format.test.tsx |
 | REQ-059 | Reiter „Details“ – Preis über ein Menü eingeben | Implementiert | AK-1 | 1 | 0 | tests/acceptance/REQ-059-details-preis.test.tsx |
 | REQ-059 | Reiter „Details“ – Preis über ein Menü eingeben | Implementiert | AK-2 | 6 | 0 | tests/acceptance/REQ-059-details-preis.test.tsx |
 | REQ-059 | Reiter „Details“ – Preis über ein Menü eingeben | Implementiert | AK-3 | 1 | 0 | tests/acceptance/REQ-059-details-preis.test.tsx |
@@ -429,16 +431,16 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-061 | Menü „Buch hinzufügen“ – Option „Barcode scannen“ und Scan-Bildschirm | Implementiert | AK-5 | 3 | 0 | tests/acceptance/REQ-061-barcode-scannen-option.test.tsx |
 | REQ-061 | Menü „Buch hinzufügen“ – Option „Barcode scannen“ und Scan-Bildschirm | Implementiert | AK-6 | 3 | 0 | tests/acceptance/REQ-061-barcode-scannen-option.test.tsx |
 | REQ-061 | Menü „Buch hinzufügen“ – Option „Barcode scannen“ und Scan-Bildschirm | Implementiert | AK-7 | 1 | 0 | tests/acceptance/REQ-061-barcode-scannen-option.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-1 | 4 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-2 | 1 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-3 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-4 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-5 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-6 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-7 | 1 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-8 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-9 | 3 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
-| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | In Umsetzung | AK-10 | 17 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-1 | 4 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-2 | 1 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-3 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-4 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-7 | 1 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-8 | 2 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-9 | 3 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
+| REQ-062 | Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen | Implementiert | AK-10 | 30 | 0 | tests/acceptance/REQ-062-barcode-angaben-aus-internet.test.tsx |
 | REQ-063 | Reiter „Details“ – Verlag und ISBN über ein Blatt eingeben | Implementiert | AK-1 | 2 | 0 | tests/acceptance/REQ-063-details-verlag-isbn-eingeben.test.tsx |
 | REQ-063 | Reiter „Details“ – Verlag und ISBN über ein Blatt eingeben | Implementiert | AK-2 | 3 | 0 | tests/acceptance/REQ-063-details-verlag-isbn-eingeben.test.tsx |
 | REQ-063 | Reiter „Details“ – Verlag und ISBN über ein Blatt eingeben | Implementiert | AK-3 | 7 | 0 | tests/acceptance/REQ-063-details-verlag-isbn-eingeben.test.tsx |
@@ -535,16 +537,16 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-076 | 3D-Ansicht – Gestalt des Modells aus Maßen, Format und Bildern | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-076-3d-modell-gestalt.test.tsx |
 | REQ-076 | 3D-Ansicht – Gestalt des Modells aus Maßen, Format und Bildern | Implementiert | AK-7 | 3 | 0 | tests/acceptance/REQ-076-3d-modell-gestalt.test.tsx |
 | REQ-076 | 3D-Ansicht – Gestalt des Modells aus Maßen, Format und Bildern | Implementiert | AK-8 | 3 | 0 | tests/acceptance/REQ-076-3d-modell-gestalt.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-1 | 7 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-6 | 4 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-7 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-2 | 10 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-3 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-4 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-5 | 1 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-8 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-9 | 4 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
-| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | In Umsetzung | AK-10 | 2 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-1 | 7 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-6 | 4 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-7 | 4 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-2 | 12 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-4 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-5 | 1 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-8 | 3 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-9 | 6 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
+| REQ-077 | Standardmaße je Format und geschätzte Dicke aus der Seitenzahl | Implementiert | AK-10 | 2 | 0 | tests/acceptance/REQ-077-standardmasse-je-format.test.tsx |
 | REQ-078 | 3D-Ansicht – Hinweis bei Hörbüchern | Implementiert | AK-1 | 5 | 0 | tests/acceptance/REQ-078-3d-hoerbuch-hinweis.test.tsx |
 | REQ-079 | Seite „Statistik“ – Kopf „Dein Lesen“ und Zeitraum-Pillen | Implementiert | AK-1 | 2 | 0 | tests/acceptance/REQ-079-statistik-kopf-und-pillen.test.tsx |
 | REQ-079 | Seite „Statistik“ – Kopf „Dein Lesen“ und Zeitraum-Pillen | Implementiert | AK-2 | 4 | 0 | tests/acceptance/REQ-079-statistik-kopf-und-pillen.test.tsx |
@@ -697,11 +699,13 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-103 | Startseite – „Diese Woche“ mit Covern je Tag und Lesesträhne | Implementiert | AK-1 | 5 | 0 | tests/acceptance/REQ-103-startseite-woche-straehne.test.tsx |
 | REQ-103 | Startseite – „Diese Woche“ mit Covern je Tag und Lesesträhne | Implementiert | AK-2 | 2 | 0 | tests/acceptance/REQ-103-startseite-woche-straehne.test.tsx |
 | REQ-103 | Startseite – „Diese Woche“ mit Covern je Tag und Lesesträhne | Implementiert | AK-3 | 5 | 0 | tests/acceptance/REQ-103-startseite-woche-straehne.test.tsx |
-| REQ-104 | Startseite – Jahresziel „X von Y Büchern“ mit Blatt zum Festlegen | Implementiert | AK-1 | 2 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
-| REQ-104 | Startseite – Jahresziel „X von Y Büchern“ mit Blatt zum Festlegen | Implementiert | AK-2 | 3 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
-| REQ-104 | Startseite – Jahresziel „X von Y Büchern“ mit Blatt zum Festlegen | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
-| REQ-104 | Startseite – Jahresziel „X von Y Büchern“ mit Blatt zum Festlegen | Implementiert | AK-4 | 9 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
-| REQ-104 | Startseite – Jahresziel „X von Y Büchern“ mit Blatt zum Festlegen | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-1 | 2 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-2 | 3 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-4 | 9 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-6 | 5 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
+| REQ-104 | Startseite – Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-104-startseite-jahresziel.test.tsx |
 | REQ-105 | Reiter „Notizbuch“ – Abschnitt „Zitate“ mit Anlegen, Ändern und Löschen über ein Blatt | Implementiert | AK-1 | 2 | 0 | tests/acceptance/REQ-105-notizbuch-zitate.test.tsx |
 | REQ-105 | Reiter „Notizbuch“ – Abschnitt „Zitate“ mit Anlegen, Ändern und Löschen über ein Blatt | Implementiert | AK-2 | 3 | 0 | tests/acceptance/REQ-105-notizbuch-zitate.test.tsx |
 | REQ-105 | Reiter „Notizbuch“ – Abschnitt „Zitate“ mit Anlegen, Ändern und Löschen über ein Blatt | Implementiert | AK-3 | 8 | 0 | tests/acceptance/REQ-105-notizbuch-zitate.test.tsx |
@@ -768,10 +772,10 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-114 | Blatt „„Für dich“ anpassen“ – Abschnitte der Filterpille „Für dich“ ein- und ausblenden | Implementiert | AK-6 | 1 | 0 | tests/acceptance/REQ-114-fuer-dich-anpassen.test.tsx |
 | REQ-114 | Blatt „„Für dich“ anpassen“ – Abschnitte der Filterpille „Für dich“ ein- und ausblenden | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-114-fuer-dich-anpassen.test.tsx |
 | REQ-114 | Blatt „„Für dich“ anpassen“ – Abschnitte der Filterpille „Für dich“ ein- und ausblenden | Implementiert | AK-8 | 2 | 0 | tests/acceptance/REQ-114-fuer-dich-anpassen.test.tsx |
-| REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-1 | 11 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
-| REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-2 | 6 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
+| REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-1 | 12 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
+| REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-2 | 7 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
 | REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-3 | 1 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
-| REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-4 | 4 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
+| REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-4 | 5 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
 | REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-5 | 7 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
 | REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-6 | 1 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
 | REQ-115 | Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches | Implementiert | AK-7 | 1 | 0 | tests/acceptance/REQ-115-bildzuschnitt-seitenverhaeltnis.test.tsx |
@@ -808,14 +812,20 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-15 | 4 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
 | REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-16 | 1 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
 | REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-17 | 1 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
+| REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-18 | 7 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
+| REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-19 | 6 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
+| REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-20 | 3 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
+| REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-21 | 6 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
+| REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-22 | 7 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
+| REQ-118 | „Cover online suchen“ – Cover-Suchfenster mit Raster aus beiden Quellen und Übernahme als Buchcover | Implementiert | AK-23 | 3 | 0 | tests/acceptance/REQ-118-cover-online-suchen.test.tsx |
 | REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-1 | 3 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
-| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-2 | 3 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
-| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
-| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-4 | 3 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
+| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-2 | 5 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
+| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-3 | 2 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
+| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-4 | 2 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
 | REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
 | REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-6 | 3 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
 | REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
-| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-8 | 3 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
+| REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-8 | 6 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
 | REQ-119 | Sprachfilter „Sprache“ (Deutsch/Englisch, Mehrfachauswahl) bei „Online suchen“ und „Cover online suchen“ | Implementiert | AK-9 | 2 | 0 | tests/acceptance/REQ-119-sprachfilter-online-suche.test.tsx |
 | REQ-120 | App-Logo als Android-Launcher-Icon (Adaptive Icon mit Pergament-Hintergrund, Legacy-Icons in allen Dichten) | Implementiert | AK-1 | 3 | 0 | tests/acceptance/REQ-120-app-logo-launcher-icon.test.ts |
 | REQ-120 | App-Logo als Android-Launcher-Icon (Adaptive Icon mit Pergament-Hintergrund, Legacy-Icons in allen Dichten) | Implementiert | AK-2 | 2 | 0 | tests/acceptance/REQ-120-app-logo-launcher-icon.test.ts |
@@ -825,9 +835,43 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-120 | App-Logo als Android-Launcher-Icon (Adaptive Icon mit Pergament-Hintergrund, Legacy-Icons in allen Dichten) | Implementiert | AK-6 | 11 | 0 | tests/acceptance/REQ-120-app-logo-launcher-icon.test.ts |
 | REQ-120 | App-Logo als Android-Launcher-Icon (Adaptive Icon mit Pergament-Hintergrund, Legacy-Icons in allen Dichten) | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-120-app-logo-launcher-icon.test.ts |
 | REQ-120 | App-Logo als Android-Launcher-Icon (Adaptive Icon mit Pergament-Hintergrund, Legacy-Icons in allen Dichten) | Implementiert | AK-8 | 1 | 0 | tests/acceptance/REQ-120-app-logo-launcher-icon.test.ts |
-| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) | Implementiert | AK-1 | 3 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
-| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) | Implementiert | AK-2 | 6 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
-| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
-| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) | Implementiert | AK-4 | 6 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
-| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
-| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-1 | 3 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-2 | 6 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-4 | 6 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-121 | Seite „Profil“ – Abschnitt „Deine Bibliothek“ mit Zeile „Aktueller Wert“ (Summe der Preise ohne Wunschliste) und Zeile „Jahresziel“ | Implementiert | AK-7 | 3 | 0 | tests/acceptance/REQ-121-profil-deine-bibliothek-wert.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-1 | 3 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-2 | 3 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-3 | 4 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-4 | 4 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-5 | 1 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-6 | 1 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-7 | 4 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-8 | 22 | 0 | tests/acceptance/REQ-122-logo-auswahl.test.tsx |
+| REQ-122 | Profil – Zeile „Logo“ und Fenster „Logo“ zur Wahl des App-Symbols (Herbst, Winter) | In Umsetzung | AK-9 | 0 | 0 |  |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-1 | 3 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-2 | 2 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-3 | 2 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-4 | 3 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-5 | 2 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-123 | Übersicht „Gelesen <Jahr>“ – im laufenden Jahr beendete Bücher, geöffnet über die Jahresziel-Kachel | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-123-uebersicht-gelesene-buecher.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-1 | 1 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-2 | 2 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-3 | 4 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-4 | 2 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-5 | 1 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-6 | 3 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-7 | 4 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-8 | 1 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-9 | 1 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-10 | 2 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-1 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-2 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-3 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-4 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-5 | 3 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |

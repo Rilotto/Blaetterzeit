@@ -209,7 +209,7 @@ describe('Profil › App › Versionsinfo (REQ-113)', () => {
     const zeile = q('[data-profil-zeile="versionsinfo"]')!;
     expect(zeile.tagName).not.toBe('BUTTON');
     expect(zeile.querySelector('[data-zeile-pfeil]')).toBeNull();
-    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.13.1');
+    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.14');
     await tippe(zeile);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     cleanup();

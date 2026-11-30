@@ -1,7 +1,7 @@
 ---
 id: REQ-124
 titel: Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
