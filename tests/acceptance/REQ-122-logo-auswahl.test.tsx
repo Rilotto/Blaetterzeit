@@ -6,8 +6,7 @@
  *    Zeilen [data-logo="<id>"] mit [data-logo-bild], [data-logo-name], [data-haken]; Hinweis [data-logo-hinweis]
  *  - ProfilAnsicht: Props `logoWechsler` (Attrappe für Android) und `einstellungRepository`
  * AK-9 (Geräteprüfung S23 Ultra) ist manuell und wird im Testbericht geführt.
- * Reihenfolge der Karte „App“: Die Zeile „Regalbretter“ (REQ-125) legt Paket C an; hier wird die Lage von „Logo“
- * relativ zu „Design“ und „Versionsinfo“ geprüft. „Regalbretter direkt über Logo“ prüft der REQ-125-Test (AK-1).
+ * Reihenfolge der Karte „App“ (seit Paket C, Sprint 14, vollständig): „Design“, „Regalbretter“ (REQ-125), „Logo“, „Versionsinfo“.
  */
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -98,16 +97,13 @@ async function androidProfil(w: LogoWechsler, repo = new InMemoryEinstellungRepo
 
 describe('REQ-122 Logo-Auswahl', () => {
   // ---------- AK-1 ----------
-  it('[REQ-122/AK-1] Karte „App“: „Logo“ nach „Design“ (und ggf. „Regalbretter“), direkt vor „Versionsinfo“ als letzter Zeile', async () => {
+  it('[REQ-122/AK-1] Karte „App“: „Design“, „Regalbretter“, „Logo“, „Versionsinfo“ – „Logo“ direkt vor „Versionsinfo“ als letzter Zeile', async () => {
     await appProfil();
     const karte = document.querySelector<HTMLElement>('[data-profil-karte]')!;
     const zeilen = Array.from(karte.children) as HTMLElement[];
     const namen = zeilen.map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
-    // Nur die vom REQ vorgesehenen Zeilen, in der REQ-Reihenfolge (Regalbretter folgt mit Paket C).
-    const soll = ['Design', 'Regalbretter', 'Logo', 'Versionsinfo'];
-    expect(namen.every((n) => soll.includes(n)), namen.join(',')).toBe(true);
-    expect(namen).toEqual(soll.filter((n) => namen.includes(n)));
-    expect(namen).toContain('Design');
+    // Genau die vom REQ vorgesehenen Zeilen in der REQ-Reihenfolge.
+    expect(namen).toEqual(['Design', 'Regalbretter', 'Logo', 'Versionsinfo']);
     expect(namen.at(-2)).toBe('Logo');
     expect(namen.at(-1)).toBe('Versionsinfo');
     expect(zeilen.at(-2)).toBe(logoZeile());

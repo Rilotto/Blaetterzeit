@@ -1,7 +1,9 @@
 /**
- * Akzeptanztests REQ-104 – Startseite: Jahresziel „X von Y Büchern“ mit Blatt zum Festlegen.
- * Abgeleitet aus dem REQ-Text (Sprint 10, Teil C). Schwarzkasten über die App (Rollen und Texte):
- *  - Kachel: Text „X von Y Büchern JJJJ“ bzw. „Jahresziel festlegen“ auf der Startseite.
+ * Akzeptanztests REQ-104 – Startseite: Jahresziel „X von Y Büchern in <Jahr>“ mit Fortschrittslinie und Blatt zum Festlegen.
+ * Abgeleitet aus dem REQ-Text (Sprint 10, Teil C; angepasst Sprint 14, Paket C). Schwarzkasten über die App (Rollen und Texte):
+ *  - Kachel: Text „X von Y Büchern in JJJJ“ bzw. „Jahresziel festlegen“ auf der Startseite.
+ *  - Blatt: ohne Ziel über die Kachel, mit Ziel über die Zeile „Jahresziel <Jahr>“ im Profil (REQ-121); mit Ziel
+ *    öffnet die Kachel die Übersicht „Gelesen <Jahr>“ (REQ-123).
  *  - Blatt: role="dialog" mit einem Eingabefeld, „Sichern“ und „Schließen“; Fehler als aria-invalid="true" (Muster REQ-063).
  *  - Vergleich mit der Statistik: Pille „Jährlich“, Kachel [data-kachel="buecher"] [data-kachel-wert] (REQ-081).
  *  - „Neustart“: Module neu laden, dieselbe IndexedDB (fake-indexeddb) und derselbe localStorage.
@@ -68,8 +70,11 @@ async function menue(name: string) {
 }
 let nr = 0;
 const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: `b104-${++nr}`, titel, status: 'gelesen', seitenanzahl: 300, ...f });
-const MIT = /^\d+\s*von\s*\d+\s*Büchern(\s*\d{4})?$/;
+const MIT = /^\d+\s*von\s*\d+\s*Büchern\s*in\s*\d{4}$/;
+/** Blatt wurde über das Profil geöffnet: vor dem Lesen der Kachel zurück zur Startseite. */
+let imProfil = false;
 async function starte(buecher: Buch[] = [], heute = HEUTE) {
+  imProfil = false;
   vi.setSystemTime(heute);
   vi.resetModules();
   const st = (await import('@/storage')) as typeof import('@/storage');
@@ -85,25 +90,38 @@ async function neustart(heute = HEUTE) {
   cleanup();
   await starte([], heute);
 }
-/** Text der Kachel: „X von Y Büchern JJJJ“ bzw. „Jahresziel festlegen“; '' wenn keine Kachel gefunden. */
+/** Text der Kachel: „X von Y Büchern in JJJJ“ bzw. „Jahresziel festlegen“; '' wenn keine Kachel gefunden. */
 function kachelText(): string {
   const k = textEls(MIT, main());
-  if (k.length > 0) {
-    const [, x, y] = /^(\d+)\s*von\s*(\d+)/.exec(norm(k[0].textContent))!;
-    let el: HTMLElement | null = k[0];
-    while (el && el !== main() && !/(?<!\d)(19|20)\d{2}(?!\d)/.test(norm(el.textContent).replace(/^\d+\s*von\s*\d+/, ''))) el = el.parentElement;
-    const jahr = el && el !== main() ? /(?<!\d)((19|20)\d{2})(?!\d)/.exec(norm(el.textContent).replace(/^\d+\s*von\s*\d+/, ''))![1] : '?';
-    return `${x} von ${y} Büchern ${jahr}`;
-  }
+  if (k.length > 0) return norm(k[0].textContent);
   return textEls('Jahresziel festlegen', main()).length > 0 ? 'Jahresziel festlegen' : '';
+}
+/** Kacheltext auf der Startseite (kehrt nach dem Blatt im Profil zuerst zur Startseite zurück). */
+async function kachel(): Promise<string> {
+  if (imProfil) {
+    imProfil = false;
+    await menue('Start');
+    await vi.waitFor(() => expect(kachelText()).not.toBe(''), W);
+  }
+  return kachelText();
 }
 function kachelEl(): HTMLElement {
   const k = [...textEls('Jahresziel festlegen', main()), ...textEls(MIT, main())];
   expect(k.length, 'Kachel Jahresziel').toBeGreaterThan(0);
   return k[0];
 }
+/** Ohne Ziel über die Kachel, mit Ziel über die Zeile „Jahresziel <Jahr>“ im Profil (REQ-104 AK-4, REQ-121). */
 async function blattOeffnen() {
-  await tippe(kachelEl());
+  if ((await kachel()) === 'Jahresziel festlegen') await tippe(kachelEl());
+  else {
+    await menue('Profil');
+    imProfil = true;
+    await tippe(await vi.waitFor(() => {
+      const z = main().querySelector('[data-profil-bibliothek-zeile="jahresziel"]');
+      expect(z).not.toBeNull();
+      return z!;
+    }, W));
+  }
   const d = await screen.findByRole('dialog', {}, W);
   const feld = d.querySelector<HTMLInputElement>('input');
   expect(feld, 'Zahlenfeld').not.toBeNull();
@@ -123,30 +141,30 @@ async function zielSetzen(wert: string) {
 describe('REQ-104 Ohne Ziel', () => {
   it('[REQ-104/AK-1] für 2026 kein Ziel: Kachel „Jahresziel festlegen“, kein „von … Büchern“', async () => {
     await starte([buch('A', { beendetAm: '2026-03-01' })]);
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
     expect(norm(main().textContent)).not.toMatch(/von\s*\d+\s*Büchern/);
   });
 
   it('[REQ-104/AK-1] ein Ziel nur für 2025 gilt 2026 nicht', async () => {
     await starte([], um(2025, 6, 1));
     await zielSetzen('12');
-    expect(kachelText()).toBe('0 von 12 Büchern 2025');
+    expect(await kachel()).toBe('0 von 12 Büchern in 2025');
     await neustart();
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
   });
 });
 
 describe('REQ-104 Ziel festlegen', () => {
-  it('[REQ-104/AK-2] Kachel antippen, 20 eintragen, „Sichern“: „0 von 20 Büchern 2026“, auch nach Neustart', async () => {
+  it('[REQ-104/AK-2] Kachel antippen, 20 eintragen, „Sichern“: „0 von 20 Büchern in 2026“, auch nach Neustart', async () => {
     await starte();
     const { feld } = await blattOeffnen();
     expect(feld.value).toBe('');
     await eingeben(feld, '20');
     await sichern(screen.getByRole('dialog'));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
     await neustart();
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
   });
 
   it('[REQ-104/AK-2] Blatt ist mit dem Ziel vorbefüllt; Ändern auf 1 (kleinster gültiger Wert) wird gespeichert', async () => {
@@ -156,17 +174,17 @@ describe('REQ-104 Ziel festlegen', () => {
     expect(feld.value).toBe('20');
     await eingeben(feld, '1');
     await sichern(d);
-    expect(kachelText()).toBe('1 von 1 Büchern 2026');
+    expect(await kachel()).toBe('1 von 1 Büchern in 2026');
     await neustart();
-    expect(kachelText()).toBe('1 von 1 Büchern 2026');
+    expect(await kachel()).toBe('1 von 1 Büchern in 2026');
   });
 
   it('[REQ-104/AK-2] großes Ziel 365 und Übertreffen des Ziels: weiter „X von Y Büchern“', async () => {
     await starte([buch('A', { beendetAm: '2026-01-05' }), buch('B', { beendetAm: '2026-04-05' }), buch('C', { beendetAm: '2026-11-24' })]);
     await zielSetzen('365');
-    expect(kachelText()).toBe('3 von 365 Büchern 2026');
+    expect(await kachel()).toBe('3 von 365 Büchern in 2026');
     await zielSetzen('2');
-    expect(kachelText()).toBe('3 von 2 Büchern 2026');
+    expect(await kachel()).toBe('3 von 2 Büchern in 2026');
   });
 });
 
@@ -181,7 +199,7 @@ describe('REQ-104 Zählung wie in der Statistik', () => {
     }, W);
   }
 
-  it('[REQ-104/AK-3] drei 2026 beendete Bücher (eins nachgetragen), eins 2025: „3 von 20 Büchern 2026“ = Statistik „Bücher“', async () => {
+  it('[REQ-104/AK-3] drei 2026 beendete Bücher (eins nachgetragen), eins 2025: „3 von 20 Büchern in 2026“ = Statistik „Bücher“', async () => {
     const s = (d: Date) => ({ zeitpunkt: d.toISOString(), seite: 300 });
     await starte([
       buch('Eins', { beendetAm: '2026-03-01', sitzungen: [s(um(2026, 3, 1))] }),
@@ -190,7 +208,7 @@ describe('REQ-104 Zählung wie in der Statistik', () => {
       buch('Vorjahr', { beendetAm: '2025-12-31', sitzungen: [s(um(2025, 12, 31))] }),
     ]);
     await zielSetzen('20');
-    expect(kachelText()).toBe('3 von 20 Büchern 2026');
+    expect(await kachel()).toBe('3 von 20 Büchern in 2026');
     expect(await statistikJahrBuecher()).toBe('3');
   });
 
@@ -202,7 +220,7 @@ describe('REQ-104 Zählung wie in der Statistik', () => {
       buch('Folgejahr', { beendetAm: '2027-01-01' }),
     ]);
     await zielSetzen('20');
-    expect(kachelText()).toBe('2 von 20 Büchern 2026');
+    expect(await kachel()).toBe('2 von 20 Büchern in 2026');
     expect(await statistikJahrBuecher()).toBe('2');
   });
 
@@ -214,7 +232,7 @@ describe('REQ-104 Zählung wie in der Statistik', () => {
       buch('OhneDatum'),
     ]);
     await zielSetzen('10');
-    expect(kachelText()).toBe('1 von 10 Büchern 2026');
+    expect(await kachel()).toBe('1 von 10 Büchern in 2026');
     expect(await statistikJahrBuecher()).toBe('1');
   });
 });
@@ -229,9 +247,9 @@ describe('REQ-104 Ungültig, leeren, verwerfen', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(feld).toHaveAttribute('aria-invalid', 'true');
     await tippe(within(screen.getByRole('dialog')).getByRole('button', { name: 'Schließen' }));
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
     await neustart();
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
   });
 
   it.each(['00', '1,5', '2.5', '-3', 'zehn'])('[REQ-104/AK-4] keine gültige ganze Zahl ≥ 1 („%s“): nicht gespeichert', async (wert) => {
@@ -245,7 +263,7 @@ describe('REQ-104 Ungültig, leeren, verwerfen', () => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       expect(feld).toHaveAttribute('aria-invalid', 'true');
       await tippe(within(d).getByRole('button', { name: 'Schließen' }));
-      expect(kachelText()).toBe('0 von 20 Büchern 2026');
+      expect(await kachel()).toBe('0 von 20 Büchern in 2026');
     } else {
       // Feld filtert Zeichen: übrig bleiben nur Ziffern (Muster REQ-063, ISBN)
       expect(feld.value).toMatch(/^\d*$/);
@@ -256,9 +274,9 @@ describe('REQ-104 Ungültig, leeren, verwerfen', () => {
     await starte();
     await zielSetzen('20');
     await zielSetzen('');
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
     await neustart();
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
     const { feld } = await blattOeffnen();
     expect(feld.value).toBe('');
   });
@@ -271,9 +289,9 @@ describe('REQ-104 Ungültig, leeren, verwerfen', () => {
     await tippe(within(d).getByRole('button', { name: 'Schließen' }));
     await warte(60);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
     await neustart();
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
   });
 
   it('[REQ-104/AK-4] ohne Ziel: Eintrag ohne „Sichern“ verworfen, weiter „Jahresziel festlegen“; 0 legt kein Ziel an', async () => {
@@ -281,13 +299,13 @@ describe('REQ-104 Ungültig, leeren, verwerfen', () => {
     let b = await blattOeffnen();
     await eingeben(b.feld, '20');
     await tippe(within(b.d).getByRole('button', { name: 'Schließen' }));
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
     b = await blattOeffnen();
     await eingeben(b.feld, '0');
     await sichern(b.d);
     expect(b.feld).toHaveAttribute('aria-invalid', 'true');
     await tippe(within(b.d).getByRole('button', { name: 'Schließen' }));
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
   });
 });
 
@@ -295,20 +313,96 @@ describe('REQ-104 Neues Jahr', () => {
   it('[REQ-104/AK-5] Ziel 20 für 2026, heute 01.01.2027: „Jahresziel festlegen“', async () => {
     await starte([], um(2026, 12, 31, 23, 59));
     await zielSetzen('20');
-    expect(kachelText()).toBe('0 von 20 Büchern 2026');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
     await neustart(um(2027, 1, 1, 0, 0));
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
   });
 
   it('[REQ-104/AK-5] Ziel 2027 ist unabhängig; das Ziel 2026 bleibt für sein Jahr gespeichert', async () => {
     await starte([buch('A', { beendetAm: '2026-12-30' }), buch('B', { beendetAm: '2027-01-01' })], um(2026, 12, 31, 12));
     await zielSetzen('20');
-    expect(kachelText()).toBe('1 von 20 Büchern 2026');
+    expect(await kachel()).toBe('1 von 20 Büchern in 2026');
     await neustart(um(2027, 1, 1, 9));
-    expect(kachelText()).toBe('Jahresziel festlegen');
+    expect(await kachel()).toBe('Jahresziel festlegen');
     await zielSetzen('5');
-    expect(kachelText()).toBe('1 von 5 Büchern 2027');
+    expect(await kachel()).toBe('1 von 5 Büchern in 2027');
     await neustart(um(2026, 12, 31, 12));
-    expect(kachelText()).toBe('1 von 20 Büchern 2026');
+    expect(await kachel()).toBe('1 von 20 Büchern in 2026');
+  });
+});
+
+describe('REQ-104 Fortschrittslinie', () => {
+  const linie = () => main().querySelector<HTMLElement>('[data-start-jahresziel] [data-jahresziel-linie]');
+  const fuellung = () => linie()?.querySelector<HTMLElement>('[data-jahresziel-fuellung]');
+  const beendet = (n: number) => Array.from({ length: n }, (_, i) => buch(`Buch ${i + 1}`, { beendetAm: `2026-0${(i % 9) + 1}-1${i % 10}` }));
+
+  it('[REQ-104/AK-6] Ziel 20, 5 beendet: Linie unter dem Titel zu einem Viertel gefüllt', async () => {
+    await starte(beendet(5));
+    await zielSetzen('20');
+    expect(await kachel()).toBe('5 von 20 Büchern in 2026');
+    const l = linie();
+    expect(l, 'Fortschrittslinie').not.toBeNull();
+    const titel = textEls(MIT, main())[0];
+    expect(titel.compareDocumentPosition(l!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Number(l!.getAttribute('data-anteil'))).toBeCloseTo(0.25, 5);
+    expect(fuellung()!.style.width).toBe('25%');
+  });
+
+  it('[REQ-104/AK-6] Ziel 20, 25 beendet: Linie ganz gefüllt, nicht darüber hinaus', async () => {
+    await starte(beendet(25));
+    await zielSetzen('20');
+    expect(await kachel()).toBe('25 von 20 Büchern in 2026');
+    expect(Number(linie()!.getAttribute('data-anteil'))).toBe(1);
+    expect(fuellung()!.style.width).toBe('100%');
+  });
+
+  it('[REQ-104/AK-6] Grenzwerte: Ziel 20 mit 0 beendet leer (0 %), genau 20 beendet voll', async () => {
+    await starte([]);
+    await zielSetzen('20');
+    expect(await kachel()).toBe('0 von 20 Büchern in 2026');
+    expect(fuellung()!.style.width).toBe('0%');
+    cleanup();
+    await starte(beendet(20));
+    expect(await kachel()).toBe('20 von 20 Büchern in 2026');
+    expect(fuellung()!.style.width).toBe('100%');
+  });
+
+  it('[REQ-104/AK-6] ohne Ziel (auch mit beendeten Büchern) keine Fortschrittslinie', async () => {
+    await starte(beendet(3));
+    expect(await kachel()).toBe('Jahresziel festlegen');
+    expect(linie()).toBeNull();
+    expect(main().querySelector('[data-start-jahresziel] [role="progressbar"]')).toBeNull();
+  });
+
+  it('[REQ-104/AK-6] Ziel entfernt: Linie verschwindet', async () => {
+    await starte(beendet(2));
+    await zielSetzen('20');
+    expect(linie()).not.toBeNull();
+    await zielSetzen('');
+    expect(await kachel()).toBe('Jahresziel festlegen');
+    expect(linie()).toBeNull();
+  });
+});
+
+describe('REQ-104 Antippen mit Ziel', () => {
+  it('[REQ-104/AK-7] Ziel 20: Kachel (Titel) antippen öffnet die Übersicht „Gelesen 2026“, kein Blatt', async () => {
+    await starte([buch('A', { beendetAm: '2026-02-03' })]);
+    await zielSetzen('20');
+    expect(await kachel()).toBe('1 von 20 Büchern in 2026');
+    await tippe(kachelEl());
+    await warte(80);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(textEls('Gelesen 2026', main()).length).toBeGreaterThan(0);
+    expect(main().querySelector('[data-start-jahresziel]')).toBeNull();
+  });
+
+  it('[REQ-104/AK-7] Ziel 20, kein Buch beendet: Antippen der Fortschrittslinie öffnet ebenfalls die Übersicht', async () => {
+    await starte([]);
+    await zielSetzen('20');
+    await kachel();
+    await tippe(main().querySelector('[data-start-jahresziel] [data-jahresziel-linie]'));
+    await warte(80);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(textEls('Gelesen 2026', main()).length).toBeGreaterThan(0);
   });
 });

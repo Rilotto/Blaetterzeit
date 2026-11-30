@@ -179,7 +179,6 @@ describe('REQ-119 Ort, Aufbau, Standard', () => {
 describe('REQ-119 Wirkung auf die Suche (Datenebene)', () => {
   it.each([
     ['onlineSucheMit', onlineSucheMit],
-    ['coverSucheMit', coverSucheMit],
   ] as const)('[REQ-119/AK-2] %s nur Deutsch: Anfragen mit Sprachfilter, Ergebnis nur deutsche Ausgaben (041 und 008)', async (_n, mit) => {
     const h = httpFake();
     const t = await mit(h).suchen('Fourth Wing', ['ger']);
@@ -192,7 +191,6 @@ describe('REQ-119 Wirkung auf die Suche (Datenebene)', () => {
 
   it.each([
     ['onlineSucheMit', onlineSucheMit],
-    ['coverSucheMit', coverSucheMit],
   ] as const)('[REQ-119/AK-3] %s beide Sprachen: deutsche und englische Ausgaben, Anfragen mit beiden', async (_n, mit) => {
     const h = httpFake();
     const t = await mit(h).suchen('Fourth Wing', ['ger', 'eng']);
@@ -203,7 +201,6 @@ describe('REQ-119 Wirkung auf die Suche (Datenebene)', () => {
 
   it.each([
     ['onlineSucheMit', onlineSucheMit],
-    ['coverSucheMit', coverSucheMit],
   ] as const)('[REQ-119/AK-4] %s nur Englisch: nur englische Ausgaben', async (_n, mit) => {
     const h = httpFake();
     const t = await mit(h).suchen('Fourth Wing', ['eng']);
@@ -213,13 +210,40 @@ describe('REQ-119 Wirkung auf die Suche (Datenebene)', () => {
     expect(olUrl(h)).toMatch(/language:eng/);
   });
 
-  it('[REQ-119/AK-8] Treffer ohne Sprachangabe (DNB ohne 041/008, OL ohne bzw. leere language) entfallen – auch bei beiden Sprachen', async () => {
-    for (const mit of [onlineSucheMit, coverSucheMit]) {
-      const t = await mit(httpFake()).suchen('Fourth Wing', ['ger', 'eng']);
-      expect(titel(t)).not.toContain('D-ohne');
-      expect(titel(t)).not.toContain('O-ohne');
-      expect(titel(t)).not.toContain('O-leer');
+  // Sprint 14 (Fassung 2026-11-30): in „Cover online suchen“ stehen Treffer ohne Sprachangabe hinten (AK-8, REQ-118 AK-20).
+  const reihe = (t: Treffer[]) => t.map((x) => x.angaben.titel);
+  it.each([
+    [['ger'], ['D-ger', 'O-ger', 'D-ger008', 'D-ohne', 'O-ohne', 'O-leer']],
+    [['ger', 'eng'], ['D-ger', 'O-ger', 'D-eng', 'O-eng', 'D-ger008', 'D-ohne', 'O-ohne', 'O-leer']],
+    [['eng'], ['D-eng', 'O-eng', 'D-ohne', 'O-ohne', 'O-leer']],
+  ])('[REQ-119/AK-2] coverSucheMit %j: Anfragen mit Sprachfilter; passende Sprache zuerst (abwechselnd), ohne Sprachangabe hinten, andere Sprache entfällt', async (spr, soll) => {
+    const h = httpFake();
+    const t = await coverSucheMit(h).suchen('Fourth Wing', spr);
+    expect(reihe(t)).toEqual(soll);
+    for (const c of spr) {
+      expect(dnbUrl(h)).toMatch(new RegExp(`spr=${c}`));
+      expect(olUrl(h)).toMatch(new RegExp(`language:.*${c}`));
     }
+  });
+
+  it('[REQ-119/AK-8] „Online suchen“: Treffer ohne Sprachangabe (DNB ohne 041/008, OL ohne bzw. leere language) entfallen – auch bei beiden Sprachen', async () => {
+    const t = await onlineSucheMit(httpFake()).suchen('Fourth Wing', ['ger', 'eng']);
+    expect(titel(t)).not.toContain('D-ohne');
+    expect(titel(t)).not.toContain('O-ohne');
+    expect(titel(t)).not.toContain('O-leer');
+    expect(titel(t)).toEqual(['D-eng', 'D-ger', 'D-ger008', 'O-eng', 'O-ger']);
+  });
+
+  it('[REQ-119/AK-8] „Cover online suchen“: Treffer ohne Sprachangabe erscheinen hinter dem Treffer in der gewählten Sprache', async () => {
+    const dnb = dnbXml([dnbRecord('D-ohne', { isbn: isbn13(4) }), dnbRecord('D-ger', { sprache: 'ger', isbn: isbn13(1) })]);
+    const t = await coverSucheMit(httpFake(dnb, JSON.stringify({ docs: [] }))).suchen('Fourth Wing', ['ger']);
+    expect(reihe(t)).toEqual(['D-ger', 'D-ohne']);
+  });
+
+  it('[REQ-119/AK-8] „Cover online suchen“: Open Library liefert nur Treffer ohne Sprache → sie erscheinen (nicht leer)', async () => {
+    const ol = JSON.stringify({ docs: [{ title: 'X', cover_i: 9 }] });
+    const t = await coverSucheMit(httpFake(dnbXml([]), ol)).suchen('X', ['ger']);
+    expect(reihe(t)).toEqual(['X']);
   });
 
   it('[REQ-119/AK-8] nachSpracheFiltern: ohne Sprachangabe oder mit nicht gewählter Sprache entfällt, Mehrsprachiges mit gewählter bleibt', () => {
@@ -237,6 +261,23 @@ describe('REQ-119 Wirkung auf die Suche (Datenebene)', () => {
 });
 
 describe('REQ-119 Auswahl in der Oberfläche', () => {
+  it('[REQ-119/AK-8] UI: dieselbe Suche zeigt in „Online suchen“ nur den deutschen Treffer, in „Cover online suchen“ das Cover ohne Sprachangabe dahinter', async () => {
+    const dnb = dnbXml([dnbRecord('D-ohne', { isbn: isbn13(4) }), dnbRecord('D-ger', { sprache: 'ger', isbn: isbn13(1) })]);
+    const leerOl = JSON.stringify({ docs: [] });
+    await oeffneOnline(onlineSucheMit(httpFake(dnb, leerOl)));
+    fireEvent.change(suchzeile('online'), { target: { value: 'Fourth Wing' } });
+    await suchTaste('online');
+    await vi.waitFor(() => expect(kacheln('online').length).toBe(1), W);
+    await warte(50);
+    expect(kacheln('online')[0].querySelector('[data-treffer-titel]')!.textContent).toBe('D-ger');
+    cleanup();
+    await oeffneCover(coverSucheMit(httpFake(dnb, leerOl)));
+    await vi.waitFor(() => expect(kacheln('cover').length).toBe(2), W);
+    const srcs = kacheln('cover').map((k) => decodeURIComponent(k.querySelector('img')!.getAttribute('src')!));
+    expect(srcs[0]).toContain(isbn13(1));
+    expect(srcs[1]).toContain(isbn13(4));
+  });
+
   it('[REQ-119/AK-2] UI „Online suchen“ mit nur Deutsch zeigt nur deutsche Ausgaben', async () => {
     await oeffneOnline(onlineSucheMit(httpFake()));
     fireEvent.change(suchzeile('online'), { target: { value: 'Fourth Wing' } });

@@ -32,7 +32,9 @@ afterEach(() => {
 
 const W = { timeout: 4000 };
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
-const TB = 138 / 218;
+// Sprint 14 (REQ-077): Taschenbuch 12,0 × 19,0, neu Paperback 13,8 × 21,8.
+const TB = 120 / 190;
+const PB = 138 / 218;
 const HC = 148 / 210;
 const KF = 105 / 148;
 const ISBN = '9783551551672';
@@ -67,14 +69,19 @@ async function warte(ms = 60) {
 // Reine Funktionen (Kernlogik mittiger Ausschnitt)
 // ---------------------------------------------------------------------------
 describe('REQ-115 mittiger Ausschnitt', () => {
-  it('[REQ-115/AK-1] 600 × 600 auf 13,8 : 21,8 → volle Höhe, mittig, links und rechts gleich viel entfernt', () => {
+  it('[REQ-115/AK-1] 600 × 600 auf 12,0 : 19,0 → volle Höhe, mittig, links und rechts gleich viel entfernt', () => {
     const a = mittigerAusschnitt(600, 600, TB);
     expect(a.y).toBe(0);
     expect(a.hoehe).toBe(600);
     expect(a.breite / a.hoehe).toBeCloseTo(TB, 2);
-    expect(a.breite).toBe(380);
-    expect(a.x).toBe(110);
-    expect(600 - (a.x + a.breite)).toBe(a.x);
+    // 600 · 12/19 = 378,9 → Pixelrundung; Rest links und rechts höchstens 1 Pixel verschieden
+    expect(Math.abs(a.breite - 600 * TB)).toBeLessThanOrEqual(1);
+    expect(Math.abs(600 - (a.x + a.breite) - a.x)).toBeLessThanOrEqual(1);
+  });
+
+  it('[REQ-115/AK-1] 600 × 600 auf 13,8 : 21,8 (Paperback) → 380 breit, je 110 links und rechts', () => {
+    const a = mittigerAusschnitt(600, 600, PB);
+    expect([a.x, a.y, a.breite, a.hoehe]).toEqual([110, 0, 380, 600]);
   });
 
   it.each([
@@ -99,8 +106,9 @@ describe('REQ-115 mittiger Ausschnitt', () => {
   });
 
   it.each([
-    [138, 218, TB],
-    [1380, 2180, TB],
+    [120, 190, TB],
+    [1200, 1900, TB],
+    [138, 218, PB],
     [148, 210, HC],
     [420, 592, KF],
   ])('[REQ-115/AK-2] %i × %i passt bereits → voller Rahmen, kein Zuschnitt nötig', (b, h, v) => {
@@ -111,7 +119,8 @@ describe('REQ-115 mittiger Ausschnitt', () => {
 
   it('[REQ-115/AK-2] nicht passendes Bild → Zuschnitt nötig', () => {
     expect(ausschnittNoetig(mittigerAusschnitt(600, 600, TB), 600, 600)).toBe(true);
-    expect(verhaeltnisGleich(TB, 138 / 218)).toBe(true);
+    expect(verhaeltnisGleich(TB, 120 / 190)).toBe(true);
+    expect(verhaeltnisGleich(TB, PB)).toBe(false);
     expect(verhaeltnisGleich(TB, HC)).toBe(false);
   });
 });
@@ -120,7 +129,7 @@ describe('REQ-115 mittiger Ausschnitt', () => {
 // Fachfunktionen (Online-Cover, geänderte Bereiche, Neuzuschnitt im Speicher)
 // ---------------------------------------------------------------------------
 describe('REQ-115 Fachfunktionen', () => {
-  it('[REQ-115/AK-1] onlineCoverZuschneiden: Treffer ohne Maße, Taschenbuch → 13,8 : 21,8', async () => {
+  it('[REQ-115/AK-1] onlineCoverZuschneiden: Treffer ohne Maße, Taschenbuch → 12,0 : 19,0', async () => {
     const neu = await onlineCoverZuschneiden(PNG, { format: 'print', unterformat: 'taschenbuch' });
     expect(schnitte(neu)).toHaveLength(1);
     expect(schnitte(neu)[0]).toBeCloseTo(TB, 6);
@@ -209,7 +218,7 @@ async function hinzufuegen(repo: ReturnType<typeof repoFake>, bilder: ReturnType
 }
 
 describe('REQ-115 Online-Cover beim Übernehmen (Barcode)', () => {
-  it('[REQ-115/AK-1] Treffer ohne Maße, Taschenbuch: gespeichertes Cover einmal auf 13,8 : 21,8 zugeschnitten', async () => {
+  it('[REQ-115/AK-1] Treffer ohne Maße, Taschenbuch: gespeichertes Cover einmal auf 12,0 : 19,0 zugeschnitten', async () => {
     const { repo, bilder } = await uebernimm({ format: 'print', unterformat: 'taschenbuch' });
     const cover = await hinzufuegen(repo, bilder);
     expect(cover!.startsWith(PNG)).toBe(true);
@@ -218,13 +227,13 @@ describe('REQ-115 Online-Cover beim Übernehmen (Barcode)', () => {
   });
 
   it('[REQ-115/AK-1] Treffer mit Maßen: Cover auf Breite : Höhe des Treffers zugeschnitten', async () => {
-    const { repo, bilder } = await uebernimm({ format: 'print', unterformat: 'taschenbuch', breiteMm: 120, hoeheMm: 190 });
+    const { repo, bilder } = await uebernimm({ format: 'print', unterformat: 'taschenbuch', breiteMm: 130, hoeheMm: 200 });
     const cover = await hinzufuegen(repo, bilder);
     expect(schnitte(cover)).toHaveLength(1);
-    expect(schnitte(cover)[0]).toBeCloseTo(120 / 190, 6);
+    expect(schnitte(cover)[0]).toBeCloseTo(130 / 200, 6);
   });
 
-  it('[REQ-115/AK-1] Treffer ohne Format: Taschenbuch-Standard 13,8 : 21,8', async () => {
+  it('[REQ-115/AK-1] Treffer ohne Format: Taschenbuch-Standard 12,0 : 19,0', async () => {
     const { repo, bilder } = await uebernimm({});
     const cover = await hinzufuegen(repo, bilder);
     expect(schnitte(cover).map((v) => nah(v, TB))).toEqual([true]);
@@ -282,7 +291,7 @@ async function formatAendern(d: HTMLElement, unterformat: string) {
 const coverEl = () => document.querySelector<HTMLElement>('[data-bereich="cover"]')!;
 
 describe('REQ-115 Buchdetails', () => {
-  it('[REQ-115/AK-3] übernommenes Cover (13,8 : 21,8) füllt die Cover-Form mit gleichem Verhältnis: nichts wird beim Einpassen abgeschnitten', async () => {
+  it('[REQ-115/AK-3] übernommenes Cover (12,0 : 19,0) füllt die Cover-Form mit gleichem Verhältnis: nichts wird beim Einpassen abgeschnitten', async () => {
     const zugeschnitten = await onlineCoverZuschneiden(PNG, { format: 'print', unterformat: 'taschenbuch' });
     await details({ format: 'print', unterformat: 'taschenbuch' }, { cover: zugeschnitten });
     await vi.waitFor(() => expect(coverEl().querySelector('img[data-bereich-bild]')).not.toBeNull(), W);
@@ -314,9 +323,14 @@ describe('REQ-115 Buchdetails', () => {
     expect(schnitte(s.daten.get(`${id}|schnitt`))).toHaveLength(1);
   });
 
-  it('[REQ-115/AK-4] Format ohne Änderung des Verhältnisses (Taschenbuch → Weiß ich nicht) schneidet nichts zu', async () => {
+  it('[REQ-115/AK-4] Format ohne Änderung des Verhältnisses (Taschenbuch → E-Book) schneidet nichts zu', async () => {
+    // Sprint 14: „Weiß ich nicht“ entfällt; E-Book hat dieselben Standardmaße wie das Taschenbuch (REQ-077).
     const { d, s, id } = await details({ format: 'print', unterformat: 'taschenbuch' }, { cover: 'C', ruecken: 'R', schnitt: 'S' });
-    await formatAendern(d, 'weissNicht');
+    await tippe(d.querySelector('[data-ausgabe-zeile="format"]')!);
+    await vi.waitFor(() => expect(fenster()).not.toBeNull(), W);
+    await tippe(fenster()!.querySelector('[data-format-kachel="ebook"]')!);
+    await tippe(fenster()!.querySelector('[data-format-sichern]')!);
+    await vi.waitFor(() => expect(fenster()).toBeNull(), W);
     await warte(150);
     expect(s.daten.get(`${id}|cover`)).toBe('C');
     expect(s.daten.get(`${id}|ruecken`)).toBe('R');
@@ -343,7 +357,14 @@ describe('REQ-115 Buchdetails', () => {
     expect(s.put).not.toHaveBeenCalledWith(id, 'cover', expect.anything());
   });
 
-  it('[REQ-115/AK-6] Kleinformat zurück auf Taschenbuch: bereits beschnittenes Cover wird erneut auf 13,8 : 21,8 zugeschnitten', async () => {
+  it('[REQ-115/AK-4] Taschenbuch → Paperback gesichert: Cover mittig auf 13,8 : 21,8 zugeschnitten', async () => {
+    const { d, s, id } = await details({ format: 'print', unterformat: 'taschenbuch' }, { cover: `${PNG}|${TB}` });
+    await formatAendern(d, 'paperback');
+    await vi.waitFor(() => expect(schnitte(s.daten.get(`${id}|cover`))).toHaveLength(2), W);
+    expect(schnitte(s.daten.get(`${id}|cover`))[1]).toBeCloseTo(PB, 6);
+  });
+
+  it('[REQ-115/AK-6] Kleinformat zurück auf Taschenbuch: bereits beschnittenes Cover wird erneut auf 12,0 : 19,0 zugeschnitten', async () => {
     const { d, s, id } = await details({ format: 'print', unterformat: 'taschenbuch' }, { cover: `${PNG}|${TB}` });
     await formatAendern(d, 'kleinformat');
     await vi.waitFor(() => expect(schnitte(s.daten.get(`${id}|cover`))).toHaveLength(2), W);

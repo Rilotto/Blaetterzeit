@@ -53,8 +53,7 @@ const gruppenPille = (f: HTMLElement, name: 'Hell' | 'Dunkel') => within(f).getB
 
 describe('REQ-066 Profil › App › Design', () => {
   // Fassung 2026-11-30 (REQ-122, REQ-125): Karte mit genau den Zeilen „Design“, „Regalbretter“, „Logo“, „Versionsinfo“.
-  // „Regalbretter“ legt Paket C an; bis dahin wird die REQ-Reihenfolge der vorhandenen Zeilen geprüft,
-  // „Regalbretter direkt zwischen Design und Logo“ prüft der Test zu REQ-125 AK-1.
+  // Seit Paket C (Sprint 14) vollständig: genau diese vier Zeilen in dieser Reihenfolge.
   it('[REQ-066/AK-1] Profil antippen: Überschrift „App“ in Stufe „Label“, darunter Karte mit genau den Zeilen „Design“, „Regalbretter“, „Logo“, „Versionsinfo“', async () => {
     await starteMit();
     const zeile = await profil();
@@ -73,9 +72,7 @@ describe('REQ-066 Profil › App › Design', () => {
     const zeilen = Array.from(karte.children) as HTMLElement[];
     const namen = zeilen.map((z) => (z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent?.trim().split(/\s/)[0] ?? '');
     const soll = ['Design', 'Regalbretter', 'Logo', 'Versionsinfo'];
-    expect(namen.every((n) => soll.includes(n)), namen.join(',')).toBe(true);
-    expect(namen).toEqual(soll.filter((n) => namen.includes(n)));
-    for (const n of ['Design', 'Logo', 'Versionsinfo']) expect(namen).toContain(n);
+    expect(namen).toEqual(soll);
     expect(zeilen[0]).toBe(zeile);
     expect(main.querySelectorAll('[data-profil-karte]')).toHaveLength(1);
     expect(norm(zeile.textContent).startsWith('Design')).toBe(true);

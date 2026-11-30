@@ -5,10 +5,13 @@ import { useDesign } from '@/design/designwahl';
 import { ladeBuecher, standardProfilRepository } from '@/buecher/buchQuelle';
 import { betragText, bibliothekswertCent } from '@/domain/bibliothekswert';
 import type { Buch } from '@/domain/buch';
-import { nameBereinigt } from '@/domain/startseite';
+import { jahreszielPruefen, jahreszielWertText, jahreszielZeileText, nameBereinigt } from '@/domain/startseite';
+import { useUhr } from '@/plattform/uhr';
 import { APP_VERSION, versionAnzeige } from '@/plattform/version';
 import FensterDesign from '@/profil/FensterDesign';
 import FensterLogo from '@/profil/FensterLogo';
+import FensterRegalbretter from '@/profil/FensterRegalbretter';
+import { regalVarianteLaden, regalVarianteSpeichern, STANDARD_REGAL_VARIANTE, type RegalVariante } from '@/regal/regal';
 import { logoLaden, logoUebernehmen, standardLogoWechsler, type LogoWechsler } from '@/profil/logoWechsel';
 import { LOGO_NAMEN, STANDARD_LOGO, type LogoId } from '@/profil/logos';
 import { InMemoryEinstellungRepository, type BookRepository, type EinstellungRepository, type ProfilRepository } from '@/storage';
@@ -43,11 +46,14 @@ interface Props {
   logoWechsler?: LogoWechsler;
   /** Speicher der Logo-Wahl (REQ-122); ohne Angabe der Einstellungsspeicher der App (DesignAnbieter). In Tests ersetzbar. */
   einstellungRepository?: EinstellungRepository;
+  /** Uhr für das laufende Jahr der Zeile „Jahresziel <Jahr>“ (REQ-121); ohne Angabe die des UhrAnbieters. */
+  jetzt?: () => Date;
 }
 
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
- * Zeile „Aktueller Wert“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113).
+ * Zeilen „Aktueller Wert“ und „Jahresziel <Jahr>“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066),
+ * „Regalbretter“ (REQ-125), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113).
  */
 export default function ProfilAnsicht({
   profilRepository,
@@ -55,7 +61,10 @@ export default function ProfilAnsicht({
   repository,
   logoWechsler,
   einstellungRepository,
+  jetzt,
 }: Props = {}) {
+  const kontextUhr = useUhr();
+  const jahr = (jetzt ?? kontextUhr)().getFullYear();
   const { farbdesign, schrift, stil, einstellungRepository: designEinstellungen } = useDesign();
   // Logo-Wahl (REQ-122) über die Repository-Schnittstelle (ADR-0002); ohne Anbieter (Tests) im Arbeitsspeicher.
   const einstellungen = useMemo(
@@ -83,7 +92,42 @@ export default function ProfilAnsicht({
     setLogo(id);
     void logoUebernehmen(id, vorher, einstellungen, wechsler).catch((f: unknown) => console.warn('Logo nicht umgestellt:', f));
   };
+  // Variante des Regalbretts „Bücherziel“ (REQ-125) über die Repository-Schnittstelle (ADR-0002).
+  const [regal, setRegal] = useState<RegalVariante>(STANDARD_REGAL_VARIANTE);
+  const [regalOffen, setRegalOffen] = useState(false);
+  const regalGewaehlt = useRef(false);
+  useEffect(() => {
+    let aktiv = true;
+    void regalVarianteLaden(einstellungen).then((v) => aktiv && !regalGewaehlt.current && setRegal(v));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
+  const regalWaehlen = (v: RegalVariante) => {
+    regalGewaehlt.current = true;
+    setRegal(v);
+    void regalVarianteSpeichern(einstellungen, v).catch((f: unknown) => console.warn('Regalbrett nicht gespeichert:', f));
+  };
   const profil = useMemo(() => profilRepository ?? standardProfilRepository(), [profilRepository]);
+  // Jahresziel des laufenden Jahres (REQ-121, AK-7; Blatt aus REQ-104).
+  const [ziel, setZiel] = useState<number | undefined>(undefined);
+  const [zielOffen, setZielOffen] = useState(false);
+  useEffect(() => {
+    let aktiv = true;
+    profil.jahreszielLesen(jahr).then(
+      (z) => aktiv && setZiel(z),
+      (f: unknown) => console.warn('Jahresziel nicht lesbar:', f),
+    );
+    return () => {
+      aktiv = false;
+    };
+  }, [profil, jahr]);
+  const jahreszielSichern = (wert: string) => {
+    const neu = wert === '' ? undefined : Number(wert);
+    setZiel(neu);
+    setZielOffen(false);
+    void profil.jahreszielSpeichern(jahr, neu).catch((f: unknown) => console.warn('Jahresziel nicht gespeichert:', f));
+  };
   const [offen, setOffen] = useState(false);
   const [name, setName] = useState<string | undefined>(undefined);
   const [nameOffen, setNameOffen] = useState(false);
@@ -146,8 +190,17 @@ export default function ProfilAnsicht({
             anzeigeAttribute={{ 'data-bibliothekswert': '' }}
             beschriftung="Aktueller Wert"
             wert={wert}
-            letzte
             nurAnzeige
+          />
+          {/* Jahresziel (REQ-121, AK-7): öffnet das Blatt „Jahresziel festlegen“ aus REQ-104. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-bibliothek-zeile': 'jahresziel' }}
+            anzeigeAttribute={{ 'data-jahresziel-anzeige': '' }}
+            beschriftung={jahreszielZeileText(jahr)}
+            wert={`${jahreszielWertText(ziel)} `}
+            pfeil
+            letzte
+            onAntippen={() => setZielOffen(true)}
           />
         </div>
       </section>
@@ -165,7 +218,14 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setOffen(true)}
           />
-          {/* Zeile „Regalbretter“ (REQ-125) folgt hier, zwischen „Design“ und „Logo“. */}
+          {/* Regalbretter (REQ-125): zwischen „Design“ und „Logo“, mit Pfeil, ohne Wert. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'regalbretter' }}
+            beschriftung="Regalbretter"
+            wert=""
+            pfeil
+            onAntippen={() => setRegalOffen(true)}
+          />
           {/* Logo (REQ-122): aktive Wahl mit Pfeil, öffnet das Fenster „Logo“. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'logo' }}
@@ -189,6 +249,20 @@ export default function ProfilAnsicht({
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
       {logoOffen ? (
         <FensterLogo aktiv={logo} onWaehlen={logoWaehlen} android={wechsler.android} onSchliessen={() => setLogoOffen(false)} />
+      ) : null}
+      {regalOffen ? <FensterRegalbretter buecherziel={regal} onWaehlen={regalWaehlen} onSchliessen={() => setRegalOffen(false)} /> : null}
+      {zielOffen ? (
+        <BlattFeld
+          titel="Jahresziel"
+          kennung="jahresziel"
+          startWert={ziel !== undefined ? String(ziel) : ''}
+          platzhalter="20"
+          inputMode="numeric"
+          maxLength={5}
+          pruefen={jahreszielPruefen}
+          onSichern={jahreszielSichern}
+          onSchliessen={() => setZielOffen(false)}
+        />
       ) : null}
       {nameOffen ? (
         <BlattFeld

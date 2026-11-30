@@ -1,26 +1,39 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { Bildquelle } from '@/bild/bildquelle';
 import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
 import BlattFeld from '@/buchdetails/BlattFeld';
+import Ansicht3d, { UNSCHAERFE, backdropUnterstuetzt } from '@/buchdetails/ansicht3d/Ansicht3d';
+import type { Bilder } from '@/buchdetails/ansicht3d/modell';
 import Flamme from '@/buchdetails/Flamme';
 import Fortschritt from '@/buchdetails/Fortschritt';
 import { ZitatQuelle } from '@/buchdetails/reiter/Notizbuch';
 import type { ReiterId } from '@/buchdetails/reiter/rezension';
 import { geradeAmLesenTitel } from '@/buecher/filterKonfiguration';
-import { standardBildspeicher, standardProfilRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
+import {
+  standardAnsichtRepository,
+  standardBildspeicher,
+  standardProfilRepository,
+  standardRepository,
+  standardZitatRepository,
+} from '@/buecher/buchQuelle';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { coverFlaecheStil } from '@/components/coverFlaeche';
 import { useDesign } from '@/design/designwahl';
 import type { Buch, Fortschrittsmodus } from '@/domain/buch';
 import { fortschrittEntfernen, fortschrittSichern, gespeicherteEingabe, hatSeitenanzahl, modusVon } from '@/domain/fortschritt';
 import {
+  beendeteBuecherImJahr,
   beendeteImJahr,
   datumKopfText,
+  gelesenSortiert,
+  jahreszielAnteil,
   geradeAmLesen,
   grussText,
   jahreszielPruefen,
   jahreszielText,
+  regalLeerHinweis,
+  regalSichtbar,
   tageszeit,
   uhrzeitText,
 } from '@/domain/startseite';
@@ -29,9 +42,12 @@ import { STANDARD_ZITAT, tagesnummer, wahlAlsText, wahlAusText, zitatAnzeige, zi
 import type { MenuePunktId } from '@/navigation/menu';
 import { useMinutentakt, useUhr } from '@/plattform/uhr';
 import { KalenderKarte } from '@/statistik/Kalender';
-import type { BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
+import Regal from '@/regal/Regal';
+import { regalBuecher, regalVarianteLaden, STANDARD_REGAL_VARIANTE, type RegalBuch, type RegalVariante } from '@/regal/regal';
+import type { AnsichtRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
 import { abstand, bildschirmrand, kartenSchatten, startFarbe, stilRolle, textstufe } from '@/theme';
-import BuchDetails from '@/views/BuchDetails';
+import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
+import GelesenUebersicht from './GelesenUebersicht';
 import TageszeitIcon from './TageszeitIcon';
 
 export interface StartAnsichtProps {
@@ -51,12 +67,18 @@ export interface StartAnsichtProps {
   profilRepository?: ProfilRepository;
   /** Gemerkte Zeitraum-Pille der Statistik (REQ-103 AK-2); ohne Angabe die der App (DesignAnbieter). */
   einstellungRepository?: EinstellungRepository;
+  /** Gemerkte Ansicht Raster/Liste der Übersicht „Gelesen <Jahr>“ (REQ-123); in Tests ersetzbar. */
+  ansichtRepository?: AnsichtRepository;
   /** Uhr; ohne Angabe die des UhrAnbieters bzw. die Systemzeit. In Tests ersetzbar. */
   jetzt?: () => Date;
 }
 
 type Blatt = null | { art: 'aktuelleSeite' | 'buchlaenge'; buchId: string } | { art: 'jahresziel' };
-type Ansicht = { art: 'start' } | { art: 'details'; buch: Buch; reiter?: ReiterId };
+type Ansicht =
+  | { art: 'start' }
+  | { art: 'gelesen' }
+  // `zurueck`: wohin der Zurück-Pfeil der Buchdetails führt (Startseite bzw. Übersicht „Gelesen <Jahr>“, REQ-123 AK-6).
+  | { art: 'details'; buch: Buch; reiter?: ReiterId; zurueck?: 'start' | 'gelesen' };
 
 const seiteStil: CSSProperties = { padding: `${abstand('xl')} ${bildschirmrand} ${abstand('xl')}` };
 
@@ -142,6 +164,15 @@ const kachelStil: CSSProperties = {
   cursor: 'pointer',
   WebkitTapHighlightColor: 'transparent',
 };
+const linieStil: CSSProperties = {
+  display: 'block',
+  height: '4px',
+  marginTop: abstand('s'),
+  overflow: 'hidden',
+  borderRadius: '2px',
+  backgroundColor: startFarbe('jahreszielLinieRest'),
+};
+const regalBereichStil: CSSProperties = { marginTop: abstand('m') };
 const jahreszielStil = (mitZiel: boolean): CSSProperties => ({
   ...textstufe('titel'),
   fontWeight: 600,
@@ -177,6 +208,7 @@ export default function StartAnsicht({
   zitatRepository,
   profilRepository,
   einstellungRepository,
+  ansichtRepository,
   jetzt,
 }: StartAnsichtProps) {
   const kontextUhr = useUhr();
@@ -201,12 +233,18 @@ export default function StartAnsicht({
   // Name aus dem Profil; `null` = keiner hinterlegt, `undefined` = noch nicht gelesen (kein kurzes „Hallo“ ohne Namen).
   const [name, setName] = useState<string | null | undefined>(undefined);
   const [ziel, setZiel] = useState<number | undefined>(undefined);
+  const [variante, setVariante] = useState<RegalVariante>(STANDARD_REGAL_VARIANTE);
+  const [gelesenSuche, setGelesenSuche] = useState('');
+  // 3D-Ansicht aus dem Regal (REQ-124, AK-7) über der verschwommenen Startseite.
+  const [ansicht3d, setAnsicht3d] = useState<{ buch: Buch; bilder: Bilder } | null>(null);
+  const [backdrop] = useState(backdropUnterstuetzt);
+  const ansichtSpeicher = useMemo(() => ansichtRepository ?? standardAnsichtRepository(), [ansichtRepository]);
   const [stand, setStand] = useState(0);
   const neuLaden = () => setStand((n) => n + 1);
 
   // Bücher, Cover, Zitate und Name über die Repository-Schnittstellen (ADR-0002); nach jeder Rückkehr neu.
   useEffect(() => {
-    if (ansicht.art !== 'start') return;
+    if (ansicht.art === 'details') return;
     let aktiv = true;
     void (async () => {
       try {
@@ -250,6 +288,15 @@ export default function StartAnsicht({
       aktiv = false;
     };
   }, [profil, jahr, stand]);
+
+  // Gewählte Variante des Regalbretts „Bücherziel“ (REQ-125); ohne Wahl „Schlicht“.
+  useEffect(() => {
+    let aktiv = true;
+    void regalVarianteLaden(einstellungen).then((v) => aktiv && setVariante(v));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen, stand]);
 
   // Zitat des Tages (REQ-106): gemerkte Wahl lesen, ggf. neu wählen und merken; bei Tageswechsel neu.
   const tag = tagesnummer(heute);
@@ -297,7 +344,54 @@ export default function StartAnsicht({
     void profil.jahreszielSpeichern(jahr, neu).catch((f: unknown) => console.warn('Jahresziel nicht gespeichert:', f));
   };
 
+  const beendet = gelesenSortiert(beendeteBuecherImJahr(alle, jahr));
+
+  /** Kachel außerhalb des Regals: mit Ziel die Übersicht „Gelesen <Jahr>“ (REQ-123), ohne Ziel das Blatt (REQ-104). */
+  const kachelAntippen = () => {
+    if (ziel === undefined) {
+      setBlatt({ art: 'jahresziel' });
+      return;
+    }
+    setGelesenSuche('');
+    setAnsicht({ art: 'gelesen' });
+  };
+  const kachelTaste = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) kachelAntippen();
+  };
+
+  /** Buch im Regal: 3D-Ansicht, bei Hörbüchern die Buchdetails (REQ-124, AK-7/AK-8). */
+  const regalBuchAntippen = (r: RegalBuch) => {
+    const b = alle.find((x) => x.id === r.id);
+    if (!b) return;
+    if (r.hoerbuch) {
+      setAnsicht({ art: 'details', buch: b, zurueck: 'start' });
+      return;
+    }
+    void ladeBilder(speicher, b.id)
+      .catch(() => ({}) as Bilder)
+      .then((bilder) => setAnsicht3d({ buch: b, bilder }));
+  };
+
+  if (ansicht.art === 'gelesen') {
+    return (
+      <GelesenUebersicht
+        jahr={jahr}
+        buecher={buecher}
+        frontcover={frontcover}
+        ansichtRepository={ansichtSpeicher}
+        suche={gelesenSuche}
+        onSuche={setGelesenSuche}
+        onBuchAntippen={(b) => setAnsicht({ art: 'details', buch: b, zurueck: 'gelesen' })}
+        onZurueck={() => {
+          setAnsicht({ art: 'start' });
+          neuLaden();
+        }}
+      />
+    );
+  }
+
   if (ansicht.art === 'details') {
+    const rueckweg = ansicht.zurueck ?? 'start';
     return (
       <BuchDetails
         buchId={ansicht.buch.id}
@@ -311,7 +405,7 @@ export default function StartAnsicht({
         zitatRepository={zitatRepo}
         jetzt={uhr}
         onZurueck={() => {
-          setAnsicht({ art: 'start' });
+          setAnsicht({ art: rueckweg });
           neuLaden();
         }}
       />
@@ -320,7 +414,8 @@ export default function StartAnsicht({
 
   const zeit = tageszeit(heute);
   return (
-    <div data-startseite="" style={seiteStil}>
+    <>
+    <div data-startseite="" style={ansicht3d && !backdrop ? { ...seiteStil, filter: UNSCHAERFE } : seiteStil}>
       <header data-start-kopf="" style={kopfStil}>
         <p data-start-datum="" style={datumStil}>
           <span data-start-tag="">{datumKopfText(heute)}</span>
@@ -398,11 +493,54 @@ export default function StartAnsicht({
       </section>
 
       <section aria-label="Jahresziel" data-start-abschnitt="jahresziel" style={abschnittStil}>
-        <button type="button" data-start-jahresziel="" data-ziel={ziel ?? ''} onClick={() => setBlatt({ art: 'jahresziel' })} {...stilRolle('karte')} style={kachelStil}>
-          <span data-jahresziel-text="" style={jahreszielStil(ziel !== undefined)}>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Jahresziel"
+          data-start-jahresziel=""
+          data-ziel={ziel ?? ''}
+          onClick={kachelAntippen}
+          onKeyDown={kachelTaste}
+          {...stilRolle('karte')}
+          style={kachelStil}
+        >
+          <span data-jahresziel-text="" style={{ ...jahreszielStil(ziel !== undefined), display: 'block' }}>
             {jahreszielText(beendeteImJahr(alle, jahr), ziel, jahr)}
           </span>
-        </button>
+          {ziel !== undefined ? (
+            <span
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={ziel}
+              aria-valuenow={beendet.length}
+              data-jahresziel-linie=""
+              data-anteil={jahreszielAnteil(beendet.length, ziel)}
+              style={linieStil}
+            >
+              <span
+                data-jahresziel-fuellung=""
+                style={{
+                  display: 'block',
+                  width: `${jahreszielAnteil(beendet.length, ziel) * 100}%`,
+                  height: '100%',
+                  borderRadius: '2px',
+                  backgroundColor: startFarbe('jahreszielLinie'),
+                }}
+              />
+            </span>
+          ) : null}
+          {buecher !== undefined && regalSichtbar(ziel, beendet.length) ? (
+            <div style={regalBereichStil}>
+              <Regal
+                buecher={regalBuecher(beendet, frontcover)}
+                variante={variante}
+                onBuch={regalBuchAntippen}
+                leerHinweis={regalLeerHinweis(jahr)}
+                kennung={{ 'data-start-regal': '' }}
+              />
+            </div>
+          ) : null}
+        </div>
       </section>
 
       {zitatHeute ? (
@@ -479,5 +617,18 @@ export default function StartAnsicht({
         />
       ) : null}
     </div>
+    {ansicht3d ? (
+      <Ansicht3d
+        buch={ansicht3d.buch}
+        bilder={ansicht3d.bilder}
+        onSchliessen={() => setAnsicht3d(null)}
+        onBearbeiten={() => {
+          const b = ansicht3d.buch;
+          setAnsicht3d(null);
+          setAnsicht({ art: 'details', buch: b, reiter: 'details', zurueck: 'start' });
+        }}
+      />
+    ) : null}
+    </>
   );
 }

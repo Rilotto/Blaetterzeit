@@ -43,6 +43,8 @@ interface Props {
   auswahl?: (buecher: Buch[]) => Buch[];
   /** Beschriftung und Funktion des Sortierknopfs; ohne Angabe „Zuletzt“ ohne Funktion (REQ-036, AK-5). */
   sortierung?: { text: string; onAntippen?: () => void };
+  /** Abschlussdatum je Buch unter Titel und Autor (Übersicht „Gelesen <Jahr>“, REQ-123); ersetzt Status bzw. Fortschritt. */
+  datum?: (buch: Buch) => string;
 }
 
 const zeileStil: CSSProperties = {
@@ -220,6 +222,21 @@ const fortschrittTextStil: CSSProperties = {
   color: uebersichtFarbe('fortschrittText'),
 };
 
+const datumStil: CSSProperties = {
+  margin: `${abstand('xs')} 0 0`,
+  ...textstufe('meta'),
+  color: uebersichtFarbe('autor'),
+};
+
+/** Abschlussdatum (REQ-123, AK-5). */
+function Datumszeile({ text }: { text: string }) {
+  return (
+    <p data-beendet-am="" style={datumStil}>
+      {text}
+    </p>
+  );
+}
+
 const statuschipStil: CSSProperties = {
   display: 'inline-block',
   marginTop: abstand('s'),
@@ -271,7 +288,7 @@ function Autorzeile({ autor }: { autor?: string }) {
   );
 }
 
-function Rastereintrag({ buch, cover, onAntippen }: { buch: Buch; cover?: string; onAntippen: (b: Buch) => void }) {
+function Rastereintrag({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: string; onAntippen: (b: Buch) => void; datum?: string }) {
   return (
     <li data-rastereintrag={buch.id} style={{ minWidth: 0, cursor: 'pointer' }} onClick={() => onAntippen(buch)}>
       {cover ? <img src={cover} alt={buch.titel} style={{ ...coverBildStil, ...rasterCoverStil }} /> : <CoverPlatzhalter fuellend />}
@@ -279,11 +296,12 @@ function Rastereintrag({ buch, cover, onAntippen }: { buch: Buch; cover?: string
         {buch.titel}
       </p>
       <Autorzeile autor={buch.autor} />
+      {datum !== undefined ? <Datumszeile text={datum} /> : null}
     </li>
   );
 }
 
-function Listenkarte({ buch, cover, onAntippen }: { buch: Buch; cover?: string; onAntippen: (b: Buch) => void }) {
+function Listenkarte({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: string; onAntippen: (b: Buch) => void; datum?: string }) {
   const zusatz = kartenzusatz(buch);
   return (
     <li data-listenkarte={buch.id} {...stilRolle('eintrag')} style={karteStil} onClick={() => onAntippen(buch)}>
@@ -297,7 +315,9 @@ function Listenkarte({ buch, cover, onAntippen }: { buch: Buch; cover?: string; 
           {buch.titel}
         </p>
         <Autorzeile autor={buch.autor} />
-        {zusatz.art === 'fortschritt' ? (
+        {datum !== undefined ? (
+          <Datumszeile text={datum} />
+        ) : zusatz.art === 'fortschritt' ? (
           <>
             <div
               role="progressbar"
@@ -383,6 +403,7 @@ export default function Uebersicht({
   ohneFilterleiste = false,
   auswahl,
   sortierung,
+  datum,
 }: Props) {
   const [ansicht, ansichtWaehlen] = useAnsicht(ansichtRepository, listeId);
   const definition = filter.find((f) => f.id === listeId);
@@ -443,13 +464,13 @@ export default function Uebersicht({
       {liste === undefined || ansicht === undefined || liste.length === 0 ? null : ansicht === 'raster' ? (
         <ul data-buecher="" data-raster-spalten={RASTER_SPALTEN} aria-label={listenname} style={rasterStil}>
           {liste.map((b) => (
-            <Rastereintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />
+            <Rastereintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} datum={datum?.(b)} />
           ))}
         </ul>
       ) : (
         <ul data-buecher="" aria-label={listenname} style={kartenListeStil}>
           {liste.map((b) => (
-            <Listenkarte key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />
+            <Listenkarte key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} datum={datum?.(b)} />
           ))}
         </ul>
       )}

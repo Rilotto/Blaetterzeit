@@ -27,6 +27,7 @@ const leer = { get: async () => undefined, put: async () => {}, remove: async ()
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
 const TB = { format: 'print', unterformat: 'taschenbuch' } as const;
 const HC = { format: 'print', unterformat: 'hardcover' } as const;
+const PB = { format: 'print', unterformat: 'paperback' } as const;
 const bh = (m: Partial<Buch>) => {
   const w = wirksameMasse(m);
   return [w.breiteMm, w.hoeheMm];
@@ -61,9 +62,9 @@ function darstellung() {
 describe('REQ-077 Standardmaße je Format', () => {
   describe('AK-1 Breite und Höhe je Format', () => {
     it.each([
-      ['Print · Taschenbuch', TB, [138, 218]],
-      ['E-Book', { format: 'ebook' }, [138, 218]],
-      ['Print · Weiß ich nicht', { format: 'print', unterformat: 'weissNicht' }, [138, 218]],
+      ['Print · Taschenbuch', TB, [120, 190]],
+      ['E-Book', { format: 'ebook' }, [120, 190]],
+      ['Print · Paperback', PB, [138, 218]],
       ['Print · Hardcover', HC, [148, 210]],
       ['Print · Kleinformat', { format: 'print', unterformat: 'kleinformat' }, [105, 148]],
     ] as [string, Partial<Buch>, number[]][])('[REQ-077/AK-1] %s ohne Maße → Breite × Höhe %j mm (aktuelle Standardwerte)', (_n, m, soll) => {
@@ -74,6 +75,7 @@ describe('REQ-077 Standardmaße je Format', () => {
       expect(bh(TB)).toEqual([STANDARD_MASSE_MM.taschenbuch.breite, STANDARD_MASSE_MM.taschenbuch.hoehe]);
       expect(bh({ format: 'ebook' })).toEqual([STANDARD_MASSE_MM.taschenbuch.breite, STANDARD_MASSE_MM.taschenbuch.hoehe]);
       expect(bh(HC)).toEqual([STANDARD_MASSE_MM.hardcover.breite, STANDARD_MASSE_MM.hardcover.hoehe]);
+      expect(bh(PB)).toEqual([STANDARD_MASSE_MM.paperback.breite, STANDARD_MASSE_MM.paperback.hoehe]);
       expect(bh({ format: 'print', unterformat: 'kleinformat' })).toEqual([STANDARD_MASSE_MM.kleinformat.breite, STANDARD_MASSE_MM.kleinformat.hoehe]);
     });
 
@@ -88,15 +90,15 @@ describe('REQ-077 Standardmaße je Format', () => {
       ['ohne Format', {}],
       ['Print ohne Unterformat', { format: 'print' }],
       ['Hörbuch', { format: 'hoerbuch' }],
-    ] as [string, Partial<Buch>][])('[REQ-077/AK-6] %s, 400 Seiten → 13,8 × 21,8 × 2,4 cm', (_n, m) => {
+    ] as [string, Partial<Buch>][])('[REQ-077/AK-6] %s, 400 Seiten → 12,0 × 19,0 × 2,4 cm', (_n, m) => {
       const w = wirksameMasse({ ...m, seitenanzahl: 400 });
-      expect([w.breiteMm, w.hoeheMm, w.dickeMm]).toEqual([138, 218, 24]);
+      expect([w.breiteMm, w.hoeheMm, w.dickeMm]).toEqual([120, 190, 24]);
       expect(w.deckelUeberstandMm).toBe(0);
     });
 
     it('[REQ-077/AK-6] Hörbuch: Zeile „Maße“ zeigt den Taschenbuch-Vorschlag', async () => {
       const { d } = await zeige({ format: 'hoerbuch', seitenanzahl: 400 });
-      expect(masseWert(d)).toBe('ca. 13,8 × 21,8 × 2,4 cm');
+      expect(masseWert(d)).toBe('ca. 12,0 × 19,0 × 2,4 cm');
     });
   });
 
@@ -115,6 +117,12 @@ describe('REQ-077 Standardmaße je Format', () => {
 
     it('[REQ-077/AK-7] Taschenbuch: Buchblock = Außenmaße (kein Überstand)', () => {
       const w = wirksameMasse({ ...TB });
+      expect(w.buchblock).toEqual({ breiteMm: 120, hoeheMm: 190 });
+    });
+
+    it('[REQ-077/AK-7] Paperback: Buchblock = Außenmaße (kein Überstand)', () => {
+      const w = wirksameMasse({ ...PB });
+      expect(w.deckelUeberstandMm).toBe(0);
       expect(w.buchblock).toEqual({ breiteMm: 138, hoeheMm: 218 });
     });
   });
@@ -130,6 +138,8 @@ describe('REQ-077 Standardmaße je Format', () => {
       ['E-Book', { format: 'ebook' }, 300, 19],
       ['Kleinformat', { format: 'print', unterformat: 'kleinformat' }, 300, 19],
       ['Taschenbuch', TB, 1, 2],
+      ['Paperback (Dicke wie Taschenbuch)', PB, 400, 24],
+      ['Paperback', PB, 1, 2],
       ['Hardcover', HC, 1, 5],
     ] as [string, Partial<Buch>, number, number][])('[REQ-077/AK-2] %s %i Seiten → %i mm', (_n, m, s, mm) => {
       expect(wirksameMasse({ ...m, seitenanzahl: s }).dickeMm).toBe(mm);
@@ -141,9 +151,13 @@ describe('REQ-077 Standardmaße je Format', () => {
     ] as [string, Partial<Buch>, number, number][])('[REQ-077/AK-2] kaufmännisch runden: %s %i Seiten → %i mm (Grenze ,5)', (_n, m, s, mm) => {
       expect(wirksameMasse({ ...m, seitenanzahl: s }).dickeMm).toBe(mm);
     });
-    it('[REQ-077/AK-2] Anzeige: Taschenbuch 400 Seiten → „ca. 13,8 × 21,8 × 2,4 cm“, Hardcover → „ca. 14,8 × 21,0 × 2,8 cm“', async () => {
+    it('[REQ-077/AK-2] Anzeige: Taschenbuch 400 Seiten → „ca. 12,0 × 19,0 × 2,4 cm“, Paperback → „ca. 13,8 × 21,8 × 2,4 cm“, Hardcover → „ca. 14,8 × 21,0 × 2,8 cm“', async () => {
       const { d } = await zeige({ ...TB, seitenanzahl: 400 });
-      expect(masseWert(d)).toBe('ca. 13,8 × 21,8 × 2,4 cm');
+      expect(masseWert(d)).toBe('ca. 12,0 × 19,0 × 2,4 cm');
+      cleanup();
+      const { d: d1 } = await zeige({ ...PB, seitenanzahl: 400 });
+      expect(masseWert(d1)).toBe('ca. 13,8 × 21,8 × 2,4 cm');
+      expect(darstellung().cover).toBeCloseTo(138 / 218, 2);
       cleanup();
       const { d: d2 } = await zeige({ ...HC, seitenanzahl: 400 });
       expect(masseWert(d2)).toBe('ca. 14,8 × 21,0 × 2,8 cm');
@@ -182,8 +196,8 @@ describe('REQ-077 Standardmaße je Format', () => {
   describe('AK-5 Formatwechsel', () => {
     it('[REQ-077/AK-5] Taschenbuch ohne Maße → Format auf Hardcover ändern und sichern → ab sofort Hardcover-Standardmaße', async () => {
       const { d, repo, id } = await zeige({ ...TB, seitenanzahl: 400 });
-      expect(masseWert(d)).toBe('ca. 13,8 × 21,8 × 2,4 cm');
-      expect(darstellung().cover).toBeCloseTo(138 / 218, 2);
+      expect(masseWert(d)).toBe('ca. 12,0 × 19,0 × 2,4 cm');
+      expect(darstellung().cover).toBeCloseTo(120 / 190, 2);
       await tippe(d.querySelector('[data-ausgabe-zeile="format"]')!);
       const f = await vi.waitFor(() => {
         const e = document.querySelector<HTMLElement>('[data-fenster-format]');
@@ -253,7 +267,8 @@ describe('REQ-077 Standardmaße nach dem Barcode-Scan', () => {
     return { d, b };
   }
   const HC_TEXT = 'ca. 14,8 × 21,0 × 2,8 cm';
-  const TB_TEXT = 'ca. 13,8 × 21,8 × 2,4 cm';
+  const TB_TEXT = 'ca. 12,0 × 19,0 × 2,4 cm';
+  const PB_TEXT = 'ca. 13,8 × 21,8 × 2,4 cm';
 
   describe('AK-8 Scan ohne Maße, mit Format Hardcover', () => {
     it('[REQ-077/AK-8] Open Library „Hardcover“, 400 Seiten, ohne Maße: Manueller Eintrag zeigt „Print · Hardcover“ und den Vorschlag „ca. 14,8 × 21,0 × 2,8 cm“', async () => {
@@ -283,13 +298,28 @@ describe('REQ-077 Standardmaße nach dem Barcode-Scan', () => {
     });
   });
 
-  describe('AK-9 Scan ohne Maße, mit Format Taschenbuch bzw. ohne Format', () => {
+  describe('AK-9 Scan ohne Maße, mit Format Paperback, Taschenbuch bzw. ohne Format', () => {
     it.each([
-      ['„Paperback“', { physical_format: 'Paperback' }],
-      ['ohne Formatangabe', {}],
-    ])('[REQ-077/AK-9] Open Library %s, 400 Seiten, ohne Maße: Vorschlag „ca. 13,8 × 21,8 × 2,4 cm“', async (_n, f) => {
+      ['„Paperback“', { physical_format: 'Paperback' }, 'Print · Paperback', 'ca. 13,8 × 21,8 × 2,4 cm'],
+      ['„Mass Market Paperback“', { physical_format: 'Mass Market Paperback' }, 'Print · Taschenbuch', 'ca. 12,0 × 19,0 × 2,4 cm'],
+    ])('[REQ-077/AK-9] Open Library %s, 400 Seiten, ohne Maße: Format „%s“, Vorschlag „%s“', async (_n, f, format, text) => {
       const { blatt } = await scanne(olSuche(f));
+      await vi.waitFor(() => expect(wertIm(blatt, 'format')).toBe(format), W);
+      expect(wertIm(blatt, 'masse')).toBe(text);
+    });
+
+    it('[REQ-077/AK-9] Open Library ohne Formatangabe, 400 Seiten, ohne Maße: Vorschlag „ca. 12,0 × 19,0 × 2,4 cm“', async () => {
+      const { blatt } = await scanne(olSuche({}));
       await vi.waitFor(() => expect(wertIm(blatt, 'masse')).toBe(TB_TEXT), W);
+    });
+
+    it('[REQ-077/AK-9] „Paperback“ angelegt: Buchdetails zeigen den Paperback-Vorschlag, keine Maße gespeichert', async () => {
+      const { blatt, repo } = await scanne(olSuche({ physical_format: 'Paperback' }));
+      const { d, b } = await anlegen(blatt, repo);
+      expect(masseWert(d)).toBe(PB_TEXT);
+      const g = (await repo.get(b.id))!;
+      expect(g).toMatchObject({ format: 'print', unterformat: 'paperback' });
+      expect([g.breiteMm, g.hoeheMm, g.dickeMm]).toEqual([undefined, undefined, undefined]);
     });
 
     it('[REQ-077/AK-9] ohne Formatangabe angelegt: Buchdetails zeigen den Taschenbuch-Vorschlag, keine Maße gespeichert', async () => {

@@ -180,6 +180,39 @@ describe('coverSucheMit: Zusatzsuche, Ausgaben, Mehr laden', () => {
     expect((await lauf.naechste(15)).treffer).toEqual([]);
   });
 
+  it('Abwechslung läuft über die Seitengrenze fort (D1–D18, O1–O17)', async () => {
+    const ol = JSON.stringify({ docs: Array.from({ length: 17 }, (_, i) => ({ title: `O${i + 1}`, cover_i: 1000 + i, language: ['ger'] })) });
+    const http = httpFake((u) => (u.includes('dnb.de') ? dnbXml(18) : ol));
+    const lauf = coverSucheMit(http).starten('X', ['ger']);
+    const s1 = await lauf.naechste(15);
+    const s2 = await lauf.naechste(15);
+    const s3 = await lauf.naechste(15);
+    const soll: string[] = [];
+    for (let i = 1; i <= 18; i++) soll.push(`D${i}`, ...(i <= 17 ? [`O${i}`] : []));
+    expect(titel([...s1.treffer, ...s2.treffer, ...s3.treffer])).toEqual(soll);
+    expect(titel(s2.treffer)[0]).toBe('O8');
+    expect(s3.weitere).toBe(false);
+  });
+
+  it('editions.json wird mit offset nachgeblättert, erst wenn Cover gebraucht werden', async () => {
+    const seite = (offset: number, n: number) =>
+      JSON.stringify({ size: 130, entries: Array.from({ length: n }, (_, i) => ({ key: `/books/OL${offset + i + 1}M`, covers: [offset + i + 1], languages: [{ key: '/languages/ger' }] })) });
+    const http = httpFake((u) => {
+      if (u.includes('dnb.de')) return '<r/>';
+      if (u.includes('editions.json')) return u.includes('offset=100') ? seite(100, 30) : seite(0, 100);
+      return JSON.stringify({ docs: [{ key: '/works/OL1W', title: 'W', cover_i: 1, language: ['ger'] }] });
+    });
+    const lauf = coverSucheMit(http).starten('X', ['ger']);
+    const ausgabenUrls = () => http.text.mock.calls.map((c) => c[0] as string).filter((u) => u.includes('editions.json'));
+    for (let i = 0; i < 6; i++) await lauf.naechste(15); // 90 Cover: erste Seite der Ausgaben genügt
+    expect(ausgabenUrls()).toEqual(['https://openlibrary.org/works/OL1W/editions.json?limit=100']);
+    const rest: Treffer[] = [];
+    for (let i = 0; i < 3; i++) rest.push(...(await lauf.naechste(15)).treffer);
+    expect(ausgabenUrls()).toEqual(['https://openlibrary.org/works/OL1W/editions.json?limit=100', 'https://openlibrary.org/works/OL1W/editions.json?limit=100&offset=100']);
+    expect(rest.map((t) => t.ausgabe).at(-1)).toBe('OL130M');
+    expect(rest).toHaveLength(40);
+  });
+
   it('nicht ladbare Cover werden übersprungen und durch die nächsten ersetzt', async () => {
     const http = httpFake((u) => (u.includes('dnb.de') ? dnbXml(20) : JSON.stringify({ docs: [] })));
     http.bild.mockImplementation(async (u: string) => (u.endsWith(isbn13(2)) || u.endsWith(isbn13(3)) ? null : bild(u)));

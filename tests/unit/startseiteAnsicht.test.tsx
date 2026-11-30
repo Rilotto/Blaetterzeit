@@ -131,33 +131,34 @@ describe('Startseite (REQ-101 bis REQ-104, REQ-106)', () => {
     expect(navigieren).toHaveBeenCalledWith('statistik');
   });
 
-  it('Jahresziel: festlegen, ungültig, leeren, verwerfen; neues Jahr ohne Ziel', async () => {
+  it('Jahresziel: ohne Ziel Blatt (ungültig, verwerfen, festlegen); mit Ziel öffnet die Kachel die Übersicht; neues Jahr ohne Ziel', async () => {
     const { profil } = await zeige({ buecher: [buch({ status: 'gelesen', beendetAm: '2026-03-01' }), buch({ status: 'gelesen', beendetAm: '2025-03-01' })] });
-    await tippe(q('[data-start-jahresziel]')!);
+    const text = () => q('[data-jahresziel-text]')!.textContent;
     const feld = () => q<HTMLInputElement>('[data-blatt-feld="jahresziel"]')!;
-    await act(async () => void fireEvent.change(feld(), { target: { value: '20' } }));
-    await tippe(q('[data-blatt-sichern="jahresziel"]')!);
-    expect(q('[data-start-jahresziel]')!.textContent).toBe('1 von 20 Büchern 2026');
-    expect(await profil.jahreszielLesen(2026)).toBe(20);
     await tippe(q('[data-start-jahresziel]')!);
-    expect(feld().value).toBe('20');
     await act(async () => void fireEvent.change(feld(), { target: { value: '0' } }));
     await tippe(q('[data-blatt-sichern="jahresziel"]')!);
     expect(feld().getAttribute('data-fehler')).toBe('true');
-    expect(await profil.jahreszielLesen(2026)).toBe(20);
+    expect(await profil.jahreszielLesen(2026)).toBeUndefined();
+    await act(async () => void fireEvent.change(feld(), { target: { value: '20' } }));
     await tippe(screen.getByRole('button', { name: 'Schließen' }));
+    expect(await profil.jahreszielLesen(2026)).toBeUndefined();
+    expect(text()).toBe('Jahresziel festlegen');
+    await tippe(q('[data-start-jahresziel]')!);
+    await act(async () => void fireEvent.change(feld(), { target: { value: '20' } }));
+    await tippe(q('[data-blatt-sichern="jahresziel"]')!);
+    expect(text()).toBe('1 von 20 Büchern in 2026');
     expect(await profil.jahreszielLesen(2026)).toBe(20);
     await tippe(q('[data-start-jahresziel]')!);
-    await act(async () => void fireEvent.change(feld(), { target: { value: '' } }));
-    await tippe(q('[data-blatt-sichern="jahresziel"]')!);
-    expect(q('[data-start-jahresziel]')!.textContent).toBe('Jahresziel festlegen');
-    expect(await profil.jahreszielLesen(2026)).toBeUndefined();
+    await warte();
+    expect(q('[data-blatt-feld="jahresziel"]')).toBeNull();
+    expect(q('[data-gelesen-uebersicht]')).not.toBeNull();
     cleanup();
     const p2 = new InMemoryProfilRepository();
     await p2.jahreszielSpeichern(2026, 20);
     render(<StartAnsicht repository={new InMemoryBookRepository()} bildspeicher={bilder} zitatRepository={new InMemoryZitatRepository()} profilRepository={p2} jetzt={() => new Date(2027, 0, 1, 9)} />);
     await warte();
-    expect(q('[data-start-jahresziel]')!.textContent).toBe('Jahresziel festlegen');
+    expect(q('[data-jahresziel-text]')!.textContent).toBe('Jahresziel festlegen');
   });
 
   it('Zitat des Tages: Text, Buch, Seite; Antippen öffnet die Buchdetails im Reiter „Notizbuch“', async () => {

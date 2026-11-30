@@ -1046,6 +1046,24 @@ export const seitenmusterFarben: Record<SeitenmusterFarbrolle, Farbrubrik> = {
 export const seitenmusterFarbe = (rolle: SeitenmusterFarbrolle): string =>
   seitenmusterFarben[rolle].wert;
 
+/** Farbrollen des Regalbretts (REQ-124, REQ-125): Walnussholz und Schmiedeeisen. */
+export type HolzFarbrolle = "oberkante" | "brett" | "maserung" | "eisen";
+
+/**
+ * Feste, designunabhängige Farben des Regalbretts (REQ-124 AK-9): in allen Farbdesigns gleich, auch in dunklen.
+ * Standardwerte auf Zuruf – werden von den Farbdesigns NICHT überschrieben, deshalb direkte Farbwerte statt
+ * CSS-Variable einer Farbrubrik (wie das Seitenmuster).
+ */
+export const holzFarben: Record<HolzFarbrolle, Farbrubrik> = {
+  oberkante: { name: "Holz Oberkante", wert: "#7A5232" },
+  brett: { name: "Holz Brett", wert: "#5C3A21" },
+  maserung: { name: "Holz Maserung", wert: "#4A2E1A" },
+  eisen: { name: "Eisen", wert: "#2B2622" },
+};
+
+/** Farbwert einer Farbrolle des Regalbretts (unabhängig vom aktiven Farbdesign). */
+export const holzFarbe = (rolle: HolzFarbrolle): string => holzFarben[rolle].wert;
+
 /** Schatten unter dem 3D-Modell bzw. der X-Schaltfläche, aus „Dunkelbraun“ abgeleitet. */
 export const ansicht3dSchatten = `0 6px 18px color-mix(in srgb, ${schattenFarbe} 22%, transparent)`;
 
@@ -1223,6 +1241,9 @@ export type StartFarbrolle =
   | "leerText"
   | "jahreszielText"
   | "jahreszielFestlegen"
+  | "jahreszielLinie"
+  | "jahreszielLinieRest"
+  | "regalHinweis"
   | "zitatText"
   | "zitatQuelle"
   | "zitatZeichen";
@@ -1240,6 +1261,11 @@ export const startFarbrollen: Record<StartFarbrolle, FarbrubrikId> = {
   leerText: "tertiaer",
   jahreszielText: "dunkelbraun",
   jahreszielFestlegen: "primaer",
+  // Fortschrittslinie (REQ-104): gefüllter Teil Primär, Rest abgeschwächt (Ghostframe).
+  jahreszielLinie: "primaer",
+  jahreszielLinieRest: "ghostframe",
+  // Hinweis „Dein erstes Buch <Jahr> wartet“ auf dem leeren Brett (REQ-124) wie Platzhaltertexte in Tertiär.
+  regalHinweis: "tertiaer",
   zitatText: "dunkelbraun",
   zitatQuelle: "tertiaer",
   zitatZeichen: "primaer",

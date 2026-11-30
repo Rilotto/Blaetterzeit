@@ -79,13 +79,12 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
       const logo = karte.querySelector<HTMLElement>('[data-profil-zeile="logo"]');
       expect(logo, 'Zeile „Logo“').not.toBeNull();
       expect(logo!.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      // „Versionsinfo“ ist die letzte Zeile, direkt unter „Logo“; „Regalbretter“ (falls vorhanden) davor.
+      // „Versionsinfo“ ist die letzte Zeile, direkt unter „Logo“; vollständige Reihenfolge seit Paket C (Sprint 14).
       expect(karte.lastElementChild!.contains(zeile)).toBe(true);
       expect(karte.lastElementChild!.previousElementSibling).toBe(logo);
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
       const soll = ['Design', 'Regalbretter', 'Logo', 'Versionsinfo'];
-      expect(namen).toEqual(soll.filter((n) => namen.includes(n)));
-      expect(namen.length).toBeGreaterThanOrEqual(3);
+      expect(namen).toEqual(soll);
     });
 
     it('[REQ-113/AK-1] die Zeile „Versionsinfo“ hat keinen Pfeil „›“', async () => {

@@ -3,13 +3,14 @@
 import { standardHttpClient, type HttpClient } from './http';
 import { isbnNormalisieren } from './isbn';
 import {
-  coverReihenfolge,
   dnbSucheUrl,
   dnbTrefferLesen,
-  duplikateEntfernen,
   duplikatSchluessel,
   openLibraryAusgabenLesen,
+  openLibraryAusgabenUmfang,
   openLibraryAusgabenUrl,
+  OL_AUSGABEN_MAX,
+  sprachklasse,
   dnbUrl,
   nachSpracheFiltern,
   ONLINE_SUCHE_MAX,
@@ -142,8 +143,6 @@ export interface CoverSuche {
 export const COVER_SUCHE_ANFRAGE = 50;
 /** Seitengröße der Cover-Suche (REQ-118 AK-5, AK-22). */
 export const COVER_SEITE = ONLINE_SUCHE_MAX;
-/** So viele Werke lädt die Cover-Suche gleichzeitig mit allen Ausgaben nach. */
-const WERKE_JE_SCHRITT = 4;
 
 /**
  * Suchtexte der Cover-Suche (REQ-118 AK-18): Ist der Text eine ISBN, die ISBN und zusätzlich „Titel Autor“
@@ -190,115 +189,168 @@ export function onlineSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): Online
 
 export const standardOnlineSuche = (): OnlineSuche => onlineSucheMit(standardHttpClient());
 
-interface Werk {
-  /** Treffer des Suchergebnisses (Cover des Werks); gilt, solange die Ausgaben nicht geladen sind oder keine Cover haben. */
-  vertreter: Treffer;
-  ausgaben?: Treffer[];
-}
+/** So viele Seiten editions.json je Werk höchstens (Schutz gegen endloses Blättern). */
+const OL_AUSGABEN_SEITEN_MAX = 50;
+
+type Klasse = 'passt' | 'ohne';
+type Quelle = Treffer['quelle'];
 
 /**
  * Cover-Suche über DNB und Open Library (REQ-118): ISBN- und Titel-Suche, bei Open Library alle Ausgaben der
- * gefundenen Werke (nach und nach), Duplikate entfernt, Reihenfolge nach {@link coverReihenfolge}, Seiten zu 15.
- * Nur Treffer mit ladbarem Cover. An die Dienste gehen nur Suchtext, Titel/Autor, Sprachauswahl und Werk-Kennungen.
+ * gefundenen Werke (editions.json, mit offset nachgeblättert, erst bei Bedarf), Duplikate entfernt.
+ * Die Reihenfolge ist eine einzige fortlaufende Liste (REQ-118, REQ-119 AK-8): zuerst passende Sprache abwechselnd
+ * DNB, Open Library, …, dann ohne Sprachangabe ebenso; ist eine Quelle erschöpft, füllt die andere auf. Seiten
+ * schneiden diese Liste nur in Stücke zu 15 (AK-22). Nicht ladbare Cover entfallen ohne Lücke in der Abwechslung.
+ * An die Dienste gehen nur Suchtext, Titel/Autor, Sprachauswahl und Werk-Kennungen.
  */
 export function coverSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): CoverSuche & { starten: NonNullable<CoverSuche['starten']> } {
   const starten = (text: string, sprachen?: readonly string[], zusatz?: CoverZusatz): CoverSuchlauf => {
     const texte = coverSuchtexte(text, zusatz);
     const spr = sprachen ?? [];
-    let dnb: Treffer[] = [];
-    const werke: Werk[] = [];
-    let offen = 0; // Index des nächsten Werks ohne geladene Ausgaben
-    const bekannt = new Set<string>(); // angezeigte bzw. verworfene Treffer
+    // Warteschlangen je Quelle und Sprachklasse; sie wachsen nur am Ende (Open Library beim Nachladen).
+    const schlange: Record<Quelle, Record<Klasse, Treffer[]>> = { dnb: { passt: [], ohne: [] }, openlibrary: { passt: [], ohne: [] } };
+    const zeiger: Record<Quelle, Record<Klasse, number>> = { dnb: { passt: 0, ohne: 0 }, openlibrary: { passt: 0, ohne: 0 } };
+    const schluessel: Record<Quelle, Set<string>> = { dnb: new Set(), openlibrary: new Set() };
+    const gezeigteUrls = new Set<string>();
+    const bilder = new Map<string, Promise<string | null>>();
+    // Werke von Open Library in Reihenfolge (ISBN-Suche vor Titel-Suche); strikt nacheinander nachgeladen.
+    const werke: { vertreter: Treffer; offset: number; fertig: boolean; cover: number }[] = [];
+    let werkNr = 0;
+    let klasse: Klasse = 'passt';
+    let dran: Quelle = 'dnb';
     let start: Promise<void> | undefined;
 
+    const einreihen = (t: Treffer) => {
+      if (!t.coverUrl) return;
+      const k = sprachklasse(t, sprachen);
+      if (k === 'andere') return;
+      const ks = duplikatSchluessel(t);
+      if (ks.some((x) => schluessel[t.quelle].has(x))) return;
+      ks.forEach((x) => schluessel[t.quelle].add(x));
+      schlange[t.quelle][k].push(t);
+    };
+
     const anfangen = async () => {
-      const anfragen = texte.map((t) => {
-        const isbn = isbnNormalisieren(t);
-        return Promise.allSettled([
-          mitFrist(abfragen(http, dnbSucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => dnbTrefferLesen(x, isbn ?? undefined)), frist),
-          mitFrist(abfragen(http, openLibrarySucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => openLibrarySucheLesen(x, isbn)), frist),
-        ]);
-      });
-      const ergebnisse = await Promise.all(anfragen);
+      const ergebnisse = await Promise.all(
+        texte.map((t) => {
+          const isbn = isbnNormalisieren(t);
+          return Promise.allSettled([
+            mitFrist(abfragen(http, dnbSucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => dnbTrefferLesen(x, isbn ?? undefined)), frist),
+            mitFrist(abfragen(http, openLibrarySucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => openLibrarySucheLesen(x, isbn)), frist),
+          ]);
+        }),
+      );
       if (ergebnisse.length > 0 && ergebnisse.every(([d, o]) => d.status === 'rejected' && o.status === 'rejected')) {
         throw new Error('Keine Quelle erreichbar');
       }
       // Innerhalb einer Quelle zuerst die ISBN-Suche, dann die Titel-Suche (REQ-118, Auslegung).
-      dnb = ergebnisse.flatMap(([d]) => (d.status === 'fulfilled' ? d.value : []));
+      for (const [d] of ergebnisse) for (const t of d.status === 'fulfilled' ? d.value : []) einreihen(t);
       const gesehen = new Set<string>();
       for (const [, o] of ergebnisse) {
         for (const t of o.status === 'fulfilled' ? o.value : []) {
           if (t.werk && gesehen.has(t.werk)) continue;
           if (t.werk) gesehen.add(t.werk);
-          werke.push({ vertreter: t, ...(t.werk ? {} : { ausgaben: [] }) });
+          werke.push({ vertreter: t, offset: 0, fertig: false, cover: 0 });
         }
       }
     };
 
-    /** Open-Library-Treffer der Werke, deren Ausgaben schon geladen sind (in Werk-Reihenfolge). */
-    const olTreffer = (): Treffer[] =>
-      werke.slice(0, offen).flatMap((w) => (w.ausgaben && w.ausgaben.length > 0 ? w.ausgaben : [w.vertreter]));
+    const olErschoepft = () => werkNr >= werke.length;
 
-    /** Geladene Cover je Adresse; null = nicht ladbar (Treffer entfällt, REQ-118 AK-5). */
-    const bilder = new Map<string, string | null>();
-
-    /** Verbleibende Kandidaten in Anzeigereihenfolge (ohne Duplikate, Angezeigtes und nicht ladbare Cover). */
-    const kandidaten = (): Treffer[] => {
-      const k = new Set(bekannt);
-      const ohneDup = (liste: Treffer[]) =>
-        duplikateEntfernen(liste.filter((t) => t.coverUrl && bilder.get(t.coverUrl) !== null), k);
-      // Je Quelle in Lieferreihenfolge entdoppeln, dann mischen, dann quellübergreifend (gleiche Bild-URL).
-      const d = ohneDup(dnb);
-      const o = ohneDup(olTreffer());
-      return duplikateEntfernen(coverReihenfolge(d, o, sprachen));
+    /** Nächste Seite Ausgaben des aktuellen Werks laden (bzw. Werk ohne Kennung übernehmen). */
+    const olNachladen = async () => {
+      const w = werke[werkNr];
+      const url = w.vertreter.werk ? openLibraryAusgabenUrl(w.vertreter.werk, w.offset) : undefined;
+      if (url) {
+        try {
+          const antwort = await mitFrist(http.text(url), frist);
+          if (antwort.status < 200 || antwort.status >= 300) throw new Error(`HTTP ${antwort.status}`);
+          const ausgaben = openLibraryAusgabenLesen(antwort.text, w.vertreter.werk);
+          ausgaben.forEach(einreihen);
+          w.cover += ausgaben.length;
+          const umfang = openLibraryAusgabenUmfang(antwort.text);
+          w.offset += umfang.eintraege;
+          const seiten = w.offset / OL_AUSGABEN_MAX;
+          w.fertig =
+            umfang.eintraege < OL_AUSGABEN_MAX || (umfang.gesamt !== undefined && w.offset >= umfang.gesamt) || seiten >= OL_AUSGABEN_SEITEN_MAX;
+        } catch {
+          w.fertig = true; // Werk bleibt mit seinem Vertreter (REQ-118 AK-19)
+        }
+      } else {
+        w.fertig = true;
+      }
+      if (w.fertig) {
+        // Vertreter aus der Suche nur, wenn das Werk keine Ausgabe mit Cover geliefert hat.
+        if (w.cover === 0) einreihen(w.vertreter);
+        werkNr++;
+      }
     };
 
-    const olRest = () => kandidaten().filter((t) => t.quelle === 'openlibrary').length;
+    const rest = (q: Quelle, k: Klasse) => schlange[q][k].length - zeiger[q][k];
+    const erschoepft = (q: Quelle) => q === 'dnb' || olErschoepft();
+    const andere = (q: Quelle): Quelle => (q === 'dnb' ? 'openlibrary' : 'dnb');
 
-    /** Lädt die Ausgaben der nächsten Werke, bis genug Open-Library-Kandidaten da sind (REQ-118 AK-19). */
-    const werkeNachladen = async (bedarf: number) => {
-      while (offen < werke.length && olRest() < bedarf) {
-        const schritt = werke.slice(offen, offen + WERKE_JE_SCHRITT);
-        await Promise.all(
-          schritt.map(async (w) => {
-            if (w.ausgaben || !w.vertreter.werk) return;
-            const url = openLibraryAusgabenUrl(w.vertreter.werk);
-            if (!url) return;
-            try {
-              w.ausgaben = await mitFrist(abfragen(http, url, (x) => openLibraryAusgabenLesen(x, w.vertreter.werk)), frist);
-            } catch {
-              w.ausgaben = []; // Werk bleibt mit seinem Vertreter
-            }
-          }),
-        );
-        offen += schritt.length;
+    const bild = (url: string) => {
+      let p = bilder.get(url);
+      if (!p) {
+        p = mitFrist(http.bild(url), frist).catch(() => null);
+        bilder.set(url, p);
+      }
+      return p;
+    };
+    /** Bilder der nächsten Kandidaten vorab parallel anfordern. */
+    const vorladen = (anzahl: number) => {
+      for (const q of ['dnb', 'openlibrary'] as const)
+        for (const k of ['passt', 'ohne'] as const)
+          schlange[q][k].slice(zeiger[q][k], zeiger[q][k] + anzahl).forEach((t) => void bild(t.coverUrl!));
+    };
+
+    /** Nächster Treffer der Gesamtreihenfolge (ohne Bildprüfung); undefined = keine weiteren. */
+    const naechsterKandidat = async (): Promise<Treffer | undefined> => {
+      for (;;) {
+        if (rest(dran, klasse) > 0) return schlange[dran][klasse][zeiger[dran][klasse]++];
+        if (!erschoepft(dran)) {
+          await olNachladen();
+          continue;
+        }
+        const o = andere(dran);
+        if (rest(o, klasse) > 0) return schlange[o][klasse][zeiger[o][klasse]++];
+        if (!erschoepft(o)) {
+          await olNachladen();
+          continue;
+        }
+        if (klasse === 'passt') {
+          klasse = 'ohne';
+          dran = 'dnb';
+          continue;
+        }
+        return undefined;
       }
     };
 
     const naechste = async (anzahl = COVER_SEITE): Promise<CoverSeite> => {
       start ??= anfangen();
       await start;
-      let seite: Treffer[] = [];
-      for (;;) {
-        // Open Library braucht bei abwechselnder Anordnung etwa die Hälfte, liefert die DNB zu wenig, mehr.
-        const dnbRest = kandidaten().filter((t) => t.quelle === 'dnb').length;
-        await werkeNachladen(anzahl - Math.min(dnbRest, Math.floor(anzahl / 2)));
-        seite = kandidaten().slice(0, anzahl);
-        const ungeladen = seite.filter((t) => !bilder.has(t.coverUrl!));
-        if (ungeladen.length === 0) break;
-        // Erst laden, dann anordnen: nicht ladbare Cover hinterlassen keine Lücke in der Abwechslung.
-        await Promise.all(
-          [...new Set(ungeladen.map((t) => t.coverUrl!))].map(async (url) => {
-            bilder.set(url, await mitFrist(http.bild(url), frist).catch(() => null));
-          }),
-        );
+      const treffer: Treffer[] = [];
+      vorladen(anzahl);
+      while (treffer.length < anzahl) {
+        const t = await naechsterKandidat();
+        if (!t) break;
+        const url = t.coverUrl!;
+        if (gezeigteUrls.has(url)) continue; // gleiche Bild-URL aus der anderen Quelle
+        const cover = await bild(url);
+        if (!cover) continue; // nicht ladbar: entfällt, die Abwechslung bleibt erhalten
+        gezeigteUrls.add(url);
+        // Abwechseln nur, solange die andere Quelle in dieser Klasse noch etwas liefern kann.
+        dran = andere(t.quelle);
+        const { coverUrl: _u, ...rest2 } = t;
+        void _u;
+        treffer.push({ ...rest2, angaben: { ...rest2.angaben, cover } });
+        if (treffer.length < anzahl && treffer.length % 5 === 0) vorladen(anzahl);
       }
-      const treffer = seite.map((t) => {
-        duplikatSchluessel(t).forEach((x) => bekannt.add(x));
-        const { coverUrl, ...rest } = t;
-        return { ...rest, angaben: { ...rest.angaben, cover: bilder.get(coverUrl!)! } };
-      });
-      return { treffer, weitere: kandidaten().length > 0 || offen < werke.length };
+      const weitere =
+        rest('dnb', 'passt') + rest('dnb', 'ohne') + rest('openlibrary', 'passt') + rest('openlibrary', 'ohne') > 0 || !olErschoepft();
+      return { treffer, weitere };
     };
 
     return { naechste };

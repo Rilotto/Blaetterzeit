@@ -512,9 +512,23 @@ export const COVER_QUELLEN_NAME: Record<QuelleId, string> = { dnb: 'DNB', openli
 /** So viele Ausgaben eines Werks fragt das System bei Open Library höchstens an. */
 export const OL_AUSGABEN_MAX = 100;
 
-/** Alle Ausgaben eines Werks (REQ-118 AK-19). Übertragen wird nur die von Open Library gelieferte Werk-Kennung. */
-export function openLibraryAusgabenUrl(werk: string, max = OL_AUSGABEN_MAX): string | undefined {
-  return OL_WERK.test(werk) ? `https://openlibrary.org${werk}/editions.json?limit=${max}` : undefined;
+/**
+ * Ausgaben eines Werks ab `offset` (REQ-118 AK-19), seitenweise zu `max`. Übertragen wird nur die von Open Library
+ * gelieferte Werk-Kennung.
+ */
+export function openLibraryAusgabenUrl(werk: string, offset = 0, max = OL_AUSGABEN_MAX): string | undefined {
+  if (!OL_WERK.test(werk)) return undefined;
+  return `https://openlibrary.org${werk}/editions.json?limit=${max}${offset > 0 ? `&offset=${offset}` : ''}`;
+}
+
+/** Anzahl der Einträge einer editions.json-Antwort und gemeldete Gesamtzahl („size“), für das Nachblättern. */
+export function openLibraryAusgabenUmfang(json: string): { eintraege: number; gesamt?: number } {
+  try {
+    const d = JSON.parse(json) as { entries?: unknown; size?: unknown };
+    return { eintraege: Array.isArray(d.entries) ? d.entries.length : 0, ...(typeof d.size === 'number' ? { gesamt: d.size } : {}) };
+  } catch {
+    return { eintraege: 0 };
+  }
 }
 
 interface OlAusgabe {
