@@ -382,7 +382,9 @@ describe('REQ-062 AK-10 Formatangabe der Quelle wird zugeordnet', () => {
   }
 
   it.each([
-    ['Paperback', 'Print · Taschenbuch'],
+    // Sprint 14 (REQ-062 AK-10, Fassung 2026-11-30): „Paperback“ → Paperback, „Mass Market Paperback“ → Taschenbuch.
+    ['Paperback', 'Print · Paperback'],
+    ['Mass Market Paperback', 'Print · Taschenbuch'],
     ['Hardcover', 'Print · Hardcover'],
     ['hardcover', 'Print · Hardcover'],
   ])('[REQ-062/AK-10] Formatangabe „%s“ → Zeile „Format“ im Manuellen Eintrag „%s“', async (angabe, erwartet) => {
@@ -401,7 +403,11 @@ describe('REQ-062 AK-10 Formatangabe der Quelle wird zugeordnet', () => {
     ['Taschenbuch', 'Print · Taschenbuch'],
     ['kartoniert', 'Print · Taschenbuch'],
     ['Broschur', 'Print · Taschenbuch'],
-    ['PAPERBACK', 'Print · Taschenbuch'],
+    ['kart.', 'Print · Taschenbuch'],
+    ['PAPERBACK', 'Print · Paperback'],
+    ['paperback', 'Print · Paperback'],
+    ['MASS MARKET PAPERBACK', 'Print · Taschenbuch'],
+    ['geb.', 'Print · Hardcover'],
     ['Hardback', 'Print · Hardcover'],
     ['gebunden', 'Print · Hardcover'],
     ['HARDCOVER', 'Print · Hardcover'],
@@ -423,6 +429,43 @@ describe('REQ-062 AK-10 Formatangabe der Quelle wird zugeordnet', () => {
     await screen.findByRole('region', { name: 'Buchdetails' }, W);
     expect(neue(repo)).toHaveLength(1);
     expect(neue(repo)[0]).toMatchObject({ format: 'print', unterformat: 'hardcover' });
+  });
+
+  it('[REQ-062/AK-10] „Paperback“ wird mit „Hinzufügen“ als Print · Paperback gespeichert', async () => {
+    const repo = await scanMitFormat('Paperback');
+    await vi.waitFor(() => expect(formatWert()).toBe('Print · Paperback'), W);
+    await tippe(within(blatt()!).getByRole('button', { name: 'Hinzufügen' }));
+    await screen.findByRole('region', { name: 'Buchdetails' }, W);
+    expect(neue(repo)[0]).toMatchObject({ format: 'print', unterformat: 'paperback' });
+  });
+
+  // „kartoniert“/„kart.“/„Broschur“ nach Höhe (≥ 20 cm Paperback, darunter und ohne Höhe Taschenbuch), über die DNB (300 $c).
+  const dnbKart = (einband: string, hoehe?: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><numberOfRecords>1</numberOfRecords>
+<records><record><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+<datafield tag="020" ind1=" " ind2=" "><subfield code="a">${ISBN}</subfield><subfield code="c">${einband} : EUR 12.00</subfield></datafield>
+<datafield tag="245" ind1="1" ind2="0"><subfield code="a">Kartbuch</subfield></datafield>
+<datafield tag="300" ind1=" " ind2=" "><subfield code="a">300 Seiten</subfield>${hoehe ? `<subfield code="c">${hoehe}</subfield>` : ''}</datafield>
+</record></recordData></record></records></searchRetrieveResponse>`;
+  it.each([
+    ['kartoniert', '21 cm', 'Print · Paperback'],
+    ['kart.', '18 cm', 'Print · Taschenbuch'],
+    ['Broschur', undefined, 'Print · Taschenbuch'],
+    ['kart.', '20 cm', 'Print · Paperback'],
+    ['kart.', '19,9 cm', 'Print · Taschenbuch'],
+    ['KARTONIERT', '24 cm', 'Print · Paperback'],
+    ['geb.', '18 cm', 'Print · Hardcover'],
+  ])('[REQ-062/AK-10] DNB „%s“ mit Höhe %s → „%s“', async (einband, hoehe, erwartet) => {
+    const http = {
+      text: vi.fn(async (url: string) => (/dnb\.de/.test(url) ? { status: 200, text: dnbKart(einband, hoehe) } : { status: 404, text: '' })),
+      bild: vi.fn(async () => null),
+    };
+    const { scanner } = await zeige(isbnSucheMit(http));
+    await scanne(scanner);
+    const a = await screen.findByRole('dialog', { name: 'Gefundene Bücher' }, W);
+    await tippe(a.querySelector('[data-treffer]')!);
+    await vi.waitFor(() => expect(blatt()).not.toBeNull(), W);
+    await vi.waitFor(() => expect(formatWert()).toBe(erwartet), W);
   });
 
   it('[REQ-062/AK-10] „Audio CD“ angelegt: Buch ohne Format gespeichert', async () => {

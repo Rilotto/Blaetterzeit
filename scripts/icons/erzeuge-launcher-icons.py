@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""REQ-120: Erzeugt alle Android-Launcher-Icons aus assets/logo/app-logo.png.
+"""REQ-120/REQ-122: Erzeugt alle Android-Launcher-Icons eines Logos aus seiner Vorlage.
 
 Aufruf (im Projektwurzelverzeichnis):
-    python3 scripts/icons/erzeuge-launcher-icons.py [--hintergrund '#RRGGBB'] [--vorschau DATEI.png]
+    python3 scripts/icons/erzeuge-launcher-icons.py [--logo herbst|winter] [--hintergrund '#RRGGBB'] [--vorschau DATEI.png]
+
+Logos (REQ-122, Liste wie src/profil/logos.ts):
+    herbst (Standard): assets/logo/app-logo.png        -> ic_launcher*,        Farbe ic_launcher_background
+    winter:            assets/logo/app-logo-winter.png -> ic_launcher_winter*, Farbe ic_launcher_winter_background
 
 Benötigt Python 3 mit Pillow, numpy und scipy. Das Ergebnis ist deterministisch
 (gleiche Vorlage + gleiche Werkzeugversionen ergeben dieselben Dateien).
@@ -29,8 +33,14 @@ from PIL import Image
 from scipy import ndimage
 
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-VORLAGE = os.path.join(WURZEL, 'assets', 'logo', 'app-logo.png')
+LOGOS = {
+    # Name: (Vorlage, Ressourcen-Präfix der Icons)
+    'herbst': ('app-logo.png', 'ic_launcher'),
+    'winter': ('app-logo-winter.png', 'ic_launcher_winter'),
+}
+VORLAGE = os.path.join(WURZEL, 'assets', 'logo', LOGOS['herbst'][0])
 RES = os.path.join(WURZEL, 'android', 'app', 'src', 'main', 'res')
+VORSCHAU_APP = os.path.join(WURZEL, 'src', 'assets', 'logos')  # Logo-Bild im Fenster „Logo“ (REQ-122)
 
 DICHTEN = {'mdpi': 1.0, 'hdpi': 1.5, 'xhdpi': 2.0, 'xxhdpi': 3.0, 'xxxhdpi': 4.0}
 SAFE_ANTEIL = 66 / 108 / 2  # Radius der Safe Zone relativ zur Kantenlänge
@@ -40,8 +50,8 @@ AUSBLEND_ENDE = 0.985  # ... endet sicher innerhalb der Safe Zone
 ARBEITS_KANTE = 1728  # 16 x 108: Arbeitsauflösung der Vordergrund-Ebene
 
 
-def lade_vorlage():
-    bild = Image.open(VORLAGE).convert('RGB')
+def lade_vorlage(vorlage=None):
+    bild = Image.open(vorlage or VORLAGE).convert('RGB')
     if bild.size != (1254, 1254):
         sys.exit(f'Unerwartete Vorlagengröße {bild.size}')
     return np.asarray(bild).astype(np.float64)
@@ -185,12 +195,15 @@ def legacy(arbeit, grund, kante, rund):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--logo', choices=sorted(LOGOS), default='herbst', help='Welches Logo (Standard: herbst)')
     ap.add_argument('--hintergrund', help="Hintergrundfarbe '#RRGGBB' statt gemessenem Pergament")
     ap.add_argument('--vorschau', help='Vorschau-PNG (Kreis- und Squircle-Maske) schreiben')
     ap.add_argument('--ohne-angleichung', action='store_true', help='Logo-Grund nicht an Hintergrund angleichen')
     args = ap.parse_args()
 
-    px = lade_vorlage()
+    vorlage_name, praefix = LOGOS[args.logo]
+    farbname = f'{praefix}_background'
+    px = lade_vorlage(os.path.join(WURZEL, 'assets', 'logo', vorlage_name))
     abstand = innenflaeche(px)
     logo_grund = np.rint(pergamentfarbe(px, abstand))
     if args.hintergrund:
@@ -202,19 +215,33 @@ def main():
     arbeit = arbeitsbild(px, abstand, logo_grund, grund, kreis, not args.ohne_angleichung)
 
     hexwert = '#%02X%02X%02X' % tuple(int(v) for v in grund)
-    with open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w', encoding='utf-8') as f:
-        f.write('<?xml version="1.0" encoding="utf-8"?>\n<!-- REQ-120: Pergamentfarbe des Logo-Grunds. '
+    req = 'REQ-120' if args.logo == 'herbst' else f'REQ-122 (Logo {args.logo})'
+    with open(os.path.join(RES, 'values', f'{farbname}.xml'), 'w', encoding='utf-8') as f:
+        f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<!-- {req}: Pergamentfarbe des Logo-Grunds. '
                 'Erzeugt von scripts/icons/erzeuge-launcher-icons.py -->\n<resources>\n'
-                f'    <color name="ic_launcher_background">{hexwert}</color>\n</resources>\n')
+                f'    <color name="{farbname}">{hexwert}</color>\n</resources>\n')
+
+    # Adaptive Icons (eckig und rund identisch; Android maskiert)
+    adaptiv = ('<?xml version="1.0" encoding="utf-8"?>\n'
+               '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+               f'    <background android:drawable="@color/{farbname}"/>\n'
+               f'    <foreground android:drawable="@mipmap/{praefix}_foreground"/>\n'
+               '</adaptive-icon>')
+    for name in (praefix, f'{praefix}_round'):
+        with open(os.path.join(RES, 'mipmap-anydpi-v26', f'{name}.xml'), 'w', encoding='utf-8') as f:
+            f.write(adaptiv)
 
     for dichte, faktor in DICHTEN.items():
         ordner = os.path.join(RES, f'mipmap-{dichte}')
-        speichere(vordergrund(arbeit, int(108 * faktor)), os.path.join(ordner, 'ic_launcher_foreground.png'))
-        speichere(legacy(arbeit, grund, int(48 * faktor), False), os.path.join(ordner, 'ic_launcher.png'))
-        speichere(legacy(arbeit, grund, int(48 * faktor), True), os.path.join(ordner, 'ic_launcher_round.png'))
+        speichere(vordergrund(arbeit, int(108 * faktor)), os.path.join(ordner, f'{praefix}_foreground.png'))
+        speichere(legacy(arbeit, grund, int(48 * faktor), False), os.path.join(ordner, f'{praefix}.png'))
+        speichere(legacy(arbeit, grund, int(48 * faktor), True), os.path.join(ordner, f'{praefix}_round.png'))
+
+    # Verkleinertes Logo-Bild für das Fenster „Logo“ (REQ-122): Legacy-Icon (abgerundetes Quadrat), 144 px
+    speichere(legacy(arbeit, grund, 144, False), os.path.join(VORSCHAU_APP, f'logo-{args.logo}.png'))
 
     logo_hex = '#%02X%02X%02X' % tuple(int(v) for v in logo_grund)
-    print(f'Logo-Grund {logo_hex}, Hintergrund {hexwert}, Motivkreis Mitte ({kreis[0]:.1f}, {kreis[1]:.1f}) '
+    print(f'{args.logo}: Logo-Grund {logo_hex}, Hintergrund {hexwert}, Motivkreis Mitte ({kreis[0]:.1f}, {kreis[1]:.1f}) '
           f'Radius {kreis[2]:.1f} (Logo-px)')
 
     if args.vorschau:

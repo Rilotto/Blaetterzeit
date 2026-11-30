@@ -53,12 +53,13 @@ describe('Cover online suchen in den Buchdetails (REQ-118)', () => {
     expect(screen.queryByRole('menu')).toBeNull();
     expect((within(fenster()!).getByRole('searchbox') as HTMLInputElement).value).toBe('9783551551672');
     await vi.waitFor(() => expect(fenster()!.querySelector('[data-cover-treffer="0"]')).not.toBeNull());
-    expect(coverSuche.suchen).toHaveBeenCalledWith('9783551551672', ['ger']);
+    // ISBN und zusätzlich Titel/Autor des Buches (REQ-118 AK-18).
+    expect(coverSuche.suchen).toHaveBeenCalledWith('9783551551672', ['ger'], { titel: buch.titel, autor: buch.autor });
     await act(async () => {
       fireEvent.click(fenster()!.querySelector('[data-cover-treffer="0"]')!);
     });
     expect(fenster()).toBeNull();
-    await vi.waitFor(async () => expect(await bilder.get(buch.id, 'cover')).toBe(`${B}|${138 / 218}`));
+    await vi.waitFor(async () => expect(await bilder.get(buch.id, 'cover')).toBe(`${B}|${120 / 190}`));
     expect(await repo.get(buch.id)).toEqual(buch);
   });
 });

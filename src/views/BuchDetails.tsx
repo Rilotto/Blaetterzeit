@@ -198,7 +198,7 @@ const pillenBereichStil: CSSProperties = {
 };
 
 /** Bilder aller Bereiche eines Buches aus dem Bildspeicher. */
-async function ladeBilder(speicher: ImageStore, buchId: string): Promise<Bilder> {
+export async function ladeBilder(speicher: ImageStore, buchId: string): Promise<Bilder> {
   const werte = await Promise.all(BILDBEREICHE.map((b) => speicher.get(buchId, b)));
   const bilder: Bilder = {};
   BILDBEREICHE.forEach((b, i) => {
@@ -796,6 +796,7 @@ export default function BuchDetails({
       <CoverSuchfenster
         suche={coverSucheAktiv}
         vorbelegung={coverSucheText}
+        zusatz={{ titel: buch?.titel, autor: buch?.autor }}
         einstellungRepository={einstellungRepository}
         onZurueck={() => setCoverSucheText(null)}
         onWahl={(cover) => {

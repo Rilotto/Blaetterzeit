@@ -29,7 +29,7 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 
 **Wirkung auf die Suche**
 - Das System muss bei jeder Suche in beiden Fenstern nur Bücher bzw. Cover in den gewählten Sprachen anfordern und anzeigen. Bei beiden Sprachen werden Treffer beider Sprachen berücksichtigt.
-- Treffer, für die die Quelle keine Sprache angibt, gelten als nicht passend und entfallen (**Auslegung**).
+- Treffer, für die die Quelle keine Sprache angibt: Im Fenster „Cover online suchen“ (REQ-118) muss das System sie berücksichtigen und hinter alle Treffer mit passender Sprache stellen (CEO 2026-11-30). Im Suchfenster „Online suchen“ (REQ-116) entfallen sie weiterhin (**Auslegung**: der CEO hat die Änderung nur für die Cover-Suche verlangt). Treffer in einer nicht gewählten Sprache entfallen in beiden Fenstern.
 - Wenn der Nutzer die Auswahl ändert, nachdem im Fenster bereits eine Suche ausgeführt wurde, muss das System die Suche mit dem aktuellen Text der Suchzeile neu starten; die neuen Ergebnisse ersetzen die bisherigen. Wurde noch nicht gesucht oder ist die Suchzeile leer, wirkt die Änderung erst bei der nächsten Suche (**Auslegung**).
 - Die Regeln zu Reihenfolge, Höchstzahl und Hinweisen der beiden Fenster (REQ-116, REQ-117, REQ-118) gelten unverändert für die gefilterten Treffer.
 
@@ -79,10 +79,12 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 - **Wenn** die App neu gestartet wird und der Nutzer das Fenster „Cover online suchen“ öffnet
 - **Dann** ist dort nur „Englisch“ gewählt, und die automatische Suche fordert nur englische Ausgaben an
 
-### AK-8 Treffer ohne Sprachangabe entfallen
-- **Gegeben** eine Quelle liefert einen Treffer ohne Sprachangabe
-- **Wenn** die Suche abgeschlossen ist
-- **Dann** erscheint dieser Treffer nicht
+### AK-8 Treffer ohne Sprachangabe
+- **Gegeben** eine Quelle liefert einen Treffer ohne Sprachangabe und einen in der gewählten Sprache, beide mit Cover
+- **Wenn** die Suche im Suchfenster „Online suchen“ abgeschlossen ist
+- **Dann** erscheint der Treffer ohne Sprachangabe nicht
+- **Wenn** dieselbe Suche im Fenster „Cover online suchen“ abgeschlossen ist
+- **Dann** erscheint sein Cover hinter dem Cover des Treffers in der gewählten Sprache (REQ-118 AK-20)
 
 ### AK-9 Darstellung im Stil „Feuilleton“
 - **Gegeben** der Stil „Feuilleton“ ist gewählt und nur „Deutsch“ ist gewählt
@@ -113,3 +115,4 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-26 | Erstellt. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert (gemeinsame Auswahl, Hinweis wie REQ-114, Darstellung Pille/Unterstrich, Neu-Suche bei Änderung, Treffer ohne Sprachangabe entfallen). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | S14-2: Treffer ohne Sprachangabe in „Cover online suchen“ nicht mehr verworfen, sondern hinten angestellt; in „Online suchen“ unverändert verworfen (Auslegung). Anforderung und AK-8 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

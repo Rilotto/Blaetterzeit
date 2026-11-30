@@ -75,8 +75,8 @@ describe('Jahresziel (REQ-104)', () => {
   });
 
   it('Kacheltext', () => {
-    expect(jahreszielText(7, 20, 2026)).toBe('7 von 20 Büchern 2026');
-    expect(jahreszielText(25, 20, 2026)).toBe('25 von 20 Büchern 2026');
+    expect(jahreszielText(7, 20, 2026)).toBe('7 von 20 Büchern in 2026');
+    expect(jahreszielText(25, 20, 2026)).toBe('25 von 20 Büchern in 2026');
     expect(jahreszielText(3, undefined, 2026)).toBe('Jahresziel festlegen');
   });
 

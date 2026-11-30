@@ -121,13 +121,54 @@ async function schliesse(weg: Weg) {
   await vi.waitFor(() => expect(fenster()).toBeNull(), W);
   await warte(100);
 }
-/** Sichtbarer Text ohne Inhalte nachgebildeter SVG-Icons (z. B. „?“ im Icon „Weiß ich nicht“). */
+/** Sichtbarer Text ohne Inhalte nachgebildeter SVG-Icons (Icon-Inhalte zählen nicht). */
 const ohneIcon = (el: Element) => {
   const k = el.cloneNode(true) as Element;
   k.querySelectorAll('svg').forEach((s) => s.remove());
   return norm(k.textContent);
 };
 const voll = () => buch({ format: 'print', unterformat: 'taschenbuch', sonderausgabe: 'farbschnitt', exemplar: 'meins' });
+
+/** Legt eine IndexedDB im Stand Version 10 (vor Sprint 14) mit den gegebenen Büchern an (REQ-058 AK-11). */
+function alteDatenbank(buecher: Record<string, unknown>[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('blaetterzeit', 10);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      db.createObjectStore('bilder');
+      db.createObjectStore('buecher', { keyPath: 'buch.id' });
+      db.createObjectStore('listen', { keyPath: 'id' });
+      db.createObjectStore('listenBuecher', { keyPath: ['listeId', 'buchId'] });
+      db.createObjectStore('zitate', { keyPath: 'id' });
+      db.createObjectStore('profil');
+      db.createObjectStore('jahresziele', { keyPath: 'jahr' });
+    };
+    req.onsuccess = () => {
+      const tx = req.result.transaction('buecher', 'readwrite');
+      buecher.forEach((b, i) => tx.objectStore('buecher').put({ buch: b, nr: (i + 1) * 1000 }));
+      tx.oncomplete = () => {
+        req.result.close();
+        resolve();
+      };
+      tx.onerror = () => reject(tx.error);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+/** Unterformat des gespeicherten Roh-Datensatzes (ohne Umweg über das Repository). */
+function rohUnterformat(id: string): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('blaetterzeit');
+    req.onsuccess = () => {
+      const g = req.result.transaction('buecher', 'readonly').objectStore('buecher').get(id);
+      g.onsuccess = () => {
+        req.result.close();
+        resolve((g.result as { buch: Record<string, unknown> }).buch.unterformat);
+      };
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
 
 describe('REQ-058 Fenster „Format“', () => {
   it.each(['format', 'exemplar', 'sonderausgabe'] as const)('[REQ-058/AK-1] Zeile „%s“ öffnet das Fenster mit Ziehgriff, „Format“, X, „Sichern“', async (aus) => {
@@ -189,7 +230,73 @@ describe('REQ-058 Fenster „Format“', () => {
     await waehle('format-kachel', 'print');
     const k = fenster()!.querySelector<HTMLElement>('[data-print-karte]')!;
     expect(k).not.toBeNull();
-    expect(Array.from(k.querySelectorAll('[data-unterformat]')).map(ohneIcon)).toEqual(['Hardcover', 'Taschenbuch', 'Kleinformat', 'Weiß ich nicht']);
+    // Sprint 14 (REQ-058 AK-10): Hardcover, Paperback, Taschenbuch, Kleinformat; „Weiß ich nicht“ entfällt.
+    expect(Array.from(k.querySelectorAll('[data-unterformat]')).map(ohneIcon)).toEqual(['Hardcover', 'Paperback', 'Taschenbuch', 'Kleinformat']);
+  });
+
+  // ------------------------------------------------------------------ Sprint 14: AK-10, AK-11
+  it('[REQ-058/AK-10] Karte „Print“: genau Hardcover, Paperback, Taschenbuch, Kleinformat; kein „Weiß ich nicht“', async () => {
+    const { d } = await mitBuch(buch({ format: 'print' }));
+    await oeffne(d);
+    const k = fenster()!.querySelector<HTMLElement>('[data-print-karte]')!;
+    const knoepfe = Array.from(k.querySelectorAll<HTMLElement>('[data-unterformat]'));
+    expect(knoepfe.map((e) => e.getAttribute('data-unterformat'))).toEqual(['hardcover', 'paperback', 'taschenbuch', 'kleinformat']);
+    expect(knoepfe.map(ohneIcon)).toEqual(['Hardcover', 'Paperback', 'Taschenbuch', 'Kleinformat']);
+    expect(fenster()!.textContent).not.toContain('Weiß ich nicht');
+    expect(fenster()!.querySelector('[data-unterformat="weissNicht"]')).toBeNull();
+  });
+
+  it('[REQ-058/AK-10] „Paperback“ hat ein eigenes Icon (verschieden von allen anderen Unterformaten)', async () => {
+    const { d } = await mitBuch(buch({ format: 'print' }));
+    await oeffne(d);
+    const svg = (id: string) => knopf('unterformat', id).querySelector('svg');
+    expect(svg('paperback')).not.toBeNull();
+    for (const andere of ['hardcover', 'taschenbuch', 'kleinformat']) expect(svg('paperback')!.innerHTML).not.toBe(svg(andere)?.innerHTML);
+  });
+
+  it('[REQ-058/AK-10] Paperback wählen und sichern: Zeile „Print · Paperback“, gespeichert, auch nach Neustart', async () => {
+    const { d, id } = await mitBuch(buch({ format: 'print', unterformat: 'taschenbuch' }));
+    await oeffne(d);
+    await waehle('unterformat', 'paperback');
+    expect(auswahl('unterformat')).toEqual(['paperback']);
+    await sichern();
+    await vi.waitFor(() => expect(wert(d, 'format')).toBe('Print · Paperback'), W);
+    expect(await gespeichert(id)).toMatchObject({ format: 'print', unterformat: 'paperback' });
+    const d2 = await neustartAnzeige(id);
+    expect(wert(d2, 'format')).toBe('Print · Paperback');
+  });
+
+  it('[REQ-058/AK-10] Paperback ist wie die anderen Unterformate exklusiv: Taschenbuch ersetzt Paperback', async () => {
+    const { d } = await mitBuch(buch({ format: 'print', unterformat: 'paperback' }));
+    await oeffne(d);
+    expect(auswahl('unterformat')).toEqual(['paperback']);
+    await waehle('unterformat', 'taschenbuch');
+    expect(auswahl('unterformat')).toEqual(['taschenbuch']);
+  });
+
+  it('[REQ-058/AK-11] Buch „Print · Weiß ich nicht“ aus früherer Version (IndexedDB 10): nach Start dauerhaft „Print“, Sonderausgabe/Exemplar unverändert', async () => {
+    const ALT = '05811000-0000-4000-8000-000000000001';
+    const HC = '05811000-0000-4000-8000-000000000002';
+    await alteDatenbank([
+      { id: ALT, titel: 'Altbuch', status: 'ungelesen', format: 'print', unterformat: 'weissNicht', sonderausgabe: 'farbschnitt', exemplar: 'meins', seitenanzahl: 321 },
+      { id: HC, titel: 'Hardcoverbuch', status: 'ungelesen', format: 'print', unterformat: 'hardcover' },
+    ]);
+    const w = await starte();
+    const d = await zeige(w, ALT);
+    expect(wert(d, 'format')).toBe('Print');
+    expect(wert(d, 'sonderausgabe')).toBe('Farbschnitt');
+    expect(wert(d, 'exemplar')).toBe('Meins');
+    const b = await gespeichert(ALT);
+    expect(b).toMatchObject({ format: 'print', sonderausgabe: 'farbschnitt', exemplar: 'meins', seitenanzahl: 321, titel: 'Altbuch' });
+    expect(b?.unterformat).toBeUndefined();
+    expect((await gespeichert(HC))?.unterformat).toBe('hardcover');
+    // dauerhaft: der gespeicherte Datensatz selbst ist umgestellt (nicht nur beim Lesen bereinigt)
+    expect(await rohUnterformat(ALT)).toBeUndefined();
+    // Fenster „Format“: Print gewählt, kein Unterformat
+    const d2 = await neustartAnzeige(ALT);
+    await oeffne(d2);
+    expect(auswahl('format-kachel')).toEqual(['print']);
+    expect(auswahl('unterformat')).toEqual([]);
   });
 
   it('[REQ-058/AK-5] eine Sonderausgabe; erneutes Antippen hebt auf', async () => {

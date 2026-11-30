@@ -16,13 +16,39 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
+        </activity>
 
+        <!-- REQ-122: Launcher-Eintrag je Logo als activity-alias auf MainActivity. Genau ein Alias ist aktiv;
+             ohne gespeicherte Wahl (auch nach Neuinstallation) ist es Herbst (REQ-120). Umschalten per
+             AppLogoPlugin (PackageManager.setComponentEnabledSetting). Namen nicht ändern: Sie stehen in
+             AppLogoPlugin.java und src/profil/logos.ts (Feld "alias"). -->
+        <activity-alias
+            android:name=".LogoHerbst"
+            android:targetActivity=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:enabled="true"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity-alias>
 
-        </activity>
+        <activity-alias
+            android:name=".LogoWinter"
+            android:targetActivity=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:icon="@mipmap/ic_launcher_winter"
+            android:roundIcon="@mipmap/ic_launcher_winter_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <provider
             android:name="androidx.core.content.FileProvider"

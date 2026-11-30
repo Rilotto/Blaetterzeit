@@ -177,19 +177,22 @@ describe('REQ-121 Profil › Deine Bibliothek › Aktueller Wert', () => {
       expect(getComputedStyle(bib).textTransform).toBe(getComputedStyle(app).textTransform);
     });
 
-    it('[REQ-121/AK-1] darunter eine Karte mit genau der Zeile „Aktueller Wert“, ohne Pfeil', async () => {
+    it('[REQ-121/AK-1] darunter eine Karte mit genau den Zeilen „Aktueller Wert“ ohne Pfeil und „Jahresziel <Jahr>“ mit Pfeil', async () => {
       await zeigeProfil(AK2);
       const s = abschnitt()!;
       const ue = s.querySelector('[data-profil-ueberschrift]')!;
       const karte = s.querySelector<HTMLElement>('[data-profil-karte-bibliothek]')!;
       expect(karte).not.toBeNull();
       expect(ue.compareDocumentPosition(karte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(karte.children).toHaveLength(1);
+      expect(karte.children).toHaveLength(2);
       const z = karte.firstElementChild as HTMLElement;
       expect(z).toBe(zeile());
       expect(norm(z.querySelector('[data-zeile-bezeichnung]')?.textContent)).toBe('Aktueller Wert');
       expect(z.querySelector('[data-zeile-pfeil]')).toBeNull();
       expect(norm(z.textContent)).not.toMatch(/[›>]\s*$/);
+      const j = karte.children[1] as HTMLElement;
+      expect(norm(j.querySelector('[data-zeile-bezeichnung]')?.textContent)).toBe(`Jahresziel ${new Date().getFullYear()}`);
+      expect(norm(j.textContent)).toMatch(/›\s*$/);
       // Karte im Stil der Karte „App“
       const appKarte = document.querySelector<HTMLElement>('[data-profil-karte]')!;
       expect(karte.getAttribute('style')).toBe(appKarte.getAttribute('style'));
@@ -345,6 +348,89 @@ describe('REQ-121 Profil › Deine Bibliothek › Aktueller Wert', () => {
       expect(document.body.innerHTML).toBe(htmlVorher);
       expect(wertText()).toBe('38,00 €');
       expect(JSON.stringify(await repo.list())).toBe(vorher);
+    });
+  });
+
+  describe('AK-7 Zeile „Jahresziel“', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 10, 30, 12));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const jzZeile = () => document.querySelector<HTMLElement>('[data-profil-bibliothek-zeile="jahresziel"]');
+    const jzAnzeige = () => norm(jzZeile()?.querySelector('[data-jahresziel-anzeige]')?.textContent);
+    const blatt = () => document.querySelector<HTMLElement>('[role="dialog"]');
+    async function blattMit(wert: string, aktion: 'Sichern' | 'Schließen' = 'Sichern') {
+      await tippe(jzZeile()!);
+      const d = await vi.waitFor(() => {
+        expect(blatt()).not.toBeNull();
+        return blatt()!;
+      }, W);
+      const feld = d.querySelector<HTMLInputElement>('input')!;
+      const vorher = feld.value;
+      await act(async () => {
+        fireEvent.change(feld, { target: { value: wert } });
+      });
+      await tippe(within(d).getByRole('button', { name: aktion }));
+      await warte(40);
+      return { vorher, feld };
+    }
+    const kachelText = () => norm(document.querySelector('[data-start-jahresziel] [data-jahresziel-text]')?.textContent);
+
+    it('[REQ-121/AK-7] ohne Ziel „Nicht festgelegt ›“; 20 sichern: Zeile „20 Bücher ›“ und Kachel „X von 20 Büchern in 2026“ ohne Neustart; Leeren setzt zurück', async () => {
+      await starteApp([{ titel: 'Gelesen A', status: 'gelesen' }]);
+      await oeffneProfil();
+      expect(norm(jzZeile()!.querySelector('[data-zeile-bezeichnung]')?.textContent)).toBe('Jahresziel 2026');
+      expect(jzAnzeige()).toBe('Nicht festgelegt ›');
+      const r1 = await blattMit('20');
+      expect(r1.vorher).toBe('');
+      expect(blatt()).toBeNull();
+      expect(jzAnzeige()).toBe('20 Bücher ›');
+      await tippe(within(nav()).getByRole('button', { name: 'Start' }));
+      await vi.waitFor(() => expect(kachelText()).toBe('0 von 20 Büchern in 2026'), W);
+      await oeffneProfil();
+      expect(jzAnzeige()).toBe('20 Bücher ›');
+      const r2 = await blattMit('');
+      expect(r2.vorher).toBe('20');
+      expect(jzAnzeige()).toBe('Nicht festgelegt ›');
+      await tippe(within(nav()).getByRole('button', { name: 'Start' }));
+      await vi.waitFor(() => expect(kachelText()).toBe('Jahresziel festlegen'), W);
+    });
+
+    it('[REQ-121/AK-7] Grenzwert 1: „1 Buch ›“; 0 wird abgelehnt (Blatt bleibt offen, Ziel unverändert); Schließen verwirft', async () => {
+      await starteApp([]);
+      await oeffneProfil();
+      await blattMit('1');
+      expect(jzAnzeige()).toBe('1 Buch ›');
+      const r = await blattMit('0');
+      expect(blatt()).not.toBeNull();
+      expect(r.feld).toHaveAttribute('aria-invalid', 'true');
+      await tippe(within(blatt()!).getByRole('button', { name: 'Schließen' }));
+      await warte(40);
+      expect(jzAnzeige()).toBe('1 Buch ›');
+      await blattMit('35', 'Schließen');
+      expect(blatt()).toBeNull();
+      expect(jzAnzeige()).toBe('1 Buch ›');
+      await tippe(within(nav()).getByRole('button', { name: 'Start' }));
+      await vi.waitFor(() => expect(kachelText()).toBe('0 von 1 Büchern in 2026'), W);
+    });
+
+    it('[REQ-121/AK-7] Ziel aus der Kachel festgelegt erscheint in der Profilzeile; „Aktueller Wert“ bleibt ohne Pfeil', async () => {
+      await starteApp([]);
+      await vi.waitFor(() => expect(kachelText()).toBe('Jahresziel festlegen'), W);
+      await tippe(document.querySelector('[data-start-jahresziel]')!);
+      const d = await vi.waitFor(() => {
+        expect(blatt()).not.toBeNull();
+        return blatt()!;
+      }, W);
+      await act(async () => {
+        fireEvent.change(d.querySelector('input')!, { target: { value: '12' } });
+      });
+      await tippe(within(d).getByRole('button', { name: 'Sichern' }));
+      await oeffneProfil();
+      await vi.waitFor(() => expect(jzAnzeige()).toBe('12 Bücher ›'), W);
+      expect(zeile()!.querySelector('[data-zeile-pfeil]')).toBeNull();
     });
   });
 });

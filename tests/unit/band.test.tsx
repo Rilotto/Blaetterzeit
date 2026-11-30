@@ -159,7 +159,10 @@ describe('Manueller Eintrag: Zeile „Band“ (REQ-112, AK-8/AK-9)', () => {
 
 describe('Format und Standardmaße nach dem Scan (REQ-062 AK-10, REQ-077 AK-8 bis AK-10)', () => {
   it('Formatangaben: Paperback, Hardcover (beliebige Schreibweise), sonst leer', () => {
-    expect(formatAus('Paperback')).toEqual({ format: 'print', unterformat: 'taschenbuch' });
+    expect(formatAus('Paperback')).toEqual({ format: 'print', unterformat: 'paperback' });
+    expect(formatAus('Mass Market Paperback')).toEqual({ format: 'print', unterformat: 'taschenbuch' });
+    expect(formatAus('kartoniert', 210)).toEqual({ format: 'print', unterformat: 'paperback' });
+    expect(formatAus('kart.', 180)).toEqual({ format: 'print', unterformat: 'taschenbuch' });
     expect(formatAus('Hardcover')).toEqual({ format: 'print', unterformat: 'hardcover' });
     expect(formatAus('hardcover')).toEqual({ format: 'print', unterformat: 'hardcover' });
     expect(formatAus('HARDBACK')).toEqual({ format: 'print', unterformat: 'hardcover' });
@@ -201,7 +204,7 @@ describe('Format und Standardmaße nach dem Scan (REQ-062 AK-10, REQ-077 AK-8 bi
     };
     expect(vorschlag({ titel: 'T', seitenanzahl: 400, ...formatAus('Hardcover') })).toBe('ca. 14,8 × 21,0 × 2,8 cm');
     expect(vorschlag({ titel: 'T', seitenanzahl: 400, ...formatAus('Paperback') })).toBe('ca. 13,8 × 21,8 × 2,4 cm');
-    expect(vorschlag({ titel: 'T', seitenanzahl: 400 })).toBe('ca. 13,8 × 21,8 × 2,4 cm');
+    expect(vorschlag({ titel: 'T', seitenanzahl: 400 })).toBe('ca. 12,0 × 19,0 × 2,4 cm');
   });
 });
 
@@ -210,7 +213,7 @@ describe('Teilmaße mit Standardwerten ergänzt (REQ-072 AK-2/AK-4, REQ-077 AK-1
     const { masseVorschlagText, masseVollstaendig, masseVorbefuellung } = await import('@/buchdetails/masse');
     const hc = { format: 'print', unterformat: 'hardcover', seitenanzahl: 400 } as const;
     expect(masseVorschlagText({ ...hc, hoeheMm: 240 })).toBe('ca. 14,8 × 24,0 × 2,8 cm');
-    expect(masseVorschlagText({ seitenanzahl: 400, breiteMm: 135 })).toBe('ca. 13,5 × 21,8 × 2,4 cm');
+    expect(masseVorschlagText({ seitenanzahl: 400, breiteMm: 135 })).toBe('ca. 13,5 × 19,0 × 2,4 cm');
     expect(masseVollstaendig({ breiteMm: 135, hoeheMm: 210 })).toBe(false);
     expect(masseVollstaendig({ breiteMm: 135, hoeheMm: 210, dickeMm: 32 })).toBe(true);
     expect(masseVorbefuellung({ ...hc, hoeheMm: 240 })).toEqual({ breiteMm: undefined, hoeheMm: 240, dickeMm: undefined });

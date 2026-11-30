@@ -36,7 +36,22 @@ interface Props {
   einstellungRepository?: EinstellungRepository;
 }
 
-type Stand = { art: 'leer' } | { art: 'laeuft' } | { art: 'ergebnis'; treffer: Treffer[] };
+/** Ergebnis einer Suche mit Nachladen (REQ-118 AK-22): erste Treffer und ggf. Funktion für die nächsten. */
+export interface Trefferseite {
+  treffer: Treffer[];
+  /** Lädt die nächsten Treffer; fehlt, wenn es keine weiteren gibt. */
+  mehr?: () => Promise<Trefferseite>;
+}
+
+/** Beschriftung der Schaltfläche unter dem Raster (REQ-118 AK-22). */
+export const MEHR_LADEN_TEXT = 'Mehr laden';
+
+type Stand =
+  | { art: 'leer' }
+  | { art: 'laeuft' }
+  | { art: 'ergebnis'; treffer: Treffer[]; angezeigt: number; mehr?: () => Promise<Trefferseite>; laedt?: boolean };
+
+const istSeite = (e: Treffer[] | Trefferseite): e is Trefferseite => !Array.isArray(e);
 
 const fenster = (versatz: number): CSSProperties => ({
   ...fensterStil(versatz),
@@ -102,6 +117,22 @@ const rasterStil: CSSProperties = {
   paddingBottom: abstand('l'),
 };
 
+const mehrLadenStil: CSSProperties = {
+  display: 'block',
+  margin: `0 auto ${abstand('l')}`,
+  padding: `0 ${abstand('l')}`,
+  height: '40px',
+  borderRadius: '9999px',
+  border: `1.5px solid ${uebersichtFarbe('suchfeldRahmen')}`,
+  backgroundColor: uebersichtFarbe('suchfeldFlaeche'),
+  color: uebersichtFarbe('suchfeldText'),
+  fontFamily: 'inherit',
+  ...textstufe('text'),
+  fontWeight: 600,
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+};
+
 export const trefferStil: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -160,8 +191,13 @@ export interface SuchblattProps {
   art: SuchfensterArt;
   /** Name des Fensters (Dialog-Beschriftung). */
   titel: string;
-  /** Suche mit Suchtext und gewählten Sprachen; leere Liste = nichts gefunden, Fehler = keine Verbindung. */
-  suchen: (text: string, sprachen: readonly Sprache[]) => Promise<Treffer[]>;
+  /**
+   * Suche mit Suchtext und gewählten Sprachen; leere Liste = nichts gefunden, Fehler = keine Verbindung. Eine
+   * {@link Trefferseite} erlaubt Nachladen über „Mehr laden“.
+   */
+  suchen: (text: string, sprachen: readonly Sprache[]) => Promise<Treffer[] | Trefferseite>;
+  /** Treffer seitenweise zeigen (REQ-118: 15) mit „Mehr laden“; ohne Angabe alle auf einmal. */
+  seitengroesse?: number;
   /** Hinweis ohne Ergebnis. */
   keineTrefferHinweis: string;
   /** Anzeigedauer der Hinweise; ohne Angabe bleiben sie bis zur nächsten Suche. */
@@ -197,6 +233,7 @@ export function Suchblatt({
   kachelName,
   onZurueck,
   onWahl,
+  seitengroesse,
 }: SuchblattProps) {
   const design = useDesign();
   const [ersatz] = useState(fluechtigeEinstellungen);
@@ -261,15 +298,16 @@ export function Suchblatt({
     setHinweis(null);
     setStand({ art: 'laeuft' });
     void suchen(suchtext, spr).then(
-      (treffer) => {
+      (ergebnis) => {
         if (!aktiv.current || nr !== lauf.current) return;
-        setStand({ art: 'ergebnis', treffer });
-        if (treffer.length === 0) hinweisZeigen(keineTrefferHinweis);
+        const seite = istSeite(ergebnis) ? ergebnis : { treffer: ergebnis };
+        setStand({ art: 'ergebnis', treffer: seite.treffer, angezeigt: seitengroesse ?? Infinity, mehr: seite.mehr });
+        if (seite.treffer.length === 0) hinweisZeigen(keineTrefferHinweis);
       },
       (fehler: unknown) => {
         if (!aktiv.current || nr !== lauf.current) return;
         console.warn('Online-Suche fehlgeschlagen:', fehler);
-        setStand({ art: 'ergebnis', treffer: [] });
+        setStand({ art: 'ergebnis', treffer: [], angezeigt: 0 });
         hinweisZeigen(KEIN_INTERNET_HINWEIS);
       },
     );
@@ -304,6 +342,31 @@ export function Suchblatt({
     if (gesucht.current && text.trim() !== '') ausfuehren(text, neu);
   };
 
+  // „Mehr laden“ (REQ-118 AK-22): nächste Seite aus dem Vorrat, sonst nachladen; Angezeigtes bleibt an seinem Platz.
+  const mehrLaden = () => {
+    if (stand.art !== 'ergebnis' || stand.laedt || seitengroesse === undefined) return;
+    const ziel = stand.angezeigt + seitengroesse;
+    if (stand.treffer.length >= ziel || !stand.mehr) {
+      setStand({ ...stand, angezeigt: ziel });
+      return;
+    }
+    const nr = lauf.current;
+    const { mehr } = stand;
+    setStand({ ...stand, laedt: true });
+    void mehr().then(
+      (seite) => {
+        if (!aktiv.current || nr !== lauf.current) return;
+        setStand((alt) => (alt.art === 'ergebnis' ? { art: 'ergebnis', treffer: [...alt.treffer, ...seite.treffer], angezeigt: ziel, mehr: seite.mehr } : alt));
+      },
+      (fehler: unknown) => {
+        if (!aktiv.current || nr !== lauf.current) return;
+        console.warn('Nachladen fehlgeschlagen:', fehler);
+        setStand((alt) => (alt.art === 'ergebnis' ? { ...alt, laedt: false } : alt));
+        hinweisZeigen(KEIN_INTERNET_HINWEIS);
+      },
+    );
+  };
+
   const zugStart = (e: ReactPointerEvent<HTMLDivElement>) => {
     zug.current = { start: e.clientY, strecke: 0 };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -328,7 +391,8 @@ export function Suchblatt({
     setVersatz(0);
   };
 
-  const treffer = stand.art === 'ergebnis' ? stand.treffer : [];
+  const treffer = stand.art === 'ergebnis' ? stand.treffer.slice(0, stand.angezeigt) : [];
+  const mehrSichtbar = stand.art === 'ergebnis' && treffer.length > 0 && (stand.treffer.length > stand.angezeigt || !!stand.mehr);
   const kennung = (name: string) => ({ [`data-${art}-${name}`]: '' });
 
   return (
@@ -415,6 +479,19 @@ export function Suchblatt({
                 </button>
               ))}
             </div>
+          ) : null}
+          {mehrSichtbar ? (
+            <button
+              type="button"
+              {...kennung('mehr-laden')}
+              disabled={stand.art === 'ergebnis' && stand.laedt}
+              aria-busy={stand.art === 'ergebnis' && stand.laedt ? true : undefined}
+              onClick={mehrLaden}
+              {...stilRolle('chip')}
+              style={mehrLadenStil}
+            >
+              {MEHR_LADEN_TEXT}
+            </button>
           ) : null}
         </div>
       </div>

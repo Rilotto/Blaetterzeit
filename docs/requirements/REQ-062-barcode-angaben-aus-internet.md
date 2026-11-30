@@ -1,7 +1,7 @@
 ---
 id: REQ-062
 titel: Barcode scannen – Treffer zur ISBN aus dem Internet zur Auswahl anzeigen und ins Blatt „Manueller Eintrag“ übernehmen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -41,8 +41,11 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 - Wenn der Nutzer einen Treffer antippt, muss das System das Blatt „Manueller Eintrag“ (REQ-030, REQ-060) öffnen und dessen Felder mit den Angaben dieses Treffers ausfüllen; ein vorhandenes Coverfoto wird als Cover übernommen (wie REQ-032). Das Coverfoto wird dabei nach REQ-115 auf das Seitenverhältnis des Buches zugeschnitten.
 - Wenn der Treffer einen Preis und/oder ein Format liefert, muss das System auch diese Angaben in den Manuellen Eintrag übernehmen.
 - **Format zuordnen.** CEO (wörtlich, 2026-11-25): „Wenn online abrufbar ist, ob der gescannte Code ein Taschenbuch oder Hardcover ist, sollen jeweils dafür entsprechende Standardwerte hergenommen werden.“ Liefert der Treffer eine Formatangabe, muss das System sie dem Format der App zuordnen (**Auslegung**, z. B. Open Library „physical_format“):
-  - Taschenbuch-Angaben (z. B. „Paperback“, „Mass Market Paperback“, „Taschenbuch“, „kartoniert“, „Broschur“) → „Print · Taschenbuch“
-  - Hardcover-Angaben (z. B. „Hardcover“, „Hardback“, „gebunden“) → „Print · Hardcover“
+  - „Paperback“ → „Print · Paperback“ (CEO 2026-11-30)
+  - „Mass Market Paperback“, „Taschenbuch“ → „Print · Taschenbuch“
+  - „kartoniert“, „kart.“, „Broschur“ → bei gelieferter Höhe ≥ 20 cm „Print · Paperback“, sonst (auch ohne Höhe) „Print · Taschenbuch“ (**Auslegung**: Grenze wie REQ-118; ohne Höhe bleibt es wie bisher beim Taschenbuch)
+  - Hardcover-Angaben (z. B. „Hardcover“, „Hardback“, „gebunden“, „geb.“) → „Print · Hardcover“
+  - Dieselbe zentrale Zuordnung nutzt die Formatbeschriftung in „Cover online suchen“ (REQ-118) (**Auslegung**).
   - Groß- und Kleinschreibung spielt keine Rolle. Die Liste der erkannten Angaben wird zentral geführt und darf ohne REQ-Änderung erweitert werden.
   - Eine nicht zuordenbare Angabe übernimmt das System nicht; das Format bleibt leer.
 - Die Maße aus dem Treffer und die Standardmaße bei fehlenden Maßen regeln REQ-072 und REQ-077.
@@ -105,9 +108,11 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 - **Und** wählt der Nutzer stattdessen den zweiten Treffer, bleiben Preis und Format leer
 
 ### AK-10 Formatangabe der Quelle wird zugeordnet
-- **Gegeben** Treffer mit der Formatangabe „Paperback“, „Hardcover“, „hardcover“ bzw. „Audio CD“
+- **Gegeben** Treffer mit der Formatangabe „Paperback“, „Mass Market Paperback“, „Hardcover“, „hardcover“ bzw. „Audio CD“
 - **Wenn** der Nutzer den jeweiligen Treffer antippt
-- **Dann** zeigt die Zeile „Format“ im Manuellen Eintrag „Print · Taschenbuch“, „Print · Hardcover“, „Print · Hardcover“ bzw. bleibt leer
+- **Dann** zeigt die Zeile „Format“ im Manuellen Eintrag „Print · Paperback“, „Print · Taschenbuch“, „Print · Hardcover“, „Print · Hardcover“ bzw. bleibt leer
+- **Gegeben** Treffer mit „kartoniert“ und Höhe 21 cm, mit „kart.“ und Höhe 18 cm bzw. mit „Broschur“ ohne Höhe
+- **Dann** zeigt die Zeile „Format“ „Print · Paperback“, „Print · Taschenbuch“ bzw. „Print · Taschenbuch“
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -139,3 +144,4 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 | 2026-11-25 | Fehler: Maße nach dem Scan. Formatangabe der Quelle wird Taschenbuch bzw. Hardcover zugeordnet (Auslegung: Liste der Angaben, nicht zuordenbar = leer), damit die passenden Standardmaße greifen (REQ-077). CEO (wörtlich): „wenn die Maße eines Buches nicht online verfügbar sind, sollen bitte die Standardmaße eines Taschenbuches verwendet werden. Wenn online abrufbar ist, ob der gescannte Code ein Taschenbuch oder Hardcover ist, sollen jeweils dafür entsprechende Standardwerte hergenommen werden.“ Anforderung ergänzt, AK-10 neu. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-25 | Hinweis: übernommenes Coverfoto wird nach REQ-115 zugeschnitten; dieselbe Übernahme nutzt „Online suchen“ (REQ-117). AKs unverändert, Status unverändert | Anforderungsmanager |
 | 2026-11-26 | Zusammenführung Sprint 11 und Sprint 12: beide Änderungen vom 2026-11-25 erhalten (Formatzuordnung AK-10; Cover-Zuschnitt REQ-115 und Übernahme durch REQ-117). Status unverändert | Anforderungsmanager |
+| 2026-11-30 | S14-3: „Paperback“ wird als „Print · Paperback“ übernommen (bisher Taschenbuch); „kartoniert“/„Broschur“ nach Höhe (Auslegung: ≥ 20 cm Paperback, sonst und ohne Höhe Taschenbuch); zentrale Zuordnung auch für REQ-118. Anforderung, AK-10 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

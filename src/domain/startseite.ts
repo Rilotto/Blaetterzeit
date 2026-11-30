@@ -1,9 +1,9 @@
 /**
- * Startseite (REQ-101 bis REQ-104) und Name im Profil (REQ-107): reine Fachlogik ohne UI und Speicher.
+ * Startseite (REQ-101 bis REQ-104, REQ-123, REQ-124) und Name im Profil (REQ-107): reine Fachlogik ohne UI und Speicher.
  * Alle Zeiten sind lokale Gerätezeit; `jetzt` kommt immer von außen (injizierbare Uhr, src/plattform/uhr.tsx).
  */
 import type { Buch } from './buch';
-import { kennzahlen, zeitraumFuer } from './statistik';
+import { istBeendet, kennzahlen, zeitraumFuer } from './statistik';
 import { alphabetisch } from './uebersicht';
 
 export type Tageszeit = 'morgen' | 'tag' | 'abend' | 'nacht';
@@ -50,15 +50,73 @@ export function geradeAmLesen(buecher: readonly Buch[]): Buch[] {
   return alphabetisch(buecher.filter((b) => b.status === 'am_lesen'));
 }
 
+/** Kalendertag „JJJJ-MM-TT“ im Jahr `jahr`? (wie der Jahreszeitraum der Statistik, REQ-081) */
+const imJahr = (tag: string, jahr: number): boolean => tag >= `${jahr}-01-01` && tag <= `${jahr}-12-31`;
+
+/**
+ * Die im Jahr `jahr` beendeten Bücher (REQ-104, REQ-123, REQ-124): Status *gelesen* und „Beendet am“ im Jahr,
+ * auch nachgetragene (REQ-085) – dieselben Bücher, die „Bücher“ der Statistik für das Jahr zählt (REQ-081).
+ * Reihenfolge wie die Eingabe; sortiert wird mit `gelesenSortiert`.
+ */
+export function beendeteBuecherImJahr(buecher: readonly Buch[], jahr: number): Buch[] {
+  return buecher.filter((b) => istBeendet(b) && imJahr(b.beendetAm!, jahr));
+}
+
 /** Im Jahr `jahr` beendete Bücher, gezählt wie „Bücher“ der Statistik für das Jahr (REQ-104, AK-3; REQ-081). */
 export function beendeteImJahr(buecher: readonly Buch[], jahr: number): number {
   return kennzahlen(buecher, zeitraumFuer('jahr', new Date(jahr, 6, 1, 12))).buecher;
 }
 
-/** Kacheltext Jahresziel (REQ-104): „7 von 20 Büchern 2026“ bzw. ohne Ziel „Jahresziel festlegen“. */
-export function jahreszielText(gelesen: number, ziel: number | undefined, jahr: number): string {
-  return ziel === undefined ? 'Jahresziel festlegen' : `${gelesen} von ${ziel} Büchern ${jahr}`;
+/** Sortierung der Übersicht „Gelesen <Jahr>“ (REQ-123): „Zuletzt beendet“ (Voreinstellung) bzw. „A–Z“. */
+export type GelesenSortierung = 'zuletzt' | 'az';
+export const STANDARD_GELESEN_SORTIERUNG: GelesenSortierung = 'zuletzt';
+export const gelesenSortierText = (s: GelesenSortierung): string => (s === 'az' ? 'A–Z' : 'Zuletzt beendet');
+export const gelesenSortierungUmschalten = (s: GelesenSortierung): GelesenSortierung => (s === 'az' ? 'zuletzt' : 'az');
+
+/**
+ * Reihenfolge der beendeten Bücher (REQ-123, REQ-124): „Zuletzt beendet“ = neuestes „Beendet am“ zuerst, bei
+ * gleichem Datum A–Z nach Titel; „A–Z“ nur nach Titel. Bücher ohne „Beendet am“ stehen bei „Zuletzt beendet“ am Ende.
+ */
+export function gelesenSortiert(buecher: readonly Buch[], sortierung: GelesenSortierung = STANDARD_GELESEN_SORTIERUNG): Buch[] {
+  const az = alphabetisch(buecher);
+  if (sortierung === 'az') return az;
+  const rang = new Map(az.map((b, i) => [b, i]));
+  return [...buecher].sort((a, b) => {
+    const da = a.beendetAm ?? '';
+    const db = b.beendetAm ?? '';
+    if (da !== db) return da < db ? 1 : -1;
+    return rang.get(a)! - rang.get(b)!;
+  });
 }
+
+/** Überschrift der Übersicht (REQ-123): „Gelesen 2026“. */
+export const gelesenTitel = (jahr: number): string => `Gelesen ${jahr}`;
+
+/** Kacheltext Jahresziel (REQ-104): „7 von 20 Büchern in 2026“ bzw. ohne Ziel „Jahresziel festlegen“. */
+export function jahreszielText(gelesen: number, ziel: number | undefined, jahr: number): string {
+  return ziel === undefined ? 'Jahresziel festlegen' : `${gelesen} von ${ziel} Büchern in ${jahr}`;
+}
+
+/** Gefüllter Anteil der Fortschrittslinie (REQ-104, AK-6): X/Y zwischen 0 und 1, höchstens voll. */
+export function jahreszielAnteil(gelesen: number, ziel: number): number {
+  if (!(ziel > 0) || !(gelesen > 0)) return 0;
+  return Math.min(1, gelesen / ziel);
+}
+
+/** Wert der Zeile „Jahresziel <Jahr>“ im Profil (REQ-121, AK-7): „20 Bücher“, „1 Buch“ bzw. „Nicht festgelegt“. */
+export function jahreszielWertText(ziel: number | undefined): string {
+  if (ziel === undefined) return 'Nicht festgelegt';
+  return ziel === 1 ? '1 Buch' : `${ziel} Bücher`;
+}
+
+/** Bezeichnung der Profilzeile (REQ-121): „Jahresziel 2026“. */
+export const jahreszielZeileText = (jahr: number): string => `Jahresziel ${jahr}`;
+
+/** Regal auf der Kachel (REQ-124): mit Ziel oder mit mindestens einem im Jahr beendeten Buch. */
+export const regalSichtbar = (ziel: number | undefined, beendet: number): boolean => ziel !== undefined || beendet > 0;
+
+/** Hinweis auf dem leeren Brett (REQ-124, AK-5): „Dein erstes Buch 2026 wartet“. */
+export const regalLeerHinweis = (jahr: number): string => `Dein erstes Buch ${jahr} wartet`;
 
 export const istJahresziel = (w: unknown): w is number => typeof w === 'number' && Number.isInteger(w) && w >= 1;
 

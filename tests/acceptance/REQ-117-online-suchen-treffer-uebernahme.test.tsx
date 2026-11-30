@@ -32,7 +32,8 @@ afterEach(() => {
 const W = { timeout: 4000 };
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
 const ISBN = '9783551551672';
-const TB = 138 / 218;
+// Sprint 14 (REQ-077): Taschenbuch-Standard 12,0 × 19,0.
+const TB = 120 / 190;
 const schnitte = (bild: string | null | undefined) => (bild ?? '').split('|').slice(1).map(Number);
 
 // ---------------------------------------------------------------------------
@@ -312,7 +313,7 @@ describe('REQ-117 Übernahme', () => {
     expect(bilder.put).not.toHaveBeenCalled();
   });
 
-  it('[REQ-117/AK-7] Coverfoto nach REQ-115 zugeschnitten eingetragen (Taschenbuch 13,8 : 21,8) – schon im Blatt sichtbar', async () => {
+  it('[REQ-117/AK-7] Coverfoto nach REQ-115 zugeschnitten eingetragen (Taschenbuch 12,0 : 19,0) – schon im Blatt sichtbar', async () => {
     await waehle([VOLL]);
     expect(vi.mocked(mittigZuschneiden)).toHaveBeenCalled();
     const img = blatt()!.querySelector('[data-cover-hinzufuegen] img');

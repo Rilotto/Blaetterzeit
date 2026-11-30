@@ -67,17 +67,24 @@ const anzeigeLautReq = (v: string) => {
 };
 
 describe('REQ-113 Profil › App › Versionsinfo', () => {
-  describe('AK-1 Zeile „Versionsinfo“ unter „Design“', () => {
-    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“ und darunter „Versionsinfo“', async () => {
+  describe('AK-1 Zeile „Versionsinfo“ als letzte Zeile', () => {
+    // Fassung 2026-11-30: Reihenfolge Design, Regalbretter (REQ-125, Paket C), Logo, Versionsinfo als letzte.
+    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“', async () => {
       const karte = await profil();
       const design = karte.querySelector<HTMLElement>('[data-profil-zeile="design"]')!;
       const zeile = versionsZeile(karte);
       expect(design).not.toBeNull();
       expect(design.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(design.contains(zeile) || zeile.contains(design)).toBe(false);
-      // genau diese zwei Zeilen: „Design“ und als letzte „Versionsinfo“
-      expect(karte.children).toHaveLength(2);
+      const logo = karte.querySelector<HTMLElement>('[data-profil-zeile="logo"]');
+      expect(logo, 'Zeile „Logo“').not.toBeNull();
+      expect(logo!.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // „Versionsinfo“ ist die letzte Zeile, direkt unter „Logo“; vollständige Reihenfolge seit Paket C (Sprint 14).
       expect(karte.lastElementChild!.contains(zeile)).toBe(true);
+      expect(karte.lastElementChild!.previousElementSibling).toBe(logo);
+      const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
+      const soll = ['Design', 'Regalbretter', 'Logo', 'Versionsinfo'];
+      expect(namen).toEqual(soll);
     });
 
     it('[REQ-113/AK-1] die Zeile „Versionsinfo“ hat keinen Pfeil „›“', async () => {
@@ -106,14 +113,14 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
     });
   });
 
-  describe('AK-2 Aktuelle Version 0.13.1', () => {
-    it('[REQ-113/AK-2] die Versionsquelle enthält 0.13.1', () => {
-      expect(PAKET_VERSION).toBe('0.13.1');
+  describe('AK-2 Aktuelle Version 0.14.0', () => {
+    it('[REQ-113/AK-2] die Versionsquelle enthält 0.14.0', () => {
+      expect(PAKET_VERSION).toBe('0.14.0');
     });
 
-    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.13.1“', async () => {
+    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.14“', async () => {
       const karte = await profil();
-      expect(versionsWert(karte)).toBe('0.13.1');
+      expect(versionsWert(karte)).toBe('0.14');
     });
   });
 

@@ -231,7 +231,7 @@ describe('REQ-076 Gestalt des Modells', () => {
 
     it.each([
       ['Print · Kleinformat', { format: 'print', unterformat: 'kleinformat' }],
-      ['Print · Weiß ich nicht', { format: 'print', unterformat: 'weissNicht' }],
+      ['Print · Paperback', { format: 'print', unterformat: 'paperback' }],
       ['Print ohne Unterformat', { format: 'print' }],
       ['kein Format', {}],
     ] as [string, Partial<Buch>][])('[REQ-076/AK-5] %s → Taschenbuch-Gestalt ohne Überstand', async (_n, m) => {

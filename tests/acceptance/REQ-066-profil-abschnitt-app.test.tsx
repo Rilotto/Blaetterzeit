@@ -52,8 +52,9 @@ const fenster = () => screen.queryByRole('dialog', { name: 'Design' });
 const gruppenPille = (f: HTMLElement, name: 'Hell' | 'Dunkel') => within(f).getByRole('tab', { name });
 
 describe('REQ-066 Profil › App › Design', () => {
-  // Fassung 2026-11-25 (REQ-113): Karte mit genau den Zeilen „Design“ und darunter „Versionsinfo“.
-  it('[REQ-066/AK-1] Profil antippen: Überschrift „App“ in Stufe „Label“, darunter Karte mit genau den Zeilen „Design“ und „Versionsinfo“', async () => {
+  // Fassung 2026-11-30 (REQ-122, REQ-125): Karte mit genau den Zeilen „Design“, „Regalbretter“, „Logo“, „Versionsinfo“.
+  // Seit Paket C (Sprint 14) vollständig: genau diese vier Zeilen in dieser Reihenfolge.
+  it('[REQ-066/AK-1] Profil antippen: Überschrift „App“ in Stufe „Label“, darunter Karte mit genau den Zeilen „Design“, „Regalbretter“, „Logo“, „Versionsinfo“', async () => {
     await starteMit();
     const zeile = await profil();
     const main = screen.getByRole('main');
@@ -67,9 +68,11 @@ describe('REQ-066 Profil › App › Design', () => {
     expect(ueberschrift.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const karte = document.querySelector<HTMLElement>('[data-profil-karte]')!;
     expect(karte.contains(zeile)).toBe(true);
-    // Zeilen der Karte = ihre direkten Kinder; genau „Design“ und darunter „Versionsinfo“.
+    // Zeilen der Karte = ihre direkten Kinder; nur die REQ-Zeilen, in der REQ-Reihenfolge.
     const zeilen = Array.from(karte.children) as HTMLElement[];
-    expect(zeilen.map((z) => (z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent?.trim().split(/\s/)[0])).toEqual(['Design', 'Versionsinfo']);
+    const namen = zeilen.map((z) => (z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent?.trim().split(/\s/)[0] ?? '');
+    const soll = ['Design', 'Regalbretter', 'Logo', 'Versionsinfo'];
+    expect(namen).toEqual(soll);
     expect(zeilen[0]).toBe(zeile);
     expect(main.querySelectorAll('[data-profil-karte]')).toHaveLength(1);
     expect(norm(zeile.textContent).startsWith('Design')).toBe(true);

@@ -8,6 +8,7 @@ import {
   istMassMm,
   istSonderausgabeId,
   istUnterformatId,
+  ALT_UNTERFORMAT_WEISS_NICHT,
   namenListeAusDaten,
   type ExemplarId,
   type FormatId,
@@ -276,6 +277,9 @@ export function buchAusDaten(daten: unknown): Buch {
   if (warnungen) buch.inhaltswarnungen = warnungen;
   if (istFormatId(e.format)) buch.format = e.format;
   if (istUnterformatId(e.unterformat)) buch.unterformat = e.unterformat;
+  // Entfallenes Unterformat „Weiß ich nicht“ → „Print“ ohne Unterformat (REQ-058, AK-11); dauerhaft über die
+  // Migrationen der Speicher (SQLite 13, IndexedDB 11), hier zusätzlich für Demodaten und Import.
+  if (e.unterformat === ALT_UNTERFORMAT_WEISS_NICHT) buch.format = 'print';
   if (istSonderausgabeId(e.sonderausgabe)) buch.sonderausgabe = e.sonderausgabe;
   if (istExemplarId(e.exemplar)) buch.exemplar = e.exemplar;
   if (typeof e.preisCent === 'number' && Number.isInteger(e.preisCent) && e.preisCent >= 0) buch.preisCent = e.preisCent;

@@ -39,17 +39,22 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 - Wenn der Nutzer die Such-Taste der Tastatur betätigt und die Suchzeile nicht nur Leerzeichen enthält, muss das System eine neue Suche starten; sie ersetzt die bisherigen Ergebnisse. Bei leerer Suchzeile geschieht nichts (**Auslegung**, wie REQ-116).
 
 **Suche**
-- Das System muss gleichzeitig bei der Deutschen Nationalbibliothek (DNB) und bei Open Library suchen, beschränkt auf die im Sprachfilter gewählte(n) Sprache(n) (REQ-119).
-- Das System darf an diese Dienste ausschließlich den Suchtext und die Sprachauswahl übermitteln (**Auslegung**, wie REQ-116).
+- Das System muss gleichzeitig bei der Deutschen Nationalbibliothek (DNB) und bei Open Library suchen, beschränkt auf die im Sprachfilter gewählte(n) Sprache(n) (REQ-119). Weitere Dienste kommen nicht hinzu (CEO 2026-11-30).
+- **ISBN und zusätzlich Titel/Autor** (CEO 2026-11-30): Ist der Suchtext eine ISBN (10 oder 13 Ziffern, Bindestriche und Leerzeichen ignoriert, **Auslegung**), muss das System bei beiden Quellen nach der ISBN suchen und zusätzlich nach Titel und Autor des Buches (Buchdetails) bzw. den eingetippten Angaben (Manueller Eintrag), sofern ein Titel vorhanden ist; ohne Autor nur nach dem Titel. Ist der Suchtext keine ISBN, sucht das System nach dem Suchtext als Titel/Autor (**Auslegung**).
+- **Alle Ausgaben bei Open Library** (CEO 2026-11-30): Das System muss bei Open Library zum Werk der ISBN-Ausgabe bzw. zu den Werken der Titel-Treffer alle Ausgaben (Editionen) berücksichtigen, nicht nur die eine Ausgabe.
+- Das System darf an diese Dienste ausschließlich den Suchtext, Titel und Autor des Buches bzw. die eingetippten Angaben (nur für die Zusatzsuche) und die Sprachauswahl übermitteln, dazu die von den Diensten gelieferten Werk- bzw. Ausgaben-Kennungen (**Auslegung**).
 - Während die Suche läuft, muss das System dies im Fenster erkennbar anzeigen (**Auslegung**, wie REQ-116).
 
 **Ergebnis**
 - Das System muss nur Treffer mit Coverbild berücksichtigen; Treffer ohne Coverbild entfallen ersatzlos.
-- Das System muss höchstens 15 Cover anzeigen, abwechselnd aus beiden Quellen, beginnend mit der DNB (DNB, Open Library, DNB, …), jeweils in der von der Quelle gelieferten Reihenfolge (**Auslegung**: Beginn mit DNB und Reihenfolge wie REQ-117).
-- Wenn eine Quelle weniger Cover liefert, muss das System die freien Plätze mit weiteren Covern der anderen Quelle auffüllen. Gibt es insgesamt weniger als 15, zeigt das System entsprechend weniger.
+- **Duplikate** (CEO 2026-11-30): Gleiche Cover erscheinen nur einmal. Das System muss Treffer mit gleicher Bild-URL sowie mehrfach gelieferte gleiche Ausgaben (Open Library: gleiche Editions-Kennung; DNB: gleicher Datensatz) entfernen; es bleibt der zuerst eingeordnete (**Auslegung**). Das gilt auch, wenn ISBN- und Titel-Suche dieselbe Ausgabe liefern.
+- **Reihenfolge:** Das System muss die Cover abwechselnd aus beiden Quellen anordnen, beginnend mit der DNB (DNB, Open Library, DNB, …), jeweils in der von der Quelle gelieferten Reihenfolge, innerhalb einer Quelle zuerst die Treffer der ISBN-Suche, dann die der Titel-Suche (**Auslegung**). Wenn eine Quelle weniger Cover liefert, füllt die andere auf.
+- Treffer ohne Sprachangabe stehen hinter allen Treffern mit passender Sprache, untereinander nach derselben Regel abwechselnd (REQ-119, CEO 2026-11-30).
+- **Mehr laden** (CEO 2026-11-30): Das System muss zuerst höchstens 15 Cover anzeigen. Gibt es weitere, zeigt es unter dem Raster die Schaltfläche „Mehr laden“; jedes Antippen hängt die nächsten 15 (bzw. die restlichen) in derselben Reihenfolge an, die bereits angezeigten bleiben an ihrem Platz. Sind keine weiteren vorhanden, verschwindet die Schaltfläche. Das System darf weitere Ausgaben auch erst beim Antippen nachladen (**Auslegung**); liefert das Nachladen nichts Neues, verschwindet die Schaltfläche.
 - Das System darf Treffer verschiedener Quellen nicht zusammenführen (**Auslegung**, wie REQ-117).
 - Das System muss die Cover als Raster mit 3 Spalten anzeigen, zeilenweise von links nach rechts; das Raster ist scrollbar (**Auslegung**: Scrollen).
-- Das System muss unter jedem Cover in kleiner Schrift die Quelle anzeigen, sonst nichts (keine Titel, kein Autor) (**Auslegung**: Quellenbezeichnung wie in REQ-117).
+- Das System muss unter jedem Cover in kleiner Schrift nur Text anzeigen: „<Format> · <Quelle>“, z. B. „Hardcover · DNB“, „Paperback · Open Library“; ohne bestimmbares Format nur die Quelle, z. B. „DNB“. Keine Icons, keine Titel, kein Autor (CEO 2026-11-30).
+- Formatbestimmung (**Auslegung**, zentrale Zuordnung wie REQ-062): Open Library „physical_format“: „Hardcover“ → „Hardcover“, „Paperback“ → „Paperback“, „Mass Market Paperback“ → „Taschenbuch“, andere Angaben → kein Format. DNB: „geb.“/„gebunden“ → „Hardcover“; „kart.“/„kartoniert“/„Broschur“ → bei angegebener Höhe ≥ 20 cm „Paperback“, darunter „Taschenbuch“, ohne Höhe kein Format. Groß- und Kleinschreibung spielt keine Rolle.
 
 **Übernahme**
 - Wenn der Nutzer in den Buchdetails ein Cover antippt, muss das System das Bild als Frontcover (Bereich „Cover“) des Buches übernehmen, automatisch nach REQ-115 auf das Cover-Seitenverhältnis des Buches zuschneiden, dauerhaft speichern (REQ-019) und das Fenster schließen. Die Buchdetails zeigen danach das neue Cover; es ersetzt auch den Cover-Platzhalter in den Buchlisten (REQ-020).
@@ -113,13 +118,13 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 - **Gegeben** 15 Cover werden angezeigt
 - **Wenn** der Nutzer das Fenster betrachtet
 - **Dann** stehen sie in 5 Zeilen zu je 3 Spalten
-- **Und** unter jedem Cover steht seine Quelle, ohne Titel und ohne Autor
+- **Und** unter jedem Cover steht nur Text „<Format> · <Quelle>“ bzw. nur die Quelle, ohne Titel, ohne Autor und ohne Icon
 
 ### AK-8 Antippen übernimmt das Cover in den Buchdetails
 - **Gegeben** ein Buch mit hinterlegtem Frontcover A, Format „Print · Taschenbuch“ ohne Maße, das Fenster zeigt ein Cover B von 600 × 600 Pixel
 - **Wenn** der Nutzer B antippt
 - **Dann** ist das Fenster geschlossen und die Buchdetails zeigen im Bereich „Cover“ B statt A
-- **Und** B hat das Cover-Seitenverhältnis des Buches (13,8 : 21,8, REQ-115)
+- **Und** B hat das Cover-Seitenverhältnis des Buches (12,0 : 19,0, REQ-115)
 - **Und** nach einem Neustart der App ist B weiterhin das Frontcover
 
 ### AK-9 Sonst ändert sich nichts am Buch
@@ -167,24 +172,59 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 ### AK-16 Nur Suchtext und Sprachauswahl werden übermittelt
 - **Gegeben** die Suchzeile enthält „9783551551672“
 - **Wenn** die Suche läuft
-- **Dann** enthält jede Anfrage außer dem Suchtext und der Sprachauswahl keine Angaben des Nutzers oder seiner Bücher
+- **Dann** enthält jede Anfrage außer dem Suchtext, Titel und Autor dieses Buches (Zusatzsuche), der Sprachauswahl und von den Diensten gelieferten Werk-/Ausgaben-Kennungen keine Angaben des Nutzers oder seiner Bücher
 
 ### AK-17 Funktioniert bei verweigertem Kamera- und Galeriezugriff
 - **Gegeben** der Zugriff auf Kamera und Galerie ist verweigert
 - **Wenn** der Nutzer im Auswahlmenü des Bereichs „Cover“ „Cover online suchen“ wählt und ein Cover antippt
 - **Dann** ist das Cover als Frontcover übernommen
 
+### AK-18 ISBN und zusätzlich Titel und Autor
+- **Gegeben** ein Buch mit ISBN „9783551551672“, Titel „Harry Potter und der Stein der Weisen“, Autor „J. K. Rowling“; im zweiten Durchlauf dasselbe Buch ohne Autor; im dritten Durchlauf ohne Titel und Autor (nur ISBN, Manueller Eintrag)
+- **Wenn** das Fenster aus den Buchdetails bzw. dem Manuellen Eintrag geöffnet wird
+- **Dann** gehen an beide Quellen Anfragen mit der ISBN und zusätzlich mit Titel und Autor
+- **Und** im zweiten Durchlauf zusätzlich nur mit dem Titel, im dritten Durchlauf nur mit der ISBN
+
+### AK-19 Alle Ausgaben des Werks bei Open Library
+- **Gegeben** Open Library liefert zur ISBN eine Ausgabe des Werks W, und W hat fünf Ausgaben mit Cover in der gewählten Sprache
+- **Wenn** die Suche abgeschlossen ist
+- **Dann** sind die Cover aller fünf Ausgaben unter den Treffern von Open Library (vor dem Mehr-Laden höchstens bis zur Grenze von 15 Covern insgesamt)
+
+### AK-20 Treffer ohne Sprachangabe hinten
+- **Gegeben** nur „Deutsch“ ist gewählt; die DNB liefert D1 (deutsch) und D2 (ohne Sprachangabe), Open Library O1 (deutsch), O2 (ohne Sprachangabe) und O3 (englisch), alle mit Cover
+- **Wenn** die Suche abgeschlossen ist
+- **Dann** zeigt das Raster genau D1, O1, D2, O2
+- **Und** O3 erscheint nicht
+
+### AK-21 Gleiche Cover nur einmal
+- **Gegeben** ISBN- und Titel-Suche bei Open Library liefern beide die Ausgabe E1; zwei verschiedene Ausgaben E2 und E3 haben dieselbe Bild-URL
+- **Wenn** die Suche abgeschlossen ist
+- **Dann** erscheinen E1 genau einmal und von E2/E3 genau ein Cover
+
+### AK-22 Mehr laden
+- **Gegeben** die Suche ergibt insgesamt 35 Cover
+- **Wenn** die Suche abgeschlossen ist
+- **Dann** zeigt das Raster 15 Cover und darunter „Mehr laden“
+- **Und** nach dem ersten Antippen 30 Cover, die ersten 15 unverändert an ihrem Platz, „Mehr laden“ weiterhin sichtbar
+- **Und** nach dem zweiten Antippen 35 Cover, „Mehr laden“ ist nicht mehr zu sehen
+- **Gegeben** die Suche ergibt genau 15 Cover und auch Nachladen liefert keine weiteren
+- **Dann** ist „Mehr laden“ spätestens nach dem ersten Antippen nicht mehr zu sehen
+
+### AK-23 Beschriftung „<Format> · <Quelle>“
+- **Gegeben** Treffer: Open Library mit „physical_format“ „Hardcover“, „Paperback“, „Mass Market Paperback“, „Audio CD“; DNB mit „geb.“, „kart.“ und Höhe 21 cm, „kart.“ und Höhe 18 cm, „kart.“ ohne Höhe
+- **Wenn** die Cover angezeigt werden
+- **Dann** stehen darunter „Hardcover · Open Library“, „Paperback · Open Library“, „Taschenbuch · Open Library“, „Open Library“, „Hardcover · DNB“, „Paperback · DNB“, „Taschenbuch · DNB“, „DNB“
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Sprachfilter selbst (REQ-119).
 - Online-Bilder für Buchrücken und Schnitt.
-- Übernahme weiterer Angaben aus dem Treffer (dafür „Online suchen“, REQ-116/REQ-117).
-- Nachladen von mehr als 15 Covern.
-- Google Books (To-do-Liste).
+- Übernahme weiterer Angaben aus dem Treffer (dafür „Online suchen“, REQ-116/REQ-117); auch das erkannte Format wird nicht ins Buch übernommen (**Auslegung**).
+- Neue Dienste, z. B. Google Books (To-do-Liste).
 
 ## Qualitätsanforderungen
 
-- Datenschutz: An externe Dienste gehen ausschließlich Suchtext und Sprachauswahl (AK-16).
+- Datenschutz: An externe Dienste gehen ausschließlich Suchtext, Titel/Autor des Buches, Sprachauswahl und gelieferte Kennungen (AK-16).
 - Darstellung in allen Farbdesigns und Stilen (REQ-068, REQ-071).
 
 ## Abhängigkeiten
@@ -200,3 +240,4 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-26 | Erstellt. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert (u. a. Option nur im Bereich „Cover“, Vormerken im Manuellen Eintrag, Schließwege). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | S14-2: mehr Treffer: ISBN- und zusätzlich Titel/Autor-Suche, bei Open Library alle Ausgaben des Werks, Treffer ohne Sprachangabe hinten statt verworfen (REQ-119), Duplikate entfernt (Auslegung: Bild-URL bzw. Ausgabe), „Mehr laden“ je 15, Beschriftung „<Format> · <Quelle>“ ohne Icons (Formatbestimmung Auslegung, zentral wie REQ-062). Anforderung, AK-7, AK-8 (Seitenverhältnis 12,0 : 19,0), AK-16 und Abgrenzung geändert, AK-18 bis AK-23 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

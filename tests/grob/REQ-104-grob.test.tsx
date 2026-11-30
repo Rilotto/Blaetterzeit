@@ -16,7 +16,7 @@ afterEach(cleanup);
 
 const W = { timeout: 4000 };
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
-const MIT = /^\d+\s*von\s*\d+\s*Büchern(\s*\d{4})?$/;
+const MIT = /^\d+\s*von\s*\d+\s*Büchern\s*in\s*\d{4}$/;
 function textEls(text: string | RegExp) {
   const passt = (t: string) => (typeof text === 'string' ? t === text : text.test(t));
   const k = Array.from(document.body.querySelectorAll<HTMLElement>('*')).filter((e) => passt(norm(e.textContent)));
@@ -30,7 +30,7 @@ async function tippe(el: Element | null | undefined) {
   });
 }
 
-it('[REQ-104/GROB] ohne Ziel „Jahresziel festlegen“; 20 sichern → „3 von 20 Büchern“ (nur 2026 gelesen), Ziel gespeichert; 0 wird abgelehnt', async () => {
+it('[REQ-104/GROB] ohne Ziel „Jahresziel festlegen“; 20 sichern → „3 von 20 Büchern in 2026“ (nur 2026 gelesen), Ziel gespeichert; 0 wird abgelehnt', async () => {
   const repo = new InMemoryBookRepository();
   const profil = new InMemoryProfilRepository();
   const b = (titel: string, f: Partial<Buch>): Buch => ({ id: crypto.randomUUID(), titel, status: 'gelesen', seitenanzahl: 300, ...f });
@@ -56,7 +56,7 @@ it('[REQ-104/GROB] ohne Ziel „Jahresziel festlegen“; 20 sichern → „3 von
   fireEvent.change(feld, { target: { value: '20' } });
   await tippe(within(d).getByRole('button', { name: 'Sichern' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), W);
-  await waitFor(() => expect(textEls(MIT).map((e) => norm(e.textContent).replace(/\s*\d{4}$/, ''))).toEqual(['3 von 20 Büchern']), W);
+  await waitFor(() => expect(textEls(MIT).map((e) => norm(e.textContent))).toEqual(['3 von 20 Büchern in 2026']), W);
   expect(norm(document.body.textContent)).toMatch(/2026/);
   expect(await profil.jahreszielLesen(2026)).toBe(20);
 });

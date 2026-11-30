@@ -25,7 +25,7 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 - Das System muss in der Karte „Ausgabe“ (REQ-056) direkt unter der Zeile „Format“ die Zeile „Maße“ darstellen.
 - Das System muss die Zeile „Maße“ rechts mit einem Pfeil „›“ darstellen, wie die Zeile „Preis“ (REQ-056).
 - Sind Werte hinterlegt, muss die Zeile sie als „Breite × Höhe × Dicke cm“ mit genau einer Nachkommastelle und Komma zeigen, z. B. „13,5 × 21,0 × 3,2 cm“. Fehlt ein Einzelwert, muss die Zeile dafür den Standardwert nach REQ-077 einsetzen (nicht gespeichert) und dann wie beim Vorschlag ein vorangestelltes „ca.“ zeigen, abgeschwächt bzw. kursiv, z. B. „ca. 14,8 × 24,0 × 2,8 cm“ bei einem Hardcover mit 400 Seiten und nur hinterlegter Höhe (**Auslegung** aus REQ-077 „Fehlt nur ein Einzelwert, gilt dafür der Standardwert“, CEO 2026-11-25). Ohne „ca.“ und nicht abgeschwächt erscheint die Zeile nur, wenn alle drei Werte hinterlegt sind.
-- Ist kein Wert hinterlegt, muss die Zeile die geschätzten Standardmaße (REQ-077) als Vorschlag zeigen, mit vorangestelltem „ca.“ und abgeschwächt bzw. kursiv, z. B. „ca. 13,8 × 21,8 × 2,4 cm“. Ändert sich das Format oder die Seitenzahl, passen sich die Schätzwerte an.
+- Ist kein Wert hinterlegt, muss die Zeile die geschätzten Standardmaße (REQ-077) als Vorschlag zeigen, mit vorangestelltem „ca.“ und abgeschwächt bzw. kursiv, z. B. „ca. 12,0 × 19,0 × 2,4 cm“. Ändert sich das Format oder die Seitenzahl, passen sich die Schätzwerte an.
 - Das System darf Schätzwerte nie selbsttätig speichern; sie werden erst durch „Sichern“ im Blatt „Maße“ zu hinterlegten Werten.
 
 **Blatt „Maße“**
@@ -51,7 +51,7 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 
 ### AK-2 Anzeige mit und ohne Werte
 - **Gegeben** ein Taschenbuch mit 400 Seiten ohne Maße
-- **Dann** zeigt die Zeile abgeschwächt bzw. kursiv „ca. 13,8 × 21,8 × 2,4 cm“ (mit den aktuellen Standardwerten nach REQ-077)
+- **Dann** zeigt die Zeile abgeschwächt bzw. kursiv „ca. 12,0 × 19,0 × 2,4 cm“ (mit den aktuellen Standardwerten nach REQ-077)
 - **Und** es sind weiterhin keine Maße gespeichert
 - **Gegeben** ein Buch mit Breite 13,5, Höhe 21, Dicke 3,2
 - **Dann** zeigt die Zeile „13,5 × 21,0 × 3,2 cm“
@@ -66,12 +66,12 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 - **Und** vorhandene Werte sind vorbefüllt
 - **Gegeben** ein Taschenbuch mit 400 Seiten ohne Maße
 - **Wenn** der Nutzer das Blatt öffnet
-- **Dann** sind die Felder mit 13,8, 21,8 und 2,4 vorbefüllt (mit den aktuellen Standardwerten nach REQ-077)
+- **Dann** sind die Felder mit 12,0, 19,0 und 2,4 vorbefüllt (mit den aktuellen Standardwerten nach REQ-077)
 
 ### AK-4 Gültig sichern, auch teilweise
 - **Gegeben** das Blatt „Maße“ eines Taschenbuchs mit 400 Seiten ist offen
 - **Wenn** der Nutzer „13.5“ bei Breite einträgt, Höhe und Dicke leert und „Sichern“ antippt
-- **Dann** schließt das Blatt und die Zeile zeigt abgeschwächt bzw. kursiv „ca. 13,5 × 21,8 × 2,4 cm“ (mit den aktuellen Standardwerten nach REQ-077; **Auslegung**, siehe AK-2)
+- **Dann** schließt das Blatt und die Zeile zeigt abgeschwächt bzw. kursiv „ca. 13,5 × 19,0 × 2,4 cm“ (mit den aktuellen Standardwerten nach REQ-077; **Auslegung**, siehe AK-2)
 - **Und** nach Neuladen der App ist nur die Breite 13,5 hinterlegt
 
 ### AK-5 Ungültige Werte
@@ -136,3 +136,4 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 | 2026-11-25 | Konflikt mit REQ-077 AK-10 behoben (Auftrag des Scrum Masters, neuerer CEO-Wunsch vom 2026-11-25 hat Vorrang). **Auslegung:** Fehlende Einzelwerte zeigt die Zeile mit dem Standardwert nach REQ-077 statt „–“, dann mit „ca.“ und abgeschwächt bzw. kursiv; gespeichert wird nur Hinterlegtes; Blatt bei Teilwerten nur mit hinterlegten Werten vorbefüllt. Anforderung (Zeile, Blatt), AK-2 (dritter Fall) und AK-4 geändert. Status unverändert, CEO sieht die Auslegung bei der Bestätigung | Anforderungsmanager |
 | 2026-11-25 | Beispielwert „ca. …“ an neue Taschenbuch-Standardmaße 13,8 × 21,8 (REQ-077) angepasst; Verhalten unverändert. CEO-Vorgabe 2026-11-25 (abends) | Anforderungsmanager |
 | 2026-11-26 | Zusammenführung Sprint 11 und Sprint 12: Regel „fehlender Einzelwert = Standardwert mit ‚ca.‘“ (Sprint 11) ersetzt „–“; alle Beispielwerte (Anforderung, AK-3, AK-4) auf 13,8 × 21,8 cm (Sprint 12, jüngere CEO-Vorgabe). Status unverändert | Anforderungsmanager |
+| 2026-11-30 | Beispielwerte (Anforderung, AK-2, AK-3, AK-4) an neue Taschenbuch-Standardmaße 12,0 × 19,0 cm (REQ-077, S14-3) angepasst; Verhalten unverändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
