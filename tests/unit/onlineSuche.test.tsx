@@ -363,7 +363,8 @@ describe('CoverSuchfenster', () => {
     await vi.waitFor(() => expect(f.querySelectorAll('[data-cover-treffer]')).toHaveLength(1));
     expect(suche.suchen).toHaveBeenCalledWith('9783551551672', ['ger']);
     const k = f.querySelector('[data-cover-treffer="0"]')!;
-    expect(k.textContent).toBe('Deutsche Nationalbibliothek');
+    // Beschriftung „<Format> · <Quelle>“, ohne Format nur der Kurzname der Quelle (REQ-118 AK-23).
+    expect(k.textContent).toBe('DNB');
     fireEvent.click(k);
     expect(onWahl).toHaveBeenCalledWith(PNG);
   });

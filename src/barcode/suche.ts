@@ -3,8 +3,13 @@
 import { standardHttpClient, type HttpClient } from './http';
 import { isbnNormalisieren } from './isbn';
 import {
+  coverReihenfolge,
   dnbSucheUrl,
   dnbTrefferLesen,
+  duplikateEntfernen,
+  duplikatSchluessel,
+  openLibraryAusgabenLesen,
+  openLibraryAusgabenUrl,
   dnbUrl,
   nachSpracheFiltern,
   ONLINE_SUCHE_MAX,
@@ -103,17 +108,55 @@ export interface OnlineSuche {
   suchen(text: string, sprachen?: readonly string[]): Promise<Treffer[]>;
 }
 
-export interface CoverSuche {
-  /**
-   * „Cover online suchen“ (REQ-118): nur Treffer mit geladenem Cover (`angaben.cover` als Data-URL), höchstens 15,
-   * abwechselnd DNB/Open Library, die andere Quelle füllt auf. Sprachfilter wie bei {@link OnlineSuche}.
-   * Leere Liste = kein Cover gefunden. Schlägt fehl, wenn keine Quelle erreichbar war.
-   */
-  suchen(text: string, sprachen?: readonly string[]): Promise<Treffer[]>;
+/** Angaben des Buches bzw. des Manuellen Eintrags für die Zusatzsuche nach Titel/Autor (REQ-118 AK-18). */
+export interface CoverZusatz {
+  titel?: string;
+  autor?: string;
 }
 
-/** So viele Treffer fragt die Cover-Suche je Quelle an, damit trotz Treffern ohne Cover bis zu 15 Cover bleiben. */
-export const COVER_SUCHE_ANFRAGE = 20;
+/** Eine Seite der Cover-Suche: höchstens `anzahl` neue Cover; `weitere` = es könnte noch mehr geben. */
+export interface CoverSeite {
+  treffer: Treffer[];
+  weitere: boolean;
+}
+
+/** Laufende Cover-Suche: liefert Seite für Seite die nächsten Cover in fester Reihenfolge (REQ-118 AK-22). */
+export interface CoverSuchlauf {
+  /** Nächste bis zu `anzahl` Cover; schlägt beim ersten Aufruf fehl, wenn keine Quelle erreichbar war. */
+  naechste(anzahl?: number): Promise<CoverSeite>;
+}
+
+export interface CoverSuche {
+  /**
+   * „Cover online suchen“ (REQ-118): erste Seite mit höchstens 15 Covern (`angaben.cover` als Data-URL).
+   * `zusatz` nur bei ISBN-Suchtext: zusätzliche Suche nach Titel und Autor (AK-18). Sprachfilter wie
+   * {@link OnlineSuche}, Treffer ohne Sprachangabe hinten (REQ-119 AK-8). Leere Liste = kein Cover gefunden.
+   * Schlägt fehl, wenn keine Quelle erreichbar war.
+   */
+  suchen(text: string, sprachen?: readonly string[], zusatz?: CoverZusatz): Promise<Treffer[]>;
+  /** Wie `suchen`, aber mit Nachladen („Mehr laden“, AK-22). Optional, damit einfache Fakes genügen. */
+  starten?(text: string, sprachen?: readonly string[], zusatz?: CoverZusatz): CoverSuchlauf;
+}
+
+/** So viele Treffer fragt die Cover-Suche je Anfrage an. */
+export const COVER_SUCHE_ANFRAGE = 50;
+/** Seitengröße der Cover-Suche (REQ-118 AK-5, AK-22). */
+export const COVER_SEITE = ONLINE_SUCHE_MAX;
+/** So viele Werke lädt die Cover-Suche gleichzeitig mit allen Ausgaben nach. */
+const WERKE_JE_SCHRITT = 4;
+
+/**
+ * Suchtexte der Cover-Suche (REQ-118 AK-18): Ist der Text eine ISBN, die ISBN und zusätzlich „Titel Autor“
+ * (ohne Autor nur der Titel), sofern ein Titel vorhanden ist; sonst nur der Text.
+ */
+export function coverSuchtexte(text: string, zusatz?: CoverZusatz): string[] {
+  const isbn = isbnNormalisieren(text);
+  if (!isbn) return suchwoerter(text).length ? [text.trim()] : [];
+  const titel = zusatz?.titel?.trim();
+  if (!titel) return [isbn];
+  const autor = zusatz?.autor?.trim();
+  return [isbn, autor ? `${titel} ${autor}` : titel];
+}
 
 /** Beide Quellen gleichzeitig abfragen; nach Sprache gefiltert. Wirft, wenn keine Quelle erreichbar war. */
 async function quellenAbfragen(
@@ -147,16 +190,124 @@ export function onlineSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): Online
 
 export const standardOnlineSuche = (): OnlineSuche => onlineSucheMit(standardHttpClient());
 
-/** Cover-Suche über dieselben Quellen; Treffer ohne Cover entfallen vor dem Mischen (REQ-118, AK-5/AK-6). */
-export function coverSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): CoverSuche {
+interface Werk {
+  /** Treffer des Suchergebnisses (Cover des Werks); gilt, solange die Ausgaben nicht geladen sind oder keine Cover haben. */
+  vertreter: Treffer;
+  ausgaben?: Treffer[];
+}
+
+/**
+ * Cover-Suche über DNB und Open Library (REQ-118): ISBN- und Titel-Suche, bei Open Library alle Ausgaben der
+ * gefundenen Werke (nach und nach), Duplikate entfernt, Reihenfolge nach {@link coverReihenfolge}, Seiten zu 15.
+ * Nur Treffer mit ladbarem Cover. An die Dienste gehen nur Suchtext, Titel/Autor, Sprachauswahl und Werk-Kennungen.
+ */
+export function coverSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): CoverSuche & { starten: NonNullable<CoverSuche['starten']> } {
+  const starten = (text: string, sprachen?: readonly string[], zusatz?: CoverZusatz): CoverSuchlauf => {
+    const texte = coverSuchtexte(text, zusatz);
+    const spr = sprachen ?? [];
+    let dnb: Treffer[] = [];
+    const werke: Werk[] = [];
+    let offen = 0; // Index des nächsten Werks ohne geladene Ausgaben
+    const bekannt = new Set<string>(); // angezeigte bzw. verworfene Treffer
+    let start: Promise<void> | undefined;
+
+    const anfangen = async () => {
+      const anfragen = texte.map((t) => {
+        const isbn = isbnNormalisieren(t);
+        return Promise.allSettled([
+          mitFrist(abfragen(http, dnbSucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => dnbTrefferLesen(x, isbn ?? undefined)), frist),
+          mitFrist(abfragen(http, openLibrarySucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => openLibrarySucheLesen(x, isbn)), frist),
+        ]);
+      });
+      const ergebnisse = await Promise.all(anfragen);
+      if (ergebnisse.length > 0 && ergebnisse.every(([d, o]) => d.status === 'rejected' && o.status === 'rejected')) {
+        throw new Error('Keine Quelle erreichbar');
+      }
+      // Innerhalb einer Quelle zuerst die ISBN-Suche, dann die Titel-Suche (REQ-118, Auslegung).
+      dnb = ergebnisse.flatMap(([d]) => (d.status === 'fulfilled' ? d.value : []));
+      const gesehen = new Set<string>();
+      for (const [, o] of ergebnisse) {
+        for (const t of o.status === 'fulfilled' ? o.value : []) {
+          if (t.werk && gesehen.has(t.werk)) continue;
+          if (t.werk) gesehen.add(t.werk);
+          werke.push({ vertreter: t, ...(t.werk ? {} : { ausgaben: [] }) });
+        }
+      }
+    };
+
+    /** Open-Library-Treffer der Werke, deren Ausgaben schon geladen sind (in Werk-Reihenfolge). */
+    const olTreffer = (): Treffer[] =>
+      werke.slice(0, offen).flatMap((w) => (w.ausgaben && w.ausgaben.length > 0 ? w.ausgaben : [w.vertreter]));
+
+    /** Geladene Cover je Adresse; null = nicht ladbar (Treffer entfällt, REQ-118 AK-5). */
+    const bilder = new Map<string, string | null>();
+
+    /** Verbleibende Kandidaten in Anzeigereihenfolge (ohne Duplikate, Angezeigtes und nicht ladbare Cover). */
+    const kandidaten = (): Treffer[] => {
+      const k = new Set(bekannt);
+      const ohneDup = (liste: Treffer[]) =>
+        duplikateEntfernen(liste.filter((t) => t.coverUrl && bilder.get(t.coverUrl) !== null), k);
+      // Je Quelle in Lieferreihenfolge entdoppeln, dann mischen, dann quellübergreifend (gleiche Bild-URL).
+      const d = ohneDup(dnb);
+      const o = ohneDup(olTreffer());
+      return duplikateEntfernen(coverReihenfolge(d, o, sprachen));
+    };
+
+    const olRest = () => kandidaten().filter((t) => t.quelle === 'openlibrary').length;
+
+    /** Lädt die Ausgaben der nächsten Werke, bis genug Open-Library-Kandidaten da sind (REQ-118 AK-19). */
+    const werkeNachladen = async (bedarf: number) => {
+      while (offen < werke.length && olRest() < bedarf) {
+        const schritt = werke.slice(offen, offen + WERKE_JE_SCHRITT);
+        await Promise.all(
+          schritt.map(async (w) => {
+            if (w.ausgaben || !w.vertreter.werk) return;
+            const url = openLibraryAusgabenUrl(w.vertreter.werk);
+            if (!url) return;
+            try {
+              w.ausgaben = await mitFrist(abfragen(http, url, (x) => openLibraryAusgabenLesen(x, w.vertreter.werk)), frist);
+            } catch {
+              w.ausgaben = []; // Werk bleibt mit seinem Vertreter
+            }
+          }),
+        );
+        offen += schritt.length;
+      }
+    };
+
+    const naechste = async (anzahl = COVER_SEITE): Promise<CoverSeite> => {
+      start ??= anfangen();
+      await start;
+      let seite: Treffer[] = [];
+      for (;;) {
+        // Open Library braucht bei abwechselnder Anordnung etwa die Hälfte, liefert die DNB zu wenig, mehr.
+        const dnbRest = kandidaten().filter((t) => t.quelle === 'dnb').length;
+        await werkeNachladen(anzahl - Math.min(dnbRest, Math.floor(anzahl / 2)));
+        seite = kandidaten().slice(0, anzahl);
+        const ungeladen = seite.filter((t) => !bilder.has(t.coverUrl!));
+        if (ungeladen.length === 0) break;
+        // Erst laden, dann anordnen: nicht ladbare Cover hinterlassen keine Lücke in der Abwechslung.
+        await Promise.all(
+          [...new Set(ungeladen.map((t) => t.coverUrl!))].map(async (url) => {
+            bilder.set(url, await mitFrist(http.bild(url), frist).catch(() => null));
+          }),
+        );
+      }
+      const treffer = seite.map((t) => {
+        duplikatSchluessel(t).forEach((x) => bekannt.add(x));
+        const { coverUrl, ...rest } = t;
+        return { ...rest, angaben: { ...rest.angaben, cover: bilder.get(coverUrl!)! } };
+      });
+      return { treffer, weitere: kandidaten().length > 0 || offen < werke.length };
+    };
+
+    return { naechste };
+  };
+
   return {
-    async suchen(text, sprachen) {
-      if (suchwoerter(text).length === 0) return [];
-      const [dnb, ol] = await quellenAbfragen(http, text, sprachen, COVER_SUCHE_ANFRAGE, frist);
-      const mitCover = async (t: Treffer[]) =>
-        (await coverLaden(http, t.filter((x) => x.coverUrl), frist)).filter((x) => !!x.angaben.cover);
-      const [d, o] = await Promise.all([mitCover(dnb), mitCover(ol)]);
-      return trefferMischen(d, o, ONLINE_SUCHE_MAX);
+    starten,
+    async suchen(text, sprachen, zusatz) {
+      return (await starten(text, sprachen, zusatz).naechste(COVER_SEITE)).treffer;
     },
   };
 }

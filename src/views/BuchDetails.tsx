@@ -796,6 +796,7 @@ export default function BuchDetails({
       <CoverSuchfenster
         suche={coverSucheAktiv}
         vorbelegung={coverSucheText}
+        zusatz={{ titel: buch?.titel, autor: buch?.autor }}
         einstellungRepository={einstellungRepository}
         onZurueck={() => setCoverSucheText(null)}
         onWahl={(cover) => {

@@ -185,6 +185,14 @@ export const MIGRATIONEN: readonly Migration[] = [
       )`,
     ],
   },
+  {
+    version: 13,
+    beschreibung: 'Unterformat „Weiß ich nicht“ entfällt: solche Bücher werden „Print“ ohne Unterformat (REQ-058, AK-11)',
+    anweisungen: [
+      // Alle übrigen Angaben (Sonderausgabe, Exemplar, Maße …) bleiben unverändert.
+      "UPDATE buch SET format = 'print', unterformat = NULL WHERE unterformat = 'weissNicht'",
+    ],
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */

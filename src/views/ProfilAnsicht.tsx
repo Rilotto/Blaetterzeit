@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import BlattFeld from '@/buchdetails/BlattFeld';
 import { KartenZeile, karteDetails } from '@/buchdetails/reiter/DetailsBereich';
 import { useDesign } from '@/design/designwahl';
@@ -8,7 +8,10 @@ import type { Buch } from '@/domain/buch';
 import { nameBereinigt } from '@/domain/startseite';
 import { APP_VERSION, versionAnzeige } from '@/plattform/version';
 import FensterDesign from '@/profil/FensterDesign';
-import type { BookRepository, ProfilRepository } from '@/storage';
+import FensterLogo from '@/profil/FensterLogo';
+import { logoLaden, logoUebernehmen, standardLogoWechsler, type LogoWechsler } from '@/profil/logoWechsel';
+import { LOGO_NAMEN, STANDARD_LOGO, type LogoId } from '@/profil/logos';
+import { InMemoryEinstellungRepository, type BookRepository, type EinstellungRepository, type ProfilRepository } from '@/storage';
 import { abstand, bildschirmrand, farbdesigns, rezensionFarbe, schriften, stile, stilRolle, textstufe } from '@/theme';
 
 /**
@@ -36,14 +39,50 @@ interface Props {
   appVersion?: string;
   /** Buchspeicher für „Aktueller Wert“ (REQ-121); ohne Angabe das Repository der App. In Tests ersetzbar. */
   repository?: BookRepository;
+  /** Launcher-Icon-Wechsel (REQ-122); ohne Angabe der der Plattform (Android-Plugin bzw. Web: nur speichern). In Tests ersetzbar. */
+  logoWechsler?: LogoWechsler;
+  /** Speicher der Logo-Wahl (REQ-122); ohne Angabe der Einstellungsspeicher der App (DesignAnbieter). In Tests ersetzbar. */
+  einstellungRepository?: EinstellungRepository;
 }
 
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
- * Zeile „Aktueller Wert“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066) und „Versionsinfo“ (REQ-113).
+ * Zeile „Aktueller Wert“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113).
  */
-export default function ProfilAnsicht({ profilRepository, appVersion = APP_VERSION, repository }: Props = {}) {
-  const { farbdesign, schrift, stil } = useDesign();
+export default function ProfilAnsicht({
+  profilRepository,
+  appVersion = APP_VERSION,
+  repository,
+  logoWechsler,
+  einstellungRepository,
+}: Props = {}) {
+  const { farbdesign, schrift, stil, einstellungRepository: designEinstellungen } = useDesign();
+  // Logo-Wahl (REQ-122) über die Repository-Schnittstelle (ADR-0002); ohne Anbieter (Tests) im Arbeitsspeicher.
+  const einstellungen = useMemo(
+    () => einstellungRepository ?? designEinstellungen ?? new InMemoryEinstellungRepository(),
+    [einstellungRepository, designEinstellungen],
+  );
+  const wechsler = useMemo(() => logoWechsler ?? standardLogoWechsler(), [logoWechsler]);
+  const [logo, setLogo] = useState<LogoId>(STANDARD_LOGO);
+  const [logoOffen, setLogoOffen] = useState(false);
+  const logoGewaehlt = useRef(false);
+  useEffect(() => {
+    let aktiv = true;
+    logoLaden(einstellungen, wechsler).then(
+      (id) => aktiv && !logoGewaehlt.current && setLogo(id),
+      (f: unknown) => console.warn('Logo nicht lesbar:', f),
+    );
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen, wechsler]);
+  const logoWaehlen = (id: LogoId) => {
+    if (id === logo) return;
+    const vorher = logo;
+    logoGewaehlt.current = true;
+    setLogo(id);
+    void logoUebernehmen(id, vorher, einstellungen, wechsler).catch((f: unknown) => console.warn('Logo nicht umgestellt:', f));
+  };
   const profil = useMemo(() => profilRepository ?? standardProfilRepository(), [profilRepository]);
   const [offen, setOffen] = useState(false);
   const [name, setName] = useState<string | undefined>(undefined);
@@ -126,6 +165,16 @@ export default function ProfilAnsicht({ profilRepository, appVersion = APP_VERSI
             pfeil
             onAntippen={() => setOffen(true)}
           />
+          {/* Zeile „Regalbretter“ (REQ-125) folgt hier, zwischen „Design“ und „Logo“. */}
+          {/* Logo (REQ-122): aktive Wahl mit Pfeil, öffnet das Fenster „Logo“. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'logo' }}
+            anzeigeAttribute={{ 'data-logo-anzeige': '' }}
+            beschriftung="Logo"
+            wert={`${LOGO_NAMEN[logo]} `}
+            pfeil
+            onAntippen={() => setLogoOffen(true)}
+          />
           {/* Versionsinfo (REQ-113): nur Anzeige, ohne Pfeil und ohne Funktion beim Antippen. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'versionsinfo' }}
@@ -138,6 +187,9 @@ export default function ProfilAnsicht({ profilRepository, appVersion = APP_VERSI
         </div>
       </section>
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
+      {logoOffen ? (
+        <FensterLogo aktiv={logo} onWaehlen={logoWaehlen} android={wechsler.android} onSchliessen={() => setLogoOffen(false)} />
+      ) : null}
       {nameOffen ? (
         <BlattFeld
           titel="Name"

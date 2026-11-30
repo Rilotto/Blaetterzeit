@@ -1,7 +1,7 @@
 ---
 id: REQ-073
 titel: Buchdarstellung – Proportionen von Cover, Rücken und Schnitt aus den Maßen
-status: Implementiert
+status: In Umsetzung
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -44,14 +44,14 @@ Erweitert REQ-014 (Buchdarstellung). Anordnung, Beschriftungen, Farben und Bilda
 ### AK-3 Standardproportion ohne Maße
 - **Gegeben** ein Taschenbuch mit 400 Seiten ohne Maße
 - **Wenn** seine Buchdetails angezeigt werden
-- **Dann** entsprechen die Proportionen den Standardmaßen nach REQ-077 (derzeit 13,8 × 21,8 × 2,4)
+- **Dann** entsprechen die Proportionen den Standardmaßen nach REQ-077 (derzeit 12,0 × 19,0 × 2,4)
 - **Gegeben** dasselbe Buch als Hardcover
 - **Dann** entsprechen die Proportionen den Hardcover-Standardmaßen (derzeit 14,8 × 21,0 × 2,8)
 
 ### AK-4 Fehlender Einzelwert
 - **Gegeben** ein Taschenbuch nur mit Dicke 5
 - **Wenn** seine Buchdetails angezeigt werden
-- **Dann** entsprechen die Proportionen 13,8 × 21,8 × 5 (Breite und Höhe nach REQ-077)
+- **Dann** entsprechen die Proportionen 12,0 × 19,0 × 5 (Breite und Höhe nach REQ-077)
 
 ### AK-5 Bilder eingepasst
 - **Gegeben** ein Buch mit hinterlegten Bildern für Cover, Rücken und Schnitt
@@ -88,3 +88,4 @@ Erweitert REQ-014 (Buchdarstellung). Anordnung, Beschriftungen, Farben und Bilda
 | 2026-11-18 | Erstellt aus CEO-Wunsch und vom CEO bestätigtem Konzept. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-21 | CEO („a klingt gut“): formatabhängige Standardmaße nach REQ-077 statt pauschal 13,5 × 21 × 2,5. Anforderung, AK-3, AK-4 geändert. Status unverändert | Anforderungsmanager |
 | 2026-11-25 | Beispielwerte in AK-3/AK-4 an neue Taschenbuch-Standardmaße 13,8 × 21,8 (REQ-077) angepasst. Hinweis auf automatischen Bildzuschnitt (REQ-115) ergänzt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | Beispielwerte AK-3/AK-4 an neue Taschenbuch-Standardmaße 12,0 × 19,0 cm (REQ-077, S14-3) angepasst; Verhalten unverändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

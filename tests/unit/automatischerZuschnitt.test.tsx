@@ -18,7 +18,9 @@ vi.mock('@/bild/bildverarbeitung', async (original) => ({
   },
 }));
 
-const TB = 138 / 218;
+const TB = 120 / 190;
+/** Paperback 13,8 × 21,8 (REQ-077); für die reine Ausschnitt-Rechnung. */
+const PB = 138 / 218;
 const HC = 148 / 210;
 
 beforeEach(() => {
@@ -27,8 +29,8 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('REQ-115 mittiger Ausschnitt (rein)', () => {
-  it('600 × 600 auf Taschenbuch: volle Höhe, links und rechts gleich viel weg', () => {
-    const a = mittigerAusschnitt(600, 600, TB);
+  it('600 × 600 auf Paperback: volle Höhe, links und rechts gleich viel weg', () => {
+    const a = mittigerAusschnitt(600, 600, PB);
     expect(a).toEqual({ x: 110, y: 0, breite: 380, hoehe: 600 });
     expect(a.x).toBe(600 - a.x - a.breite);
   });
@@ -36,7 +38,7 @@ describe('REQ-115 mittiger Ausschnitt (rein)', () => {
     expect(mittigerAusschnitt(400, 1000, 0.5)).toEqual({ x: 0, y: 100, breite: 400, hoehe: 800 });
   });
   it('passendes Bild bleibt unverändert', () => {
-    const a = mittigerAusschnitt(276, 436, TB);
+    const a = mittigerAusschnitt(276, 436, PB);
     expect(ausschnittNoetig(a, 276, 436)).toBe(false);
   });
   it('ungültiges Verhältnis: voller Rahmen', () => {

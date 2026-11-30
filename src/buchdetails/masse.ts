@@ -19,7 +19,7 @@ export interface MassQuelle extends Masse {
 }
 
 /** Standardtyp eines Buches für die Standardmaße (REQ-077). */
-export type Standardtyp = 'taschenbuch' | 'hardcover' | 'kleinformat';
+export type Standardtyp = 'taschenbuch' | 'paperback' | 'hardcover' | 'kleinformat';
 
 /**
  * Zentrale Standardmaße je Standardtyp in Millimetern (REQ-077). Auf Zuruf des CEO änderbar, kein
@@ -32,18 +32,21 @@ export const STANDARD_MASSE_MM: Record<
   Standardtyp,
   { breite: number; hoehe: number; dickeJeSeiteMm: number; dickeGrundMm: number; deckelUeberstandMm: number }
 > = {
-  taschenbuch: { breite: 138, hoehe: 218, dickeJeSeiteMm: 0.0572, dickeGrundMm: 1.5, deckelUeberstandMm: 0 },
+  taschenbuch: { breite: 120, hoehe: 190, dickeJeSeiteMm: 0.0572, dickeGrundMm: 1.5, deckelUeberstandMm: 0 },
+  paperback: { breite: 138, hoehe: 218, dickeJeSeiteMm: 0.0572, dickeGrundMm: 1.5, deckelUeberstandMm: 0 },
   hardcover: { breite: 148, hoehe: 210, dickeJeSeiteMm: 0.0574, dickeGrundMm: 4.75, deckelUeberstandMm: 3 },
   kleinformat: { breite: 105, hoehe: 148, dickeJeSeiteMm: 0.0572, dickeGrundMm: 1.5, deckelUeberstandMm: 0 },
 };
 export const DICKE_OHNE_SEITEN_MM = 25;
 
 /**
- * Zuordnung Format → Standardtyp (REQ-077): „Print · Hardcover“ → Hardcover, „Print · Kleinformat“ → Kleinformat;
- * alles andere (Taschenbuch, Weiß ich nicht, Print ohne Unterformat, E-Book, Hörbuch, kein Format) → Taschenbuch.
+ * Zuordnung Format → Standardtyp (REQ-077): „Print · Hardcover“ → Hardcover, „Print · Paperback“ → Paperback,
+ * „Print · Kleinformat“ → Kleinformat; alles andere (Taschenbuch, Print ohne Unterformat, E-Book, Hörbuch, kein
+ * Format) → Taschenbuch.
  */
 export function standardtyp(q: Pick<MassQuelle, 'format' | 'unterformat'>): Standardtyp {
   if (q.format === 'print' && q.unterformat === 'hardcover') return 'hardcover';
+  if (q.format === 'print' && q.unterformat === 'paperback') return 'paperback';
   if (q.format === 'print' && q.unterformat === 'kleinformat') return 'kleinformat';
   return 'taschenbuch';
 }

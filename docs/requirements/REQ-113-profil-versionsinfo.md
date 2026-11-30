@@ -1,7 +1,7 @@
 ---
 id: REQ-113
 titel: Seite „Profil“ – Zeile „Versionsinfo“ im Abschnitt „App“, nur Anzeige, aus einer einzigen Versionsquelle
-status: Implementiert
+status: In Umsetzung
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -20,7 +20,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 ## Anforderung (Satzschablone)
 
-- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) unter der Zeile „Design“ eine Zeile „Versionsinfo“ darstellen (**Auslegung**: Position unter „Design“). Sie ist gestaltet wie die übrigen Zeilen der Karte, aber ohne Pfeil.
+- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Logo“ (REQ-122), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Regalbretter, Logo, Versionsinfo; CEO 2026-11-30). Sie ist gestaltet wie die übrigen Zeilen der Karte, aber ohne Pfeil.
 - Das System muss in der Zeile rechts die Version der laufenden App anzeigen.
 - Die Zeile dient nur der Anzeige. Wenn der Nutzer sie antippt, darf das System nichts öffnen und nichts verändern. Der Nutzer kann die Version in der App nicht ändern.
 - Anzeigeformat (**Auslegung**): „<Hauptversion>.<Nebenversion>“, z. B. „0.11“. Die dritte Stelle (Patch) wird nur angezeigt, wenn sie größer als 0 ist, z. B. „0.11.2“.
@@ -31,10 +31,10 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 ## Akzeptanzkriterien
 
-### AK-1 Zeile „Versionsinfo“ unter „Design“
+### AK-1 Zeile „Versionsinfo“ als letzte Zeile
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
-- **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“ und darunter „Versionsinfo“
+- **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat keinen Pfeil „›“
 
 ### AK-2 Aktuelle Version 0.13.1
@@ -82,3 +82,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 |---|---|---|
 | 2026-11-25 | Erstellt aus den gesammelten Punkten für Sprint 11. CEO (wörtlich): „in dieser ist immer die jeweilige Appversion fest hinterlegt und kann auch nicht geändert werden manuell. Die App hat aktuell 0.11“. Auslegungen (nur Anzeige ohne Pfeil, eine Quelle `package.json`, Anzeige ohne Patch-Stelle 0) vom CEO ohne Gegenrede. Eigene Auslegung: Position unter „Design“. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-26 | Mini-Änderung: aktueller Stand und AK-2 auf 0.13.1 (Anzeige „0.13.1“). CEO (wörtlich): „in der App die Versionsinfo auf 0.13.1 upzudaten“. AK-3 unverändert. | Anforderungsmanager |
+| 2026-11-30 | S14-1/S14-6: Position „Versionsinfo“ als letzte Zeile unter „Logo“ (Reihenfolge vom CEO am 2026-11-30 festgelegt). Anforderung, AK-1 geändert. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

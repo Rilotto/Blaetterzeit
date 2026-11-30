@@ -11,14 +11,20 @@ export const FORMATE = [
 ] as const;
 export type FormatId = (typeof FORMATE)[number]['id'];
 
-/** Unterformate von „Print“ (REQ-058). */
+/** Unterformate von „Print“ in fester Reihenfolge (REQ-058, AK-10). „Weiß ich nicht“ gibt es nicht mehr. */
 export const UNTERFORMATE = [
   { id: 'hardcover', name: 'Hardcover' },
+  { id: 'paperback', name: 'Paperback' },
   { id: 'taschenbuch', name: 'Taschenbuch' },
   { id: 'kleinformat', name: 'Kleinformat' },
-  { id: 'weissNicht', name: 'Weiß ich nicht' },
 ] as const;
 export type UnterformatId = (typeof UNTERFORMATE)[number]['id'];
+
+/** Gespeicherte ID des entfallenen Unterformats „Weiß ich nicht“ (nur noch für die Migration, REQ-058 AK-11). */
+export const ALT_UNTERFORMAT_WEISS_NICHT = 'weissNicht';
+
+/** Anzeigename eines Unterformats, z. B. „Paperback“ (auch für die Cover-Beschriftung, REQ-118 AK-23). */
+export const unterformatName = (id: UnterformatId | undefined): string | undefined => UNTERFORMATE.find((u) => u.id === id)?.name;
 
 /** Genau drei Sonderausgaben (REQ-058, AK-6). */
 export const SONDERAUSGABEN = [

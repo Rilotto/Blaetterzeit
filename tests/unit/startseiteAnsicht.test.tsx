@@ -199,11 +199,12 @@ describe('Standard-Zitat (REQ-106, AK-1/AK-6/AK-7)', () => {
 });
 
 describe('Profil › App › Versionsinfo (REQ-113)', () => {
-  it('Zeile unter „Design“, ohne Pfeil, nur Anzeige; aktuelle Version', async () => {
+  it('letzte Zeile unter „Logo“ (REQ-122), ohne Pfeil, nur Anzeige; aktuelle Version', async () => {
     render(<ProfilAnsicht profilRepository={new InMemoryProfilRepository()} />);
     await warte();
     const zeilen = [...document.querySelectorAll('[data-profil-karte] [data-profil-zeile]')].map((z) => z.getAttribute('data-profil-zeile'));
-    expect(zeilen).toEqual(['design', 'versionsinfo']);
+    expect(zeilen[0]).toBe('design');
+    expect(zeilen.slice(-2)).toEqual(['logo', 'versionsinfo']);
     const zeile = q('[data-profil-zeile="versionsinfo"]')!;
     expect(zeile.tagName).not.toBe('BUTTON');
     expect(zeile.querySelector('[data-zeile-pfeil]')).toBeNull();

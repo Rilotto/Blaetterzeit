@@ -20,34 +20,35 @@ CEO (2026-11-21, wörtlich): „Sind keine hinterlegt, wird für das ausgewählt
 
 - Das System muss die Standardmaße je Format an einer zentralen Stelle führen. Die Werte sind auf Zuruf des CEO änderbar; konkrete Zahlen sind kein eingefrorenes Akzeptanzkriterium, eingefroren wird nur die Zuordnung Format → Standardwert.
 - Startwerte (Breite × Höhe):
-  - „Print · Taschenbuch“, „E-Book“, „Hörbuch“, „Print · Weiß ich nicht“, „Print“ ohne Unterformat und kein Format: 13,8 × 21,8 cm
+  - „Print · Paperback“: 13,8 × 21,8 cm (CEO 2026-11-30)
+  - „Print · Taschenbuch“, „E-Book“, „Hörbuch“, „Print“ ohne Unterformat und kein Format: 12,0 × 19,0 cm (CEO 2026-11-30)
   - „Print · Hardcover“: 14,8 × 21,0 cm, Deckelüberstand oben, unten und vorne je 3 mm
   - „Print · Kleinformat“: 10,5 × 14,8 cm
 - Bei Hardcover sind Breite und Höhe (Standard wie hinterlegt) die Außenmaße der Deckel; der Buchblock ist oben, unten und vorne um den Deckelüberstand kleiner.
 - Für Hörbücher gelten die Standardmaße nur für die Buchdarstellung (REQ-073) und den Maße-Vorschlag (REQ-072); eine 3D-Ansicht gibt es für Hörbücher nicht (REQ-078).
 - Das System muss die Dicke, wenn keine hinterlegt ist, aus der Seitenzahl (REQ-025) schätzen:
   - „Print · Hardcover“: Seitenzahl × 0,0574 mm + 4,75 mm
-  - alle übrigen Formate nach diesem REQ: Seitenzahl × 0,0572 mm + 1,5 mm
+  - alle übrigen Formate nach diesem REQ (auch „Print · Paperback“, wie bisher das Taschenbuch): Seitenzahl × 0,0572 mm + 1,5 mm
   - ohne Seitenzahl: 2,5 cm
 - Das System muss geschätzte Werte für die Anzeige auf eine Nachkommastelle in cm kaufmännisch runden.
 - Das System muss diese Standardmaße verwenden in: Vorschlag der Zeile „Maße“ (REQ-072), Proportionen der Buchdarstellung (REQ-073), 3D-Modell (REQ-076). Hinterlegte Einzelwerte haben stets Vorrang.
 
 **Nach dem Barcode-Scan**
 - CEO (wörtlich, 2026-11-25): „wenn die Maße eines Buches nicht online verfügbar sind, sollen bitte die Standardmaße eines Taschenbuches verwendet werden. Wenn online abrufbar ist, ob der gescannte Code ein Taschenbuch oder Hardcover ist, sollen jeweils dafür entsprechende Standardwerte hergenommen werden.“
-- Liefert die Online-Abfrage keine Maße, muss das System für das über den Scan angelegte Buch die Standardmaße des übernommenen Formats verwenden (REQ-062: Taschenbuch bzw. Hardcover), ohne Format die des Taschenbuchs. Das gilt schon im vorbefüllten Manuellen Eintrag und danach in den Buchdetails.
+- Liefert die Online-Abfrage keine Maße, muss das System für das über den Scan angelegte Buch die Standardmaße des übernommenen Formats verwenden (REQ-062: Paperback, Taschenbuch bzw. Hardcover), ohne Format die des Taschenbuchs. Das gilt schon im vorbefüllten Manuellen Eintrag und danach in den Buchdetails.
 - Online gefundene Maße haben Vorrang (REQ-072). Fehlt nur ein Einzelwert, gilt dafür der Standardwert.
 - Die Standardmaße werden wie bisher verwendet, aber nicht als hinterlegte Maße gespeichert (REQ-072: Schätzwerte nie selbsttätig speichern; **Auslegung**). Ändert der Nutzer später das Format, gelten die Standardmaße des neuen Formats (AK-5).
 
 ## Akzeptanzkriterien
 
 ### AK-1 Breite und Höhe je Format
-- **Gegeben** Bücher ohne Maße mit „Print · Taschenbuch“, „E-Book“, „Print · Weiß ich nicht“, „Print · Hardcover“ bzw. „Print · Kleinformat“
+- **Gegeben** Bücher ohne Maße mit „Print · Taschenbuch“, „E-Book“, „Print · Paperback“, „Print · Hardcover“ bzw. „Print · Kleinformat“
 - **Wenn** ihre Standardmaße bestimmt werden
-- **Dann** sind Breite × Höhe 13,8 × 21,8 / 13,8 × 21,8 / 13,8 × 21,8 / 14,8 × 21,0 / 10,5 × 14,8 cm (mit den jeweils aktuellen Standardwerten)
+- **Dann** sind Breite × Höhe 12,0 × 19,0 / 12,0 × 19,0 / 13,8 × 21,8 / 14,8 × 21,0 / 10,5 × 14,8 cm (mit den jeweils aktuellen Standardwerten)
 
 ### AK-6 Ohne Format, Print ohne Unterformat, Hörbuch
 - **Gegeben** Bücher ohne Maße und mit 400 Seiten: ohne Format, mit „Print“ ohne Unterformat bzw. mit „Hörbuch“
-- **Dann** gelten jeweils die Taschenbuch-Standardmaße 13,8 × 21,8 × 2,4 cm
+- **Dann** gelten jeweils die Taschenbuch-Standardmaße 12,0 × 19,0 × 2,4 cm
 
 ### AK-7 Hardcover-Maße sind Außenmaße
 - **Gegeben** ein Hardcover ohne Maße
@@ -79,10 +80,10 @@ CEO (2026-11-21, wörtlich): „Sind keine hinterlegt, wird für das ausgewählt
 - **Dann** zeigt der Manuelle Eintrag bei „Format“ „Print · Hardcover“ und bei „Maße“ den Vorschlag „ca. 14,8 × 21,0 × 2,8 cm“
 - **Und** nach „Hinzufügen“ zeigt die Zeile „Maße“ der Buchdetails denselben Vorschlag, die Buchdarstellung verwendet diese Maße, und es sind keine Maße gespeichert
 
-### AK-9 Scan ohne Maße, mit Format Taschenbuch bzw. ohne Format
-- **Gegeben** ein Scan-Treffer mit Formatangabe „Paperback“ bzw. ohne Formatangabe, jeweils mit 400 Seiten und ohne Maße
+### AK-9 Scan ohne Maße, mit Format Paperback, Taschenbuch bzw. ohne Format
+- **Gegeben** ein Scan-Treffer mit Formatangabe „Paperback“, „Mass Market Paperback“ bzw. ohne Formatangabe, jeweils mit 400 Seiten und ohne Maße
 - **Wenn** der Nutzer den Treffer antippt
-- **Dann** zeigt der Manuelle Eintrag bei „Maße“ jeweils den Vorschlag „ca. 13,8 × 21,8 × 2,4 cm“ (mit den aktuellen Standardwerten)
+- **Dann** zeigt der Manuelle Eintrag bei „Maße“ den Vorschlag „ca. 13,8 × 21,8 × 2,4 cm“ bzw. „ca. 12,0 × 19,0 × 2,4 cm“ bzw. „ca. 12,0 × 19,0 × 2,4 cm“ (mit den aktuellen Standardwerten)
 
 ### AK-10 Online gefundene Maße haben Vorrang
 - **Gegeben** ein Scan-Treffer mit Formatangabe „Hardcover“, 400 Seiten und der gelieferten Höhe 24,0 cm
@@ -117,3 +118,4 @@ CEO (2026-11-21, wörtlich): „Sind keine hinterlegt, wird für das ausgewählt
 | 2026-11-25 | Fehler: Nach dem Barcode-Scan griffen die Standardmaße nicht. Standardmaße des übernommenen Formats (ohne Format Taschenbuch) schon im Manuellen Eintrag und danach, online gefundene Maße mit Vorrang, nicht gespeichert (Auslegung). CEO (wörtlich): „wenn die Maße eines Buches nicht online verfügbar sind, sollen bitte die Standardmaße eines Taschenbuches verwendet werden. Wenn online abrufbar ist, ob der gescannte Code ein Taschenbuch oder Hardcover ist, sollen jeweils dafür entsprechende Standardwerte hergenommen werden.“ Anforderung ergänzt, AK-8 bis AK-10 neu. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-25 | Konflikt mit REQ-072 AK-2 („– × 24,0 × – cm“) zugunsten dieses neueren Wunsches gelöst. **Auslegung:** Ergänzung fehlender Einzelwerte gilt überall, wo Maße verwendet werden (Zeile, Buchdarstellung, 3D), aber nie gespeichert; in der Zeile mit „ca.“ und abgeschwächt bzw. kursiv wie der bisherige Vorschlag. AK-10 präzisiert (Anzeige ergänzt). Status unverändert | Anforderungsmanager |
 | 2026-11-26 | Zusammenführung Sprint 11 und Sprint 12: Inhalte beider Seiten erhalten. AK-9 auf die neuen Taschenbuch-Standardmaße (13,8 × 21,8 cm, jüngere CEO-Vorgabe 2026-11-25 abends) angepasst; Zeile „Print · Kleinformat“ in die Startwerte zurückgestellt. Verhalten unverändert, Status unverändert | Anforderungsmanager |
+| 2026-11-30 | S14-3: neues Unterformat „Paperback“ 13,8 × 21,8 cm (Dicke wie Taschenbuch); Taschenbuch (und E-Book, Hörbuch, Print ohne Unterformat, kein Format) 12,0 × 19,0 cm; „Weiß ich nicht“ entfällt (Migration REQ-058). Startwerte, AK-1, AK-6, AK-9 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

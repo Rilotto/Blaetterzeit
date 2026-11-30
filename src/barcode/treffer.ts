@@ -1,6 +1,7 @@
 // Treffer der ISBN-Suche (REQ-062) und Parser der beiden Quellen. Ohne Netz, damit einzeln testbar.
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
-import { cmZuMm, type FormatId, type Masse, type UnterformatId } from '@/domain/ausgabe';
+import { cmZuMm, type Masse } from '@/domain/ausgabe';
+import { coverFormatAus, formatAus, type QuellUnterformat } from './formatzuordnung';
 import { isbnNormalisieren } from './isbn';
 
 export type QuelleId = 'dnb' | 'openlibrary';
@@ -22,6 +23,15 @@ export interface Treffer {
    * Sprache angibt (REQ-119, AK-8).
    */
   sprachen?: string[];
+  /**
+   * Kennung der Ausgabe bei der Quelle für das Entfernen von Duplikaten (REQ-118 AK-21): DNB-Datensatz (IDN aus 001),
+   * Open Library Editions-Kennung (z. B. „OL123M“). Fehlt, wenn die Quelle keine liefert.
+   */
+  ausgabe?: string;
+  /** Format laut Quelle für die Beschriftung „<Format> · <Quelle>“ (REQ-118 AK-23); fehlt, wenn nicht bestimmbar. */
+  coverFormat?: QuellUnterformat;
+  /** Open Library: Werk-Kennung („/works/OL123W“), zu dem alle Ausgaben nachgeladen werden (REQ-118 AK-19). */
+  werk?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -82,29 +92,8 @@ export function preisCentAus(angabe: string | undefined): number | undefined {
   return (preise.find((p) => p.de) ?? preise[0])?.cent;
 }
 
-/**
- * Zentrale Liste der erkannten Formatangaben der Quellen (REQ-062, AK-10): Open Library „physical_format“ und
- * DNB-Einbandart (020 $c/$q, 250, 337/338). Groß- und Kleinschreibung spielt keine Rolle. Darf ohne REQ-Änderung
- * erweitert werden. Geprüft wird Hardcover vor Taschenbuch (z. B. „Hardcover with Paperback-Insert“ = Hardcover).
- */
-export const FORMATANGABEN: readonly { unterformat: 'hardcover' | 'taschenbuch'; muster: RegExp }[] = [
-  { unterformat: 'hardcover', muster: /hardcover|hard cover|hardback|festeinband|fester einband|gebunden|\bgeb\.|\bgb\.|\bpp\.|pappband|leinen|\bln\./ },
-  {
-    unterformat: 'taschenbuch',
-    muster: /paperback|taschenbuch|softcover|soft cover|broschiert|broschur|kartoniert|flexibler einband|\bkart\.|\bkt\.|\bpb\.|\bbr\./,
-  },
-];
-
-/**
- * Format aus einer Formatangabe der Quelle (REQ-062, AK-10): Taschenbuch-Angaben → „Print · Taschenbuch“,
- * Hardcover-Angaben → „Print · Hardcover“. Alles andere (z. B. „Audio CD“, „E-Book“) wird nicht übernommen.
- */
-export function formatAus(angabe: string | undefined): { format?: FormatId; unterformat?: UnterformatId } {
-  const t = angabe?.toLowerCase() ?? '';
-  if (!t) return {};
-  const treffer = FORMATANGABEN.find((f) => f.muster.test(t));
-  return treffer ? { format: 'print', unterformat: treffer.unterformat } : {};
-}
+// Formatzuordnung zentral in ./formatzuordnung (REQ-062 AK-10, REQ-118 AK-23); hier für bestehende Importe.
+export { FORMATANGABEN, formatAus } from './formatzuordnung';
 
 const zahlAus = (w: string): number => Number(w.replace(',', '.'));
 
@@ -222,7 +211,11 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const bezug = f.filter((x) => x.tag === '020').flatMap((x) => x.unterfelder.filter(([c]) => c === 'c' || c === 'q').map(([, w]) => w)).join(' ');
     const medium = f.filter((x) => x.tag === '337' || x.tag === '338' || x.tag === '250').map((x) => unterfeld(x, 'a') ?? '').join(' ');
     const preisCent = preisCentAus(bezug);
-    const fmt = formatAus(bezug).format ? formatAus(bezug) : formatAus(medium);
+    // Maße (REQ-072, AK-8): Höhe aus 300 $c; sie entscheidet bei „kart.“/„Broschur“ Paperback oder Taschenbuch.
+    const masse = dnbMasseAus(unterfeld(erstes('300'), 'c'));
+    const fmt = formatAus(bezug, masse.hoeheMm).format ? formatAus(bezug, masse.hoeheMm) : formatAus(medium, masse.hoeheMm);
+    const coverFormat = coverFormatAus(bezug, masse.hoeheMm) ?? (formatAus(bezug).format ? undefined : coverFormatAus(medium, masse.hoeheMm));
+    const idn = textBereinigen(Array.from(rec.getElementsByTagNameNS(MARC_NS, 'controlfield')).find((c) => c.getAttribute('tag') === '001')?.textContent);
     // Reihe und Band (REQ-099): 490 (Gesamttitelangabe) bzw. 830 (Nebeneintragung Gesamttitel), $a Name, $v Band.
     const reiheFeld = erstes('490') ?? erstes('830');
     const reihe = textBereinigen(unterfeld(reiheFeld, 'a'));
@@ -235,9 +228,11 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const t: Treffer = {
       quelle: 'dnb',
       // Maße (REQ-072, AK-8): Höhe aus 300 $c.
-      angaben: ohneLeere({ titel, autor, verlag, erscheinungsjahr: jahr, seitenanzahl: seiten, isbn, ...fmt, preisCent, ...dnbMasseAus(unterfeld(erstes('300'), 'c')), reihe, bandnummer }),
+      angaben: ohneLeere({ titel, autor, verlag, erscheinungsjahr: jahr, seitenanzahl: seiten, isbn, ...fmt, preisCent, ...masse, reihe, bandnummer }),
       ...(coverIsbn ? { coverUrl: dnbCoverUrl(coverIsbn) } : {}),
       ...(sprachen.length ? { sprachen } : {}),
+      ...(idn ? { ausgabe: idn } : {}),
+      ...(coverFormat ? { coverFormat } : {}),
     };
     if (brauchbar(t)) ergebnis.push(t);
   }
@@ -352,7 +347,7 @@ export function openLibraryTrefferLesen(json: string, gesuchteIsbn: string): Tre
         seitenanzahl: seiten,
         isbn,
         // Preis und Format (REQ-062 AK-9), nur falls die Quelle sie liefert.
-        ...formatAus(zeichen(eintrag.physical_format)),
+        ...formatAus(zeichen(eintrag.physical_format), openLibraryMasseAus(zeichen(eintrag.physical_dimensions)).hoeheMm),
         preisCent: preisCentAus(zeichen(eintrag.price)),
         // Reihe und Band (REQ-099), nur falls die Quelle sie liefert.
         ...reiheAusOl(eintrag.series),
@@ -393,7 +388,7 @@ export function dnbSucheUrl(text: string, max = ONLINE_SUCHE_MAX, sprachen: read
   return `https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=${encodeURIComponent(query)}&recordSchema=MARC21-xml&maximumRecords=${max}`;
 }
 
-const OL_FELDER = 'title,author_name,publisher,first_publish_year,number_of_pages_median,isbn,cover_i,language';
+const OL_FELDER = 'key,cover_edition_key,title,author_name,publisher,first_publish_year,number_of_pages_median,isbn,cover_i,language';
 
 /**
  * Such-API von Open Library zum Suchtext (ISBN normalisiert). Übertragen werden nur der Suchtext und die
@@ -416,9 +411,22 @@ interface OlSuchDokument {
   number_of_pages_median?: unknown;
   isbn?: unknown;
   cover_i?: unknown;
+  /** Werk-Kennung, z. B. „/works/OL123W“. */
+  key?: unknown;
+  /** Ausgabe, deren Cover das Werk zeigt, z. B. „OL456M“. */
+  cover_edition_key?: unknown;
   /** Sprachcodes aller Ausgaben des Werks, z. B. ["ger", "eng"]. */
   language?: unknown;
 }
+
+/** Gültige Werk-Kennung von Open Library (nur solche werden für das Nachladen der Ausgaben verwendet). */
+const OL_WERK = /^\/works\/OL\d+W$/;
+
+/** Editions-Kennung „OL123M“ aus „OL123M“ oder „/books/OL123M“; sonst undefined. */
+const olAusgabeKennung = (w: unknown): string | undefined => {
+  const m = typeof w === 'string' ? /^(?:\/books\/)?(OL\d+M)$/.exec(w) : null;
+  return m ? m[1] : undefined;
+};
 
 const ganzeZahl = (w: unknown): number | undefined => (typeof w === 'number' && Number.isInteger(w) && w > 0 ? w : undefined);
 
@@ -463,6 +471,8 @@ export function openLibrarySucheLesen(json: string, gesuchteIsbn?: string | null
       }),
       ...(coverId !== undefined ? { coverUrl: openLibraryCoverIdUrl(coverId) } : {}),
       ...(sprachen.length ? { sprachen } : {}),
+      ...(olAusgabeKennung(d.cover_edition_key) ? { ausgabe: olAusgabeKennung(d.cover_edition_key) } : {}),
+      ...(typeof d.key === 'string' && OL_WERK.test(d.key) ? { werk: d.key } : {}),
     };
     if (brauchbar(t)) ergebnis.push(t);
   }
@@ -490,4 +500,106 @@ export function trefferMischen(dnb: readonly Treffer[], ol: readonly Treffer[], 
  */
 export function nachSpracheFiltern(treffer: readonly Treffer[], sprachen: readonly string[]): Treffer[] {
   return treffer.filter((t) => t.sprachen?.some((s) => sprachen.includes(s)) ?? false);
+}
+
+// ---------------------------------------------------------------------------
+// „Cover online suchen“ (REQ-118): alle Ausgaben eines Werks, Reihenfolge, Duplikate
+// ---------------------------------------------------------------------------
+
+/** Kurzname der Quelle in der Beschriftung „<Format> · <Quelle>“ (REQ-118 AK-7/AK-23). */
+export const COVER_QUELLEN_NAME: Record<QuelleId, string> = { dnb: 'DNB', openlibrary: 'Open Library' };
+
+/** So viele Ausgaben eines Werks fragt das System bei Open Library höchstens an. */
+export const OL_AUSGABEN_MAX = 100;
+
+/** Alle Ausgaben eines Werks (REQ-118 AK-19). Übertragen wird nur die von Open Library gelieferte Werk-Kennung. */
+export function openLibraryAusgabenUrl(werk: string, max = OL_AUSGABEN_MAX): string | undefined {
+  return OL_WERK.test(werk) ? `https://openlibrary.org${werk}/editions.json?limit=${max}` : undefined;
+}
+
+interface OlAusgabe {
+  key?: unknown;
+  title?: unknown;
+  covers?: unknown;
+  languages?: unknown;
+  physical_format?: unknown;
+  physical_dimensions?: unknown;
+}
+
+/**
+ * Liest die Ausgaben eines Werks (editions.json): je Ausgabe mit Cover ein Treffer mit Editions-Kennung, Sprache
+ * und Format für die Beschriftung (REQ-118 AK-19/AK-21/AK-23). Ausgaben ohne Cover entfallen. Unlesbar → keine.
+ */
+export function openLibraryAusgabenLesen(json: string, werk?: string): Treffer[] {
+  let daten: unknown;
+  try {
+    daten = JSON.parse(json);
+  } catch {
+    return [];
+  }
+  const eintraege = (daten as { entries?: unknown } | null)?.entries;
+  if (!Array.isArray(eintraege)) return [];
+  const ergebnis: Treffer[] = [];
+  for (const e of eintraege as OlAusgabe[]) {
+    if (!e || typeof e !== 'object') continue;
+    const coverId = Array.isArray(e.covers) ? e.covers.find((c): c is number => typeof c === 'number' && Number.isInteger(c) && c > 0) : undefined;
+    if (coverId === undefined) continue;
+    const sprachen = sprachcodes(Array.isArray(e.languages) ? e.languages.map((l) => (l as { key?: unknown })?.key) : []);
+    const ausgabe = olAusgabeKennung(e.key);
+    const hoeheMm = openLibraryMasseAus(zeichen(e.physical_dimensions)).hoeheMm;
+    const coverFormat = coverFormatAus(zeichen(e.physical_format), hoeheMm);
+    const titel = textBereinigen(zeichen(e.title));
+    ergebnis.push({
+      quelle: 'openlibrary',
+      angaben: titel ? { titel } : {},
+      coverUrl: openLibraryCoverIdUrl(coverId),
+      ...(sprachen.length ? { sprachen } : {}),
+      ...(ausgabe ? { ausgabe } : {}),
+      ...(coverFormat ? { coverFormat } : {}),
+      ...(werk ? { werk } : {}),
+    });
+  }
+  return ergebnis;
+}
+
+/** Schlüssel, unter denen ein Treffer als Duplikat gilt: Bild-URL und Ausgabe der Quelle (REQ-118 AK-21). */
+export function duplikatSchluessel(t: Treffer): string[] {
+  const s: string[] = [];
+  if (t.coverUrl) s.push(`url:${t.coverUrl}`);
+  if (t.ausgabe) s.push(`ausgabe:${t.quelle}:${t.ausgabe}`);
+  return s;
+}
+
+/**
+ * Entfernt Duplikate (REQ-118 AK-21): gleiche Bild-URL oder gleiche Ausgabe derselben Quelle; es bleibt der zuerst
+ * eingeordnete. `bekannt` enthält Schlüssel bereits angezeigter Treffer und wird ergänzt.
+ */
+export function duplikateEntfernen(treffer: readonly Treffer[], bekannt: Set<string> = new Set()): Treffer[] {
+  const ergebnis: Treffer[] = [];
+  for (const t of treffer) {
+    const k = duplikatSchluessel(t);
+    if (k.some((x) => bekannt.has(x))) continue;
+    k.forEach((x) => bekannt.add(x));
+    ergebnis.push(t);
+  }
+  return ergebnis;
+}
+
+/** Sprachklasse eines Treffers (REQ-119 AK-8): passende Sprache, ohne Sprachangabe, andere Sprache. */
+export function sprachklasse(t: Treffer, sprachen: readonly string[] | undefined): 'passt' | 'ohne' | 'andere' {
+  if (!sprachen) return 'passt';
+  if (!t.sprachen?.length) return 'ohne';
+  return t.sprachen.some((s) => sprachen.includes(s)) ? 'passt' : 'andere';
+}
+
+/**
+ * Reihenfolge der Cover (REQ-118, REQ-119 AK-8): zuerst die Treffer mit passender Sprache abwechselnd DNB, Open
+ * Library, …, dann die ohne Sprachangabe nach derselben Regel; andere Sprachen entfallen. Ohne Höchstzahl.
+ */
+export function coverReihenfolge(dnb: readonly Treffer[], ol: readonly Treffer[], sprachen?: readonly string[]): Treffer[] {
+  const klasse = (liste: readonly Treffer[], k: 'passt' | 'ohne') => liste.filter((t) => sprachklasse(t, sprachen) === k);
+  return [
+    ...trefferMischen(klasse(dnb, 'passt'), klasse(ol, 'passt'), Infinity),
+    ...trefferMischen(klasse(dnb, 'ohne'), klasse(ol, 'ohne'), Infinity),
+  ];
 }

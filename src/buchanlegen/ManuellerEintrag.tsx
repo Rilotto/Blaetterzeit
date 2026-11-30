@@ -754,6 +754,7 @@ export default function ManuellerEintrag({
       <CoverSuchfenster
         suche={coverSucheAktiv}
         vorbelegung={coverSucheText}
+        zusatz={{ titel: eingaben.titel, autor: eingaben.autor }}
         einstellungRepository={einstellungRepository}
         onZurueck={() => setCoverSucheText(null)}
         onWahl={(bild) => void onlineCoverVormerken(bild)}

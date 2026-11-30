@@ -13,7 +13,7 @@ import {
   type UnterformatId,
 } from '@/domain/ausgabe';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
-import { abdunklung, buchHellFlaeche, detailsFarbe, rezensionFarbe, sichernKante, sonderPilleGewaehltFlaeche, schriftgroesse, textstufe, bildschirmrandPx, pillenhoehe, abstand, stilRolle } from '@/theme';
+import { abdunklung, buchHellFlaeche, detailsFarbe, rezensionFarbe, sichernKante, sonderPilleGewaehltFlaeche, textstufe, bildschirmrandPx, pillenhoehe, abstand, stilRolle } from '@/theme';
 import { SCHREIBFENSTER_ZUG_SCHWELLE } from './rezension';
 
 const RAND_FENSTER = bildschirmrandPx;
@@ -234,6 +234,16 @@ function UnterformatBild({ id }: { id: UnterformatId }): ReactNode {
           <rect x="12" y="8" width="20" height="2.5" rx="1" fill={detailsFarbe('buchAkzent')} />
         </svg>
       );
+    case 'paperback':
+      // Eigenes Icon (REQ-058, Auslegung): weicher Einband wie das Taschenbuch, aber größer, mit Eselsohr.
+      return (
+        <svg {...gemeinsam}>
+          <path d="M7 3 H33 L37 7 V48 H7 Z" fill={buchHellFlaeche} />
+          <path d="M33 3 V7 H37 Z" fill={detailsFarbe('buchDunkel')} opacity="0.35" />
+          <rect x="7" y="3" width="3" height="45" fill={detailsFarbe('buchDunkel')} opacity="0.35" />
+          <rect x="14" y="10" width="17" height="2.5" rx="1" fill={detailsFarbe('buchDunkel')} opacity="0.35" />
+        </svg>
+      );
     case 'taschenbuch':
       return (
         <svg {...gemeinsam}>
@@ -246,15 +256,6 @@ function UnterformatBild({ id }: { id: UnterformatId }): ReactNode {
         <svg {...gemeinsam}>
           <rect x="13" y="22" width="19" height="28" rx="2" fill={buchHellFlaeche} />
           <rect x="13" y="22" width="2.5" height="28" fill={detailsFarbe('buchDunkel')} opacity="0.35" />
-        </svg>
-      );
-    case 'weissNicht':
-      return (
-        <svg {...gemeinsam}>
-          <rect x="9" y="6" width="26" height="40" rx="3" fill="none" stroke={detailsFarbe('zeileBezeichnung')} strokeWidth="2" />
-          <text x="22" y="32" textAnchor="middle" fontWeight="700" style={{ fontSize: schriftgroesse('titel') }} fill={detailsFarbe('zeileBezeichnung')}>
-            ?
-          </text>
         </svg>
       );
   }

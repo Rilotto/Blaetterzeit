@@ -1,7 +1,7 @@
 ---
 id: REQ-058
 titel: Reiter „Details“ – Fenster „Format“ für Format, Sonderausgabe und Exemplar
-status: Implementiert
+status: In Umsetzung
 prioritaet: Must
 art: funktional
 quelle: CEO
@@ -30,8 +30,9 @@ Referenzbild: [referenzen/REF-details-03-format.png](referenzen/REF-details-03-f
 - Bei einem Buch ohne gespeicherte Angaben darf im Fenster nichts vorausgewählt sein.
 - Das System muss oben einen Ziehgriff, die zentrierte Überschrift „Format“ und rechts eine X-Schaltfläche darstellen.
 - Das System muss drei Kacheln „Print“, „E-Book“, „Hörbuch“ mit selbst nachgebildeten Icons darstellen; höchstens eine ist gewählt (Häkchen, hervorgehoben), nicht gewählte zeigen einen leeren Kreis.
-- Wenn „Print“ gewählt ist, muss das System darunter die Karte „Print“ mit den Unterformaten „Hardcover“, „Taschenbuch“, „Kleinformat“, „Weiß ich nicht“ (je mit nachgebildetem Icon, höchstens eines gewählt) und dem Bereich „Sonderausgabe“ darstellen.
+- Wenn „Print“ gewählt ist, muss das System darunter die Karte „Print“ mit den Unterformaten „Hardcover“, „Paperback“, „Taschenbuch“, „Kleinformat“ in dieser Reihenfolge (je mit nachgebildetem Icon, höchstens eines gewählt; „Paperback“ mit eigenem Icon, **Auslegung**). „Weiß ich nicht“ gibt es nicht mehr (CEO 2026-11-30) und dem Bereich „Sonderausgabe“ darstellen.
 - Wenn „E-Book“ oder „Hörbuch“ gewählt ist, darf das System keine Karte mit Unterauswahl darstellen (**Auslegung**: Unterauswahl steht auf der To-do-Liste, Could).
+- **Migration:** Das System muss gespeicherte Bücher mit Unterformat „Weiß ich nicht“ einmalig dauerhaft auf „Print“ ohne Unterformat umstellen (CEO 2026-11-30); alle übrigen Angaben bleiben unverändert.
 - Das System muss im Bereich „Sonderausgabe“ genau die Pillen „Farbschnitt“, „Erstausgabe“, „Sammlerausgabe“ darstellen und rechts neben der Bezeichnung die gewählte Sonderausgabe anzeigen.
 - Wenn der Nutzer eine nicht gewählte Sonderausgabe antippt, muss das System sie als einzige wählen; tippt er die gewählte erneut an, muss das System die Auswahl aufheben.
 - Das System muss unter „Wem gehört dieses Exemplar?“ die Auswahl „Meins“, „Ich will es“, „Geliehen“, „Verliehen“, „Verkauft“ darstellen, höchstens eine gewählt.
@@ -90,6 +91,19 @@ Referenzbild: [referenzen/REF-details-03-format.png](referenzen/REF-details-03-f
 - **Wenn** der Nutzer X, Herunterziehen, Tippen außerhalb bzw. die Zurück-Taste verwendet
 - **Dann** bleiben die gespeicherten Werte unverändert
 
+### AK-10 Unterformate ohne „Weiß ich nicht“
+- **Gegeben** „Print“ ist gewählt
+- **Wenn** die Karte „Print“ betrachtet wird
+- **Dann** stehen dort genau die Unterformate „Hardcover“, „Paperback“, „Taschenbuch“, „Kleinformat“ in dieser Reihenfolge
+- **Und** „Weiß ich nicht“ wird nicht angezeigt
+- **Und** nach Wahl von „Paperback“ und „Sichern“ zeigt die Zeile „Format“ „Print · Paperback“, auch nach einem Neustart
+
+### AK-11 Migration „Weiß ich nicht“
+- **Gegeben** ein gespeichertes Buch mit „Print · Weiß ich nicht“, Sonderausgabe „Farbschnitt“ und Exemplar „Meins“ aus einer früheren Version
+- **Wenn** die App gestartet wird
+- **Dann** hat das Buch dauerhaft Format „Print“ ohne Unterformat, die Zeile „Format“ zeigt „Print“
+- **Und** Sonderausgabe und Exemplar sind unverändert
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Anzeige der Werte in der Karte „Ausgabe“ (REQ-056).
@@ -114,3 +128,4 @@ Referenzbild: [referenzen/REF-details-03-format.png](referenzen/REF-details-03-f
 | 2026-11-15 | Erstellt aus CEO-Vorgabe „Reiter Details“ und Referenzbild REF-details-03-format.png | Anforderungsmanager |
 | 2026-11-15 | CEO-Antworten 1.1–1.4 eingearbeitet: keine Unterauswahl E-Book/Hörbuch (Auslegung: keine Karte), eine Sonderausgabe abwählbar, genau drei Sonderausgaben, keine Vorauswahl (neu AK-2, AK-5, AK-6) | Anforderungsmanager |
 | 2026-11-15 | Status „Abgestimmt“ (CEO 2026-11-15, über den Scrum Master: „Der Rest ist in Ordnung.“) | Anforderungsmanager |
+| 2026-11-30 | S14-3: Unterformat „Weiß ich nicht“ entfällt, neu „Paperback“; Reihenfolge Hardcover, Paperback, Taschenbuch, Kleinformat; Migration „Weiß ich nicht“ → „Print“ ohne Unterformat. Anforderung geändert, AK-10 und AK-11 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

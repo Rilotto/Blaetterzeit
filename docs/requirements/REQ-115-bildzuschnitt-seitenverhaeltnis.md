@@ -1,7 +1,7 @@
 ---
 id: REQ-115
 titel: Automatischer Zuschnitt von Cover, Rücken und Schnitt auf das Seitenverhältnis des Buches
-status: Implementiert
+status: In Umsetzung
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -38,7 +38,7 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 ### AK-1 Online-Cover wird beim Übernehmen zugeschnitten
 - **Gegeben** ein Treffer ohne Maße mit Format „Print · Taschenbuch“ und einem Coverfoto von 600 × 600 Pixel
 - **Wenn** der Nutzer den Treffer übernimmt
-- **Dann** hat das eingetragene Cover das Seitenverhältnis 13,8 : 21,8 (Standardmaße nach REQ-077)
+- **Dann** hat das eingetragene Cover das Seitenverhältnis 12,0 : 19,0 (Standardmaße nach REQ-077)
 - **Und** es ist der mittige Ausschnitt des Fotos in voller Höhe, links und rechts gleich viel entfernt, unverzerrt
 
 ### AK-2 Passendes Bild bleibt unverändert
@@ -52,7 +52,7 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 - **Dann** ist das gesamte gespeicherte Cover-Bild sichtbar, ohne dass beim Einpassen Teile abgeschnitten werden
 
 ### AK-4 Formatwechsel schneidet das Cover neu zu
-- **Gegeben** ein Buch ohne Maße mit „Print · Taschenbuch“ und gespeichertem Cover im Seitenverhältnis 13,8 : 21,8
+- **Gegeben** ein Buch ohne Maße mit „Print · Taschenbuch“ und gespeichertem Cover im Seitenverhältnis 12,0 : 19,0
 - **Wenn** der Nutzer das Format auf „Print · Kleinformat“ ändert und sichert
 - **Dann** ist das gespeicherte Cover mittig auf 10,5 : 14,8 zugeschnitten
 
@@ -65,7 +65,7 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 ### AK-6 Zurückändern stellt nichts wieder her
 - **Gegeben** das Buch aus AK-4 nach dem Zuschnitt
 - **Wenn** der Nutzer das Format wieder auf „Print · Taschenbuch“ ändert und sichert
-- **Dann** wird das gespeicherte (bereits beschnittene) Cover mittig auf 13,8 : 21,8 zugeschnitten; die beim ersten Zuschnitt entfernten Teile sind nicht wieder enthalten
+- **Dann** wird das gespeicherte (bereits beschnittene) Cover mittig auf 12,0 : 19,0 zugeschnitten; die beim ersten Zuschnitt entfernten Teile sind nicht wieder enthalten
 
 ### AK-7 Änderung im Manuellen Eintrag
 - **Gegeben** im Blatt „Manueller Eintrag“ ist ein übernommenes Online-Cover eingetragen (Taschenbuch, ohne Maße)
@@ -96,3 +96,4 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | Beispielwerte (AK mit „Print · Taschenbuch“ ohne Maße) von 13,8 : 21,8 auf 12,0 : 19,0 (neue Taschenbuch-Standardmaße, REQ-077, S14-3); Verhalten unverändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |

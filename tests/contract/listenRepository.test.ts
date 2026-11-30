@@ -93,7 +93,7 @@ describe('Migration Bandnummer je Buch (REQ-112, AK-10)', () => {
     for (const [liste, buch, band] of [['cc', 'A', 3], ['s5', 'B', 5], ['s4', 'C', 4], ['s2', 'C', 2], ['samm', 'D', 7], ['cc', 'E', null]] as const) {
       await db.ausfuehren('INSERT INTO liste_buch (liste_id, buch_id, band, geaendert) VALUES (?, ?, ?, ?)', [liste, buch, band, t]);
     }
-    expect(await migrieren(db)).toBe(12);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     const buecher = new SqliteBookRepository(db);
     expect((await buecher.get('A'))?.bandnummer).toBe(3);
     expect((await buecher.get('B'))?.bandnummer).toBe(2);
@@ -104,7 +104,7 @@ describe('Migration Bandnummer je Buch (REQ-112, AK-10)', () => {
     expect(zug).toHaveLength(6);
     expect(zug).toContainEqual({ listeId: 's2', buchId: 'C' });
     // Erneuter Start: nichts ändert sich.
-    expect(await migrieren(db)).toBe(12);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     expect((await buecher.get('C'))?.bandnummer).toBe(2);
   });
 

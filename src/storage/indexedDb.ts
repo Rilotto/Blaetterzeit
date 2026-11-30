@@ -89,6 +89,22 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
       };
     };
   },
+  // Version 11: Unterformat „Weiß ich nicht“ entfällt (REQ-058, AK-11). Solche Bücher werden dauerhaft „Print“ ohne
+  // Unterformat; alle übrigen Angaben bleiben unverändert.
+  (_db, tx) => {
+    const req = tx.objectStore(STORE_BUECHER).openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (!cursor) return;
+      const satz = cursor.value as { buch: Record<string, unknown> };
+      if (satz.buch.unterformat === 'weissNicht') {
+        const { unterformat: _alt, ...buch } = satz.buch;
+        void _alt;
+        cursor.update({ ...satz, buch: { ...buch, format: 'print' } });
+      }
+      cursor.continue();
+    };
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONEN.length;
