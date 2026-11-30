@@ -1,9 +1,11 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { DesignAnbieter, useDesign } from '@/design/designwahl';
+import { standardBildspeicher } from '@/buecher/buchQuelle';
+import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import Hauptnavigation from '@/navigation/Hauptnavigation';
 import { startMenuePunkt, type MenuePunktId } from '@/navigation/menu';
 import { UhrAnbieter, type Uhr } from '@/plattform/uhr';
-import { createEinstellungRepository, type EinstellungRepository } from '@/storage';
+import { createEinstellungRepository, type EinstellungRepository, type ImageStore } from '@/storage';
 import {
   farbVariablen,
   rubrikFarbe,
@@ -37,15 +39,39 @@ const appStil = (farbdesign: FarbdesignId, schriftId: SchriftId): CSSProperties 
   flexDirection: 'column',
 });
 
-const inhaltStil: CSSProperties = {
+const inhaltStil = (mitBild: boolean): CSSProperties => ({
   flex: '1 1 auto',
   minHeight: 0,
   overflowY: 'auto',
-  // Inhaltsbereich aller Ansichten in derselben Rubrik wie die Hauptnavigation (REQ-002/AK-13).
-  backgroundColor: rubrikFarbe('hintergrund'),
+  // Inhaltsbereich aller Ansichten in derselben Rubrik wie die Hauptnavigation (REQ-002/AK-13);
+  // mit Hintergrundbild (REQ-128) durchsichtig, damit Bild und Abdeckung dahinter sichtbar sind.
+  backgroundColor: mitBild ? 'transparent' : rubrikFarbe('hintergrund'),
   // Oberer sicherer Bereich (Statusleiste), da die App randlos läuft (viewport-fit=cover).
   paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))',
-};
+});
+
+/**
+ * Hintergrundbild (REQ-128): bildschirmfüllend und feststehend hinter dem scrollenden Inhaltsbereich. Liegt mit
+ * z-index −1 im Stapelkontext der (fixierten) App-Wurzel: über deren Fläche, unter allen Seiten, Blättern und Menüs.
+ */
+const bildEbeneStil = (url: string): CSSProperties => ({
+  position: 'absolute',
+  inset: 0,
+  zIndex: -1,
+  pointerEvents: 'none',
+  backgroundImage: `url("${url}")`,
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+});
+
+/** Schicht in der Hintergrundfarbe der aktiven Palette mit der Deckkraft des Reglers „Abdeckung“. */
+const abdeckungStil = (prozent: number): CSSProperties => ({
+  position: 'absolute',
+  inset: 0,
+  backgroundColor: rubrikFarbe('hintergrund'),
+  opacity: prozent / 100,
+});
 
 let einstellungSpeicher: EinstellungRepository | undefined;
 const standardEinstellungRepository = () => (einstellungSpeicher ??= createEinstellungRepository());
@@ -55,21 +81,29 @@ interface Props {
   einstellungRepository?: EinstellungRepository;
   /** Uhr für Datum und Uhrzeit (Startseite, REQ-101 ff.); ohne Angabe die Systemzeit. In Tests ersetzbar. */
   jetzt?: Uhr;
+  /** Bildablage der Hintergrundbilder (REQ-128); ohne Angabe die der App. In Tests ersetzbar. */
+  bildspeicher?: ImageStore;
 }
 
-export default function App({ einstellungRepository, jetzt }: Props) {
+export default function App({ einstellungRepository, jetzt, bildspeicher }: Props) {
   const repo = useMemo(() => einstellungRepository ?? standardEinstellungRepository(), [einstellungRepository]);
+  // Eine Steuerung des Hintergrundbilds je App (REQ-128): Wahl im Profil wirkt sofort app-weit.
+  const hintergrund = useMemo(() => new HintergrundSteuerung(repo, bildspeicher ?? standardBildspeicher()), [repo, bildspeicher]);
   return (
     <DesignAnbieter repository={repo}>
-      <UhrAnbieter jetzt={jetzt}>
-        <AppInhalt />
-      </UhrAnbieter>
+      <HintergrundKontext.Provider value={hintergrund}>
+        <UhrAnbieter jetzt={jetzt}>
+          <AppInhalt hintergrund={hintergrund} />
+        </UhrAnbieter>
+      </HintergrundKontext.Provider>
     </DesignAnbieter>
   );
 }
 
-function AppInhalt() {
+function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
   const { farbdesign, schrift: schriftId, stil } = useDesign();
+  const hz = useHintergrundZustand(hintergrund);
+  const bild = aktivesBild(hz);
   const [aktiv, setAktiv] = useState<MenuePunktId>(startMenuePunkt);
   // Jedes Antippen eines Menüpunkts ruft dessen Seite neu auf – auch den bereits aktiven
   // (z. B. „Bücher“ aus den Buchdetails zurück zu „Deine Bücher“, REQ-013 AK-7).
@@ -82,7 +116,12 @@ function AppInhalt() {
 
   return (
     <div data-app-wurzel="" data-farbdesign={farbdesign} data-schrift={schriftId} data-stil={stil} style={appStil(farbdesign, schriftId)}>
-      <main style={inhaltStil}>
+      {bild ? (
+        <div data-hintergrundbild="" aria-hidden="true" style={bildEbeneStil(bild)}>
+          <div data-hintergrund-abdeckung="" data-abdeckung={String(hz.abdeckung)} style={abdeckungStil(hz.abdeckung)} />
+        </div>
+      ) : null}
+      <main style={inhaltStil(bild !== undefined)}>
         <Ansicht key={aufruf} navigieren={auswaehlen} />
       </main>
       <Hauptnavigation aktiv={aktiv} onAuswahl={auswaehlen} />

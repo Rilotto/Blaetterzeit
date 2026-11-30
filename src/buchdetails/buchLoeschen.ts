@@ -1,0 +1,28 @@
+// „Buch löschen“ (REQ-127): entfernt ein Buch vollständig, nur über die Repository-Schnittstellen (ADR-0002).
+import type { BookRepository, ImageStore, ListenRepository, ZitatRepository } from '@/storage';
+import { BILDBEREICHE } from '@/storage';
+
+/** Rückfragetext (REQ-127, AK-2). */
+export const loeschenRueckfrage = (titel: string): string => `‚${titel}‘ wirklich löschen? Das lässt sich nicht rückgängig machen.`;
+
+export interface LoeschSpeicher {
+  repository: BookRepository;
+  bildspeicher: ImageStore;
+  listenRepository: ListenRepository;
+  zitatRepository: ZitatRepository;
+}
+
+/**
+ * Entfernt das Buch dauerhaft: Zitate (Notizbuch), Zugehörigkeiten zu Listen (Sagas, Sammlungen, Bibliotheken;
+ * die Listen selbst bleiben), Frontcover, Rücken- und Schnittbild und zuletzt die Buchdaten selbst (mit Rezension,
+ * Bewertung und Lesefortschritt, die zum Buch gehören). Die Buchdaten kommen zuletzt, damit nach einem Fehler in
+ * einem früheren Schritt das Buch noch sichtbar ist und erneut gelöscht werden kann.
+ */
+export async function buchLoeschen(buchId: string, s: LoeschSpeicher): Promise<void> {
+  const zitate = await s.zitatRepository.vonBuch(buchId);
+  for (const z of zitate) await s.zitatRepository.entfernen(z.id);
+  const zugehoerigkeiten = await s.listenRepository.zugehoerigkeiten();
+  for (const z of zugehoerigkeiten) if (z.buchId === buchId) await s.listenRepository.herausnehmen(z.listeId, buchId);
+  for (const bereich of BILDBEREICHE) await s.bildspeicher.remove(buchId, bereich);
+  await s.repository.remove(buchId);
+}

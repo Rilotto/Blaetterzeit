@@ -1301,3 +1301,41 @@ export const notizbuchFarbrollen: Record<NotizbuchFarbrolle, FarbrubrikId> = {
 /** CSS-Ausdruck einer Farbrolle des Reiters „Notizbuch“. */
 export const notizbuchFarbe = (rolle: NotizbuchFarbrolle): string =>
   rubrikFarbe(notizbuchFarbrollen[rolle]);
+
+/**
+ * Farbrollen der Rückfragefenster „Dieses Buch hast du schon“ (REQ-126) und „‚<Titel>‘ wirklich löschen?“ (REQ-127)
+ * sowie des Textes „Buch löschen“ in den Buchdetails (REQ-127).
+ */
+export type RueckfrageFarbrolle =
+  | "fensterFlaeche"
+  | "titel"
+  | "text"
+  | "buchtitel"
+  | "format"
+  | "hauptFlaeche"
+  | "hauptSchrift"
+  | "nebenFlaeche"
+  | "nebenSchrift"
+  | "nebenRahmen"
+  | "buchLoeschen";
+
+export const rueckfrageFarbrollen: Record<RueckfrageFarbrolle, FarbrubrikId> = {
+  fensterFlaeche: "kartenflaeche",
+  titel: "dunkelbraun",
+  text: "dunkelbraun",
+  buchtitel: "dunkelbraun",
+  format: "tertiaer",
+  // Hauptknopf („Trotzdem anlegen“, „Löschen“) wie „Sichern“: Primär.
+  hauptFlaeche: "primaer",
+  hauptSchrift: "hintergrund",
+  // Weitere Knöpfe wie „Abbrechen“ bei „Liste löschen?“ (REQ-098): Ghost.
+  nebenFlaeche: "ghost",
+  nebenSchrift: "dunkelbraun",
+  nebenRahmen: "ghostframe",
+  // „Buch löschen“ als Text in Primär (REQ-127, AK-1).
+  buchLoeschen: "primaer",
+};
+
+/** CSS-Ausdruck einer Farbrolle der Rückfragefenster (REQ-126, REQ-127). */
+export const rueckfrageFarbe = (rolle: RueckfrageFarbrolle): string =>
+  rubrikFarbe(rueckfrageFarbrollen[rolle]);

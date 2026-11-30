@@ -176,7 +176,7 @@ describe('REQ-116 Online suchen', () => {
   });
 
   describe('AK-3 Suche erst mit der Such-Taste', () => {
-    it('[REQ-116/AK-3] Eintippen sendet keine Anfrage; Such-Taste fragt DNB und Open Library ab', async () => {
+    it('[REQ-116/AK-3] Eintippen sendet keine Anfrage; Such-Taste fragt DNB, Open Library und Google Books ab', async () => {
       const http = httpFake();
       await zeige(onlineSucheMit(http));
       await oeffneSuche();
@@ -185,19 +185,20 @@ describe('REQ-116 Online suchen', () => {
       expect(http.text).not.toHaveBeenCalled();
       expect(http.bild).not.toHaveBeenCalled();
       await suchTaste();
-      await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(2), W);
+      await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(3), W);
       const hosts = http.text.mock.calls.map((c) => new URL(c[0]).hostname);
       expect(hosts.some((h) => /dnb\.de$/.test(h))).toBe(true);
       expect(hosts.some((h) => /openlibrary\.org$/.test(h))).toBe(true);
+      expect(hosts.some((h) => /googleapis\.com$/.test(h))).toBe(true);
     });
 
-    it('[REQ-116/AK-3] beide Anfragen starten gleichzeitig (die zweite wartet nicht auf die Antwort der ersten)', async () => {
+    it('[REQ-116/AK-3] alle drei Anfragen starten gleichzeitig (keine wartet auf die Antwort einer anderen)', async () => {
       const http = httpFake(() => new Promise<never>(() => {}));
       await zeige(onlineSucheMit(http));
       await oeffneSuche();
       eintippen('Harry Potter Rowling');
       await suchTaste();
-      await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(2), W);
+      await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(3), W);
     });
 
     it('[REQ-116/AK-3] Absenden des Suchformulars (Such-Taste) startet die Suche mit dem Suchtext', async () => {
@@ -214,13 +215,13 @@ describe('REQ-116 Online suchen', () => {
       expect(suche.suchen).toHaveBeenCalledWith('Harry Potter Rowling', ['ger']);
     });
 
-    it('[REQ-116/AK-3] Titel, Autor und ISBN (auch kombiniert) werden angenommen: Wörter landen in beiden Anfragen', async () => {
+    it('[REQ-116/AK-3] Titel, Autor und ISBN (auch kombiniert) werden angenommen: Wörter landen in allen drei Anfragen', async () => {
       const http = httpFake();
       await zeige(onlineSucheMit(http));
       await oeffneSuche();
       eintippen('Stein Weisen Rowling');
       await suchTaste();
-      await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(2), W);
+      await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(3), W);
       for (const u of http.text.mock.calls.map((c) => decodeURIComponent(c[0]).replace(/\+/g, ' '))) {
         for (const w of ['Stein', 'Weisen', 'Rowling']) expect(u).toContain(w);
       }
@@ -278,7 +279,7 @@ describe('REQ-116 Online suchen', () => {
       await onlineSucheMit(b).suchen('9783423214124');
       const ua = a.text.mock.calls.map((c) => c[0].split(ISBN).join('§')).sort();
       const ub = b.text.mock.calls.map((c) => c[0].split('9783423214124').join('§')).sort();
-      expect(ua).toHaveLength(2);
+      expect(ua).toHaveLength(3);
       expect(ua).toEqual(ub);
     });
   });
@@ -359,7 +360,7 @@ describe('REQ-116 Online suchen', () => {
       expect(fenster()).not.toBeNull();
     });
 
-    it('[REQ-116/AK-7] über onlineSucheMit: beide Quellen nicht erreichbar → „Keine Internetverbindung“', async () => {
+    it('[REQ-116/AK-7] über onlineSucheMit: keine der drei Quellen erreichbar → „Keine Internetverbindung“', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {});
       const http = httpFake(() => Promise.reject(new TypeError('offline')));
       const { repo } = await zeige(onlineSucheMit(http));
@@ -367,7 +368,7 @@ describe('REQ-116 Online suchen', () => {
       eintippen('Harry Potter');
       await suchTaste();
       await vi.waitFor(() => expect(hinweis()).toHaveTextContent('Keine Internetverbindung'), W);
-      expect(http.text).toHaveBeenCalledTimes(2);
+      expect(http.text).toHaveBeenCalledTimes(3);
       expect(fenster()).not.toBeNull();
       expect(repo.save).not.toHaveBeenCalled();
     });

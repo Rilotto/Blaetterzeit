@@ -68,8 +68,8 @@ const anzeigeLautReq = (v: string) => {
 
 describe('REQ-113 Profil › App › Versionsinfo', () => {
   describe('AK-1 Zeile „Versionsinfo“ als letzte Zeile', () => {
-    // Fassung 2026-11-30: Reihenfolge Design, Regalbretter (REQ-125, Paket C), Logo, Versionsinfo als letzte.
-    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“', async () => {
+    // Fassung 2026-11-30 (S15): Reihenfolge Design, Hintergrundbild (REQ-128), Regalbretter (REQ-125), Logo, Versionsinfo als letzte.
+    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“', async () => {
       const karte = await profil();
       const design = karte.querySelector<HTMLElement>('[data-profil-zeile="design"]')!;
       const zeile = versionsZeile(karte);
@@ -83,7 +83,7 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
       expect(karte.lastElementChild!.contains(zeile)).toBe(true);
       expect(karte.lastElementChild!.previousElementSibling).toBe(logo);
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
-      const soll = ['Design', 'Regalbretter', 'Logo', 'Versionsinfo'];
+      const soll = ['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Versionsinfo'];
       expect(namen).toEqual(soll);
     });
 

@@ -69,5 +69,7 @@
          Android Photo Picker (@capacitor/camera) braucht keine Medienberechtigung.
          REQ-061: Barcode-Scanner (@capacitor-mlkit/barcode-scanning, startScan mit gebündeltem Modell). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- REQ-129: Cover in Galerie speichern; ab Android 10 über MediaStore ohne Berechtigung. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

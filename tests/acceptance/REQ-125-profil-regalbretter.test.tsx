@@ -107,14 +107,14 @@ async function startseite(repo: InMemoryEinstellungRepository) {
 }
 
 describe('REQ-125 Profil › Regalbretter', () => {
-  describe('AK-1 Zeile „Regalbretter“ zwischen „Design“ und „Logo“', () => {
-    it('[REQ-125/AK-1] Karte „App“: Design, Regalbretter, Logo, Versionsinfo; „Regalbretter“ mit Pfeil, ohne Wert, gestaltet wie „Design“', async () => {
+  describe('AK-1 Zeile „Regalbretter“ zwischen „Hintergrundbild“ und „Logo“', () => {
+    it('[REQ-125/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Logo, Versionsinfo; „Regalbretter“ mit Pfeil, ohne Wert, gestaltet wie „Design“', async () => {
       await profil();
       const karte = q('[data-profil-karte]')!;
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm(q('[data-zeile-bezeichnung]', z)?.textContent ?? z.textContent).split(' ')[0]);
-      expect(namen).toEqual(['Design', 'Regalbretter', 'Logo', 'Versionsinfo']);
+      expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Versionsinfo']);
       const z = zeile()!;
-      expect(z.previousElementSibling).toBe(q('[data-profil-zeile="design"]'));
+      expect(z.previousElementSibling).toBe(q('[data-profil-zeile="hintergrundbild"]'));
       expect(z.nextElementSibling).toBe(q('[data-profil-zeile="logo"]'));
       expect(norm(q('[data-zeile-bezeichnung]', z)?.textContent)).toBe('Regalbretter');
       expect(q('[data-zeile-pfeil]', z)).not.toBeNull();

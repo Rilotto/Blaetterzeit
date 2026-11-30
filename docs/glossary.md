@@ -144,3 +144,5 @@ Gepflegt vom Anforderungsmanager. Im Code werden die englischen Bezeichner verwe
 | Filterlogik | – | Einem Filter zugeordnete Regel, welche Bücher bzw. welcher Seitenteil bei Aktivierung betroffen ist. Wird pro Filter separat vom CEO ausgearbeitet; im Grundgerüst bewirkt sie nichts Sichtbares (REQ-007). |
 | Platzhalter-Textfarbe | – | Farbrolle des Platzhaltertexts „under construction :)“; bezieht ihren Wert aus der Farbrubrik „Tertiär“ (REQ-004). |
 | Standardfarben | – | Aktuelle Standardwerte der Farbrubriken. Aktuell nur durch den CEO über den Chat änderbar (REQ-002, „Farben auf Zuruf“). |
+| Duplikat | – | Vorhandenes Buch mit gleicher ISBN (ISBN-10/13 gleichwertig) bzw., wenn eines keine ISBN hat, mit gleichem Titel und Autor nach Angleichung (Groß-/Kleinschreibung, Leerzeichen, Satzzeichen ignoriert); löst beim Anlegen eine Rückfrage aus (REQ-126). |
+| Hintergrundbild / Abdeckung | – | Vom Nutzer hochgeladenes, auf Bildschirmformat zugeschnittenes Bild hinter allen vollwertigen Seiten; darüber die „Abdeckung“, eine Schicht in der Hintergrundfarbe der Palette mit einstellbarer Deckkraft (REQ-128). |

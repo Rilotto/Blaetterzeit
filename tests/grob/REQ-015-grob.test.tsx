@@ -59,7 +59,7 @@ it('[REQ-015/GROB] Auswahlmenü je Bereich, „Foto entfernen“ nur bei Bild, B
     await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   }
   const m = await menue('cover');
-  expect(namen(m)).toEqual(['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Foto entfernen']);
+  expect(namen(m)).toEqual(['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Cover in Galerie speichern', 'Foto entfernen']);
   fireEvent.click(within(m).getByRole('menuitem', { name: 'Cover online suchen' }));
   expect(await screen.findByRole('dialog', { name: 'Cover online suchen' })).toBeInTheDocument();
   expect(q.scannen).not.toHaveBeenCalled();

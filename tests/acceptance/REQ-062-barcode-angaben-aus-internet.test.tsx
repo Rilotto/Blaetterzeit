@@ -115,13 +115,14 @@ describe('REQ-062 Treffer zur ISBN', () => {
       };
     }
 
-    it('[REQ-062/AK-1] isbnSucheMit: je eine Anfrage an DNB und Open Library, jede enthält die ISBN', async () => {
+    it('[REQ-062/AK-1] isbnSucheMit: je eine Anfrage an DNB, Open Library und Google Books (REQ-130), jede enthält die ISBN', async () => {
       const http = httpFake(() => ({ status: 404, text: '' }));
       expect(await isbnSucheMit(http).suchen(ISBN)).toEqual([]);
       const textUrls = http.text.mock.calls.map((c) => c[0]);
-      expect(textUrls).toHaveLength(2);
+      expect(textUrls).toHaveLength(3);
       expect(textUrls.filter((u) => /dnb\.de/i.test(new URL(u).hostname))).toHaveLength(1);
       expect(textUrls.filter((u) => /openlibrary\.org$/i.test(new URL(u).hostname))).toHaveLength(1);
+      expect(textUrls.filter((u) => /googleapis\.com$/i.test(new URL(u).hostname))).toHaveLength(1);
       for (const u of textUrls) expect(u).toContain(ISBN);
     });
 
@@ -303,13 +304,14 @@ describe('REQ-062 Treffer zur ISBN', () => {
     warn.mockRestore();
   });
 
-  it('[REQ-062/AK-8] kein Internet über isbnSucheMit (beide Anfragen scheitern): Seite „Bücher“, kein Buch', async () => {
+  it('[REQ-062/AK-8] kein Internet über isbnSucheMit (alle drei Anfragen scheitern): Seite „Bücher“, kein Buch', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const http = { text: vi.fn(async () => Promise.reject(new TypeError('offline'))), bild: vi.fn(async () => null) };
     const { scanner, repo } = await zeige(isbnSucheMit(http));
     await scanne(scanner);
     await seiteBuecher();
-    expect(http.text).toHaveBeenCalledTimes(2);
+    // DNB, Open Library und Google Books (REQ-130) je eine Anfrage
+    expect(http.text).toHaveBeenCalledTimes(3);
     expect(repo.save).not.toHaveBeenCalled();
     warn.mockRestore();
   });

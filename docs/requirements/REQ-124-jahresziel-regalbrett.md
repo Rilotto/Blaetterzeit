@@ -33,6 +33,7 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 **Brett**
 - Das System muss das Brett als 2D-Darstellung in der Variante zeigen, die unter „Regalbretter“ → „Bücherziel“ gewählt ist (REQ-125); ohne Wahl „Schlicht“.
 - Das Brett ist so breit wie der Inhaltsbereich der Kachel (**Auslegung**).
+- Das Regal ist höchstens so breit wie die Kachel und diese höchstens so breit wie der Bildschirm; viele Bücher verbreitern weder Kachel noch Startseite, sondern scrollen innerhalb des Regals (CEO 2026-11-30, S15-3).
 
 **Scrollen**
 - Passen nicht alle Bücher in die Breite, muss das System nur das Regal waagerecht scrollbar machen; die übrige Startseite scrollt dabei nicht waagerecht.
@@ -106,6 +107,12 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 - **Wenn** die Startseite angezeigt wird
 - **Dann** zeigt die Kachel das Brett in der Variante „Filigran“, ohne Wahl in der Variante „Schlicht“
 
+### AK-11 Regal nicht breiter als der Bildschirm
+- **Gegeben** im Jahr sind 25 Bücher beendet, Bildschirmbreite 360 px
+- **Wenn** die Startseite angezeigt wird
+- **Dann** ist das Regal höchstens so breit wie die Kachel und die Kachel höchstens so breit wie der Bildschirm; die Startseite ist nicht breiter als der Bildschirm
+- **Und** die Bücher lassen sich im Regal waagerecht scrollen, rechts leicht ausgeblendet
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Regal im Reiter „Bibliothek“ (später, To-do-Liste).
@@ -129,3 +136,4 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-30 | Erstellt (S14-5). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (kein Regal ohne Ziel und ohne Buch, Hinweis im leeren Jahr, Abstand, Brettbreite, Ausblenden rechts, Brett scrollt mit, Rückwege der 3D-Ansicht, Hörbuch öffnet Buchdetails, Antippen außerhalb der Bücher). Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | Mini-Änderung S15-3 (Fehlerbehebung): Regal höchstens kachel-/bildschirmbreit, Bücher scrollen darin. Anforderung ergänzt, AK-11 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

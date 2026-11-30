@@ -39,7 +39,7 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 - Wenn der Nutzer die Such-Taste der Tastatur betätigt und die Suchzeile nicht nur Leerzeichen enthält, muss das System eine neue Suche starten; sie ersetzt die bisherigen Ergebnisse. Bei leerer Suchzeile geschieht nichts (**Auslegung**, wie REQ-116).
 
 **Suche**
-- Das System muss gleichzeitig bei der Deutschen Nationalbibliothek (DNB) und bei Open Library suchen, beschränkt auf die im Sprachfilter gewählte(n) Sprache(n) (REQ-119). Weitere Dienste kommen nicht hinzu (CEO 2026-11-30).
+- Das System muss gleichzeitig bei der Deutschen Nationalbibliothek (DNB) und bei Open Library suchen, beschränkt auf die im Sprachfilter gewählte(n) Sprache(n) (REQ-119). Seit 2026-11-30 (S15-5) zusätzlich Google Books (REQ-130).
 - **ISBN und zusätzlich Titel/Autor** (CEO 2026-11-30): Ist der Suchtext eine ISBN (10 oder 13 Ziffern, Bindestriche und Leerzeichen ignoriert, **Auslegung**), muss das System bei beiden Quellen nach der ISBN suchen und zusätzlich nach Titel und Autor des Buches (Buchdetails) bzw. den eingetippten Angaben (Manueller Eintrag), sofern ein Titel vorhanden ist; ohne Autor nur nach dem Titel. Ist der Suchtext keine ISBN, sucht das System nach dem Suchtext als Titel/Autor (**Auslegung**).
 - **Alle Ausgaben bei Open Library** (CEO 2026-11-30): Das System muss bei Open Library zum Werk der ISBN-Ausgabe bzw. zu den Werken der Titel-Treffer alle Ausgaben (Editionen) berücksichtigen, nicht nur die eine Ausgabe.
 - Das System darf an diese Dienste ausschließlich den Suchtext, Titel und Autor des Buches bzw. die eingetippten Angaben (nur für die Zusatzsuche) und die Sprachauswahl übermitteln, dazu die von den Diensten gelieferten Werk- bzw. Ausgaben-Kennungen (**Auslegung**).
@@ -48,8 +48,8 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 **Ergebnis**
 - Das System muss nur Treffer mit Coverbild berücksichtigen; Treffer ohne Coverbild entfallen ersatzlos.
 - **Duplikate** (CEO 2026-11-30): Gleiche Cover erscheinen nur einmal. Das System muss Treffer mit gleicher Bild-URL sowie mehrfach gelieferte gleiche Ausgaben (Open Library: gleiche Editions-Kennung; DNB: gleicher Datensatz) entfernen; es bleibt der zuerst eingeordnete (**Auslegung**). Das gilt auch, wenn ISBN- und Titel-Suche dieselbe Ausgabe liefern.
-- **Reihenfolge:** Das System muss die Cover abwechselnd aus beiden Quellen anordnen, beginnend mit der DNB (DNB, Open Library, DNB, …), jeweils in der von der Quelle gelieferten Reihenfolge, innerhalb einer Quelle zuerst die Treffer der ISBN-Suche, dann die der Titel-Suche (**Auslegung**). Wenn eine Quelle weniger Cover liefert, füllt die andere auf.
-- Treffer ohne Sprachangabe stehen hinter allen Treffern mit passender Sprache, untereinander nach derselben Regel abwechselnd (REQ-119, CEO 2026-11-30).
+- **Reihenfolge:** Das System muss die Cover nach Qualität ordnen, größere Bildfläche zuerst, quellenübergreifend (REQ-130). Bei gleicher Fläche: abwechselnd DNB, Open Library, Google Books, jeweils in der Lieferreihenfolge, innerhalb einer Quelle zuerst ISBN-, dann Titel-Treffer; fehlende Plätze füllen die übrigen Quellen auf (**Auslegung**).
+- Treffer ohne Sprachangabe stehen hinter allen Treffern mit passender Sprache, untereinander nach derselben Regel (REQ-119, CEO 2026-11-30).
 - **Mehr laden** (CEO 2026-11-30): Das System muss zuerst höchstens 15 Cover anzeigen. Gibt es weitere, zeigt es unter dem Raster die Schaltfläche „Mehr laden“; jedes Antippen hängt die nächsten 15 (bzw. die restlichen) in derselben Reihenfolge an, die bereits angezeigten bleiben an ihrem Platz. Sind keine weiteren vorhanden, verschwindet die Schaltfläche. Das System darf weitere Ausgaben auch erst beim Antippen nachladen (**Auslegung**); liefert das Nachladen nichts Neues, verschwindet die Schaltfläche.
 - Das System darf Treffer verschiedener Quellen nicht zusammenführen (**Auslegung**, wie REQ-117).
 - Das System muss die Cover als Raster mit 3 Spalten anzeigen, zeilenweise von links nach rechts; das Raster ist scrollbar (**Auslegung**: Scrollen).
@@ -104,13 +104,13 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 - **Und** nach Betätigen der Such-Taste gehen neue Anfragen mit „Onyx Storm“ an beide Quellen, und das Raster zeigt nur noch deren Ergebnisse
 
 ### AK-5 Nur Treffer mit Cover, abwechselnd, höchstens 15
-- **Gegeben** die DNB liefert D1–D10, wobei D2 kein Cover hat, und Open Library liefert O1–O10 mit Cover
+- **Gegeben** alle Cover gleich groß; die DNB liefert D1–D10, wobei D2 kein Cover hat, Open Library liefert O1–O10 mit Cover, Google Books nichts
 - **Wenn** die Suche abgeschlossen ist
 - **Dann** zeigt das Raster genau 15 Cover in der Reihenfolge D1, O1, D3, O2, D4, O3, D5, O4, D6, O5, D7, O6, D8, O7, D9
 - **Und** D2 erscheint nicht
 
 ### AK-6 Auffüllen und weniger als 15
-- **Gegeben** die DNB liefert D1–D2 mit Cover, Open Library liefert O1–O4 mit Cover
+- **Gegeben** alle Cover gleich groß; die DNB liefert D1–D2 mit Cover, Open Library O1–O4 mit Cover, Google Books nichts
 - **Wenn** die Suche abgeschlossen ist
 - **Dann** zeigt das Raster genau D1, O1, D2, O2, O3, O4
 
@@ -191,7 +191,7 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 - **Dann** sind die Cover aller fünf Ausgaben unter den Treffern von Open Library (vor dem Mehr-Laden höchstens bis zur Grenze von 15 Covern insgesamt)
 
 ### AK-20 Treffer ohne Sprachangabe hinten
-- **Gegeben** nur „Deutsch“ ist gewählt; die DNB liefert D1 (deutsch) und D2 (ohne Sprachangabe), Open Library O1 (deutsch), O2 (ohne Sprachangabe) und O3 (englisch), alle mit Cover
+- **Gegeben** nur „Deutsch“ ist gewählt; die DNB liefert D1 (deutsch) und D2 (ohne Sprachangabe), Open Library O1 (deutsch), O2 (ohne Sprachangabe) und O3 (englisch), alle mit gleich großem Cover, Google Books nichts
 - **Wenn** die Suche abgeschlossen ist
 - **Dann** zeigt das Raster genau D1, O1, D2, O2
 - **Und** O3 erscheint nicht
@@ -241,3 +241,4 @@ Löst die Vorgabe „Cover online suchen … ohne Funktion“ (REQ-015 AK-5, REQ
 |---|---|---|
 | 2026-11-26 | Erstellt. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert (u. a. Option nur im Bereich „Cover“, Vormerken im Manuellen Eintrag, Schließwege). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | S14-2: mehr Treffer: ISBN- und zusätzlich Titel/Autor-Suche, bei Open Library alle Ausgaben des Werks, Treffer ohne Sprachangabe hinten statt verworfen (REQ-119), Duplikate entfernt (Auslegung: Bild-URL bzw. Ausgabe), „Mehr laden“ je 15, Beschriftung „<Format> · <Quelle>“ ohne Icons (Formatbestimmung Auslegung, zentral wie REQ-062). Anforderung, AK-7, AK-8 (Seitenverhältnis 12,0 : 19,0), AK-16 und Abgrenzung geändert, AK-18 bis AK-23 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | S15-5: Google Books als dritte Quelle, Reihenfolge nach Qualität (REQ-130). Anforderung, AK-5, AK-6, AK-20 (Vorbedingung gleich große Cover, Google Books leer) geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

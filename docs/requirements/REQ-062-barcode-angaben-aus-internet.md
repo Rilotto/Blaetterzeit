@@ -28,7 +28,7 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 ## Anforderung (Satzschablone)
 
 **Suche**
-- Wenn ein ISBN-Barcode erkannt wurde (REQ-061), muss das System die Angaben zu dieser ISBN gleichzeitig bei der Deutschen Nationalbibliothek und bei Open Library suchen, einschließlich Coverfoto.
+- Wenn ein ISBN-Barcode erkannt wurde (REQ-061), muss das System die Angaben zu dieser ISBN gleichzeitig bei der Deutschen Nationalbibliothek, bei Open Library und bei Google Books (REQ-130) suchen, einschließlich Coverfoto.
 - Das System darf an diese Dienste ausschließlich die ISBN übermitteln.
 
 **Auswahlfenster**
@@ -145,3 +145,4 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 | 2026-11-25 | Hinweis: übernommenes Coverfoto wird nach REQ-115 zugeschnitten; dieselbe Übernahme nutzt „Online suchen“ (REQ-117). AKs unverändert, Status unverändert | Anforderungsmanager |
 | 2026-11-26 | Zusammenführung Sprint 11 und Sprint 12: beide Änderungen vom 2026-11-25 erhalten (Formatzuordnung AK-10; Cover-Zuschnitt REQ-115 und Übernahme durch REQ-117). Status unverändert | Anforderungsmanager |
 | 2026-11-30 | S14-3: „Paperback“ wird als „Print · Paperback“ übernommen (bisher Taschenbuch); „kartoniert“/„Broschur“ nach Höhe (Auslegung: ≥ 20 cm Paperback, sonst und ohne Höhe Taschenbuch); zentrale Zuordnung auch für REQ-118. Anforderung, AK-10 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | S15-5: Google Books als dritte Quelle (REQ-130). Anforderung geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

@@ -868,6 +868,7 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-8 | 1 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
 | REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-9 | 1 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
 | REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-10 | 2 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
+| REQ-124 | Startseite – Regalbrett auf der Jahresziel-Kachel mit den im Jahr beendeten Büchern | Implementiert | AK-11 | 2 | 0 | tests/acceptance/REQ-124-jahresziel-regalbrett.test.tsx |
 | REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-1 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
 | REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-2 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
 | REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-3 | 1 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
@@ -875,3 +876,32 @@ _Automatisch erzeugt von `npm run trace:write` – nicht von Hand bearbeiten._
 | REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-5 | 3 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
 | REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-6 | 2 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
 | REQ-125 | Profil – Zeile „Regalbretter“ mit Fenster „Regalbretter“ (Bibliothek, Bücherziel) und Varianten „Schlicht“/„Filigran“ | Implementiert | AK-7 | 2 | 0 | tests/acceptance/REQ-125-profil-regalbretter.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-1 | 5 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-2 | 2 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-3 | 5 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-4 | 5 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-5 | 1 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-6 | 1 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-7 | 4 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-126 | Duplikatsprüfung beim Anlegen eines Buches mit Rückfrage | Implementiert | AK-8 | 2 | 0 | tests/acceptance/REQ-126-duplikatspruefung.test.tsx |
+| REQ-127 | Buchdetails – „Buch löschen“ mit Rückfrage, vollständiges Entfernen | Implementiert | AK-1 | 3 | 0 | tests/acceptance/REQ-127-buch-loeschen.test.tsx |
+| REQ-127 | Buchdetails – „Buch löschen“ mit Rückfrage, vollständiges Entfernen | Implementiert | AK-2 | 1 | 0 | tests/acceptance/REQ-127-buch-loeschen.test.tsx |
+| REQ-127 | Buchdetails – „Buch löschen“ mit Rückfrage, vollständiges Entfernen | Implementiert | AK-3 | 3 | 0 | tests/acceptance/REQ-127-buch-loeschen.test.tsx |
+| REQ-127 | Buchdetails – „Buch löschen“ mit Rückfrage, vollständiges Entfernen | Implementiert | AK-4 | 3 | 0 | tests/acceptance/REQ-127-buch-loeschen.test.tsx |
+| REQ-127 | Buchdetails – „Buch löschen“ mit Rückfrage, vollständiges Entfernen | Implementiert | AK-5 | 1 | 0 | tests/acceptance/REQ-127-buch-loeschen.test.tsx |
+| REQ-127 | Buchdetails – „Buch löschen“ mit Rückfrage, vollständiges Entfernen | Implementiert | AK-6 | 5 | 0 | tests/acceptance/REQ-127-buch-loeschen.test.tsx |
+| REQ-128 | Profil – Hintergrundbild aus der Galerie mit Abdeckung in der Palettenfarbe | Implementiert | AK-1 | 5 | 0 | tests/acceptance/REQ-128-hintergrundbild.test.tsx |
+| REQ-128 | Profil – Hintergrundbild aus der Galerie mit Abdeckung in der Palettenfarbe | Implementiert | AK-2 | 9 | 0 | tests/acceptance/REQ-128-hintergrundbild.test.tsx |
+| REQ-128 | Profil – Hintergrundbild aus der Galerie mit Abdeckung in der Palettenfarbe | Implementiert | AK-3 | 5 | 0 | tests/acceptance/REQ-128-hintergrundbild.test.tsx |
+| REQ-128 | Profil – Hintergrundbild aus der Galerie mit Abdeckung in der Palettenfarbe | Implementiert | AK-4 | 3 | 0 | tests/acceptance/REQ-128-hintergrundbild.test.tsx |
+| REQ-128 | Profil – Hintergrundbild aus der Galerie mit Abdeckung in der Palettenfarbe | Implementiert | AK-5 | 5 | 0 | tests/acceptance/REQ-128-hintergrundbild.test.tsx |
+| REQ-128 | Profil – Hintergrundbild aus der Galerie mit Abdeckung in der Palettenfarbe | Implementiert | AK-6 | 4 | 0 | tests/acceptance/REQ-128-hintergrundbild.test.tsx |
+| REQ-129 | Buchdetails – Frontcover in der Galerie des Handys speichern | Implementiert | AK-1 | 6 | 0 | tests/acceptance/REQ-129-cover-in-galerie-speichern.test.tsx |
+| REQ-129 | Buchdetails – Frontcover in der Galerie des Handys speichern | Implementiert | AK-2 | 3 | 0 | tests/acceptance/REQ-129-cover-in-galerie-speichern.test.tsx |
+| REQ-129 | Buchdetails – Frontcover in der Galerie des Handys speichern | Implementiert | AK-3 | 2 | 0 | tests/acceptance/REQ-129-cover-in-galerie-speichern.test.tsx |
+| REQ-130 | Google Books als dritte Quelle für „Online suchen“, Barcode-Scan und „Cover online suchen“; Cover nach Qualität | Implementiert | AK-1 | 6 | 0 | tests/acceptance/REQ-130-google-books-dritte-quelle.test.tsx |
+| REQ-130 | Google Books als dritte Quelle für „Online suchen“, Barcode-Scan und „Cover online suchen“; Cover nach Qualität | Implementiert | AK-2 | 4 | 0 | tests/acceptance/REQ-130-google-books-dritte-quelle.test.tsx |
+| REQ-130 | Google Books als dritte Quelle für „Online suchen“, Barcode-Scan und „Cover online suchen“; Cover nach Qualität | Implementiert | AK-3 | 5 | 0 | tests/acceptance/REQ-130-google-books-dritte-quelle.test.tsx |
+| REQ-130 | Google Books als dritte Quelle für „Online suchen“, Barcode-Scan und „Cover online suchen“; Cover nach Qualität | Implementiert | AK-4 | 8 | 0 | tests/acceptance/REQ-130-google-books-dritte-quelle.test.tsx |
+| REQ-130 | Google Books als dritte Quelle für „Online suchen“, Barcode-Scan und „Cover online suchen“; Cover nach Qualität | Implementiert | AK-5 | 5 | 0 | tests/acceptance/REQ-130-google-books-dritte-quelle.test.tsx |
+| REQ-130 | Google Books als dritte Quelle für „Online suchen“, Barcode-Scan und „Cover online suchen“; Cover nach Qualität | Implementiert | AK-6 | 7 | 0 | tests/acceptance/REQ-130-google-books-dritte-quelle.test.tsx |

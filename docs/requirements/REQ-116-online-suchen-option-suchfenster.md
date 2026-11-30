@@ -29,7 +29,7 @@ Referenzbild Menü: [referenzen/REF-buch-anlegen-01-menue.png](referenzen/REF-bu
 - Das System muss über dem Suchfeld den Sprachfilter „Sprache“ (REQ-119) anzeigen; die Suche ist auf die dort gewählte(n) Sprache(n) beschränkt (seit 2026-11-26).
 - Das System muss als Suchtext Titel, Autor oder ISBN sowie Kombinationen daraus annehmen.
 - Das System darf während der Eingabe nicht suchen. Wenn der Nutzer die Such-Taste der Tastatur betätigt und das Suchfeld nicht nur Leerzeichen enthält, muss das System die Suche starten; bei leerem Suchfeld geschieht nichts (**Auslegung**).
-- Das System muss den Suchtext gleichzeitig bei der Deutschen Nationalbibliothek und bei Open Library suchen (wie REQ-062).
+- Das System muss den Suchtext gleichzeitig bei der Deutschen Nationalbibliothek, bei Open Library und bei Google Books (REQ-130) suchen (wie REQ-062).
 - Das System darf an diese Dienste ausschließlich den Suchtext und die Sprachauswahl (REQ-119) übermitteln.
 - Während die Suche läuft, muss das System dies im Fenster erkennbar anzeigen (**Auslegung**).
 - Eine neue Suche ersetzt die bisherigen Ergebnisse (**Auslegung**).
@@ -119,3 +119,4 @@ Referenzbild Menü: [referenzen/REF-buch-anlegen-01-menue.png](referenzen/REF-bu
 |---|---|---|
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-26 | Sprachfilter „Sprache“ über dem Suchfeld ergänzt (Verweis auf REQ-119); übermittelt werden Suchtext und Sprachauswahl (Anforderung, AK-4, Qualität angepasst). Trefferzahl 15 statt 9 siehe REQ-117. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
+| 2026-11-30 | S15-5: Google Books als dritte Quelle (REQ-130). Anforderung geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

@@ -204,13 +204,14 @@ describe('coverSucheMit: Zusatzsuche, Ausgaben, Mehr laden', () => {
     });
     const lauf = coverSucheMit(http).starten('X', ['ger']);
     const ausgabenUrls = () => http.text.mock.calls.map((c) => c[0] as string).filter((u) => u.includes('editions.json'));
-    for (let i = 0; i < 6; i++) await lauf.naechste(15); // 90 Cover: erste Seite der Ausgaben genügt
+    // 75 Cover angezeigt, 90 geladen (Vorrat der Qualitätsordnung, REQ-130): erste Seite der Ausgaben genügt
+    for (let i = 0; i < 5; i++) await lauf.naechste(15);
     expect(ausgabenUrls()).toEqual(['https://openlibrary.org/works/OL1W/editions.json?limit=100']);
     const rest: Treffer[] = [];
-    for (let i = 0; i < 3; i++) rest.push(...(await lauf.naechste(15)).treffer);
+    for (let i = 0; i < 4; i++) rest.push(...(await lauf.naechste(15)).treffer);
     expect(ausgabenUrls()).toEqual(['https://openlibrary.org/works/OL1W/editions.json?limit=100', 'https://openlibrary.org/works/OL1W/editions.json?limit=100&offset=100']);
     expect(rest.map((t) => t.ausgabe).at(-1)).toBe('OL130M');
-    expect(rest).toHaveLength(40);
+    expect(rest).toHaveLength(55);
   });
 
   it('nicht ladbare Cover werden übersprungen und durch die nächsten ersetzt', async () => {

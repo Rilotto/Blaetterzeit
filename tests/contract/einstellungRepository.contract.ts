@@ -58,6 +58,27 @@ export function runEinstellungRepositoryContract(name: string, factory: () => Ei
       if (umgebung.neustart) expect(await umgebung.neustart().lesen('onlineSucheSprachen')).toBe('["eng"]');
     });
 
+    it('merkt Hintergrundbilder, aktives Bild und Abdeckung getrennt (REQ-128)', async () => {
+      const { repo } = umgebung;
+      expect(await repo.lesen('hintergrundBilder')).toBeUndefined();
+      expect(await repo.lesen('hintergrundBild')).toBeUndefined();
+      expect(await repo.lesen('hintergrundAbdeckung')).toBeUndefined();
+      const ids = '["0b6f8f3e-6a4d-4c1e-9d2a-3f5b7c9d1e2f"]';
+      await repo.speichern('hintergrundBilder', ids);
+      await repo.speichern('hintergrundBild', '0b6f8f3e-6a4d-4c1e-9d2a-3f5b7c9d1e2f');
+      await repo.speichern('hintergrundAbdeckung', '20');
+      await repo.speichern('hintergrundBild', '');
+      expect(await repo.lesen('hintergrundBilder')).toBe(ids);
+      expect(await repo.lesen('hintergrundBild')).toBe('');
+      expect(await repo.lesen('hintergrundAbdeckung')).toBe('20');
+      if (umgebung.neustart) {
+        const neu = umgebung.neustart();
+        expect(await neu.lesen('hintergrundBilder')).toBe(ids);
+        expect(await neu.lesen('hintergrundBild')).toBe('');
+        expect(await neu.lesen('hintergrundAbdeckung')).toBe('20');
+      }
+    });
+
     it('nach einem Neustart bleiben die Werte erhalten (falls dauerhaft)', async () => {
       if (!umgebung.neustart) return;
       await umgebung.repo.speichern('farbdesign', 'salbei');

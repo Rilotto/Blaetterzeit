@@ -22,6 +22,7 @@ import Zuschnitt from '@/buchdetails/Zuschnitt';
 import Icon from '@/components/Icon';
 import { datumText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Buch } from '@/domain/buch';
+import { findeDuplikat } from '@/domain/duplikat';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import type { BookRepository, EinstellungRepository, ImageStore } from '@/storage';
 import { buchAnlegenFarbe, detailsFarbe, textstufe, bildschirmrandPx, pillenhoehe, kartenSchatten, abstand, stilRolle } from '@/theme';
@@ -35,6 +36,7 @@ import {
   type Eingaben,
   type Vorbelegung,
 } from './eingabe';
+import DuplikatFenster from './DuplikatFenster';
 
 export interface ManuellerEintragProps {
   /** Buchspeicher; ohne Angabe das Repository der App. */
@@ -47,6 +49,11 @@ export interface ManuellerEintragProps {
   onZurueck: () => void;
   /** Das Buch wurde angelegt (REQ-031). */
   onAngelegt: (buch: Buch) => void;
+  /**
+   * Rückfrage „Dieses Buch hast du schon“ → „Vorhandenes öffnen“ (REQ-126, AK-6): nichts angelegt, Eingaben verworfen,
+   * das Blatt ist bereits verlassen; der Aufrufer öffnet die Buchdetails des vorhandenen Buches.
+   */
+  onVorhandenesOeffnen?: (buch: Buch) => void;
   /** Aktuelle Zeit für das Eintragungsdatum (REQ-041); ohne Angabe die Systemzeit. In Tests ersetzbar. */
   jetzt?: () => Date;
   /** Vorbefüllte Angaben beim Öffnen, z. B. aus einem Barcode-Treffer (REQ-062). Nur beim ersten Anzeigen gelesen. */
@@ -326,6 +333,7 @@ export default function ManuellerEintrag({
   bildquelle,
   onZurueck,
   onAngelegt,
+  onVorhandenesOeffnen,
   jetzt,
   vorbelegung,
   coverSuche,
@@ -342,6 +350,8 @@ export default function ManuellerEintrag({
   // Seitenverhältnis, auf das das Cover zugeschnitten ist; null = noch nicht (übernommenes Online-Cover, REQ-115).
   const [coverVerhaeltnis, setCoverVerhaeltnis] = useState<number | null>(null);
   const [menue, setMenue] = useState(false);
+  // Offene Rückfrage „Dieses Buch hast du schon“ (REQ-126): vorhandenes Buch, dessen Cover und das neue Buch.
+  const [duplikat, setDuplikat] = useState<{ vorhanden: Buch; cover?: string; neu: Buch } | null>(null);
   const [schritt, setSchritt] = useState<Schritt>({ art: 'blatt' });
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
@@ -366,6 +376,11 @@ export default function ManuellerEintrag({
 
   // Zurück-Taste: aus Kamera/Zuschnitt zurück ins Blatt, sonst Blatt ohne Speichern schließen.
   const verlassen = useZurueckTaste(() => {
+    // Offene Rückfrage (REQ-126, AK-7): nur das Fenster schließen, Eingaben und vorgemerkte Bilder bleiben.
+    if (duplikat) {
+      setDuplikat(null);
+      return true;
+    }
     if (schritt.art === 'kamera') {
       kameraBeenden(null);
       return true;
@@ -453,20 +468,61 @@ export default function ManuellerEintrag({
     try {
       const buch = buchAusEingaben(eingaben, zeit());
       const repo = repository ?? (await standardRepository());
-      await repo.save(buch);
-      // Noch nicht passend zugeschnittenes Cover vor dem Speichern zuschneiden (REQ-115, AK-7).
-      const coverBild = cover && !coverPasst ? await mittigZuschneiden(cover, zielVerhaeltnis).catch(() => cover) : cover;
-      if (coverBild) {
-        await bildspeicher.put(buch.id, 'cover', coverBild).catch((fehler: unknown) => {
-          console.warn('Cover konnte nicht gespeichert werden:', fehler);
-        });
+      // Duplikatsprüfung vor dem Anlegen (REQ-126); ist die Liste nicht lesbar, wird ohne Rückfrage angelegt.
+      const vorhanden = findeDuplikat(
+        buch,
+        await repo.list().catch((fehler: unknown) => {
+          console.warn('Duplikatsprüfung nicht möglich:', fehler);
+          return [];
+        }),
+      );
+      if (vorhanden) {
+        const vorhandenesCover = (await bildspeicher.get(vorhanden.id, 'cover').catch(() => undefined)) ?? vorhanden.cover;
+        if (aktiv.current) setDuplikat({ vorhanden, cover: vorhandenesCover, neu: buch });
+        return;
       }
-      if (!aktiv.current) return;
-      verlassen();
-      onAngelegt(buch);
+      await anlegen(buch, repo);
     } finally {
       speichert.current = false;
     }
+  };
+
+  /** Legt das Buch samt vorgemerktem Cover an (REQ-031, REQ-032), danach weiter zu den Buchdetails. */
+  const anlegen = async (buch: Buch, repo: BookRepository) => {
+    await repo.save(buch);
+    // Noch nicht passend zugeschnittenes Cover vor dem Speichern zuschneiden (REQ-115, AK-7).
+    const coverBild = cover && !coverPasst ? await mittigZuschneiden(cover, zielVerhaeltnis).catch(() => cover) : cover;
+    if (coverBild) {
+      await bildspeicher.put(buch.id, 'cover', coverBild).catch((fehler: unknown) => {
+        console.warn('Cover konnte nicht gespeichert werden:', fehler);
+      });
+    }
+    if (!aktiv.current) return;
+    verlassen();
+    onAngelegt(buch);
+  };
+
+  // „Trotzdem anlegen“ (REQ-126, AK-5): genau wie ohne Duplikat, mit allen Eingaben und vorgemerkten Bildern.
+  const trotzdemAnlegen = async () => {
+    if (!duplikat || speichert.current) return;
+    const { neu } = duplikat;
+    setDuplikat(null);
+    speichert.current = true;
+    try {
+      await anlegen(neu, repository ?? (await standardRepository()));
+    } finally {
+      speichert.current = false;
+    }
+  };
+
+  // „Vorhandenes öffnen“ (REQ-126, AK-6): nichts anlegen, Eingaben verwerfen, Blatt schließen.
+  const vorhandenesOeffnen = () => {
+    if (!duplikat) return;
+    const { vorhanden } = duplikat;
+    setDuplikat(null);
+    verlassen();
+    if (onVorhandenesOeffnen) onVorhandenesOeffnen(vorhanden);
+    else onZurueck();
   };
 
   // Standard-Bildquelle: „Scannen“ zeigt die Kameraansicht der App (wie in den Buchdetails, REQ-016).
@@ -750,6 +806,15 @@ export default function ManuellerEintrag({
         />
       ) : null}
     </div>
+    {duplikat ? (
+      <DuplikatFenster
+        vorhanden={duplikat.vorhanden}
+        cover={duplikat.cover}
+        onTrotzdemAnlegen={() => void trotzdemAnlegen()}
+        onVorhandenesOeffnen={vorhandenesOeffnen}
+        onAbbrechen={() => setDuplikat(null)}
+      />
+    ) : null}
     {coverSucheText !== null ? (
       <CoverSuchfenster
         suche={coverSucheAktiv}

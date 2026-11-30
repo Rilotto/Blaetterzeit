@@ -11,7 +11,7 @@
  * (Seitenanzahl gespeichert bzw. fehlend); der UI-Teil wird mit REQ-025 nachgeprüft.
  */
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { CSSProperties } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -174,6 +174,19 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
       fireEvent.click(within(screen.getByRole('region', { name: 'Buchdetails' })).getByRole('button', { name: 'Zurück' }));
       await screen.findByRole('heading', { name: 'Deine Bücher' });
       await legeAn({ Titel: 'Testbuch' });
+      // Seit REQ-126: gleicher Titel, beide ohne Autor = Duplikat -> Rückfrage, „Trotzdem anlegen“
+      expect(neue(repo), 'vor der Bestätigung noch kein zweites Buch').toHaveLength(1);
+      const dup = await waitFor(() => {
+        const el = document.querySelector<HTMLElement>('[data-rueckfrage-fenster="duplikat"]');
+        expect(el).toBeTruthy();
+        return el!;
+      });
+      const anlegen = dup.querySelector<HTMLElement>('[data-duplikat-anlegen]') ?? document.querySelector<HTMLElement>('[data-duplikat-anlegen]');
+      expect(anlegen).toBeTruthy();
+      await act(async () => {
+        fireEvent.click(anlegen!);
+        await new Promise((r) => setTimeout(r, 30));
+      });
       const ids = neue(repo).map((b) => b.id);
       expect(ids).toHaveLength(2);
       expect(new Set(ids).size).toBe(2);
