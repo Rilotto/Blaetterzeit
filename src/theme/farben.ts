@@ -1415,7 +1415,10 @@ export type BibliothekFesteFarbrolle =
   | "brettKnopfRahmen"
   | "brettKnopfSchrift"
   | "tippFlaeche"
-  | "menueAbdunklung";
+  | "menueAbdunklung"
+  | "brettSteuerSchrift"
+  | "brettName"
+  | "pin";
 
 export const bibliothekFesteFarben: Record<BibliothekFesteFarbrolle, Farbrubrik> = {
   wandTitel: { name: "Wand Titel", wert: "#2F2219" },
@@ -1443,6 +1446,10 @@ export const bibliothekFesteFarben: Record<BibliothekFesteFarbrolle, Farbrubrik>
   brettKnopfSchrift: { name: "Brett-Knopf Schrift", wert: "#FFB4AB" },
   tippFlaeche: { name: "Tipp Fläche", wert: "rgba(250, 246, 235, 0.94)" },
   menueAbdunklung: { name: "Menü Abdunklung", wert: "rgba(0, 0, 0, 0.4)" },
+  // Werkzeug „Bretter“ (REQ-144): Knöpfe am Brett, Brettname, Pin fixierter Bücher (REQ-143).
+  brettSteuerSchrift: { name: "Brett-Steuerung Schrift", wert: "#FFFFFF" },
+  brettName: { name: "Brettname", wert: "#F3EAD8" },
+  pin: { name: "Pin", wert: "#FFFFFF" },
 };
 
 /** Schatten und Verläufe im Regal (feste Werte, auf Zuruf änderbar). */

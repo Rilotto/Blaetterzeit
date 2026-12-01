@@ -82,3 +82,32 @@ Nicht freigabefähig. F2 bis F4 muss der Entwickler beheben (Schrift und Größe
 - **Ergebnis:** F1–F4 sind behoben, R1 ist durch die AK-Änderungen erledigt.
 - **Offen (R3, an den Anforderungsmanager):** Im Anforderungssatz von REQ-135 steht, der Rahmen werde „vom gegriffenen Buch nicht verdeckt“. Das widerspricht „Buch mittig unter dem Finger“ mit 64 dp Versatz. Ein 22 cm hohes Buch ist etwa 130 dp hoch und überdeckt den Rahmen deshalb teilweise. Liegt das Zielfach im Fach des Fingers, ist der Rahmen nicht einmal nach oben versetzt, denn er steht auf dem Brett. Der Test prüft nur, was AK-3 verlangt: Liegt der Zielpunkt im Fach über dem Finger, ragt der Rahmen oben über das Buch hinaus. Der Satz sollte bereinigt werden.
 - **Empfehlung:** Freigabefähig unter zwei Bedingungen: CI-Volllauf grün und R3 geklärt. R3 betrifft nur den Text, nicht das Verhalten.
+
+## Teil B (REQ-140 bis REQ-144), 2026-12-01
+Grundlage: REQ-Texte nach dem Stand der Mini-Änderungen des SM (REQ-142 AK-5 „Lineal verschiebt nichts“, REQ-132 „Entfernen außerhalb des Editors“). Beides steht jetzt im REQ-Text, ein Hinweis an den Anforderungsmanager ist nicht mehr nötig.
+
+**Neue Tests** in `tests/acceptance/`, jeweils Logik (Fachfunktionen aus `@/bibliothek/logik`) und Oberfläche (data-Attribute, fake-indexeddb, Neustart):
+- REQ-140: 36 Tests, davon 3 zur Auslegung SM (b). Abgedeckt sind AK-1 bis AK-9, Grenzwert Auflage (68 %, 75 %, 74,6 %), Höhengrenze 24,0/24,1, Brettrand, mitrutschende Bücher und Nachrutschen unmöglich. Dazu kommen 3 Tests zur Auslegung SM (b): `buchEntfernen` legt die Bücher auf die Unterlage, beim Öffnen wird seitlich nachgerutscht bzw. „nicht ausgestellt“, jeweils ohne Hinweis.
+- REQ-141: 17 Tests, AK-1 bis AK-6. Dazu Ausweichrichtung nach der Mitte der Ausdehnung, Rand, Einzelbuch bei „Buch“ und „✕“ nach ↑.
+- REQ-142: 15 Tests, AK-1 bis AK-7. Geprüft werden Pfeiltasten, die Grenze 0,1, Speichern sofort über `BookRepository`, „✕“ beim Taschenbuch, AK-5 in der neuen Fassung, wirkungslose Auswahl bei gesperrtem „Sichern“, aufliegende Bücher auf der neuen Oberkante und genau ein Zuschnitt mit 3,6 : 22,0.
+- REQ-143: 18 Tests, AK-1 bis AK-6. Dazu mittelbar fixiert, Stapel mit fixiertem Buch, Ablegen auf ein fixiertes Buch und „✕“ nach Fixieren.
+- REQ-144: 24 Tests, AK-1 bis AK-9. Dazu Vorrang von „gesperrt“, volles unterstes Brett, Tipp daneben beim Benennen und Bretteränderungen als Entwurf.
+- **Angepasst:** REQ-138 AK-7. „Maße“ zeigt jetzt das Lineal und keinen Platzhalter mehr. Eine `grep`-Suche in `tests/` (inkl. `tests/grob/`) nach „kommt in Teil B“, „Teil B)“ und dem Platzhalter „masse“ fand keine weiteren Alttests. `tests/grob/` enthält noch keine Tests für REQ-13x.
+
+**Lauf** (`--reporter=dot`):
+- `npx vitest run tests/acceptance/REQ-14`: 5/5 Dateien, 110/110 Tests grün.
+- `npx vitest run tests/acceptance/REQ-13 tests/unit`: 752 Tests, davon 751 grün. Rot war nur `tests/unit/automatischerZuschnitt.test.tsx` („Gegenstück: save gelingt“), einzeln zweimal grün. Das ist ein Timing-Flake unter Last (R4) und liegt außerhalb von Teil B.
+- `tsc` und `oxlint` sind sauber. `npm run verify` (volle Suite) lief lokal nicht, das prüft die CI.
+
+**Ergebnis je AK:** REQ-140 AK-1 bis AK-9, REQ-141 AK-1 bis AK-6, REQ-142 AK-1 bis AK-7, REQ-143 AK-1 bis AK-6 und REQ-144 AK-1 bis AK-9 sind bestanden.
+
+**Gegenprobe:** 5 von 5 eingebauten Fehlern wurden erkannt (Auflage 70 %, kein seitliches Nachrutschen, Lineal speichert nicht sofort, fixiertes Buch weicht aus, Einfügen ohne Hochrücken).
+
+**Fehler:** keine.
+
+**Hinweise und Risiken:**
+- **R4:** `automatischerZuschnitt.test.tsx` ist unter Last flackernd. Die CI beobachten.
+- **R5 (Review `BibliothekRegal.tsx`, Laden):** Objekte, deren Buch nicht mehr in der Liste steht, filtert der Ladepfad heraus, ohne `liegtAuf` der Bücher darauf umzuhängen. Die verwaiste Referenz setzt diese Bücher auf y = 0. `regalBereinigen` überspringt sie, weil die Unterlage fehlt. Möglich sind dann Überschneidungen mit dem Buch darunter. Das tritt nur ein, wenn die Liste ohne `RegalRepository.buchEntfernen` geändert wurde, z. B. bei einem Abbruch zwischen den beiden Aufrufen. Die regulären Pfade rufen beides auf. Niedriges Risiko, Empfehlung an den Entwickler: im Filter dieselbe Umhängung wie `ohneBuch` verwenden.
+- REQ-142 AK-3, „Zeile ‚Maße‘ in den Buchdetails“: geprüft sind die Werte im `BookRepository` nach dem Neustart, nicht die gerenderte Zeile der Buchdetails. Diese ist durch REQ-072 abgedeckt.
+
+**Empfehlung:** Freigabefähig, sobald der CI-Volllauf grün ist.

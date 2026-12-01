@@ -95,11 +95,14 @@ export class SqliteRegalRepository implements RegalRepository {
     await this.ohneBuch(buchId);
   }
 
-  /** Entfernt die Objekte des Buches; was darauf lag (Teil B), liegt danach direkt auf dem Brett. */
+  /** Entfernt die Objekte des Buches; was darauf lag, liegt danach auf dessen Unterlage bzw. dem Brett (REQ-140). */
   private async ohneBuch(buchId: string, listeId?: string): Promise<void> {
     const filter = listeId === undefined ? '' : ' AND liste_id = ?';
     const p = listeId === undefined ? [buchId] : [buchId, listeId];
-    await this.db.ausfuehren(`UPDATE regal_objekt SET liegt_auf = NULL WHERE liegt_auf IN (SELECT id FROM regal_objekt WHERE buch_id = ?${filter})`, p);
+    await this.db.ausfuehren(
+      `UPDATE regal_objekt SET liegt_auf = (SELECT u.liegt_auf FROM regal_objekt u WHERE u.id = regal_objekt.liegt_auf) WHERE liegt_auf IN (SELECT id FROM regal_objekt WHERE buch_id = ?${filter})`,
+      p,
+    );
     await this.db.ausfuehren(`DELETE FROM regal_objekt WHERE buch_id = ?${filter}`, p);
   }
 }

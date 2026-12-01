@@ -113,7 +113,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Stapel, „Buch | Stapel“, Einfügelinie, fixierte Bücher und gesperrte Bretter beim Ausweichen (Teil B).
+- Stapel und Einfügelinie (REQ-140), „Buch | Stapel“ und Ausweichen als Einheit (REQ-141), fixierte Bücher (REQ-143) und gesperrte Bretter (REQ-144). Diese REQs ergänzen die Regeln hier.
 - Ziehen aus der Bücherauswahl (REQ-137).
 - Mehrfachauswahl (später).
 
@@ -137,3 +137,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (Vision, B2-1, B2-2, B3-1, B4-2, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Auswahl aufheben, Haltedauer, kein Greifen ohne Auswahl, Zielbrett und Zielplatz mittig, Ausweichrichtung nach Mitte, Rückkehr der Nachbarn, Buch bleibt ausgewählt, Rückkehr ohne Hinweis ohne Zielplatz, Randzone Auto-Scroll). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Mini-Änderung (Testbefund F1: Rahmen bei Zielfach unter dem Finger nicht unverdeckt erfüllbar). **Auslegung** des Scrum Masters aus Konzept („gestrichelter Rahmen, versetzt zu meinem Finger“) und Prototyp: Buch mittig unter dem Finger; Zielbrett und waagerechte Position bestimmt der Zielpunkt 64 dp oberhalb des Fingers (zentral definiert); Rahmen dort. Abschnitt „Zielpunkt, Zielplatz und Zielrahmen“, Lesehinweis der AKs, AK-3 und AK-8 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-01 | Mini-Änderung: Satz „vom gegriffenen Buch nicht verdeckt“ erfüllbar gefasst (Rahmen ragt oben über das Buch hinaus, wenn der Zielpunkt im Fach über dem Finger liegt; sonst teilweise Verdeckung möglich). Status unverändert | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Abgrenzung „Teil B“ verweist jetzt auf REQ-140 bis REQ-144. AKs unverändert. Status unverändert | Anforderungsmanager |

@@ -23,7 +23,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Höhengrenze = Brettabstand − Luftspalt. Beispiele: Brettabstand 30 cm → Luftspalt 3,0 cm, Höhengrenze 27,0 cm; Brettabstand 12 cm → Luftspalt 1,5 cm, Höhengrenze 10,5 cm.
 
 **Platzregeln**
-Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breite × sichtbare Höhe nach seiner Lage (REQ-131), unten auf dem Brett. Ein Platz ist nur möglich, wenn alle Regeln erfüllt sind:
+Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breite × sichtbare Höhe nach seiner Lage (REQ-131), unten auf dem Brett bzw. auf dem Buch, auf dem es aufliegt (Stapel, REQ-140). Bei Regel 2 zählt dann seine Oberkante über dem Brett. Ein Platz ist nur möglich, wenn alle Regeln erfüllt sind:
 1. **Kein Überstand:** Das Rechteck ragt weder links noch rechts über das Brett hinaus (B3-2).
 2. **Höhengrenze:** Die sichtbare Höhe ist höchstens die Höhengrenze (B2-7).
 3. **Keine Überschneidung:** Das Rechteck überschneidet kein anderes Objekt auf demselben Brett, auch nicht nachdem die Nachbarn ausgewichen sind (REQ-135). Die Prüfung arbeitet mit 2D-Rechtecken (B3-4); Berühren ist erlaubt.
@@ -39,7 +39,7 @@ Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breit
 | 3 | Kein Platz | Auf diesem Brett ist nicht genug Platz |
 
 - Weitere Hinweise aus B4-8, die in Teil A vorkommen, stehen in ihrem REQ: „Dieses Buch steht schon in dieser Bibliothek“ (REQ-137), „Kleiner geht nicht – das höchste Buch braucht den Platz“ (REQ-139), „Änderungen verwerfen?“ (REQ-134).
-- Hinweise für gesperrte Bretter, fixierte Bücher, Stapel, Auflage und neue Maße kommen mit Teil B; der Hinweis zum Einräumen mit Teil C.
+- Hinweise für Stapel und Auflage stehen in REQ-140 und REQ-141, für neue Maße in REQ-142, für fixierte Bücher in REQ-143, für gesperrte Bretter in REQ-144; der Hinweis zum Einräumen kommt mit Teil C.
 
 ## Akzeptanzkriterien
 
@@ -81,7 +81,7 @@ Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breit
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- 75 %-Auflage, Stapel, Überragen eines niedrigeren Nachbarn durch ein aufliegendes Buch, fixierte Bücher, gesperrte Bretter (Teil B).
+- 75 %-Auflage, Stapel, Überragen eines niedrigeren Nachbarn durch ein aufliegendes Buch (REQ-140, REQ-141), fixierte Bücher (REQ-143), gesperrte Bretter (REQ-144).
 - Wie die Nachbarn ausweichen (REQ-135).
 
 ## Qualitätsanforderungen
@@ -101,3 +101,4 @@ Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breit
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B2-1, B2-7, B2-8, B3-1, B3-2, B3-4, B4-8, Architektur-Leitplanken, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Einblenddauer, Reihenfolge bei mehreren Verstößen). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Rechteck auch auf einem aufliegenden Buch, Höhengrenze über die Oberkante (REQ-140); Verweise „kommt mit Teil B“ durch REQ-140 bis REQ-144 ersetzt. AKs unverändert. Status unverändert | Anforderungsmanager |

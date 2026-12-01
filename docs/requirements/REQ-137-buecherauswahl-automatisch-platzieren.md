@@ -45,9 +45,9 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
   - Bücher, deren Haken entfernt wurde, verlassen Liste und Regal (REQ-132).
 
 **Automatisches Platzieren**
-- Das System muss jedes neu angehakte Buch mit Rücken vorn auf das unterste Brett stellen (in Teil A gibt es noch keine gesperrten Bretter), an den rechtesten freien Platz, an dem es nach den Platzregeln (REQ-136) passt: bündig am rechten Brettende bzw. bündig links neben dem nächsten Buch (**Auslegung**).
+- Das System muss jedes neu angehakte Buch mit Rücken vorn auf das unterste nicht gesperrte Brett stellen (REQ-144), an den rechtesten freien Platz, an dem es nach den Platzregeln (REQ-136) passt: bündig am rechten Brettende bzw. bündig links neben dem nächsten Buch (**Auslegung**).
 - Mehrere neue Bücher reihen sich in der Reihenfolge, in der sie angehakt wurden, von rechts nach links (**Auslegung**).
-- Passt ein Buch nicht mehr auf das unterste Brett, muss das System darunter ein neues Brett anlegen und das Buch dort ganz rechts platzieren; weitere folgen links daneben.
+- Passt ein Buch nicht mehr auf das unterste nicht gesperrte Brett oder sind alle Bretter gesperrt, muss das System unter dem untersten Brett ein neues Brett anlegen und das Buch dort ganz rechts platzieren; weitere folgen links daneben.
 - Ist ein Buch mit Rücken vorn höher als die Höhengrenze (REQ-136), muss das System es in die Liste aufnehmen, aber nicht ausstellen, und den Hinweis „Regalabstand für dieses Buch zu gering“ zeigen (bei mehreren nur einmal, **Auslegung**). Ein neues Brett wird dafür nicht angelegt.
 - Danach muss das Regal zu den neu platzierten Büchern scrollen.
 
@@ -134,7 +134,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Gesperrte Bretter beim automatischen Platzieren (Teil B; dann „unterstes nicht gesperrtes Brett“).
+- Sperren von Brettern (REQ-144); deren Wirkung auf das automatische Platzieren steht oben, AK dazu in REQ-144.
 - Weitere Filter und Sortierungen (erweiterbar, später).
 
 ## Qualitätsanforderungen
@@ -156,3 +156,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B1-1, B4-1 geändert 2026-12-01, B4-8, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Untertitel, Suche, Start-Pille, Sortierknopf, Texte der Fußzeile, Gruppierung, „Alle drin“, Verwerfen beim Schließen, rechtester freier Platz, Reihenfolge, Hinweis einmal, kein Leuchtrahmen beim Ziehen, Fenster erscheint wieder). Konzept-Auslegungen „neues Brett“ und „zu hoch → nicht ausgestellt“ übernommen. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): „unterstes Brett“ → „unterstes nicht gesperrtes Brett“ (REQ-144), Teil-A-Klammer und Abgrenzung angepasst. AKs unverändert. Status unverändert | Anforderungsmanager |

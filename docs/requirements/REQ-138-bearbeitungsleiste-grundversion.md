@@ -30,14 +30,15 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Der Reiter zeigt „Aus der Bibliothek entfernen“ in Rot (Farbrolle für Warnungen, Wert auf Zuruf änderbar).
 - Antippen muss das Buch aus Regal und Liste nehmen (Entwurf, REQ-134) und die Leiste schließen. Eine Rückfrage gibt es nicht (**Auslegung**: Verwerfen ist über „✕“ des Editors möglich).
 
-**Platzhalter-Reiter**
-- „Maße“ zeigt den Platzhalter „kommt in Teil B“, „Farbe“ und „Foto“ zeigen „später“. Sie ändern nichts.
+**Reiter „Maße“ und Platzhalter-Reiter**
+- „Maße“ zeigt das Lineal (REQ-142). „Farbe“ und „Foto“ zeigen „später“ und ändern nichts.
+- Weitere Einträge im Reiter „Mehr“ und in der Leiste: Fixieren (REQ-143), Pille „Buch | Stapel“ und ↑ ↓ (REQ-141).
 
 **„Sichern“ und „✕“**
 - „Sichern“ übernimmt alle Änderungen seit dem Auswählen dieses Buches in den Entwurf, schließt die Leiste und hebt die Auswahl auf.
 - „✕“ setzt alle Änderungen seit dem Auswählen dieses Buches zurück (Lage, Verschieben, ausgewichene Nachbarn), schließt die Leiste und hebt die Auswahl auf (**Auslegung**, wie Prototyp).
 - Antippen einer freien Stelle oder eines anderen Buches wirkt wie „Sichern“ (**Auslegung**).
-- Endgültig gespeichert wird erst mit „Fertig“ (REQ-134).
+- Endgültig gespeichert wird erst mit „Fertig“ (REQ-134). Ausnahme: Maße speichert das Lineal sofort, „✕“ setzt sie nach REQ-142 zurück.
 
 ## Akzeptanzkriterien
 
@@ -76,13 +77,14 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 ### AK-7 Platzhalter-Reiter
 - **Gegeben** die Bearbeitungsleiste ist offen
-- **Wenn** der Nutzer nacheinander „Maße“, „Farbe“ und „Foto“ antippt
-- **Dann** zeigt „Maße“ „kommt in Teil B“, „Farbe“ und „Foto“ zeigen „später“
+- **Wenn** der Nutzer nacheinander „Farbe“ und „Foto“ antippt
+- **Dann** zeigen beide „später“
 - **Und** am Buch ändert sich nichts
+- **Und** „Maße“ zeigt keinen Platzhalter mehr, sondern das Lineal (REQ-142)
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Lineal und Maße (Teil B, B4-13), „Buch | Stapel“, Pfeile ↑ ↓, Fixieren (Teil B).
+- Lineal und Maße (REQ-142), „Buch | Stapel“ und Pfeile ↑ ↓ (REQ-141), Fixieren (REQ-143).
 - Farbe und Foto pro Buch, „Größe/Position übertragen“, „Größe für neue Bücher“ (später).
 
 ## Qualitätsanforderungen
@@ -103,3 +105,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B2-3, B4-5, B4-6, B4-9, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Start-Reiter „Lage“, linke Kante bleibt beim Lagewechsel, keine Rückfrage beim Entfernen, „✕“ setzt alles seit dem Auswählen zurück, Tipp daneben = „Sichern“). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Platzhalter „kommt in Teil B“ im Reiter „Maße“ entfällt, dort jetzt das Lineal (REQ-142); Verweise auf REQ-141, REQ-143; Ausnahme Maße beim Speichern. AK-7 angepasst. Status unverändert | Anforderungsmanager |

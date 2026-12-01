@@ -90,7 +90,7 @@ Gepflegt vom Anforderungsmanager. Im Code werden die englischen Bezeichner verwe
 | Ausstellungsregal | – | Zielansicht des Menüpunkts „Bibliothek“: maßstabsgetreues Regal einer Bibliothek mit Header-Brett, Brettern und Wand, auf dem Bücher **ausgestellt** werden (REQ-131). Jede Bibliothek hat genau eines (REQ-132). |
 | Ausgestellt / „nicht ausgestellt“ | – | Ausgestellt: Das Buch steht im Regal der Bibliothek (und damit auch in ihrer Liste). „Nicht ausgestellt“: in der Liste, aber nicht im Regal, z. B. nach Aufnahme über die Buchdetails, nach Entfernen seines Bretts oder weil es zu hoch ist. Wird abgeleitet, nicht gespeichert (REQ-132). |
 | Maßstab | – | Zentral definierter Umrechnungswert im Regal: 1 cm = 5,9 dp (REQ-131, REQ-136). |
-| Brett | – | Waagerechtes Walnussbrett im Ausstellungsregal; Bücher stehen unten bündig darauf. Breite = Bildschirmbreite minus Rand (Standard 16 dp je Seite). Neue Bibliothek: zwei Bretter (REQ-131, REQ-139). |
+| Brett | – | Waagerechtes Walnussbrett im Ausstellungsregal; Bücher stehen unten bündig darauf. Breite = Bildschirmbreite minus Rand (Standard 16 dp je Seite). Neue Bibliothek: zwei Bretter (REQ-131, REQ-139). Einfügen, Benennen, Sperren, ↑ ↓ und „− Leere entfernen“ im Werkzeug „Bretter“ (REQ-144). |
 | Header-Brett | – | Oberstes Brett direkt unter dem Kopf des Regals; trennt den Kopfbereich ab, bleibt beim Scrollen stehen und trägt keine Bücher (REQ-131). |
 | „+“-Brett | – | Ausgegrautes Brett mit „+“ unter dem untersten Brett, nur im Editor-Modus; Antippen fügt ein Brett hinzu (REQ-139). |
 | Brettabstand | – | Nutzbare Höhe zwischen Oberseite eines Bretts und Unterseite des darüberliegenden; pro Bibliothek, Standard 30 cm, Regler 15–45 cm (REQ-131, REQ-139). |
@@ -106,7 +106,16 @@ Gepflegt vom Anforderungsmanager. Im Code werden die englischen Bezeichner verwe
 | Bücherauswahl | – | Fenster von unten „Hinzufügen zu ‚Name‘“ mit Suche, Pillen, Haken und „Hinzufügen“; neue Bücher werden automatisch platziert (REQ-137). |
 | Automatisches Platzieren | – | Neu hinzugefügte Bücher kommen mit Rücken vorn auf das unterste (nicht gesperrte) Brett, ganz rechts, weitere links daneben; ist es voll, entsteht ein neues Brett; zu hohe Bücher bleiben „nicht ausgestellt“ (REQ-137). |
 | Leuchtrahmen | – | Goldener, pulsierender Schattenrahmen um automatisch platzierte Bücher, bis sie angetippt werden oder „Fertig“ gedrückt wird; Farbrolle „Leuchtrahmen“ (REQ-137). |
-| Bearbeitungsleiste | – | Leiste zum ausgewählten Buch mit „Sichern“, „✕“ und den Reitern Maße, Lage, Farbe, Foto, Mehr; in Teil A wirksam: Lage und „Aus der Bibliothek entfernen“ (REQ-138). |
+| Bearbeitungsleiste | – | Leiste zum ausgewählten Buch mit „Sichern“, „✕“ und den Reitern Maße, Lage, Farbe, Foto, Mehr; wirksam: Lage, „Aus der Bibliothek entfernen“ (REQ-138), Lineal (REQ-142), Fixieren (REQ-143), bei Stapeln „Buch \| Stapel“ und ↑ ↓ (REQ-141). |
+| Stapel | – | Objekt auf dem Brett mit allen Büchern, die (auch mittelbar) darauf aufliegen, mindestens zwei Bücher. Bücher liegen lückenlos aufeinander, jedes auf genau einem; ein stehendes Buch darf obenauf stehen. Weicht als Einheit aus (REQ-140, REQ-141). |
+| Auflage (75-%-Regel) | – | Anteil der sichtbaren Breite eines aufliegenden Buches über dem Buch darunter; mindestens 75 %, sonst „Das Buch liegt hier nicht sicher auf“ (REQ-140). |
+| Einfügelinie | – | Gestrichelte waagerechte Linie an einer Fuge im Stapel, die beim Ziehen zeigt, wo das Buch eingefügt wird; ersetzt dann den Zielrahmen (REQ-140). |
+| Nachrutschen | – | Verlässt ein Buch einen Stapel oder ändert sich darin, rücken die Bücher darüber lückenlos nach; bei weniger als 75 % Auflage rutschen sie seitlich, bis 75 % erreicht sind (REQ-140). |
+| Überragen | – | Ein aufliegendes Buch darf über ein niedrigeres Nachbarobjekt ragen, solange sich die Rechtecke nicht überschneiden (REQ-140). |
+| Lineal | – | Reiter „Maße“ der Bearbeitungsleiste: Umschalter ↕ ↔, verschiebbare cm-Skala in 0,1-cm-Schritten für das sichtbare Maß; Änderungen werden sofort in den Buchdaten gespeichert (CEO: „nein direkt bei Änderung“), „✕“ setzt zurück (REQ-142). |
+| Fixiert | – | Buch, das an seinem Platz festgemacht ist: Pin-Symbol im Editor, lässt sich nicht greifen („Dieses Buch ist fixiert“) und weicht nicht aus (REQ-143). |
+| Gesperrtes Brett | – | Brett, auf dem im Editor nichts abgelegt, verschoben oder entfernt werden kann; weicht beim Umsortieren der Bretter nicht aus („Dieses Brett ist gesperrt“); automatisches Platzieren überspringt es (REQ-144). |
+| Brettname | – | Freiwilliger Name eines Bretts, am Brett sichtbar (REQ-144). |
 | Theme | `Theme` | Veraltet, abgelöst durch „Farbdesign“ und „Schriftwahl“ (REQ-001 ersetzt durch REQ-068). |
 | Abschnitt „App“ | – | Abschnitt der Seite „Profil“ mit einer Karte im Stil von „Ausgabe“: Zeile „Design“ mit der aktuellen Wahl, z. B. „Klassisch · Fraunces ›“ (REQ-066), darunter „Versionsinfo“ (REQ-113). |
 | Abschnitt „Deine Bibliothek“ / Aktueller Wert | – | Abschnitt der Seite „Profil“ zwischen „Du“ und „App“ mit der Zeile „Aktueller Wert“ (nur Anzeige, ohne Pfeil): Summe der gespeicherten Preise aller Bücher außer Lesestatus *Wunschliste*, Format „1.234,56 €“, ohne Preise „0,00 €“ (REQ-121). Nicht zu verwechseln mit der Liste der Art „Bibliothek“. |

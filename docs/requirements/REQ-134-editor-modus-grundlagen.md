@@ -31,7 +31,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Icons nach B4-14: im Stil der CEO-Icons nachgezeichnet, keine Icon-Bibliothek.
 
 **Entwurf, „Fertig“ und Verwerfen**
-- Alle Änderungen im Editor-Modus (Platz, Lage, Bretter, Brettabstand, Aufnahme in die und Entfernen aus der Liste) sind ein Entwurf. Das System darf sie erst bei „Fertig“ dauerhaft speichern (**Auslegung** für Listenänderungen: „Endgültig gespeichert wird erst bei ‚Fertig‘“, B4-6).
+- Alle Änderungen im Editor-Modus (Platz, Lage, Stapel, Fixierung, Bretter mit Name und Sperre, Brettabstand, Aufnahme in die und Entfernen aus der Liste) sind ein Entwurf. Ausnahme: Maße aus dem Lineal speichert das System sofort; sie sind nicht Teil des Entwurfs und zählen nicht als „Änderung“ (REQ-142). Das System darf sie erst bei „Fertig“ dauerhaft speichern (**Auslegung** für Listenänderungen: „Endgültig gespeichert wird erst bei ‚Fertig‘“, B4-6).
 - Während des Editor-Modus zeigen Regal und Anzahl im Kopf den Stand des Entwurfs (**Auslegung**).
 - „Fertig“ muss den Entwurf dauerhaft speichern, Leuchtrahmen entfernen (REQ-137) und zur normalen Ansicht zurückkehren.
 - „✕“ muss ohne Änderungen sofort zur normalen Ansicht zurückkehren. Mit Änderungen muss das System fragen: „Änderungen verwerfen?“ mit „Verwerfen“ und „Weiter bearbeiten“ (**Auslegung** der Schaltflächen, wie Prototyp). „Verwerfen“ verwirft den Entwurf und kehrt zur normalen Ansicht zurück; „Weiter bearbeiten“ bleibt im Editor-Modus mit unverändertem Entwurf.
@@ -115,3 +115,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (Vision, B4-6, B4-8, B4-9, Architektur-Leitplanken, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Kopf im Editor, Hand aktiv, Platzhaltertext, Listenänderungen erst bei „Fertig“, Schaltflächen „Verwerfen“/„Weiter bearbeiten“, Zurück-Taste schließt zuerst offene Leiste, Rückfrage auch bei Hauptnavigation, Definition „Änderung“). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“; CEO zum Lineal wörtlich: „nein direkt bei Änderung“): Entwurf umfasst Stapel, Fixierung, Brettname und Sperre; Maße sind ausgenommen (REQ-142). AKs unverändert. Status unverändert | Anforderungsmanager |

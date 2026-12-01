@@ -347,12 +347,15 @@ describe('REQ-138 Bearbeitungsleiste – Grundversion', () => {
   });
 
   describe('AK-7 Platzhalter-Reiter', () => {
-    it('[REQ-138/AK-7] „Maße“: „kommt in Teil B“, „Farbe“ und „Foto“: „später“; am Buch ändert sich nichts', async () => {
+    it('[REQ-138/AK-7] „Farbe“ und „Foto“: „später“; am Buch ändert sich nichts; „Maße“ zeigt das Lineal statt Platzhalter', async () => {
       const { alpha } = await grund();
       const vorher = buchEl(alpha)!.outerHTML;
       await tippe(reiter('masse'));
-      expect(norm(q('[data-bearbeitungsleiste] [data-platzhalter="masse"]')?.textContent)).toBe('kommt in Teil B');
       expect(reiter('masse')).toHaveAttribute('aria-selected', 'true');
+      expect(q('[data-bearbeitungsleiste] [data-platzhalter="masse"]')).toBeNull();
+      expect(document.body.textContent).not.toContain('kommt in Teil B');
+      expect(q('[data-bearbeitungsleiste] [data-lineal]')).not.toBeNull();
+      expect(buchEl(alpha)!.outerHTML).toBe(vorher); // Öffnen des Lineals ändert nichts
       await tippe(reiter('farbe'));
       expect(norm(q('[data-bearbeitungsleiste] [data-platzhalter="farbe"]')?.textContent)).toBe('später');
       await tippe(reiter('foto'));

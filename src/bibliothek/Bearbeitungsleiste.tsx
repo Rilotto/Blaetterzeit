@@ -1,9 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Lage } from '@/domain/regal';
 import { bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, seitenmusterFarbe, schrift, schriftgroesse } from '@/theme';
+import Lineal from './Lineal';
+import type { LinealAchse, MassFeld, StapelModus } from './logik';
 import { Ceo, Linie } from './Symbole';
 
-// Bearbeitungsleiste, Grundversion (REQ-138): „Sichern“ und „✕“, Reiter „Maße“, „Lage“, „Farbe“, „Foto“, „Mehr“.
+// Bearbeitungsleiste (REQ-138, REQ-141 bis REQ-143): „Sichern“ und „✕“, Pille „Buch | Stapel“ mit ↑ ↓, Reiter
+// „Maße“ (Lineal), „Lage“, „Farbe“, „Foto“, „Mehr“ (Fixieren, Entfernen).
 
 export type LeistenReiter = 'masse' | 'lage' | 'farbe' | 'foto' | 'mehr';
 
@@ -14,9 +17,10 @@ export const LAGE_TEXTE: readonly { lage: Lage; text: string; w: number; h: numb
   { lage: 'liegend', text: 'Liegend', w: 24, h: 6 },
 ];
 
-export const PLATZHALTER_TEIL_B = 'kommt in Teil B';
 export const PLATZHALTER_SPAETER = 'später';
 export const ENTFERNEN_TEXT = 'Aus der Bibliothek entfernen';
+export const FIXIEREN_TEXT = 'An seinem Platz fixieren';
+export const FIXIERUNG_LOESEN_TEXT = 'Fixierung lösen';
 
 interface Props {
   titel: string;
@@ -27,6 +31,18 @@ interface Props {
   onEntfernen: () => void;
   onSichern: () => void;
   onVerwerfen: () => void;
+  /** „Sichern“ nicht bedienbar (Maße passen nicht, REQ-142). */
+  sichernGesperrt?: boolean;
+  fixiert?: boolean;
+  onFixieren?: () => void;
+  /** Nur bei Büchern in einem Stapel (REQ-141). */
+  stapel?: { modus: StapelModus; kannHoch: boolean; kannRunter: boolean } | null;
+  onStapelModus?: (m: StapelModus) => void;
+  onStapelHoch?: () => void;
+  onStapelRunter?: () => void;
+  lineal?: { achse: LinealAchse; feld: MassFeld; wertCm: number; passtNicht: boolean };
+  onAchse?: (a: LinealAchse) => void;
+  onMass?: (cm: number) => void;
 }
 
 export const panelStil: CSSProperties = {
@@ -47,6 +63,31 @@ const knopf = (an: boolean): CSSProperties => ({
   font: 'inherit',
   fontSize: schriftgroesse('label'),
   cursor: 'pointer',
+});
+
+const pille = (an: boolean): CSSProperties => ({
+  border: `1px solid ${an ? bibliothekFarbe('pilleAktivFlaeche') : bibliothekFarbe('pilleRahmen')}`,
+  background: an ? bibliothekFarbe('pilleAktivFlaeche') : 'transparent',
+  color: an ? bibliothekFarbe('pilleAktivSchrift') : bibliothekFarbe('leisteText'),
+  borderRadius: 18,
+  padding: '7px 13px',
+  fontFamily: 'inherit',
+  fontSize: schriftgroesse('meta'),
+  cursor: 'pointer',
+});
+
+const pfeil = (bedienbar: boolean): CSSProperties => ({
+  width: 36,
+  height: 36,
+  borderRadius: '50%',
+  display: 'grid',
+  placeItems: 'center',
+  border: `1px solid ${bibliothekFarbe('pilleRahmen')}`,
+  background: bibliothekFarbe('knopfFlaeche'),
+  color: bibliothekFarbe('knopfSchrift'),
+  opacity: bedienbar ? 1 : 0.35,
+  cursor: bedienbar ? 'pointer' : 'default',
+  padding: 0,
 });
 
 const REITER: readonly { id: LeistenReiter; text: string; icon: ReactNode }[] = [
@@ -80,23 +121,56 @@ export default function Bearbeitungsleiste(p: Props) {
       </div>
     );
   } else if (p.reiter === 'mehr') {
+    const eintrag: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, background: 'transparent', textAlign: 'left', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), cursor: 'pointer' };
     inhalt = (
-      <button
-        type="button"
-        data-auswahl-entfernen=""
-        onClick={p.onEntfernen}
-        style={{ display: 'block', width: '100%', border: 0, background: 'transparent', textAlign: 'left', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('entfernen'), cursor: 'pointer' }}
-      >
-        {ENTFERNEN_TEXT}
-      </button>
+      <div role="menu">
+        <button
+          type="button"
+          role="menuitem"
+          data-fixieren=""
+          aria-pressed={!!p.fixiert}
+          onClick={p.onFixieren}
+          style={{ ...eintrag, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, color: bibliothekFarbe('leisteText') }}
+        >
+          {p.fixiert ? FIXIERUNG_LOESEN_TEXT : FIXIEREN_TEXT} <Linie name="pin" groesse={18} />
+        </button>
+        <button type="button" role="menuitem" data-auswahl-entfernen="" onClick={p.onEntfernen} style={{ ...eintrag, color: bibliothekFarbe('entfernen') }}>
+          {ENTFERNEN_TEXT}
+        </button>
+      </div>
     );
+  } else if (p.reiter === 'masse' && p.lineal && p.onAchse && p.onMass) {
+    inhalt = <Lineal {...p.lineal} onAchse={p.onAchse} onWert={p.onMass} />;
   } else {
     inhalt = (
       <div data-platzhalter={p.reiter} style={{ textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach'), padding: '14px 0' }}>
-        {p.reiter === 'masse' ? PLATZHALTER_TEIL_B : PLATZHALTER_SPAETER}
+        {PLATZHALTER_SPAETER}
       </div>
     );
   }
+  const st = p.stapel;
+  const stapelZeile = st ? (
+    <div data-stapel-zeile="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+      <div role="group" aria-label="Buch oder Stapel" style={{ display: 'flex', gap: 4 }}>
+        <button type="button" data-stapel-modus="buch" aria-pressed={st.modus === 'buch'} onClick={() => p.onStapelModus?.('buch')} style={pille(st.modus === 'buch')}>
+          Buch
+        </button>
+        <button type="button" data-stapel-modus="stapel" aria-pressed={st.modus === 'stapel'} onClick={() => p.onStapelModus?.('stapel')} style={pille(st.modus === 'stapel')}>
+          Stapel
+        </button>
+      </div>
+      {st.modus === 'buch' ? (
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button type="button" data-stapel-hoch="" aria-label="Im Stapel nach oben" disabled={!st.kannHoch} onClick={p.onStapelHoch} style={pfeil(st.kannHoch)}>
+            <Linie name="hoch" groesse={18} />
+          </button>
+          <button type="button" data-stapel-runter="" aria-label="Im Stapel nach unten" disabled={!st.kannRunter} onClick={p.onStapelRunter} style={pfeil(st.kannRunter)}>
+            <Linie name="runter" groesse={18} />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  ) : null;
   return (
     <div data-bearbeitungsleiste="">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
@@ -118,13 +192,15 @@ export default function Bearbeitungsleiste(p: Props) {
         <button
           type="button"
           data-auswahl-sichern=""
+          disabled={!!p.sichernGesperrt}
           onClick={p.onSichern}
-          style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: 'pointer' }}
+          style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: p.sichernGesperrt ? 'default' : 'pointer', opacity: p.sichernGesperrt ? 0.45 : 1 }}
         >
           Sichern
         </button>
       </div>
       <div style={panelStil}>
+        {stapelZeile}
         {inhalt}
         <div role="tablist" style={{ display: 'flex', justifyContent: 'space-around', marginTop: 8, borderTop: `1px solid ${bibliothekFarbe('trennlinie')}`, paddingTop: 6 }}>
           {REITER.map((r) => (

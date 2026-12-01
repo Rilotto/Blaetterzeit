@@ -2,7 +2,7 @@
 // (REQ-077). E-Books und Hörbücher stehen im Taschenbuchformat (Auslegung, wie REQ-124).
 import { vollstaendigeMasse } from '@/buchdetails/masse';
 import type { Buch } from '@/domain/buch';
-import type { BuchMasseCm, MasseVon } from './logik';
+import type { BuchMasseCm, MassFeld, MasseVon } from './logik';
 
 export function regalBuchMasseCm(buch: Pick<Buch, 'format' | 'unterformat' | 'seitenanzahl' | 'breiteMm' | 'hoeheMm' | 'dickeMm'>): BuchMasseCm {
   const quelle =
@@ -18,3 +18,24 @@ export function masseAusBuechern(buecher: readonly Buch[]): MasseVon {
   const rueckfall = regalBuchMasseCm({});
   return (id) => cache.get(id) ?? rueckfall;
 }
+
+const FELD_MM = { breite: 'breiteMm', hoehe: 'hoeheMm', dicke: 'dickeMm' } as const;
+
+/** Buch mit genau einem geänderten Maß in cm (REQ-142: nur das geänderte Maß wird hinterlegt, in mm). */
+export function buchMitMass(buch: Buch, feld: MassFeld, cm: number): Buch {
+  return { ...buch, [FELD_MM[feld]]: Math.round(cm * 10) };
+}
+
+/** Hinterlegte Maße wie in `vorher` (nicht hinterlegt bleibt nicht hinterlegt, REQ-142 „✕“). */
+export function masseWieVorher(buch: Buch, vorher: Pick<Buch, 'breiteMm' | 'hoeheMm' | 'dickeMm'>): Buch {
+  const neu: Buch = { ...buch };
+  for (const k of ['breiteMm', 'hoeheMm', 'dickeMm'] as const) {
+    if (vorher[k] === undefined) delete neu[k];
+    else neu[k] = vorher[k];
+  }
+  return neu;
+}
+
+/** Gleiche hinterlegte Maße? */
+export const masseGleich = (a: Pick<Buch, 'breiteMm' | 'hoeheMm' | 'dickeMm'>, b: Pick<Buch, 'breiteMm' | 'hoeheMm' | 'dickeMm'>): boolean =>
+  a.breiteMm === b.breiteMm && a.hoeheMm === b.hoeheMm && a.dickeMm === b.dickeMm;

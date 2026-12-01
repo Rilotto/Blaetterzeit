@@ -85,9 +85,46 @@ const PFADE: Record<string, ReactNode> = {
       <path d="m13.5 6.5 4 4" />
     </>
   ),
+  pin: <path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5" />,
+  schloss: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  offen: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5" />
+    </>
+  ),
+  hoch: <path d="M12 19V5M6 11l6-6 6 6" />,
+  runter: <path d="M12 5v14M6 13l6 6 6-6" />,
+  hoehe: <path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" />,
+  breite: <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" />,
 };
 
-export type LinienSymbol = 'wand' | 'hand' | 'funkeln' | 'blatt' | 'palette' | 'bretter' | 'lineal' | 'lage' | 'muell' | 'haken' | 'chev' | 'minus' | 'stift';
+export type LinienSymbol =
+  | 'wand'
+  | 'hand'
+  | 'funkeln'
+  | 'blatt'
+  | 'palette'
+  | 'bretter'
+  | 'lineal'
+  | 'lage'
+  | 'muell'
+  | 'haken'
+  | 'chev'
+  | 'minus'
+  | 'stift'
+  | 'pin'
+  | 'schloss'
+  | 'offen'
+  | 'hoch'
+  | 'runter'
+  | 'hoehe'
+  | 'breite';
 
 /** Eigenes Linien-Icon (viewBox 24, Strich 1,6, runde Enden), Farbe über `currentColor`. */
 export function Linie({ name, groesse = 22, stil }: { name: LinienSymbol; groesse?: number; stil?: CSSProperties }) {

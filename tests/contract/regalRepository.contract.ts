@@ -79,6 +79,19 @@ export function runRegalRepositoryContract(name: string, fabrik: Fabrik) {
       expect((await u.repo.regal(b.listeId))!.objekte).toHaveLength(2);
     });
 
+    it('buchEntfernen/buchUeberallEntfernen: was darauf lag, liegt danach auf der Unterlage (REQ-140)', async () => {
+      const r = standardRegal(crypto.randomUUID());
+      const unten = objekt('unten', r.bretter[0].id, 10, 'liegend');
+      const mitte = { ...objekt('mitte', r.bretter[0].id, 10, 'liegend'), liegtAuf: unten.id };
+      const oben = { ...objekt('oben', r.bretter[0].id, 11, 'liegend'), liegtAuf: mitte.id };
+      r.objekte.push(unten, mitte, oben);
+      await u.repo.regalSpeichern(r);
+      await u.repo.buchEntfernen(r.listeId, 'mitte');
+      expect((await u.repo.regal(r.listeId))!.objekte.find((o) => o.buchId === 'oben')!.liegtAuf).toBe(unten.id);
+      await u.repo.buchUeberallEntfernen('unten');
+      expect((await u.repo.regal(r.listeId))!.objekte.find((o) => o.buchId === 'oben')!.liegtAuf).toBeNull();
+    });
+
     it('buchUeberallEntfernen nimmt das Buch aus allen Regalen', async () => {
       const a = beispiel();
       const b = beispiel();

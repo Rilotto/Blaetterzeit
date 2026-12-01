@@ -3,12 +3,13 @@ import wandHellesHolz from '@/assets/bibliothek/wand-helles-holz.jpg';
 import type { Bildquelle } from '@/bild/bildquelle';
 import Ansicht3d, { UNSCHAERFE, backdropUnterstuetzt } from '@/buchdetails/ansicht3d/Ansicht3d';
 import type { Bilder } from '@/buchdetails/ansicht3d/modell';
+import { bilderNeuZuschneiden, geaenderteBereiche } from '@/buchdetails/automatischerZuschnitt';
 import type { ReiterId } from '@/buchdetails/reiter/rezension';
 import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
 import type { Buch } from '@/domain/buch';
 import { listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
-import { ohneBuch, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
+import { aufListeBeschraenken, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
 import type { MenuePunktId } from '@/navigation/menu';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { Brett } from '@/regal/Regal';
@@ -17,7 +18,7 @@ import { bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, s
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import Bearbeitungsleiste, { panelStil, type LeistenReiter } from './Bearbeitungsleiste';
 import Buecherauswahl, { neuerAuswahlZustand, type AuswahlZustand } from './Buecherauswahl';
-import { masseAusBuechern } from './buchMasse';
+import { buchMitMass, masseAusBuechern, masseGleich, masseWieVorher } from './buchMasse';
 import {
   AUTOSCROLL_RAND_DP,
   AUTOSCROLL_SCHRITT_PX,
@@ -43,21 +44,40 @@ import {
   type HinweisSchluessel,
 } from './konstanten';
 import {
+  ausRegalNehmen,
   automatischPlatzieren,
   brettabstandSetzen,
+  brettBenennen,
+  brettEinfuegen,
   brettEntfernbar,
   brettEntfernen,
   brettHinzufuegen,
+  brettSperren,
+  brettVerschieben,
+  fixierenUmschalten,
   geometrie,
+  greifenPruefen,
+  herausnehmen,
+  imStapel,
   lageWechseln,
+  leereEntfernbar,
+  massePruefenOhneVerschieben,
+  regalBereinigen,
+  leereEntfernen,
+  linealFeld,
   listenGleich,
   mindestBrettabstand,
-  objektEntfernen,
+  pruefen,
   regaleGleich,
+  stapelPosition,
+  stapelUmsortieren,
+  stapelVon,
   zielPlanen,
   type Ergebnis,
   type Gegriffen,
+  type LinealAchse,
   type RegalKontext,
+  type StapelModus,
 } from './logik';
 import RegalBuchFlaeche from './RegalBuchFlaeche';
 import { Ceo, Linie, type LinienSymbol } from './Symbole';
@@ -95,9 +115,23 @@ interface Entwurf {
   liste: string[];
 }
 
+interface Auswahl {
+  objektId: string;
+  vorher: Entwurf;
+  reiter: LeistenReiter;
+  /** „Buch | Stapel“ (REQ-141); beim Auswählen „Buch“. */
+  modus: StapelModus;
+  /** Lineal ↕ / ↔ (REQ-142). */
+  achse: LinealAchse;
+  /** Buch beim Auswählen: Maße für „✕“ und für den Bildzuschnitt beim Sichern (REQ-142, REQ-115). */
+  buchVorher?: Buch;
+}
+
 interface Editor extends Entwurf {
   werkzeug: Werkzeug;
-  auswahl: { objektId: string; vorher: Entwurf; reiter: LeistenReiter } | null;
+  auswahl: Auswahl | null;
+  /** Brett, dessen Name gerade bearbeitet wird (REQ-144). */
+  benennen: string | null;
   /** Buch-IDs mit Leuchtrahmen (REQ-137). */
   neu: string[];
   blatt: AuswahlZustand | null;
@@ -188,6 +222,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const buchRepo = useCallback(async () => repository ?? (await standardRepository()), [repository]);
 
   const [daten, setDaten] = useState<Daten | undefined>(undefined);
+  // Ausstehende Speicherungen von Buchmaßen (Lineal, REQ-142); Laden wartet darauf.
+  const speicherKette = useRef<Promise<void>>(Promise.resolve());
   const datenRef = useRef(daten);
   datenRef.current = daten;
   const [stand, setStand] = useState(0);
@@ -195,6 +231,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const [bilder, setBilder] = useState<Record<string, Bilder>>({});
   const [cover, setCover] = useState<Record<string, string | undefined>>({});
   const [breiteDp, setBreiteDp] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 412));
+  const breiteRef = useRef(breiteDp);
+  breiteRef.current = breiteDp;
   const [ed, setEdState] = useState<Editor | null>(null);
   const edRef = useRef<Editor | null>(null);
   const setEd = useCallback((f: Editor | null | ((e: Editor) => Editor | null)) => {
@@ -223,6 +261,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     let aktiv = true;
     void (async () => {
       try {
+        await speicherKette.current;
         const [buecher, listen0, zug0] = await Promise.all([(await buchRepo()).list(), listenRepo.listen(), listenRepo.zugehoerigkeiten()]);
         let listen = listen0;
         if (listenDerArt(listen, 'bibliothek').length === 0) {
@@ -237,8 +276,10 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
         const inListe = new Set(zug.filter((z) => z.listeId === id && vorhanden.has(z.buchId)).map((z) => z.buchId));
         const gespeichert = await regalRepo.regal(id);
         const regal = gespeichert ?? standardRegal(id);
-        const bereinigt: Regal = { ...regal, objekte: regal.objekte.filter((o) => inListe.has(o.buchId)) };
-        if (!gespeichert || bereinigt.objekte.length !== regal.objekte.length) await regalRepo.regalSpeichern(bereinigt);
+        // Nicht mehr in der Liste → nicht im Regal; danach Nachrutschen nach Entfernen im Speicher (REQ-140).
+        const gefiltert = aufListeBeschraenken(regal, inListe);
+        const bereinigt = regalBereinigen(gefiltert, { brettbreiteCm: brettbreiteCm(breiteRef.current), masse: masseAusBuechern(buecher) });
+        if (!gespeichert || bereinigt !== gefiltert || gefiltert.objekte.length !== regal.objekte.length) await regalRepo.regalSpeichern(bereinigt);
         if (aktiv) setDaten({ buecher, listen, zug, aktuelleId: id, regal: bereinigt });
       } catch (fehler) {
         console.warn('Bibliothek konnte nicht geladen werden:', fehler);
@@ -278,7 +319,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const bibliotheken = useMemo(() => listenDerArt(daten?.listen ?? [], 'bibliothek'), [daten?.listen]);
   const aktuelle = bibliotheken.find((b) => b.id === daten?.aktuelleId);
 
-  const regalAnzeige: Regal | undefined = ziehen ? (ziehen.ziel?.regal ?? ziehen.basis) : (ed?.regal ?? daten?.regal);
+  // Beim Einfügen in einen Stapel weicht nichts aus: Vorschau = Ausgangslage plus Einfügelinie (REQ-140).
+  const regalAnzeige: Regal | undefined = ziehen ? (ziehen.ziel?.regal && !ziehen.ziel.einfuegen ? ziehen.ziel.regal : ziehen.basis) : (ed?.regal ?? daten?.regal);
   const listeAnzeige = ed ? ed.liste : gespeicherteListe;
 
   // Bilder der ausgestellten Bücher.
@@ -338,6 +380,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       blatt: mitAuswahl ? neuerAuswahlZustand() : null,
       blattVersteckt: false,
       rueckfrage: null,
+      benennen: null,
     });
   };
 
@@ -346,11 +389,49 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     setEd(null);
   };
 
+  /**
+   * Passt das ausgewählte Buch (bzw. sein Stapel) nach einer Maßänderung im Lineal nicht mehr an seinen Platz? Dann
+   * ist „Sichern“ gesperrt (REQ-142). Ohne Maßänderung seit dem Auswählen gibt es keine Sperre.
+   */
+  const passtNicht = (e: Editor | null): boolean => {
+    const vorher = e?.auswahl?.buchVorher;
+    const jetzt = vorher ? datenRef.current?.buecher.find((b) => b.id === vorher.id) : undefined;
+    if (!e?.auswahl || !vorher || !jetzt || masseGleich(vorher, jetzt)) return false;
+    const ids = stapelVon(e.regal, e.auswahl.objektId);
+    return ids.length > 0 && pruefen(e.regal, ctxRef.current, new Set(ids)) !== null;
+  };
+
+  /** Buch sofort speichern (Lineal, REQ-142) und in den geladenen Daten ersetzen. */
+  const buchSpeichern = (neu: Buch) => {
+    const d = datenRef.current;
+    if (!d) return;
+    const nd = { ...d, buecher: d.buecher.map((b) => (b.id === neu.id ? neu : b)) };
+    datenRef.current = nd;
+    setDaten(nd);
+    speicherKette.current = speicherKette.current
+      .then(async () => (await buchRepo()).save(neu))
+      .catch((fehler: unknown) => console.warn('Buch konnte nicht gespeichert werden:', fehler));
+  };
+
+  /** Bildzuschnitt nach gesicherter Maßänderung (REQ-115, REQ-142): einmal beim Sichern, nicht bei „✕“. */
+  const zuschneiden = (a: Auswahl) => {
+    const vorher = a.buchVorher;
+    const jetzt = vorher ? datenRef.current?.buecher.find((b) => b.id === vorher.id) : undefined;
+    if (!vorher || !jetzt || masseGleich(vorher, jetzt) || geaenderteBereiche(vorher, jetzt).length === 0) return;
+    void speicherKette.current
+      .then(() => bilderNeuZuschneiden(speicher, jetzt.id, vorher, jetzt))
+      .then((neu) => {
+        if (Object.keys(neu).length > 0) setBilder((alt) => ({ ...alt, [jetzt.id]: { ...(alt[jetzt.id] ?? {}), ...neu } }));
+      })
+      .catch((fehler: unknown) => console.warn('Bilder konnten nicht neu zugeschnitten werden:', fehler));
+  };
+
   const fertig = async () => {
     const e = edRef.current;
     const d = datenRef.current;
-    if (!e || !d) return;
+    if (!e || !d || passtNicht(e)) return;
     setZiehen(null);
+    if (e.auswahl) zuschneiden(e.auswahl);
     const liste = new Set(e.liste);
     const regal: Regal = { ...e.regal, objekte: e.regal.objekte.filter((o) => liste.has(o.buchId)) };
     const vorher = new Set(gespeicherteListe);
@@ -358,10 +439,12 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       for (const id of liste) if (!vorher.has(id)) await listenRepo.zuordnen({ listeId: d.aktuelleId, buchId: id });
       for (const id of vorher) if (!liste.has(id)) await listenRepo.herausnehmen(d.aktuelleId, id);
       await regalRepo.regalSpeichern(regal);
+      await speicherKette.current;
     } catch (fehler) {
       console.warn('Regal konnte nicht gespeichert werden:', fehler);
     }
-    setDaten({ ...d, regal, zug: [...d.zug.filter((z) => z.listeId !== d.aktuelleId), ...[...liste].map((buchId) => ({ listeId: d.aktuelleId, buchId }))] });
+    const dd = datenRef.current ?? d;
+    setDaten({ ...dd, regal, zug: [...dd.zug.filter((z) => z.listeId !== dd.aktuelleId), ...[...liste].map((buchId) => ({ listeId: dd.aktuelleId, buchId }))] });
     setEd(null);
     neuLaden();
   };
@@ -393,39 +476,89 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigationAbfangen]);
 
-  const auswahlSichern = (e: Editor): Editor => ({ ...e, auswahl: null });
-  const auswaehlen = (objektId: string) =>
+  /** Auswahl sichern („Sichern“ oder gleichwertig): Entwurf bleibt, ggf. Bildzuschnitt. */
+  const auswahlSichern = (e: Editor): Editor => {
+    if (e.auswahl) zuschneiden(e.auswahl);
+    return { ...e, auswahl: null };
+  };
+  const auswaehlen = (objektId: string) => {
+    const e0 = edRef.current;
+    if (!e0 || e0.auswahl?.objektId === objektId || passtNicht(e0)) return;
     setEd((e) => {
-      if (e.auswahl?.objektId === objektId) return e;
       const basis = auswahlSichern(e);
       const buchId = basis.regal.objekte.find((o) => o.id === objektId)?.buchId;
+      const buchVorher = datenRef.current?.buecher.find((b) => b.id === buchId);
       return {
         ...basis,
         neu: basis.neu.filter((b) => b !== buchId),
-        auswahl: { objektId, vorher: { regal: regalKopie(basis.regal), liste: [...basis.liste] }, reiter: 'lage' },
+        auswahl: { objektId, vorher: { regal: regalKopie(basis.regal), liste: [...basis.liste] }, reiter: 'lage', modus: 'buch', achse: 'hoehe', buchVorher },
       };
     });
+  };
 
-  const auswahlVerwerfen = () =>
+  // „✕“ der Bearbeitungsleiste: Entwurf auf den Stand beim Auswählen, Maße zurück und sofort speichern (REQ-142).
+  const auswahlVerwerfen = () => {
+    const a = edRef.current?.auswahl;
+    const vorher = a?.buchVorher;
+    const jetzt = vorher ? datenRef.current?.buecher.find((b) => b.id === vorher.id) : undefined;
+    if (vorher && jetzt && !masseGleich(vorher, jetzt)) buchSpeichern(masseWieVorher(jetzt, vorher));
     setEd((e) => (e.auswahl ? { ...e, regal: e.auswahl.vorher.regal, liste: e.auswahl.vorher.liste, auswahl: null } : e));
+  };
 
-  const lageSetzen = (lage: Lage) => {
+  /** „Buch“ oder „Stapel“, wie es tatsächlich gilt (ohne Stapel immer „Buch“). */
+  const modusVon = (e: Editor): StapelModus => (e.auswahl && e.auswahl.modus === 'stapel' && imStapel(e.regal, e.auswahl.objektId) ? 'stapel' : 'buch');
+
+  const ergebnisUebernehmen = (r: Ergebnis) => {
     const e = edRef.current;
-    if (!e?.auswahl) return;
-    const r = lageWechseln(e.regal, e.auswahl.objektId, lage, ctx);
+    if (!e) return;
     if (r.fehler) hinweisZeigen(r.fehler);
     else setEd({ ...e, regal: r.regal });
   };
 
-  const ausBibliothekEntfernen = () =>
-    setEd((e) => {
-      if (!e.auswahl) return e;
-      const o = e.regal.objekte.find((q) => q.id === e.auswahl!.objektId);
-      if (!o) return { ...e, auswahl: null };
-      return { ...e, regal: objektEntfernen(e.regal, o.id), liste: e.liste.filter((b) => b !== o.buchId), neu: e.neu.filter((b) => b !== o.buchId), auswahl: null };
-    });
+  const lageSetzen = (lage: Lage) => {
+    const e = edRef.current;
+    if (e?.auswahl) ergebnisUebernehmen(lageWechseln(e.regal, e.auswahl.objektId, lage, ctx));
+  };
 
-  const werkzeugWaehlen = (w: Werkzeug) => setEd((e) => ({ ...auswahlSichern(e), werkzeug: w }));
+  const stapelSortieren = (richtung: 'hoch' | 'runter') => {
+    const e = edRef.current;
+    if (e?.auswahl) ergebnisUebernehmen(stapelUmsortieren(e.regal, e.auswahl.objektId, richtung, ctx));
+  };
+
+  const fixieren = () => setEd((e) => (e.auswahl ? { ...e, regal: fixierenUmschalten(e.regal, e.auswahl.objektId) } : e));
+
+  // Lineal (REQ-142): neues Maß sofort über das BookRepository speichern. Das Lineal verschiebt nie andere
+  // Objekte; passt das Buch nicht, Hinweis und „Sichern“ gesperrt (Entscheidung Scrum Master nach B4-13).
+  const massSetzen = (cm: number) => {
+    const e = edRef.current;
+    const d = datenRef.current;
+    const o = e?.auswahl ? e.regal.objekte.find((q) => q.id === e.auswahl!.objektId) : undefined;
+    const b = o ? d?.buecher.find((x) => x.id === o.buchId) : undefined;
+    if (!e?.auswahl || !o || !b) return;
+    if (e.regal.bretter.some((x) => x.id === o.brettId && x.gesperrt)) {
+      hinweisZeigen('gesperrt');
+      return;
+    }
+    buchSpeichern(buchMitMass(b, linealFeld(o.lage, e.auswahl.achse), cm));
+    if (massePruefenOhneVerschieben(e.regal, o.id, { brettbreiteCm: ctx.brettbreiteCm, masse: masseAusBuechern(datenRef.current?.buecher ?? []) })) hinweisZeigen('masse');
+  };
+
+  const ausBibliothekEntfernen = () => {
+    const e = edRef.current;
+    if (!e?.auswahl) return;
+    const r = ausRegalNehmen(e.regal, e.auswahl.objektId, modusVon(e), ctx);
+    if (r.fehler) {
+      hinweisZeigen(r.fehler);
+      return;
+    }
+    const weg = new Set(r.buchIds);
+    setEd({ ...e, regal: r.regal, liste: e.liste.filter((b) => !weg.has(b)), neu: e.neu.filter((b) => !weg.has(b)), auswahl: null });
+  };
+
+  const werkzeugWaehlen = (w: Werkzeug) => {
+    if (passtNicht(edRef.current)) return;
+    setEd((e) => ({ ...auswahlSichern(e), werkzeug: w, benennen: null }));
+  };
 
   const blattHinzufuegen = () => {
     const e = edRef.current;
@@ -433,17 +566,28 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     let regal = e.regal;
     let liste = [...e.liste];
     const neueBuecher: string[] = [];
+    let fehler: Ergebnis['fehler'];
     for (const id of e.blatt.umgeschaltet) {
       if (liste.includes(id)) {
+        // Aus der Liste nehmen; die Bücher darüber rutschen nach (REQ-140).
+        const o = regal.objekte.find((q) => q.buchId === id);
+        if (o) {
+          const r = herausnehmen(regal, o.id, ctx);
+          if (r.fehler) {
+            fehler = r.fehler;
+            continue;
+          }
+          regal = r.regal;
+        }
         liste = liste.filter((b) => b !== id);
-        regal = ohneBuch(regal, id);
       } else {
         liste.push(id);
         neueBuecher.push(id);
       }
     }
     const p = automatischPlatzieren(regal, neueBuecher, ctx);
-    if (p.zuHoch.length) hinweisZeigen('hoehe');
+    if (fehler) hinweisZeigen(fehler);
+    else if (p.zuHoch.length) hinweisZeigen('hoehe');
     else if (p.zuBreit.length) hinweisZeigen('rand');
     setEd({ ...e, regal: p.regal, liste, neu: [...e.neu.filter((b) => liste.includes(b)), ...p.platziert], blatt: null, blattVersteckt: false });
     if (p.platziert.length) setScrollZu(p.platziert[0]);
@@ -457,8 +601,9 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   }, [scrollZu]);
 
   // ---------- Ziehen ----------
-  // Zielbrett und waagerechte Position bestimmt der Zielpunkt oberhalb des Fingers (REQ-135). Liegt er außerhalb
-  // des Regalbereichs (Kopf, Header-Brett) oder über keinem Fach (z. B. „+“-Brett), gibt es keinen Zielplatz.
+  // Zielbrett, waagerechte Position und Höhe über dem Brett bestimmt der Zielpunkt oberhalb des Fingers (REQ-135,
+  // REQ-140). Liegt er außerhalb des Regalbereichs (Kopf, Header-Brett) oder über keinem Fach (z. B. „+“-Brett),
+  // gibt es keinen Zielplatz.
   const zielBerechnen = (z: Ziehen, px: number, py: number): Ergebnis | null => {
     const sc = scrollRef.current;
     if (!sc) return null;
@@ -468,7 +613,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     for (const el of sc.querySelectorAll<HTMLElement>('[data-brett]')) {
       const r = el.getBoundingClientRect();
       if (zy >= r.top && zy <= r.bottom) {
-        return zielPlanen(z.basis, z.gegriffen, { brettId: el.dataset.brett!, mitteCm: (px - r.left) / MASSSTAB_DP_JE_CM }, ctxRef.current);
+        const hoeheCm = (r.bottom - BRETT_DICKE_DP - zy) / MASSSTAB_DP_JE_CM;
+        return zielPlanen(z.basis, z.gegriffen, { brettId: el.dataset.brett!, mitteCm: (px - r.left) / MASSSTAB_DP_JE_CM, hoeheCm }, ctxRef.current);
       }
     }
     return null;
@@ -501,7 +647,9 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     }
   };
 
-  // Druck auf ein Buch im Regal (Editor, Hand): ausgewähltes Buch nach der Haltedauer greifen (REQ-135).
+  // Druck auf ein Buch im Regal (Editor, Hand): ausgewähltes Buch bzw. ausgewählten Stapel nach der Haltedauer
+  // greifen (REQ-135, REQ-141). Fixiert (REQ-143), gesperrtes Brett (REQ-144) oder Nachrutschen unmöglich
+  // (REQ-140): Hinweis, nichts wird gegriffen.
   const druck = useRef<{ objektId: string; x: number; y: number; t: ReturnType<typeof setTimeout> | null } | null>(null);
   const druckEnde = () => {
     if (druck.current?.t) clearTimeout(druck.current.t);
@@ -513,16 +661,35 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     druckEnde();
     const x = ev.clientX;
     const y = ev.clientY;
-    const t =
-      e.auswahl?.objektId === o.id
-        ? setTimeout(() => {
-            const aktuell = edRef.current;
-            const obj = aktuell?.regal.objekte.find((q) => q.id === o.id);
-            druck.current = null;
-            if (!aktuell || !obj) return;
-            ziehenStarten('regal', { objektId: obj.id, buchId: obj.buchId, lage: obj.lage }, objektEntfernen(aktuell.regal, obj.id), x, y);
-          }, HALTEDAUER_MS)
-        : null;
+    const gewaehlt = !!e.auswahl && (modusVon(e) === 'stapel' ? stapelVon(e.regal, e.auswahl.objektId).includes(o.id) : e.auswahl.objektId === o.id);
+    const t = gewaehlt
+      ? setTimeout(() => {
+          druck.current = null;
+          const aktuell = edRef.current;
+          const a = aktuell?.auswahl;
+          if (!aktuell || !a) return;
+          const modus = modusVon(aktuell);
+          const f = greifenPruefen(aktuell.regal, a.objektId, modus);
+          if (f) {
+            hinweisZeigen(f);
+            return;
+          }
+          if (modus === 'stapel') {
+            const ids = stapelVon(aktuell.regal, a.objektId);
+            const stapel = ids.map((id) => aktuell.regal.objekte.find((q) => q.id === id)!);
+            const basis = { ...aktuell.regal, objekte: aktuell.regal.objekte.filter((q) => !ids.includes(q.id)) };
+            ziehenStarten('regal', { objektId: stapel[0].id, buchId: stapel[0].buchId, lage: stapel[0].lage, stapel }, basis, x, y);
+            return;
+          }
+          const obj = aktuell.regal.objekte.find((q) => q.id === a.objektId);
+          const r = herausnehmen(aktuell.regal, a.objektId, ctxRef.current);
+          if (!obj || r.fehler) {
+            if (r.fehler) hinweisZeigen(r.fehler);
+            return;
+          }
+          ziehenStarten('regal', { objektId: obj.id, buchId: obj.buchId, lage: obj.lage }, r.regal, x, y);
+        }, HALTEDAUER_MS)
+      : null;
     druck.current = { objektId: o.id, x, y, t };
   };
 
@@ -691,8 +858,11 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const abstandCm = regalAnzeige?.einstellungen.brettabstandCm ?? 30;
   const fachDp = abstandCm * S;
   const geo = regalAnzeige ? geometrie(regalAnzeige, masse) : new Map();
-  const ziehenId = ziehen?.gegriffen.objektId;
-  const auswahlId = ed?.auswahl?.objektId;
+  const ziehenIds = new Set(ziehen ? (ziehen.gegriffen.stapel?.map((o) => o.id) ?? [ziehen.gegriffen.objektId]) : []);
+  // Hervorgehoben: das ausgewählte Buch, bei „Stapel“ alle Bücher des Stapels (REQ-141).
+  const auswahlIds = new Set(ed?.auswahl && regalAnzeige ? (modusVon(ed) === 'stapel' ? stapelVon(regalAnzeige, ed.auswahl.objektId) : [ed.auswahl.objektId]) : []);
+  const sichernGesperrt = passtNicht(ed);
+  const einfuegen = ziehen?.ziel?.einfuegen;
   const titel = aktuelle?.name ?? '';
   const anzahl = listeAnzeige.length;
 
@@ -749,8 +919,9 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
             <button
               type="button"
               data-editor-fertig=""
+              disabled={sichernGesperrt}
               onClick={() => void fertig()}
-              style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: 'pointer' }}
+              style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: sichernGesperrt ? 'default' : 'pointer', opacity: sichernGesperrt ? 0.45 : 1 }}
             >
               Fertig
             </button>
@@ -786,19 +957,130 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
 
   const regalKlick = () => {
     const e = edRef.current;
-    if (e?.auswahl) setEd(auswahlSichern(e));
+    if (e?.auswahl && !passtNicht(e)) setEd(auswahlSichern(e));
+  };
+
+  const brettKnopf = (bedienbar = true): CSSProperties => ({
+    minWidth: 30,
+    height: 30,
+    borderRadius: 15,
+    border: `1px solid ${bibliothekFesteFarbe('brettKnopfRahmen')}`,
+    background: bibliothekFesteFarbe('brettKnopfFlaeche'),
+    color: bibliothekFesteFarbe('brettSteuerSchrift'),
+    fontFamily: schrift,
+    fontSize: schriftgroesse('meta'),
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    padding: '0 8px',
+    cursor: bedienbar ? 'pointer' : 'default',
+    opacity: bedienbar ? 1 : 0.35,
+  });
+  const brettAktion = (f: (r: Regal) => Ergebnis | Regal) => (ev: { stopPropagation: () => void }) => {
+    ev.stopPropagation();
+    const e = edRef.current;
+    if (!e) return;
+    const r = f(e.regal);
+    if ('listeId' in r) setEd({ ...e, regal: r });
+    else ergebnisUebernehmen(r);
+  };
+  const benennenUebernehmen = (brettId: string, name: string) => {
+    const e = edRef.current;
+    if (!e || e.benennen !== brettId) return;
+    setEd({ ...e, regal: brettBenennen(e.regal, brettId, name), benennen: null });
+  };
+  const bretterSteuerung = (b: Regal['bretter'][number], i: number, regal: Regal) => {
+    const n = regal.bretter.length;
+    return (
+      <>
+        <div style={{ position: 'absolute', top: 6, left: 4, right: 4, zIndex: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+          <div style={{ display: 'flex', gap: 4 }}>
+            <button type="button" data-brett-einfuegen={b.id} aria-label="Brett darunter einfügen" title="Brett einfügen" onClick={brettAktion((r) => brettEinfuegen(r, b.id))} style={brettKnopf()}>
+              <Ceo name="plus" farbe={bibliothekFesteFarbe('brettSteuerSchrift')} groesse={16} />
+            </button>
+            <button
+              type="button"
+              data-brett-sperren={b.id}
+              aria-pressed={b.gesperrt}
+              aria-label={b.gesperrt ? 'Entsperren' : 'Sperren'}
+              title={b.gesperrt ? 'Entsperren' : 'Sperren'}
+              onClick={brettAktion((r) => brettSperren(r, b.id, !b.gesperrt))}
+              style={brettKnopf()}
+            >
+              <Linie name={b.gesperrt ? 'schloss' : 'offen'} groesse={16} />
+            </button>
+          </div>
+          {ed?.benennen === b.id ? (
+            <input
+              data-brett-name-eingabe={b.id}
+              aria-label="Name des Bretts"
+              autoFocus
+              defaultValue={b.name}
+              maxLength={40}
+              onClick={(ev) => ev.stopPropagation()}
+              onBlur={(ev) => benennenUebernehmen(b.id, ev.currentTarget.value)}
+              onKeyDown={(ev) => {
+                if (ev.key === 'Enter') ev.currentTarget.blur();
+              }}
+              style={{ width: 130, height: 30, boxSizing: 'border-box', borderRadius: 15, border: 0, padding: '0 10px', fontFamily: schrift, fontSize: schriftgroesse('text') }}
+            />
+          ) : (
+            <button
+              type="button"
+              data-brett-name={b.id}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                setEd((e) => ({ ...e, benennen: b.id }));
+              }}
+              style={{ ...brettKnopf(), borderStyle: 'dashed' }}
+            >
+              <Linie name="stift" groesse={14} /> Benennen
+            </button>
+          )}
+          {b.gesperrt ? (
+            <span style={{ width: 64 }} />
+          ) : (
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button type="button" data-brett-hoch={b.id} aria-label="Brett nach oben" disabled={i === 0} onClick={brettAktion((r) => brettVerschieben(r, b.id, 'hoch'))} style={brettKnopf(i > 0)}>
+                <Linie name="hoch" groesse={16} />
+              </button>
+              <button type="button" data-brett-runter={b.id} aria-label="Brett nach unten" disabled={i === n - 1} onClick={brettAktion((r) => brettVerschieben(r, b.id, 'runter'))} style={brettKnopf(i < n - 1)}>
+                <Linie name="runter" groesse={16} />
+              </button>
+            </div>
+          )}
+        </div>
+        {brettEntfernbar(regal, b.id) ? (
+          <button
+            type="button"
+            data-brett-entfernen={b.id}
+            onClick={brettAktion((r) => brettEntfernen(r, b.id))}
+            style={{ position: 'absolute', right: 4, bottom: -14, zIndex: 4, display: 'flex', alignItems: 'center', gap: 4, height: 30, borderRadius: 15, border: `1px solid ${bibliothekFesteFarbe('brettKnopfRahmen')}`, background: bibliothekFesteFarbe('brettKnopfFlaeche'), color: bibliothekFesteFarbe('brettKnopfSchrift'), fontSize: schriftgroesse('meta'), padding: '0 10px', cursor: 'pointer' }}
+          >
+            <Linie name="muell" groesse={16} /> Brett entfernen
+          </button>
+        ) : null}
+      </>
+    );
   };
 
   const bretterDarstellung = regalAnzeige
     ? regalAnzeige.bretter.map((b, i) => (
-        <div key={b.id} data-brett={b.id} data-brett-nr={i + 1} style={{ position: 'relative', width: brettbreiteDp, height: fachDp + BRETT_DICKE_DP }}>
+        <div
+          key={b.id}
+          data-brett={b.id}
+          data-brett-nr={i + 1}
+          {...(ed && b.gesperrt ? { 'data-brett-gesperrt': '' } : {})}
+          style={{ position: 'relative', width: brettbreiteDp, height: fachDp + BRETT_DICKE_DP }}
+        >
           {regalAnzeige.objekte
             .filter((o) => o.brettId === b.id)
             .map((o) => {
               const r = geo.get(o.id)!;
               const buch = buchNachId.get(o.buchId);
               const lageStil: CSSProperties = { position: 'absolute', left: r.x * S, bottom: BRETT_DICKE_DP + r.y * S, width: r.w * S, height: r.h * S };
-              if (o.id === ziehenId)
+              if (ziehenIds.has(o.id))
                 return (
                   <div
                     key={o.id}
@@ -808,7 +1090,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                     style={{ ...lageStil, boxSizing: 'border-box', border: `1.6px dashed ${bibliothekFesteFarbe('zielrahmen')}`, background: bibliothekFesteFarbe('zielrahmenFlaeche'), borderRadius: 1, pointerEvents: 'none' }}
                   />
                 );
-              const gewaehlt = auswahlId === o.id;
+              const gewaehlt = auswahlIds.has(o.id);
+              const pin = !!ed && o.fixiert;
               const leuchtet = !!ed?.neu.includes(o.buchId);
               return (
                 <div
@@ -818,6 +1101,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                   data-x-cm={o.xCm.toFixed(2)}
                   {...(gewaehlt ? { 'data-ausgewaehlt': '' } : {})}
                   {...(leuchtet ? { 'data-leuchtrahmen': '' } : {})}
+                  {...(pin ? { 'data-fixiert': '' } : {})}
                   role="button"
                   aria-label={buch?.titel}
                   onClick={(ev) => {
@@ -848,28 +1132,60 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                   <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
                     <RegalBuchFlaeche titel={buch?.titel ?? ''} lage={o.lage} bilder={bilder[o.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} />
                   </div>
+                  {pin ? (
+                    <span data-pin="" style={{ position: 'absolute', top: 2, right: 1, color: bibliothekFesteFarbe('pin'), filter: `drop-shadow(${regalSchatten.text})`, pointerEvents: 'none' }}>
+                      <Linie name="pin" groesse={12} />
+                    </span>
+                  ) : null}
                 </div>
               );
             })}
+          {einfuegen && einfuegen.brettId === b.id ? (
+            <div
+              data-einfuegelinie=""
+              data-ziel-brett={b.id}
+              data-ziel-x={einfuegen.xCm.toFixed(2)}
+              data-fuge-cm={einfuegen.yCm.toFixed(2)}
+              style={{ position: 'absolute', left: einfuegen.xCm * S, bottom: BRETT_DICKE_DP + einfuegen.yCm * S - 1, width: einfuegen.wCm * S, height: 0, borderTop: `2px dashed ${bibliothekFesteFarbe('zielrahmen')}`, zIndex: 3, pointerEvents: 'none' }}
+            />
+          ) : null}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, boxShadow: regalSchatten.brett }}>
             <Brett hoehe={BRETT_DICKE_DP} />
           </div>
-          {ed?.werkzeug === 'bretter' && brettEntfernbar(regalAnzeige) ? (
-            <button
-              type="button"
-              data-brett-entfernen={b.id}
-              onClick={(ev) => {
-                ev.stopPropagation();
-                setEd((e) => ({ ...e, regal: brettEntfernen(e.regal, b.id) }));
-              }}
-              style={{ position: 'absolute', left: '50%', bottom: -14, transform: 'translateX(-50%)', zIndex: 4, display: 'flex', alignItems: 'center', gap: 4, height: 30, borderRadius: 15, border: `1px solid ${bibliothekFesteFarbe('brettKnopfRahmen')}`, background: bibliothekFesteFarbe('brettKnopfFlaeche'), color: bibliothekFesteFarbe('brettKnopfSchrift'), fontSize: schriftgroesse('meta'), padding: '0 10px', cursor: 'pointer' }}
+          {b.name && ed?.benennen !== b.id ? (
+            <div
+              data-brett-namensschild={b.id}
+              style={{ position: 'absolute', left: '50%', bottom: -2, transform: 'translateX(-50%)', zIndex: 3, fontFamily: schrift, fontSize: schriftgroesse('label'), color: bibliothekFesteFarbe('brettName'), textShadow: regalSchatten.text, whiteSpace: 'nowrap', maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', pointerEvents: 'none' }}
             >
-              <Linie name="muell" groesse={16} /> Brett entfernen
-            </button>
+              {b.name}
+            </div>
           ) : null}
+          {ed && b.gesperrt && ed.werkzeug !== 'bretter' ? (
+            <span data-brett-schloss="" style={{ position: 'absolute', right: 2, bottom: -2, zIndex: 3, color: bibliothekFesteFarbe('brettName'), filter: `drop-shadow(${regalSchatten.text})`, pointerEvents: 'none' }}>
+              <Linie name="schloss" groesse={14} />
+            </span>
+          ) : null}
+          {ed?.werkzeug === 'bretter' ? bretterSteuerung(b, i, regalAnzeige) : null}
         </div>
       ))
     : null;
+
+  const leistenKnopf = (bedienbar: boolean): CSSProperties => ({
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    border: `1px solid ${bibliothekFarbe('pilleRahmen')}`,
+    borderRadius: 18,
+    padding: '9px 8px',
+    background: bibliothekFarbe('knopfFlaeche'),
+    color: bibliothekFarbe('knopfSchrift'),
+    fontFamily: schrift,
+    fontSize: schriftgroesse('meta'),
+    cursor: bedienbar ? 'pointer' : 'default',
+    opacity: bedienbar ? 1 : 0.45,
+  });
 
   // Untere Leisten im Editor.
   let unten: ReactNode = null;
@@ -879,16 +1195,30 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     if (ed.werkzeug === 'hand') {
       const o = ed.auswahl ? ed.regal.objekte.find((q) => q.id === ed.auswahl!.objektId) : undefined;
       if (ed.auswahl && o) {
+        const pos = stapelPosition(ed.regal, o.id);
+        const feld = linealFeld(o.lage, ed.auswahl.achse);
         panel = (
           <Bearbeitungsleiste
             titel={buchNachId.get(o.buchId)?.titel ?? ''}
             lage={o.lage}
             reiter={ed.auswahl.reiter}
-            onReiter={(r) => setEd((e) => (e.auswahl ? { ...e, auswahl: { ...e.auswahl, reiter: r } } : e))}
+            onReiter={(r) => setEd((e) => (e.auswahl ? { ...e, auswahl: { ...e.auswahl, reiter: r, achse: r === 'masse' && e.auswahl.reiter !== 'masse' ? 'hoehe' : e.auswahl.achse } } : e))}
             onLage={lageSetzen}
             onEntfernen={ausBibliothekEntfernen}
-            onSichern={() => setEd((e) => auswahlSichern(e))}
+            onSichern={() => {
+              if (!passtNicht(edRef.current)) setEd((e) => auswahlSichern(e));
+            }}
             onVerwerfen={auswahlVerwerfen}
+            sichernGesperrt={sichernGesperrt}
+            fixiert={o.fixiert}
+            onFixieren={fixieren}
+            stapel={pos.anzahl >= 2 ? { modus: modusVon(ed), kannHoch: pos.index < pos.anzahl - 1, kannRunter: pos.index > 0 } : null}
+            onStapelModus={(m) => setEd((e) => (e.auswahl ? { ...e, auswahl: { ...e.auswahl, modus: m } } : e))}
+            onStapelHoch={() => stapelSortieren('hoch')}
+            onStapelRunter={() => stapelSortieren('runter')}
+            lineal={{ achse: ed.auswahl.achse, feld, wertCm: masse(o.buchId)[feld], passtNicht: sichernGesperrt }}
+            onAchse={(a) => setEd((e) => (e.auswahl ? { ...e, auswahl: { ...e.auswahl, achse: a } } : e))}
+            onMass={massSetzen}
           />
         );
       } else {
@@ -936,6 +1266,14 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           <div data-brettabstand-minimum={min} style={{ fontSize: schriftgroesse('label'), color: bibliothekFarbe('leisteTextSchwach') }}>
             {`Minimum mit diesen Büchern: ${cmText(min)} · Luftspalt ${cmText(luftspaltCm(ed.regal.einstellungen.brettabstandCm))}`}
           </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <button type="button" data-bretter-hinzufuegen="" onClick={() => setEd((e) => ({ ...e, regal: brettHinzufuegen(e.regal) }))} style={leistenKnopf(true)}>
+              <Ceo name="plus" farbe={bibliothekFarbe('knopfSchrift')} groesse={16} /> Brett hinzufügen
+            </button>
+            <button type="button" data-leere-entfernen="" disabled={!leereEntfernbar(ed.regal)} onClick={() => setEd((e) => ({ ...e, regal: leereEntfernen(e.regal) }))} style={leistenKnopf(leereEntfernbar(ed.regal))}>
+              <Linie name="minus" groesse={16} /> Leere entfernen
+            </button>
+          </div>
         </div>
       );
     } else {
@@ -978,10 +1316,14 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     );
   }
 
+  // Gegriffenes Buch bzw. gegriffener Stapel unter dem Finger (REQ-135, REQ-141).
   const gegriffenesBuch = ziehen ? buchNachId.get(ziehen.gegriffen.buchId) : undefined;
-  const gegriffenMasse = ziehen ? masse(ziehen.gegriffen.buchId) : undefined;
-  const gw = ziehen && gegriffenMasse ? (ziehen.gegriffen.lage === 'cover' ? gegriffenMasse.breite : ziehen.gegriffen.lage === 'liegend' ? gegriffenMasse.hoehe : gegriffenMasse.dicke) * S : 0;
-  const gh = ziehen && gegriffenMasse ? (ziehen.gegriffen.lage === 'liegend' ? gegriffenMasse.dicke : gegriffenMasse.hoehe) * S : 0;
+  const gegriffenGeo = ziehen ? geometrie({ objekte: ziehen.gegriffen.stapel ? [...ziehen.gegriffen.stapel] : [{ id: ziehen.gegriffen.objektId, art: 'buch', buchId: ziehen.gegriffen.buchId, brettId: '', xCm: 0, lage: ziehen.gegriffen.lage, liegtAuf: null, fixiert: false }] }, masse) : new Map<string, { x: number; y: number; w: number; h: number }>();
+  const gRechtecke = [...gegriffenGeo.values()];
+  const gl = gRechtecke.length ? Math.min(...gRechtecke.map((r) => r.x)) : 0;
+  const gw = gRechtecke.length ? (Math.max(...gRechtecke.map((r) => r.x + r.w)) - gl) * S : 0;
+  const gh = gRechtecke.length ? Math.max(...gRechtecke.map((r) => r.y + r.h)) * S : 0;
+  const gegriffeneTeile = ziehen ? (ziehen.gegriffen.stapel ?? [{ id: ziehen.gegriffen.objektId, buchId: ziehen.gegriffen.buchId, lage: ziehen.gegriffen.lage }]) : [];
 
   return (
     <>
@@ -1100,9 +1442,18 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           data-gegriffen={ziehen.gegriffen.buchId}
           data-lage={ziehen.gegriffen.lage}
           {...(ziehen.ziel?.regal ? {} : { 'data-ohne-ziel': '' })}
-          style={{ position: 'fixed', zIndex: 70, left: ziehen.px - gw / 2, top: ziehen.py - gh / 2, width: gw, height: gh, pointerEvents: 'none', opacity: ziehen.ziel?.regal ? 0.9 : 0.55, filter: regalSchatten.gegriffen, overflow: 'hidden' }}
+          {...(ziehen.gegriffen.stapel ? { 'data-gegriffen-stapel': ziehen.gegriffen.stapel.length } : {})}
+          style={{ position: 'fixed', zIndex: 70, left: ziehen.px - gw / 2, top: ziehen.py - gh / 2, width: gw, height: gh, pointerEvents: 'none', opacity: ziehen.ziel?.regal ? 0.9 : 0.55, filter: regalSchatten.gegriffen }}
         >
-          <RegalBuchFlaeche titel={gegriffenesBuch.titel} lage={ziehen.gegriffen.lage} bilder={bilder[gegriffenesBuch.id] ?? {}} breiteDp={gw} hoeheDp={gh} />
+          {gegriffeneTeile.map((t) => {
+            const r = gegriffenGeo.get(t.id);
+            if (!r) return null;
+            return (
+              <div key={t.id} style={{ position: 'absolute', left: (r.x - gl) * S, bottom: r.y * S, width: r.w * S, height: r.h * S, overflow: 'hidden' }}>
+                <RegalBuchFlaeche titel={buchNachId.get(t.buchId)?.titel ?? ''} lage={t.lage} bilder={bilder[t.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} />
+              </div>
+            );
+          })}
         </div>
       ) : null}
       {ed?.blatt && !ed.blattVersteckt && daten ? (

@@ -138,12 +138,21 @@ export function nichtAusgestellt(listeBuchIds: Iterable<string>, regal: Pick<Reg
 /** Ausgestellt = steht im Regal. */
 export const istAusgestellt = (regal: Pick<Regal, 'objekte'>, buchId: string): boolean => regal.objekte.some((o) => o.buchId === buchId);
 
-/** Entfernt alle Objekte eines Buches (Liegendes darauf rutscht aufs Brett). */
+/** Nur Bücher der Liste bleiben im Regal; was auf entfernten lag, rutscht nach wie bei `ohneBuch` (REQ-132, REQ-140). */
+export function aufListeBeschraenken(regal: Regal, inListe: ReadonlySet<string>): Regal {
+  return regal.objekte.filter((o) => !inListe.has(o.buchId)).reduce((r, o) => ohneBuch(r, o.buchId), regal);
+}
+
+/**
+ * Entfernt alle Objekte eines Buches. Was darauf lag, rutscht lückenlos nach und liegt danach auf der Unterlage des
+ * entfernten Objekts bzw. auf dem Brett (REQ-140). Das seitliche Nachrutschen braucht die Buchmaße und erfolgt beim
+ * Laden des Regals (`regalBereinigen`, src/bibliothek/logik.ts).
+ */
 export function ohneBuch(regal: Regal, buchId: string): Regal {
-  const weg = new Set(regal.objekte.filter((o) => o.buchId === buchId).map((o) => o.id));
+  const weg = new Map(regal.objekte.filter((o) => o.buchId === buchId).map((o) => [o.id, o.liegtAuf]));
   if (weg.size === 0) return regal;
   return {
     ...regal,
-    objekte: regal.objekte.filter((o) => !weg.has(o.id)).map((o) => (o.liegtAuf && weg.has(o.liegtAuf) ? { ...o, liegtAuf: null } : o)),
+    objekte: regal.objekte.filter((o) => !weg.has(o.id)).map((o) => (o.liegtAuf && weg.has(o.liegtAuf) ? { ...o, liegtAuf: weg.get(o.liegtAuf) ?? null } : o)),
   };
 }

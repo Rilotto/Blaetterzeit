@@ -58,3 +58,38 @@ Im Reiter „Bibliothek“ steht ein maßstabsgetreues Regal. Der CEO kann Büch
 - **Ziehen und Kollisionen:** Die Logik ist umfangreich. Sie wird als reine Logik mit Unit-Tests gekapselt.
 - **Touch:** Die Taps im Artefakt waren laut CEO unzuverlässig (To-do „Zu prüfen in der nächsten APK“). Knöpfe sollen deshalb robust reagieren.
 - **Altbestand:** REQ-002, REQ-097 und REQ-098 (Reiter Bibliothek = Listenübersicht) werden durch neue REQs ersetzt bzw. angepasst.
+
+---
+
+# Teil B – Arrangieren (Start 2026-12-01, CEO: „starte mit teil B“)
+
+**Branch:** `sprint-16/bibliothek-teil-b`, basiert auf `sprint-16/bibliothek-teil-a` (PR für Teil A noch nicht gemergt).
+**Konzept:** B2-5, B2-6, B3-3, B3-5, B3-7, B4-3, B4-4, B4-7, B4-13; die Hinweistexte stehen in B4-8.
+
+## Neue CEO-Entscheidungen (2026-12-01)
+- **Lineal:** Geänderte Maße werden **sofort** in den Buchdaten gespeichert, nicht erst bei „Fertig“.
+  - **Auslegung:** „✕“ in der Bearbeitungsleiste setzt die Maße auf den Wert beim Auswählen zurück und speichert diesen Wert sofort.
+  - **Auslegung:** „Änderungen verwerfen?“ beim Verlassen des Editors betrifft die Maße nicht.
+- **Teil C (Vorgriff):** Regalbrett vorerst nur das Bücherziel-Brett (Walnuss, Varianten „Schlicht“/„Filigran“). Als Hintergrund bleibt die Standardwand „Helles Holz“. Ein eigenes Bild als Wand bleibt möglich (**Auslegung**). Weitere Texturen folgen, sobald der CEO sie liefert.
+
+## Umfang Teil B
+1. **Stapel**
+   - Bücher liegen lückenlos aufeinander. Auch ein stehendes Buch darf obenauf stehen, wenn die Höhe reicht.
+   - Ein größeres Buch darf auf einem kleineren liegen. Es muss aber zu mindestens 75 % seiner Breite aufliegen (Hinweis „Das Buch liegt hier nicht sicher auf“).
+   - Ein Buch auf einen Stapel ziehen: oben drauf, oder an eine Stelle im Stapel mit gestrichelter Einfügelinie.
+   - Nimmt man ein Buch aus einem Stapel, rutschen die Bücher darüber nach. Liegt eines danach zu weniger als 75 % auf, rutscht es seitlich, bis es wieder genug aufliegt.
+   - Ein Buch darf über ein niedrigeres Nachbarobjekt ragen.
+   - In der Bearbeitungsleiste schaltet die Pille „Buch | Stapel“ zwischen Einzelbuch und ganzem Stapel um. Mit ↑ ↓ ändert sich die Reihenfolge im Stapel (Hinweis „So lässt sich der Stapel nicht umsortieren“).
+   - Ein Stapel weicht als Einheit aus. Beim Lagewechsel eines Buches, auf dem etwas liegt, gilt die Stapelregel.
+2. **Lineal (B4-13)**
+   - Reiter „Maße“ mit Umschalter ↕ ↔. Die cm-Skala lässt sich waagerecht verschieben, Schrittweite 0,1 cm.
+   - ↔ zeigt die sichtbare Breite: bei Rücken oder Schnitt vorn die Dicke, bei Cover vorn die Breite. Bei liegenden Büchern zeigt ↕ die Dicke und ↔ die Höhe.
+   - Gespeichert wird sofort über `BookRepository` (siehe CEO-Entscheidung oben).
+   - Passt das Buch mit den neuen Maßen nicht mehr: Hinweis „Mit diesen Maßen passt das Buch hier nicht“, „Sichern“ gesperrt.
+3. **Fixieren**
+   - Im Menü „…“ der Eintrag „An seinem Platz fixieren“ bzw. „Fixierung lösen“, mit Pin-Symbol am Buch.
+   - Fixierte Bücher lassen sich nicht greifen (Hinweis „Dieses Buch ist fixiert“) und weichen nicht aus.
+4. **Bretter komplett (B4-7)**
+   - Pro Brett: einfügen, sperren/entsperren, benennen (Name erscheint am Brett), mit ↑ ↓ samt Büchern verschieben.
+   - In der unteren Leiste: „+ Brett hinzufügen“ und „− Leere entfernen“.
+   - Gesperrtes Brett: nichts ablegen, verschieben oder entfernen; es weicht nicht aus (Hinweis „Dieses Brett ist gesperrt“).

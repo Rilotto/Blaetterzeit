@@ -25,6 +25,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Ein Buch, das außerhalb des Regals in die Liste aufgenommen wird (Blatt „Zu einer Bibliothek hinzufügen“ über die Pille der Buchdetails, REQ-096, Häkchen in der Listenübersicht der Buchdetails, REQ-097, oder Plus in der geöffneten Liste, REQ-098), muss „nicht ausgestellt“ sein (**Auslegung**: Das Regal wird nur im Editor-Modus verändert).
 - Wird ein Buch aus der Liste genommen (Häkchen in REQ-097, Auswahl in REQ-098, Bücherauswahl REQ-137, „Aus der Bibliothek entfernen“ REQ-138), muss das System es auch aus dem Regal nehmen. Die übrigen Bücher bleiben an ihrem Platz (**Auslegung**).
 - Wird ein Buch gelöscht (REQ-127), muss es aus Liste und Regal jeder Bibliothek verschwinden.
+- **Entfernen außerhalb des Editors** (Häkchen in REQ-097, Auswahl in REQ-098, Löschen nach REQ-127): Lagen Bücher auf dem entfernten Buch, kommen sie sofort auf dessen Unterlage (Brett bzw. das Buch darunter), lückenlos wie in REQ-140. Muss eines davon danach seitlich nachrutschen, weil es zu wenig aufliegt, geschieht das erst beim nächsten Öffnen des Regals, ohne Hinweis. Ist Nachrutschen nicht möglich, wird es dabei „nicht ausgestellt“, ebenfalls ohne Hinweis (**Auslegung**, Entscheidung Scrum Master).
 - Wird eine Bibliothek über „Liste löschen“ (REQ-098) gelöscht, muss das System ihr Regal mit allen Brettern und Einstellungen mitlöschen; die Bücher bleiben erhalten (**Auslegung**). War sie die zuletzt gewählte, zeigt der Reiter „Bibliothek“ danach eine andere Bibliothek bzw. legt nach REQ-131 eine neue an (**Auslegung**).
 
 **Höchstens einmal pro Bibliothek**
@@ -35,8 +36,8 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Der Name gehört zur Bibliothek und muss überall gleich angezeigt werden: Kopf des Regals, Bibliotheksmenü (REQ-133), Bücherauswahl (REQ-137), Listenübersicht und geöffnete Liste (REQ-097, REQ-098) und Buchdetails (REQ-095). Eine Umbenennung an einer dieser Stellen gilt überall.
 
 **Dauerhafte Speicherung**
-- Das System muss pro Bibliothek dauerhaft speichern: Brettabstand, Wand und Regalbrett-Art; die Bretter mit Reihenfolge, Name und „gesperrt“; die ausgestellten Bücher mit Brett, waagerechter Position in cm und Lage.
-- Randbedingung (Konzept, Architektur-Leitplanken; ADR-0002): Zugriff nur über eine Repository-Schnittstelle `RegalRepository` mit Vertragstests, SQLite mit Migration. Die Felder für Teil B und C (Name und „gesperrt“ je Brett, „liegt auf“ und „fixiert“ je Objekt, Art des Objekts) werden schon angelegt, haben in Teil A aber keine Funktion.
+- Das System muss pro Bibliothek dauerhaft speichern: Brettabstand, Wand und Regalbrett-Art; die Bretter mit Reihenfolge, Name und „gesperrt“; die ausgestellten Bücher mit Brett, waagerechter Position in cm, Lage, „liegt auf“ (REQ-140) und „fixiert“ (REQ-143).
+- Randbedingung (Konzept, Architektur-Leitplanken; ADR-0002): Zugriff nur über eine Repository-Schnittstelle `RegalRepository` mit Vertragstests, SQLite mit Migration. Name und „gesperrt“ je Brett (REQ-144), „liegt auf“ (REQ-140) und „fixiert“ (REQ-143) je Objekt sind seit Teil B in Gebrauch. Das Feld „Art des Objekts“ hat bis Teil C bzw. bis zu den Dekoobjekten keine Funktion.
 
 ## Akzeptanzkriterien
 
@@ -82,7 +83,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Bedienung von Bücherauswahl, Editor, Bearbeitungsleiste und Brettern (REQ-134 bis REQ-139).
-- Sperren und Benennen von Brettern, „fixiert“, Stapel (Teil B), Wand- und Brettauswahl (Teil C).
+- Bedienung von Stapeln, Fixieren, Sperren und Benennen (REQ-140 bis REQ-144), Wand- und Brettauswahl (Teil C).
 
 ## Qualitätsanforderungen
 
@@ -103,3 +104,5 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B1-1, B1-2, B1-6, Architektur-Leitplanken, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Aufnahme außerhalb des Regals = nicht ausgestellt, übrige Bücher bleiben am Platz, Bibliothek löschen löscht Regal, Migration bestehender Bibliotheken). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Mini-Änderung (Testbefund R1): AK-1 an REQ-095 angeglichen. Ein Buch in keiner Bibliothek zeigt nur die Pille, deshalb führt der Weg über die Pille und das Blatt (REQ-096). Aufnahme über das Blatt im Anforderungssatz „nicht ausgestellt“ ergänzt. Status unverändert | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Felder Name, „gesperrt“, „liegt auf“, „fixiert“ jetzt in Gebrauch und Teil der dauerhaften Speicherung; Abgrenzung angepasst. AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-01 | Mini-Änderung (Entscheidung Scrum Master): Auslegung „Entfernen außerhalb des Editors“ ergänzt (aufliegende Bücher auf die Unterlage, Nachrutschen bzw. „nicht ausgestellt“ beim nächsten Öffnen ohne Hinweis). AKs unverändert. Status unverändert | Anforderungsmanager |

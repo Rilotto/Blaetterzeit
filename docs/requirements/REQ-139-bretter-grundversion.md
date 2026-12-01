@@ -23,13 +23,13 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Antippen muss ein neues leeres Brett unter dem bisher untersten anlegen (im Brettabstand). Das „+“-Brett rückt darunter.
 
 **Werkzeug „Bretter“**
-- Im Werkzeug „Bretter“ (REQ-134) muss das System an jedem Brett „Brett entfernen“ anbieten, solange es mehr als ein Brett gibt (**Auslegung**: mindestens ein Brett bleibt).
+- Im Werkzeug „Bretter“ (REQ-134) muss das System an jedem nicht gesperrten Brett (REQ-144) „Brett entfernen“ anbieten, solange es mehr als ein Brett gibt (**Auslegung**: mindestens ein Brett bleibt).
 - „Brett entfernen“ entfernt das Brett ohne Rückfrage (**Auslegung**: Verwerfen über „✕“ des Editors). Seine Bücher bleiben in der Liste und sind danach „nicht ausgestellt“ (REQ-132). Die Bretter darunter rücken mit ihren Büchern nach oben.
 - Das Werkzeug zeigt einen Regler „Brettabstand“ mit dem aktuellen Wert in cm mit einer Nachkommastelle (z. B. „30,0 cm“). Bereich 15 bis 45 cm, Schrittweite 0,5 cm (**Auslegung**, Werte aus dem Prototyp, zentral definiert).
 - Eine Änderung am Regler muss sofort für alle Bretter der Bibliothek gelten.
 
 **Mindestwert**
-- Der Brettabstand darf nicht kleiner werden als das höchste ausgestellte Objekt plus Luftspalt (B3-6), also nicht kleiner als der kleinste Reglerwert, bei dem die sichtbare Höhe jedes ausgestellten Buches höchstens die Höhengrenze (REQ-136) ist. Ohne ausgestellte Bücher gilt der untere Reglerwert 15 cm.
+- Der Brettabstand darf nicht kleiner werden als das höchste ausgestellte Objekt plus Luftspalt (B3-6), also nicht kleiner als der kleinste Reglerwert, bei dem die sichtbare Höhe jedes ausgestellten Buches höchstens die Höhengrenze (REQ-136) ist. Bei Stapeln zählt die Oberkante über dem Brett (REQ-140). Ohne ausgestellte Bücher gilt der untere Reglerwert 15 cm.
 - Versucht der Nutzer, den Regler unter den Mindestwert zu ziehen, muss der Regler beim Mindestwert stoppen und das System den Hinweis „Kleiner geht nicht – das höchste Buch braucht den Platz“ zeigen.
 
 **Speichern**
@@ -73,7 +73,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Brett einfügen, ↑ ↓, benennen, sperren, „Leere entfernen“ (Teil B).
+- Brett einfügen, ↑ ↓, benennen, sperren, „+ Brett hinzufügen“, „− Leere entfernen“ (REQ-144).
 - Aussehen der Bretter und Wand (Teil C).
 
 ## Qualitätsanforderungen
@@ -93,3 +93,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (Vision, B1-4, B3-6, B4-7 teilweise, B4-8, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (mindestens ein Brett, keine Rückfrage beim Entfernen, Reglerbereich 15–45 cm in 0,5-cm-Schritten, Anzeige mit einer Nachkommastelle). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Mindestwert zählt bei Stapeln die Oberkante (REQ-140); „Brett entfernen“ nur an nicht gesperrten Brettern (REQ-144); Abgrenzung verweist auf REQ-144. AKs unverändert. Status unverändert | Anforderungsmanager |

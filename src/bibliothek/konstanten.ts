@@ -41,11 +41,26 @@ export const dp = (cm: number): number => cm * MASSSTAB_DP_JE_CM;
 export const brettbreiteCm = (bildschirmbreiteDp: number): number =>
   Math.max(0, bildschirmbreiteDp - 2 * BRETT_RAND_DP) / MASSSTAB_DP_JE_CM;
 
-/** Hinweistexte wörtlich nach B4-8 (REQ-133, REQ-134, REQ-136, REQ-137, REQ-139). */
+/** Mindestauflage eines aufliegenden Buches: Anteil seiner sichtbaren Breite (REQ-140). */
+export const MIN_AUFLAGE = 0.75;
+/** Lineal (REQ-142): Wertebereich, Schrittweite und Maßstab der Skala in px je cm (Prototyp `RPX`). */
+export const LINEAL_MIN_CM = 0.1;
+export const LINEAL_MAX_CM = 60;
+export const LINEAL_SCHRITT_CM = 0.1;
+export const LINEAL_PX_JE_CM = 110;
+/** Sichtbarer Ausschnitt der Skala links und rechts vom Wert in cm. */
+export const LINEAL_SICHT_CM = 2.5;
+
+/** Hinweistexte wörtlich nach B4-8 (REQ-133, REQ-134, REQ-136, REQ-137, REQ-139 bis REQ-144). */
 export const HINWEISE = {
   rand: 'Das Buch passt hier nicht aufs Brett',
   hoehe: 'Regalabstand für dieses Buch zu gering',
+  auflage: 'Das Buch liegt hier nicht sicher auf',
   platz: 'Auf diesem Brett ist nicht genug Platz',
+  umsortieren: 'So lässt sich der Stapel nicht umsortieren',
+  masse: 'Mit diesen Maßen passt das Buch hier nicht',
+  fixiert: 'Dieses Buch ist fixiert',
+  gesperrt: 'Dieses Brett ist gesperrt',
   schon: 'Dieses Buch steht schon in dieser Bibliothek',
   min: 'Kleiner geht nicht – das höchste Buch braucht den Platz',
   nichtUmgesetzt: 'Diese Funktion ist noch nicht umgesetzt',
