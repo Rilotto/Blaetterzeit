@@ -118,3 +118,18 @@ button::before,
   height: max(100%, var(--bz-tippflaeche, 44px));
   transform: translate(-50%, -50%);
 }
+
+/* Leuchtrahmen neu platzierter Bücher im Regal (REQ-137): golden, pulsierend. Farben aus bibliothekFesteFarben. */
+@keyframes bz-leuchten {
+  from {
+    box-shadow: 0 0 0 2px var(--bz-leuchten-hell), 0 0 8px 2px var(--bz-leuchten), 0 0 16px 4px color-mix(in srgb, var(--bz-leuchten) 40%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 2px var(--bz-leuchten-hell), 0 0 14px 5px var(--bz-leuchten), 0 0 28px 10px color-mix(in srgb, var(--bz-leuchten) 60%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-leuchtrahmen] {
+    animation: none !important;
+  }
+}

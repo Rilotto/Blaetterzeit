@@ -1,6 +1,6 @@
 ---
 id: REQ-097
-titel: Listenübersicht je Art (Sagas, Sammlungen, Bibliotheken) mit Häkchen und „+“, erreichbar aus Buchdetails, Seite „Bücher“ und Menüpunkt „Bibliothek“
+titel: Listenübersicht je Art (Sagas, Sammlungen, Bibliotheken) mit Häkchen und „+“, erreichbar aus Buchdetails und Seite „Bücher“
 status: In Umsetzung
 prioritaet: Should
 art: funktional
@@ -40,7 +40,7 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkte 4 und 7: Je Liste werden Name
 - Ist das Buch danach in keiner Liste dieser Art mehr, zeigt der Abschnitt in den Buchdetails wieder die Pille (REQ-095).
 
 **Ohne Buchbezug**
-- Über den Menüpunkt „Bibliothek“ oder über „Alle ansehen ›“ der Seite „Bücher“ geöffnet, zeigt die Listenübersicht keine Häkchen und kein Feld „Band“, weil kein Buch im Kontext ist. Eine dort über „+“ angelegte Liste ist leer.
+- Über „Alle ansehen ›“ der Seite „Bücher“ geöffnet, zeigt die Listenübersicht keine Häkchen und kein Feld „Band“, weil kein Buch im Kontext ist. Eine dort über „+“ angelegte Liste ist leer.
 - Der Zurück-Pfeil führt auch von der Seite „Bücher“ aus zur vorherigen Ansicht zurück (**Auslegung**, wie oben).
 
 **Erreichbarkeit**
@@ -50,7 +50,7 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkte 4 und 7: Je Liste werden Name
   - Gibt es keine Saga bzw. Sammlung, bleibt der Abschnitt wie in REQ-012 (Platzhalter mit „Deine nächste Saga wartet auf dich!“ bzw. „Wie wäre es mit einer neuen Sammlung?“, ohne Funktion).
   - Das System muss neben den Überschriften „Sagas“ und „Sammlungen“ der Seite „Bücher“ den Text „Alle ansehen ›“ darstellen, gestaltet wie im Abschnitt „Noch zu lesen“ (REQ-009). Antippen öffnet die Listenübersicht „Sagas“ bzw. „Sammlungen“. CEO (wörtlich, 2026-11-23): „Füge auf der Startseite von "Bücher" neben Sagas und Sammlungen auch den Text "Alle ansehen >" hinzu. Dies öffnet dann die Übersichtseite aller Sagas oder Sammlungen.“
   - „Alle ansehen ›“ erscheint auch, wenn es noch keine Liste der Art gibt. Die CEO-Vorgabe ist nicht an Listen gebunden, und über „+“ lässt sich in der Übersicht eine erste Liste anlegen. Die leere Übersicht zeigt dann nur „+“.
-- Das System muss als Zielansicht des Menüpunkts „Bibliothek“ (REQ-002) die Listenübersicht „Bibliotheken“ anzeigen. Der Platzhalter „under construction :)“ entfällt dort.
+- Zielansicht des Menüpunkts „Bibliothek“ (REQ-002) ist seit 2026-12-01 das Ausstellungsregal (REQ-131), nicht mehr die Listenübersicht „Bibliotheken“. Die Listenübersicht „Bibliotheken“ bleibt aus den Buchdetails („In Bibliotheken“) erreichbar.
 - Rückweg: Aus den Buchdetails geöffnet, führt ein Zurück-Pfeil wie in den Buchdetails (REQ-013) zur vorherigen Ansicht zurück (**Auslegung**, Muster REQ-036 F7).
 
 ## Akzeptanzkriterien
@@ -92,10 +92,11 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkte 4 und 7: Je Liste werden Name
 - **Wenn** der Nutzer auf „The Empyrean“ tippt
 - **Dann** öffnet sich die Liste „The Empyrean“ (REQ-098)
 
-### AK-7 Menüpunkt „Bibliothek“
-- **Gegeben** die Bibliothek „Zuhause“ existiert
-- **Wenn** der Nutzer den Menüpunkt „Bibliothek“ antippt
-- **Dann** zeigt der Inhaltsbereich die Listenübersicht „Bibliotheken“ mit „Zuhause“, ohne Häkchen, und nicht „under construction :)“
+### AK-7 Listenübersicht „Bibliotheken“ aus den Buchdetails, nicht über den Menüpunkt
+- **Gegeben** die Bibliotheken „Zuhause“ und „Büro“ existieren, das Buch „Alpha“ ist nur in „Büro“ (die Buchdetails zeigen also die Zeile „In Bibliotheken“, REQ-095)
+- **Wenn** der Nutzer in den Buchdetails von „Alpha“ „In Bibliotheken“ antippt
+- **Dann** öffnet sich die Listenübersicht „Bibliotheken“ mit „Büro“ angehakt und „Zuhause“ ohne Häkchen
+- **Und wenn** der Nutzer stattdessen den Menüpunkt „Bibliothek“ antippt, erscheint das Ausstellungsregal (REQ-131) und nicht die Listenübersicht
 
 ### AK-8 Seite „Bücher“ mit Listen
 - **Gegeben** die Sagas „The Empyrean“ und „Crescent City“
@@ -126,7 +127,8 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkte 4 und 7: Je Liste werden Name
 
 - **REQ-012:** „Keine weiteren Elemente (z. B. ‚Alle ansehen ›‘)“ und die gleichlautende Abgrenzung werden abgelöst, weil „Alle ansehen ›“ immer erscheint. Sobald es Listen gibt, werden außerdem „genau ein Cover-Platzhalter“ und „Antippen ändert nichts“ abgelöst. Platzhalter und Texte ohne Listen bleiben.
 - **REQ-009, REQ-010** (Muster für Reihe, Platzhalter und Titelstelle).
-- **REQ-002:** Die Zielansicht des Menüpunkts „Bibliothek“ ist dort nicht definiert („under construction :)“). Sie wird hier festgelegt.
+- **REQ-002:** Die Zielansicht des Menüpunkts „Bibliothek“ ist dort nicht definiert („under construction :)“). Sie legt seit 2026-12-01 REQ-131 fest (Ausstellungsregal).
+- **REQ-131, REQ-132:** Jede Bibliothek ist zugleich ein Regal. Eine hier angehakte Bibliothek nimmt das Buch in die Liste auf, es ist dort „nicht ausgestellt“; Entfernen des Häkchens nimmt es auch aus dem Regal.
 - **REQ-095, REQ-096, REQ-098, REQ-013, REQ-036, ADR-0002.**
 - **REQ-112:** Bandnummer gehört zum Buch.
 - **REQ-100 (Entwurf):** Listenbild links neben dem Namen in der Listenübersicht (ohne Bild ein Platzhalter) und an Stelle des Cover-Platzhalters auf der Seite „Bücher“.
@@ -144,3 +146,5 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkte 4 und 7: Je Liste werden Name
 | 2026-11-23 | CEO-Ergänzung: „Alle ansehen ›“ neben „Sagas“ und „Sammlungen“ öffnet die Listenübersicht. Abgeleitet: erscheint auch ohne Listen, Übersicht dort ohne Häkchen (kein Buch im Kontext). AK-9 ergänzt, AK-10 neu. Status Entwurf | Anforderungsmanager |
 | 2026-11-23 | Vom CEO bestätigt (wörtlich): „okay, freigegeben. Starte mit dem nächsten Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-25 | An REQ-112 angepasst: eine Bandnummer je Buch (CEO-Entscheidung „a“). Genau ein Feld „Band“ mit der Bandnummer des Buches, Häkchen entfernen behält sie. Anforderung geändert, AK-11 neu. CEO (wörtlich): „Der Band soll aus dem ISBN Code auch ausgelesen werden, sofern er hinterlegt ist“. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | An Sprint 16 Teil A (Reiter „Bibliothek“ als Ausstellungsregal) angepasst: Menüpunkt „Bibliothek“ zeigt das Regal (REQ-131) statt der Listenübersicht „Bibliotheken“; Titel, Erreichbarkeit, Abschnitt „Ohne Buchbezug“ und AK-7 entsprechend geändert, Abhängigkeit zu REQ-131/REQ-132 ergänzt. Grundlage: Konzept „Bibliothek“, vom CEO am 2026-12-01 blockweise entschieden; Beauftragt (wörtlich): „setze teil a bitte um“. Tests zu AK-7 sind anzupassen. Status unverändert | Anforderungsmanager |
+| 2026-12-01 | Mini-Änderung (Testbefund R1): AK-7 an REQ-095 angeglichen. Die Zeile „In Bibliotheken“ gibt es nur, wenn das Buch schon in einer Bibliothek ist; „Alpha“ ist deshalb in „Büro“, „Zuhause“ ohne Häkchen. Status unverändert | Anforderungsmanager |

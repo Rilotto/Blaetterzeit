@@ -193,6 +193,44 @@ export const MIGRATIONEN: readonly Migration[] = [
       "UPDATE buch SET format = 'print', unterformat = NULL WHERE unterformat = 'weissNicht'",
     ],
   },
+  {
+    version: 14,
+    beschreibung: 'Ausstellungsregal je Bibliothek: Einstellungen, Bretter, Objekte (REQ-131, REQ-132)',
+    anweisungen: [
+      // Ein Regal je Liste der Art „Bibliothek“. Fehlt der Eintrag, gilt das Standardregal (zwei Bretter, 30 cm):
+      // bestehende Bibliotheken bleiben erhalten, ihre Bücher sind „nicht ausgestellt“ (abgeleitet, nicht gespeichert).
+      `CREATE TABLE IF NOT EXISTS regal (
+        liste_id TEXT NOT NULL PRIMARY KEY,
+        brettabstand_cm REAL NOT NULL,
+        wand TEXT NOT NULL,
+        brett TEXT NOT NULL,
+        geaendert TEXT NOT NULL
+      )`,
+      // Reihenfolge über `position` (0 = oberstes Brett unter dem Header-Brett). Name und gesperrt: Teil B.
+      `CREATE TABLE IF NOT EXISTS regal_brett (
+        id TEXT NOT NULL PRIMARY KEY,
+        liste_id TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        name TEXT NOT NULL DEFAULT '',
+        gesperrt INTEGER NOT NULL DEFAULT 0
+      )`,
+      'CREATE INDEX IF NOT EXISTS regal_brett_liste ON regal_brett (liste_id)',
+      // x_cm: linke Kante vom linken Brettende. liegt_auf (Stapel) und fixiert: Teil B; art: Teil A nur „buch“.
+      `CREATE TABLE IF NOT EXISTS regal_objekt (
+        id TEXT NOT NULL PRIMARY KEY,
+        liste_id TEXT NOT NULL,
+        art TEXT NOT NULL DEFAULT 'buch',
+        buch_id TEXT NOT NULL,
+        brett_id TEXT NOT NULL,
+        x_cm REAL NOT NULL,
+        lage TEXT NOT NULL CHECK (lage IN ('ruecken', 'cover', 'schnitt', 'liegend')),
+        liegt_auf TEXT,
+        fixiert INTEGER NOT NULL DEFAULT 0
+      )`,
+      'CREATE INDEX IF NOT EXISTS regal_objekt_liste ON regal_objekt (liste_id)',
+      'CREATE INDEX IF NOT EXISTS regal_objekt_buch ON regal_objekt (buch_id)',
+    ],
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */

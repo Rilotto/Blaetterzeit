@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { MenuePunktId } from '@/navigation/menu';
-import BibliothekAnsicht from './BibliothekAnsicht';
+import BibliothekRegal, { type NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
 import BuecherAnsicht from './BuecherAnsicht';
 import ProfilAnsicht from './ProfilAnsicht';
 import StatistikAnsicht from './StatistikAnsicht';
@@ -10,6 +10,8 @@ import StartAnsicht from '@/start/StartAnsicht';
 export interface AnsichtProps {
   /** Wechselt den Menüpunkt (z. B. Startseite „Diese Woche“ → „Statistik“, REQ-103). */
   navigieren?: (id: MenuePunktId) => void;
+  /** Registriert einen Wächter für die Hauptnavigation, z. B. Rückfrage im Editor der Bibliothek (REQ-134 AK-8). */
+  navigationAbfangen?: (w: NavigationsWaechter | null) => void;
 }
 
 /** Ansichten ohne Navigationswunsch ignorieren `navigieren` (alle ihre Props sind optional). */
@@ -23,7 +25,8 @@ export const ansichten: Record<MenuePunktId, ComponentType<AnsichtProps>> = {
   // Startseite statt „under construction :)“ (REQ-101).
   start: StartAnsicht,
   buecher: ohneNavigation(BuecherAnsicht),
-  bibliothek: ohneNavigation(BibliothekAnsicht),
+  // Ausstellungsregal statt Listenübersicht „Bibliotheken“ (REQ-131; REQ-097 angepasst).
+  bibliothek: BibliothekRegal,
   statistik: ohneNavigation(StatistikAnsicht),
   profil: ohneNavigation(ProfilAnsicht),
 };

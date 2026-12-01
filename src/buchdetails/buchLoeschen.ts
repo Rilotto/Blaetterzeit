@@ -1,5 +1,6 @@
 // „Buch löschen“ (REQ-127): entfernt ein Buch vollständig, nur über die Repository-Schnittstellen (ADR-0002).
-import type { BookRepository, ImageStore, ListenRepository, ZitatRepository } from '@/storage';
+import { regalRepositoryFuer } from '@/buecher/buchQuelle';
+import type { BookRepository, ImageStore, ListenRepository, RegalRepository, ZitatRepository } from '@/storage';
 import { BILDBEREICHE } from '@/storage';
 
 /** Rückfragetext (REQ-127, AK-2). */
@@ -10,6 +11,8 @@ export interface LoeschSpeicher {
   bildspeicher: ImageStore;
   listenRepository: ListenRepository;
   zitatRepository: ZitatRepository;
+  /** Regale der Bibliotheken (REQ-132); ohne Angabe der zum Listenspeicher gehörende. */
+  regalRepository?: RegalRepository;
 }
 
 /**
@@ -23,6 +26,8 @@ export async function buchLoeschen(buchId: string, s: LoeschSpeicher): Promise<v
   for (const z of zitate) await s.zitatRepository.entfernen(z.id);
   const zugehoerigkeiten = await s.listenRepository.zugehoerigkeiten();
   for (const z of zugehoerigkeiten) if (z.buchId === buchId) await s.listenRepository.herausnehmen(z.listeId, buchId);
+  // Aus allen Regalen (REQ-132, AK-3).
+  await (s.regalRepository ?? regalRepositoryFuer(s.listenRepository)).buchUeberallEntfernen(buchId);
   for (const bereich of BILDBEREICHE) await s.bildspeicher.remove(buchId, bereich);
   await s.repository.remove(buchId);
 }

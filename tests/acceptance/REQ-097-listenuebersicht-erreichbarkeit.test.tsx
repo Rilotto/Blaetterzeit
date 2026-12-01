@@ -1,5 +1,5 @@
 /**
- * Akzeptanztests REQ-097 – Listenübersicht, „Alle ansehen ›“, Menüpunkt „Bibliothek“.
+ * Akzeptanztests REQ-097 – Listenübersicht, „Alle ansehen ›“; Menüpunkt „Bibliothek“ zeigt seit Sprint 16 das Regal (REQ-131).
  * Abgeleitet aus dem REQ-Text; Kopf wie REQ-095 (Rollen/Texte, Vorbelegung über ListenRepository, Neustart = Module neu laden).
  */
 import '@testing-library/jest-dom/vitest';
@@ -522,8 +522,23 @@ describe('REQ-097 Listenübersicht und Erreichbarkeit', () => {
     });
   });
 
-  describe('AK-7 Menüpunkt „Bibliothek“', () => {
-    it('[REQ-097/AK-7] Bibliothek „Zuhause“ existiert: Menüpunkt „Bibliothek“ zeigt die Übersicht „Bibliotheken“ mit „Zuhause“, ohne Häkchen, ohne „under construction :)“', async () => {
+  describe('AK-7 Listenübersicht „Bibliotheken“ aus den Buchdetails, nicht über den Menüpunkt', () => {
+    // Gegeben laut AK-7: „Zuhause“ und „Büro“ existieren, „Alpha“ ist nur in „Büro“.
+    it('[REQ-097/AK-7] „In Bibliotheken“ in den Buchdetails von „Alpha“: Listenübersicht „Bibliotheken“ mit „Büro“ angehakt und „Zuhause“ ohne Häkchen', async () => {
+      const w = await starte();
+      const b = buch('Alpha');
+      await w.repo.save(b);
+      await liste(w, 'bibliothek', 'Zuhause');
+      await zuordnen(w, await liste(w, 'bibliothek', 'Büro'), b);
+      const d = await details(w, b.id);
+      await tippe(zeile(d, 'In Bibliotheken')!);
+      await uebersichtOffen('Bibliotheken');
+      expect(angehakt(haken(document.body, 'Büro'))).toBe(true);
+      expect(angehakt(haken(document.body, 'Zuhause'))).toBe(false);
+      expect(screen.queryByText(/under construction/)).toBeNull();
+    });
+
+    it('[REQ-097/AK-7] Menüpunkt „Bibliothek“: Ausstellungsregal (REQ-131), nicht die Listenübersicht „Bibliotheken“', async () => {
       const w = await starte();
       await liste(w, 'bibliothek', 'Zuhause');
       await liste(w, 'sammlung', 'Lieblingsbücher');
@@ -531,21 +546,12 @@ describe('REQ-097 Listenübersicht und Erreichbarkeit', () => {
       render(<App />);
       const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' }, W);
       await tippe(within(nav).getByRole('button', { name: 'Bibliothek' }));
-      await uebersichtOffen('Bibliotheken');
-      await vi.waitFor(() => expect(eintragText('Zuhause')).toMatch(/Zuhause.*0 Bücher/), W);
-      expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-      expect(screen.queryByText(/under construction/)).toBeNull();
-      expect(textEls('Lieblingsbücher')).toHaveLength(0);
-    });
-
-    it('[REQ-097/AK-7] Zielansicht ohne Bibliotheken: nur „+“, kein Platzhalter „under construction :)“', async () => {
-      const w = await starte();
-      const BIB = w.BIB;
-      render(<BIB bildspeicher={bilder} bildquelle={quelle} jetzt={jetzt} />);
-      await uebersichtOffen('Bibliotheken');
+      await vi.waitFor(() => expect(document.querySelector('[data-bibliothek-regal]')).not.toBeNull(), W);
       await warte(60);
-      expect(plus()).toBeInTheDocument();
-      expect(anzahlen()).toHaveLength(0);
+      const main = screen.getByRole('main');
+      expect(norm(main.querySelector('[data-regal-name]')?.textContent)).toBe('Zuhause');
+      expect(within(main).queryAllByRole('heading', { name: 'Bibliotheken' })).toHaveLength(0);
+      expect(within(main).queryAllByRole('checkbox')).toHaveLength(0);
       expect(screen.queryByText(/under construction/)).toBeNull();
     });
   });

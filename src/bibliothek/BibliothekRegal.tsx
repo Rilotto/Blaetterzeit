@@ -1,0 +1,1151 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import wandHellesHolz from '@/assets/bibliothek/wand-helles-holz.jpg';
+import type { Bildquelle } from '@/bild/bildquelle';
+import Ansicht3d, { UNSCHAERFE, backdropUnterstuetzt } from '@/buchdetails/ansicht3d/Ansicht3d';
+import type { Bilder } from '@/buchdetails/ansicht3d/modell';
+import type { ReiterId } from '@/buchdetails/reiter/rezension';
+import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
+import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
+import type { Buch } from '@/domain/buch';
+import { listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
+import { ohneBuch, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
+import type { MenuePunktId } from '@/navigation/menu';
+import { useZurueckTaste } from '@/plattform/zurueckTaste';
+import { Brett } from '@/regal/Regal';
+import { createEinstellungRepository, type BookRepository, type EinstellungRepository, type ImageStore, type ListenRepository, type RegalRepository, type ZitatRepository } from '@/storage';
+import { bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, schrift, schriftgroesse } from '@/theme';
+import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
+import Bearbeitungsleiste, { panelStil, type LeistenReiter } from './Bearbeitungsleiste';
+import Buecherauswahl, { neuerAuswahlZustand, type AuswahlZustand } from './Buecherauswahl';
+import { masseAusBuechern } from './buchMasse';
+import {
+  AUTOSCROLL_RAND_DP,
+  AUTOSCROLL_SCHRITT_PX,
+  AUTOSCROLL_TAKT_MS,
+  BRETTABSTAND_MAX_CM,
+  BRETTABSTAND_MIN_CM,
+  BRETTABSTAND_SCHRITT_CM,
+  BRETT_DICKE_DP,
+  BRETT_RAND_DP,
+  HALTEDAUER_MS,
+  HINWEISE,
+  HINWEIS_MS,
+  MASSSTAB_DP_JE_CM,
+  MEINE_BIBLIOTHEK,
+  NEUE_BIBLIOTHEK,
+  TIPP_TOLERANZ_PX,
+  VERWERFEN_FRAGE,
+  ZIELPUNKT_VERSATZ_DP,
+  brettbreiteCm,
+  buecherAnzahlText,
+  cmText,
+  luftspaltCm,
+  type HinweisSchluessel,
+} from './konstanten';
+import {
+  automatischPlatzieren,
+  brettabstandSetzen,
+  brettEntfernbar,
+  brettEntfernen,
+  brettHinzufuegen,
+  geometrie,
+  lageWechseln,
+  listenGleich,
+  mindestBrettabstand,
+  objektEntfernen,
+  regaleGleich,
+  zielPlanen,
+  type Ergebnis,
+  type Gegriffen,
+  type RegalKontext,
+} from './logik';
+import RegalBuchFlaeche from './RegalBuchFlaeche';
+import { Ceo, Linie, type LinienSymbol } from './Symbole';
+
+/** Prüft beim Antippen eines Menüpunkts, ob die Bibliothek ihn freigibt (REQ-134 AK-8). `false` = abgefangen. */
+export type NavigationsWaechter = (ziel: MenuePunktId) => boolean;
+
+export interface BibliothekRegalProps {
+  navigieren?: (id: MenuePunktId) => void;
+  /** Registriert den Wächter für die Hauptnavigation (App); `null` hebt ihn auf. */
+  navigationAbfangen?: (w: NavigationsWaechter | null) => void;
+  repository?: BookRepository;
+  listenRepository?: ListenRepository;
+  /** Regalspeicher; wird mit dem Listenspeicher gekoppelt (REQ-132). */
+  regalRepository?: RegalRepository;
+  bildspeicher?: ImageStore;
+  einstellungRepository?: EinstellungRepository;
+  zitatRepository?: ZitatRepository;
+  bildquelle?: Bildquelle;
+  jetzt?: () => Date;
+}
+
+export type Werkzeug = 'hand' | 'funkeln' | 'blatt' | 'palette' | 'bretter';
+export const WERKZEUGE: readonly { id: Werkzeug; text: string; icon: LinienSymbol }[] = [
+  { id: 'hand', text: 'Verschieben', icon: 'hand' },
+  { id: 'funkeln', text: 'Einräumen', icon: 'funkeln' },
+  { id: 'blatt', text: 'Deko', icon: 'blatt' },
+  { id: 'palette', text: 'Aussehen', icon: 'palette' },
+  { id: 'bretter', text: 'Bretter', icon: 'bretter' },
+];
+export const EDITOR_TIPP = 'Halte gedrückt, um ein Buch zu verschieben · tippe auf etwas, um es zu bearbeiten';
+
+interface Entwurf {
+  regal: Regal;
+  liste: string[];
+}
+
+interface Editor extends Entwurf {
+  werkzeug: Werkzeug;
+  auswahl: { objektId: string; vorher: Entwurf; reiter: LeistenReiter } | null;
+  /** Buch-IDs mit Leuchtrahmen (REQ-137). */
+  neu: string[];
+  blatt: AuswahlZustand | null;
+  blattVersteckt: boolean;
+  rueckfrage: { ziel?: MenuePunktId } | null;
+}
+
+interface Daten {
+  buecher: Buch[];
+  listen: Liste[];
+  zug: Zugehoerigkeit[];
+  aktuelleId: string;
+  regal: Regal;
+}
+
+interface Ziehen {
+  quelle: 'regal' | 'blatt';
+  gegriffen: Gegriffen;
+  basis: Regal;
+  px: number;
+  py: number;
+  /** null = kein Zielplatz (Kopf, Header-Brett, „+“-Brett). */
+  ziel: Ergebnis | null;
+}
+
+// Eine erste Bibliothek wird je Listenspeicher nur einmal angelegt (auch bei doppeltem Laden).
+const ersteAnlage = new WeakMap<ListenRepository, Promise<void>>();
+function ersteBibliothek(listen: ListenRepository): Promise<void> {
+  let p = ersteAnlage.get(listen);
+  if (!p) {
+    p = (async () => {
+      if (listenDerArt(await listen.listen(), 'bibliothek').length === 0) await listen.listeSpeichern(neueListe('bibliothek', MEINE_BIBLIOTHEK));
+    })();
+    ersteAnlage.set(listen, p);
+    void p.finally(() => ersteAnlage.delete(listen));
+  }
+  return p;
+}
+
+let einstellungSpeicher: EinstellungRepository | undefined;
+const ZULETZT = 'bibliothekZuletzt' as const;
+
+/** Freier Name „Neue Bibliothek“, „Neue Bibliothek 2“, … (REQ-133, Auslegung). */
+export function freierName(vorhanden: readonly string[], basis: string = NEUE_BIBLIOTHEK): string {
+  const belegt = new Set(vorhanden.map((n) => n.trim().toLowerCase()));
+  if (!belegt.has(basis.toLowerCase())) return basis;
+  for (let i = 2; ; i++) if (!belegt.has(`${basis} ${i}`.toLowerCase())) return `${basis} ${i}`;
+}
+
+const rundKnopf: CSSProperties = {
+  width: 40,
+  height: 40,
+  borderRadius: '50%',
+  border: 0,
+  background: 'transparent',
+  display: 'grid',
+  placeItems: 'center',
+  cursor: 'pointer',
+  padding: 0,
+  WebkitTapHighlightColor: 'transparent',
+};
+
+/** Zurück-Taste im Editor (REQ-134 AK-7): eigener Eintrag, solange der Editor offen ist. */
+function EditorZurueck({ beiZurueck }: { beiZurueck: () => boolean }) {
+  const verlassen = useZurueckTaste(beiZurueck);
+  const ref = useRef(verlassen);
+  ref.current = verlassen;
+  useEffect(() => () => ref.current(), []);
+  return null;
+}
+
+/**
+ * Reiter „Bibliothek“ (REQ-131 bis REQ-139): Ausstellungsregal der aktuellen Bibliothek mit normaler Ansicht und
+ * Editor-Modus. Speicherzugriff nur über die Repository-Schnittstellen (ADR-0002); die Logik liegt in ./logik.ts.
+ */
+export default function BibliothekRegal(props: BibliothekRegalProps) {
+  const { navigieren, navigationAbfangen, repository, listenRepository, regalRepository, bildspeicher, einstellungRepository, zitatRepository, bildquelle, jetzt } = props;
+  const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
+  const regalRepo = useMemo(() => {
+    if (regalRepository) {
+      regalKoppeln(listenRepo, regalRepository);
+      return regalRepository;
+    }
+    return regalRepositoryFuer(listenRepo);
+  }, [listenRepo, regalRepository]);
+  const speicher = useMemo(() => bildspeicher ?? standardBildspeicher(), [bildspeicher]);
+  const einstellungen = useMemo(() => einstellungRepository ?? (einstellungSpeicher ??= createEinstellungRepository()), [einstellungRepository]);
+  const buchRepo = useCallback(async () => repository ?? (await standardRepository()), [repository]);
+
+  const [daten, setDaten] = useState<Daten | undefined>(undefined);
+  const datenRef = useRef(daten);
+  datenRef.current = daten;
+  const [stand, setStand] = useState(0);
+  const gewuenscht = useRef<string | undefined>(undefined);
+  const [bilder, setBilder] = useState<Record<string, Bilder>>({});
+  const [cover, setCover] = useState<Record<string, string | undefined>>({});
+  const [breiteDp, setBreiteDp] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 412));
+  const [ed, setEdState] = useState<Editor | null>(null);
+  const edRef = useRef<Editor | null>(null);
+  const setEd = useCallback((f: Editor | null | ((e: Editor) => Editor | null)) => {
+    const neu = typeof f === 'function' ? (edRef.current ? f(edRef.current) : null) : f;
+    edRef.current = neu;
+    setEdState(neu);
+  }, []);
+  const [ziehen, setZiehenState] = useState<Ziehen | null>(null);
+  const ziehenRef = useRef<Ziehen | null>(null);
+  const setZiehen = (z: Ziehen | null) => {
+    ziehenRef.current = z;
+    setZiehenState(z);
+  };
+  const [hinweis, setHinweis] = useState<{ text: string; nr: number } | null>(null);
+  const [menuOffen, setMenuOffen] = useState(false);
+  const [umbenennen, setUmbenennen] = useState<{ id: string; name: string } | null>(null);
+  const [ansicht, setAnsicht] = useState<{ art: 'regal' } | { art: 'details'; buch: Buch; reiter?: ReiterId }>({ art: 'regal' });
+  const [ansicht3d, setAnsicht3d] = useState<{ buch: Buch; bilder: Bilder } | null>(null);
+  const [backdrop] = useState(backdropUnterstuetzt);
+  const [scrollZu, setScrollZu] = useState<string | null>(null);
+  const wurzelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // ---------- Laden ----------
+  useEffect(() => {
+    let aktiv = true;
+    void (async () => {
+      try {
+        const [buecher, listen0, zug0] = await Promise.all([(await buchRepo()).list(), listenRepo.listen(), listenRepo.zugehoerigkeiten()]);
+        let listen = listen0;
+        if (listenDerArt(listen, 'bibliothek').length === 0) {
+          await ersteBibliothek(listenRepo);
+          listen = await listenRepo.listen();
+        }
+        const zug = zug0;
+        const bibs = listenDerArt(listen, 'bibliothek');
+        const zuletzt = gewuenscht.current ?? (await einstellungen.lesen(ZULETZT).catch(() => undefined));
+        const id = bibs.find((b) => b.id === zuletzt)?.id ?? bibs[0].id;
+        const vorhanden = new Set(buecher.map((b) => b.id));
+        const inListe = new Set(zug.filter((z) => z.listeId === id && vorhanden.has(z.buchId)).map((z) => z.buchId));
+        const gespeichert = await regalRepo.regal(id);
+        const regal = gespeichert ?? standardRegal(id);
+        const bereinigt: Regal = { ...regal, objekte: regal.objekte.filter((o) => inListe.has(o.buchId)) };
+        if (!gespeichert || bereinigt.objekte.length !== regal.objekte.length) await regalRepo.regalSpeichern(bereinigt);
+        if (aktiv) setDaten({ buecher, listen, zug, aktuelleId: id, regal: bereinigt });
+      } catch (fehler) {
+        console.warn('Bibliothek konnte nicht geladen werden:', fehler);
+      }
+    })();
+    return () => {
+      aktiv = false;
+    };
+  }, [buchRepo, listenRepo, regalRepo, einstellungen, stand]);
+  const neuLaden = () => setStand((n) => n + 1);
+
+  // ---------- Breite ----------
+  useLayoutEffect(() => {
+    const messen = () => {
+      const w = wurzelRef.current?.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 0) || 412;
+      setBreiteDp((alt) => (Math.abs(alt - w) < 0.5 ? alt : w));
+    };
+    messen();
+    window.addEventListener('resize', messen);
+    const ro = typeof ResizeObserver !== 'undefined' && wurzelRef.current ? new ResizeObserver(messen) : null;
+    if (ro && wurzelRef.current) ro.observe(wurzelRef.current);
+    return () => {
+      window.removeEventListener('resize', messen);
+      ro?.disconnect();
+    };
+  }, [ansicht.art]);
+
+  const masse = useMemo(() => masseAusBuechern(daten?.buecher ?? []), [daten?.buecher]);
+  const ctx: RegalKontext = useMemo(() => ({ brettbreiteCm: brettbreiteCm(breiteDp), masse }), [breiteDp, masse]);
+  const ctxRef = useRef(ctx);
+  ctxRef.current = ctx;
+  const buchNachId = useMemo(() => new Map((daten?.buecher ?? []).map((b) => [b.id, b])), [daten?.buecher]);
+  const gespeicherteListe = useMemo(() => {
+    if (!daten) return [] as string[];
+    return daten.zug.filter((z) => z.listeId === daten.aktuelleId && buchNachId.has(z.buchId)).map((z) => z.buchId);
+  }, [daten, buchNachId]);
+  const bibliotheken = useMemo(() => listenDerArt(daten?.listen ?? [], 'bibliothek'), [daten?.listen]);
+  const aktuelle = bibliotheken.find((b) => b.id === daten?.aktuelleId);
+
+  const regalAnzeige: Regal | undefined = ziehen ? (ziehen.ziel?.regal ?? ziehen.basis) : (ed?.regal ?? daten?.regal);
+  const listeAnzeige = ed ? ed.liste : gespeicherteListe;
+
+  // Bilder der ausgestellten Bücher.
+  const regalBuchIds = useMemo(() => (regalAnzeige?.objekte ?? []).map((o) => o.buchId).sort().join('|'), [regalAnzeige]);
+  useEffect(() => {
+    const fehlend = regalBuchIds.split('|').filter((id) => id && !(id in bilder));
+    if (fehlend.length === 0) return;
+    let aktiv = true;
+    void Promise.all(fehlend.map(async (id) => [id, await ladeBilder(speicher, id).catch(() => ({}) as Bilder)] as const)).then((paare) => {
+      if (aktiv) setBilder((alt) => ({ ...alt, ...Object.fromEntries(paare) }));
+    });
+    return () => {
+      aktiv = false;
+    };
+    // `bilder` bewusst nicht: nur fehlende nachladen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [regalBuchIds, speicher]);
+
+  // Cover für die Bücherauswahl, sobald sie geöffnet wird.
+  const blattOffen = !!ed?.blatt;
+  useEffect(() => {
+    if (!blattOffen || !daten) return;
+    let aktiv = true;
+    void Promise.all(daten.buecher.map(async (b) => [b.id, (await speicher.get(b.id, 'cover').catch(() => undefined)) ?? b.cover] as const)).then((p) => {
+      if (aktiv) setCover(Object.fromEntries(p));
+    });
+    return () => {
+      aktiv = false;
+    };
+  }, [blattOffen, daten, speicher]);
+
+  // ---------- Hinweise ----------
+  const hinweisZeigen = useCallback((k: HinweisSchluessel) => setHinweis((h) => ({ text: HINWEISE[k], nr: (h?.nr ?? 0) + 1 })), []);
+  useEffect(() => {
+    if (!hinweis) return;
+    const t = setTimeout(() => setHinweis(null), HINWEIS_MS);
+    return () => clearTimeout(t);
+  }, [hinweis]);
+
+  // ---------- Editor ----------
+  const hatAenderung = (e: Editor | null): boolean => {
+    const d = datenRef.current;
+    if (!e || !d) return false;
+    const gespeichert = d.zug.filter((z) => z.listeId === d.aktuelleId && d.buecher.some((b) => b.id === z.buchId)).map((z) => z.buchId);
+    return !regaleGleich(e.regal, d.regal) || !listenGleich(e.liste, gespeichert);
+  };
+
+  const editorOeffnen = (mitAuswahl: boolean) => {
+    if (!daten) return;
+    setMenuOffen(false);
+    setEd({
+      regal: regalKopie(daten.regal),
+      liste: [...gespeicherteListe],
+      werkzeug: 'hand',
+      auswahl: null,
+      neu: [],
+      blatt: mitAuswahl ? neuerAuswahlZustand() : null,
+      blattVersteckt: false,
+      rueckfrage: null,
+    });
+  };
+
+  const editorSchliessen = () => {
+    setZiehen(null);
+    setEd(null);
+  };
+
+  const fertig = async () => {
+    const e = edRef.current;
+    const d = datenRef.current;
+    if (!e || !d) return;
+    setZiehen(null);
+    const liste = new Set(e.liste);
+    const regal: Regal = { ...e.regal, objekte: e.regal.objekte.filter((o) => liste.has(o.buchId)) };
+    const vorher = new Set(gespeicherteListe);
+    try {
+      for (const id of liste) if (!vorher.has(id)) await listenRepo.zuordnen({ listeId: d.aktuelleId, buchId: id });
+      for (const id of vorher) if (!liste.has(id)) await listenRepo.herausnehmen(d.aktuelleId, id);
+      await regalRepo.regalSpeichern(regal);
+    } catch (fehler) {
+      console.warn('Regal konnte nicht gespeichert werden:', fehler);
+    }
+    setDaten({ ...d, regal, zug: [...d.zug.filter((z) => z.listeId !== d.aktuelleId), ...[...liste].map((buchId) => ({ listeId: d.aktuelleId, buchId }))] });
+    setEd(null);
+    neuLaden();
+  };
+
+  const abbrechen = () => {
+    const e = edRef.current;
+    if (!e) return;
+    if (hatAenderung(e)) setEd({ ...e, rueckfrage: {} });
+    else editorSchliessen();
+  };
+
+  const verwerfen = () => {
+    const ziel = edRef.current?.rueckfrage?.ziel;
+    edRef.current = null;
+    editorSchliessen();
+    if (ziel) navigieren?.(ziel);
+  };
+
+  // Wächter für die Hauptnavigation (REQ-134 AK-8).
+  useEffect(() => {
+    if (!navigationAbfangen) return;
+    navigationAbfangen((ziel) => {
+      const e = edRef.current;
+      if (!e || !hatAenderung(e)) return true;
+      setEd({ ...e, rueckfrage: { ziel } });
+      return false;
+    });
+    return () => navigationAbfangen(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigationAbfangen]);
+
+  const auswahlSichern = (e: Editor): Editor => ({ ...e, auswahl: null });
+  const auswaehlen = (objektId: string) =>
+    setEd((e) => {
+      if (e.auswahl?.objektId === objektId) return e;
+      const basis = auswahlSichern(e);
+      const buchId = basis.regal.objekte.find((o) => o.id === objektId)?.buchId;
+      return {
+        ...basis,
+        neu: basis.neu.filter((b) => b !== buchId),
+        auswahl: { objektId, vorher: { regal: regalKopie(basis.regal), liste: [...basis.liste] }, reiter: 'lage' },
+      };
+    });
+
+  const auswahlVerwerfen = () =>
+    setEd((e) => (e.auswahl ? { ...e, regal: e.auswahl.vorher.regal, liste: e.auswahl.vorher.liste, auswahl: null } : e));
+
+  const lageSetzen = (lage: Lage) => {
+    const e = edRef.current;
+    if (!e?.auswahl) return;
+    const r = lageWechseln(e.regal, e.auswahl.objektId, lage, ctx);
+    if (r.fehler) hinweisZeigen(r.fehler);
+    else setEd({ ...e, regal: r.regal });
+  };
+
+  const ausBibliothekEntfernen = () =>
+    setEd((e) => {
+      if (!e.auswahl) return e;
+      const o = e.regal.objekte.find((q) => q.id === e.auswahl!.objektId);
+      if (!o) return { ...e, auswahl: null };
+      return { ...e, regal: objektEntfernen(e.regal, o.id), liste: e.liste.filter((b) => b !== o.buchId), neu: e.neu.filter((b) => b !== o.buchId), auswahl: null };
+    });
+
+  const werkzeugWaehlen = (w: Werkzeug) => setEd((e) => ({ ...auswahlSichern(e), werkzeug: w }));
+
+  const blattHinzufuegen = () => {
+    const e = edRef.current;
+    if (!e?.blatt) return;
+    let regal = e.regal;
+    let liste = [...e.liste];
+    const neueBuecher: string[] = [];
+    for (const id of e.blatt.umgeschaltet) {
+      if (liste.includes(id)) {
+        liste = liste.filter((b) => b !== id);
+        regal = ohneBuch(regal, id);
+      } else {
+        liste.push(id);
+        neueBuecher.push(id);
+      }
+    }
+    const p = automatischPlatzieren(regal, neueBuecher, ctx);
+    if (p.zuHoch.length) hinweisZeigen('hoehe');
+    else if (p.zuBreit.length) hinweisZeigen('rand');
+    setEd({ ...e, regal: p.regal, liste, neu: [...e.neu.filter((b) => liste.includes(b)), ...p.platziert], blatt: null, blattVersteckt: false });
+    if (p.platziert.length) setScrollZu(p.platziert[0]);
+  };
+
+  useEffect(() => {
+    if (!scrollZu) return;
+    const el = scrollRef.current?.querySelector(`[data-regal-buch="${CSS.escape(scrollZu)}"]`);
+    (el as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    setScrollZu(null);
+  }, [scrollZu]);
+
+  // ---------- Ziehen ----------
+  // Zielbrett und waagerechte Position bestimmt der Zielpunkt oberhalb des Fingers (REQ-135). Liegt er außerhalb
+  // des Regalbereichs (Kopf, Header-Brett) oder über keinem Fach (z. B. „+“-Brett), gibt es keinen Zielplatz.
+  const zielBerechnen = (z: Ziehen, px: number, py: number): Ergebnis | null => {
+    const sc = scrollRef.current;
+    if (!sc) return null;
+    const zy = py - ZIELPUNKT_VERSATZ_DP;
+    const bereich = sc.getBoundingClientRect();
+    if (zy < bereich.top || zy > bereich.bottom) return null;
+    for (const el of sc.querySelectorAll<HTMLElement>('[data-brett]')) {
+      const r = el.getBoundingClientRect();
+      if (zy >= r.top && zy <= r.bottom) {
+        return zielPlanen(z.basis, z.gegriffen, { brettId: el.dataset.brett!, mitteCm: (px - r.left) / MASSSTAB_DP_JE_CM }, ctxRef.current);
+      }
+    }
+    return null;
+  };
+
+  const ziehenStarten = (quelle: Ziehen['quelle'], gegriffen: Gegriffen, basis: Regal, px: number, py: number) => {
+    const z: Ziehen = { quelle, gegriffen, basis, px, py, ziel: null };
+    z.ziel = zielBerechnen(z, px, py);
+    setZiehen(z);
+  };
+
+  const ziehenBewegen = (px: number, py: number) => {
+    const z = ziehenRef.current;
+    if (!z) return;
+    setZiehen({ ...z, px, py, ziel: zielBerechnen(z, px, py) });
+  };
+
+  const ziehenEnde = () => {
+    const z = ziehenRef.current;
+    const e = edRef.current;
+    setZiehen(null);
+    if (!z || !e) return;
+    if (z.ziel?.regal) {
+      const liste = e.liste.includes(z.gegriffen.buchId) ? e.liste : [...e.liste, z.gegriffen.buchId];
+      const blatt = e.blatt ? { ...e.blatt, umgeschaltet: e.blatt.umgeschaltet.filter((b) => b !== z.gegriffen.buchId) } : null;
+      setEd({ ...e, regal: z.ziel.regal, liste, blatt, blattVersteckt: false });
+    } else {
+      if (z.ziel?.fehler) hinweisZeigen(z.ziel.fehler);
+      setEd({ ...e, blattVersteckt: false });
+    }
+  };
+
+  // Druck auf ein Buch im Regal (Editor, Hand): ausgewähltes Buch nach der Haltedauer greifen (REQ-135).
+  const druck = useRef<{ objektId: string; x: number; y: number; t: ReturnType<typeof setTimeout> | null } | null>(null);
+  const druckEnde = () => {
+    if (druck.current?.t) clearTimeout(druck.current.t);
+    druck.current = null;
+  };
+  const buchDruck = (o: RegalObjekt) => (ev: RPointerEvent) => {
+    const e = edRef.current;
+    if (!e || e.werkzeug !== 'hand' || ziehenRef.current) return;
+    druckEnde();
+    const x = ev.clientX;
+    const y = ev.clientY;
+    const t =
+      e.auswahl?.objektId === o.id
+        ? setTimeout(() => {
+            const aktuell = edRef.current;
+            const obj = aktuell?.regal.objekte.find((q) => q.id === o.id);
+            druck.current = null;
+            if (!aktuell || !obj) return;
+            ziehenStarten('regal', { objektId: obj.id, buchId: obj.buchId, lage: obj.lage }, objektEntfernen(aktuell.regal, obj.id), x, y);
+          }, HALTEDAUER_MS)
+        : null;
+    druck.current = { objektId: o.id, x, y, t };
+  };
+
+  const ausBlattGreifen = (buchId: string, x: number, y: number) => {
+    const e = edRef.current;
+    if (!e) return;
+    setEd({ ...e, blattVersteckt: true });
+    ziehenStarten('blatt', { objektId: crypto.randomUUID(), buchId, lage: 'ruecken' }, e.regal, x, y);
+  };
+
+  useEffect(() => {
+    const bewegt = (ev: PointerEvent) => {
+      const d = druck.current;
+      if (d && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > TIPP_TOLERANZ_PX) druckEnde();
+      if (ziehenRef.current) {
+        ev.preventDefault();
+        ziehenBewegen(ev.clientX, ev.clientY);
+      }
+    };
+    const los = () => {
+      druckEnde();
+      if (ziehenRef.current) ziehenEnde();
+    };
+    const abbruch = () => druckEnde();
+    // Während des Ziehens scrollt der Browser nicht (Touch).
+    const touch = (ev: TouchEvent) => {
+      if (ziehenRef.current) ev.preventDefault();
+    };
+    window.addEventListener('pointermove', bewegt, { passive: false });
+    window.addEventListener('pointerup', los);
+    window.addEventListener('pointercancel', abbruch);
+    document.addEventListener('touchmove', touch, { passive: false });
+    return () => {
+      window.removeEventListener('pointermove', bewegt);
+      window.removeEventListener('pointerup', los);
+      window.removeEventListener('pointercancel', abbruch);
+      document.removeEventListener('touchmove', touch);
+    };
+    // Handler lesen den Zustand über Refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-Scroll am Rand des Regalbereichs (REQ-135).
+  const ziehtGerade = ziehen !== null;
+  useEffect(() => {
+    if (!ziehtGerade) return;
+    const t = setInterval(() => {
+      const z = ziehenRef.current;
+      const sc = scrollRef.current;
+      if (!z || !sc) return;
+      const r = sc.getBoundingClientRect();
+      let v = 0;
+      if (z.py < r.top + AUTOSCROLL_RAND_DP) v = -AUTOSCROLL_SCHRITT_PX;
+      else if (z.py > r.bottom - AUTOSCROLL_RAND_DP) v = AUTOSCROLL_SCHRITT_PX;
+      if (!v) return;
+      const vorher = sc.scrollTop;
+      sc.scrollTop = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, vorher + v));
+      if (sc.scrollTop !== vorher) ziehenBewegen(z.px, z.py);
+    }, AUTOSCROLL_TAKT_MS);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ziehtGerade]);
+
+  // ---------- Normale Ansicht ----------
+  const bibliothekWaehlen = async (id: string) => {
+    setMenuOffen(false);
+    gewuenscht.current = id;
+    await einstellungen.speichern(ZULETZT, id).catch(() => undefined);
+    neuLaden();
+  };
+
+  const neueBibliothek = async () => {
+    setMenuOffen(false);
+    const name = freierName(bibliotheken.map((b) => b.name));
+    const l = neueListe('bibliothek', name);
+    try {
+      await listenRepo.listeSpeichern(l);
+      await regalRepo.regalSpeichern(standardRegal(l.id));
+    } catch (fehler) {
+      console.warn('Bibliothek konnte nicht angelegt werden:', fehler);
+    }
+    gewuenscht.current = l.id;
+    await einstellungen.speichern(ZULETZT, l.id).catch(() => undefined);
+    setUmbenennen({ id: l.id, name });
+    neuLaden();
+  };
+
+  const umbenennenUebernehmen = async (id: string, wert: string) => {
+    setUmbenennen(null);
+    const name = listenNamePruefen(wert);
+    if (!name) return;
+    try {
+      const liste = (await listenRepo.listen()).find((l) => l.id === id);
+      if (!liste || liste.name === name) return;
+      await listenRepo.listeSpeichern({ ...liste, name });
+    } catch (fehler) {
+      console.warn('Bibliothek konnte nicht umbenannt werden:', fehler);
+    }
+    neuLaden();
+  };
+
+  const buchAntippen = (o: RegalObjekt) => {
+    const e = edRef.current;
+    if (e) {
+      if (e.werkzeug === 'hand') auswaehlen(o.id);
+      return;
+    }
+    const b = buchNachId.get(o.buchId);
+    if (!b) return;
+    if (b.format === 'hoerbuch') {
+      setAnsicht({ art: 'details', buch: b });
+      return;
+    }
+    void ladeBilder(speicher, b.id)
+      .catch(() => ({}) as Bilder)
+      .then((bb) => setAnsicht3d({ buch: b, bilder: bb }));
+  };
+
+  // ---------- Zurück-Taste im Editor ----------
+  const editorZurueck = (): boolean => {
+    const e = edRef.current;
+    if (!e) return false;
+    if (e.rueckfrage) {
+      setEd({ ...e, rueckfrage: null });
+      return true;
+    }
+    if (e.blatt) {
+      setEd({ ...e, blatt: null, blattVersteckt: false });
+      return true;
+    }
+    if (e.auswahl) {
+      auswahlVerwerfen();
+      return true;
+    }
+    if (hatAenderung(e)) {
+      setEd({ ...e, rueckfrage: {} });
+      return true;
+    }
+    editorSchliessen();
+    return false;
+  };
+
+  // ---------- Darstellung ----------
+  if (ansicht.art === 'details') {
+    return (
+      <BuchDetails
+        buchId={ansicht.buch.id}
+        buch={ansicht.buch}
+        startReiter={ansicht.reiter}
+        repository={repository}
+        bildspeicher={speicher}
+        bildquelle={bildquelle}
+        listenRepository={listenRepo}
+        zitatRepository={zitatRepository}
+        jetzt={jetzt}
+        onZurueck={() => {
+          setAnsicht({ art: 'regal' });
+          neuLaden();
+        }}
+      />
+    );
+  }
+
+  const S = MASSSTAB_DP_JE_CM;
+  const brettbreiteDp = Math.max(0, breiteDp - 2 * BRETT_RAND_DP);
+  const abstandCm = regalAnzeige?.einstellungen.brettabstandCm ?? 30;
+  const fachDp = abstandCm * S;
+  const geo = regalAnzeige ? geometrie(regalAnzeige, masse) : new Map();
+  const ziehenId = ziehen?.gegriffen.objektId;
+  const auswahlId = ed?.auswahl?.objektId;
+  const titel = aktuelle?.name ?? '';
+  const anzahl = listeAnzeige.length;
+
+  const wandStil: CSSProperties = {
+    position: 'absolute',
+    inset: 0,
+    backgroundImage: `url("${wandHellesHolz}")`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    pointerEvents: 'none',
+  };
+
+  const kopf = (
+    <div data-regal-kopf="" style={{ position: 'relative', zIndex: 3, padding: '14px 16px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {umbenennen !== null ? (
+            <input
+              data-regal-titel-eingabe=""
+              aria-label="Name der Bibliothek"
+              autoFocus
+              defaultValue={umbenennen.name}
+              maxLength={40}
+              onFocus={(ev) => ev.currentTarget.select()}
+              onBlur={(ev) => void umbenennenUebernehmen(umbenennen.id, ev.currentTarget.value)}
+              onKeyDown={(ev) => {
+                if (ev.key === 'Enter') ev.currentTarget.blur();
+              }}
+              style={{ fontFamily: schrift, fontSize: schriftgroesse('abschnitt'), width: '100%', boxSizing: 'border-box', border: 0, borderBottom: `2px solid ${bibliothekFesteFarbe('auswahl')}`, background: bibliothekFesteFarbe('eingabeFlaeche'), color: bibliothekFesteFarbe('wandTitel'), padding: '2px 4px', borderRadius: 4 }}
+            />
+          ) : (
+            <button
+              type="button"
+              data-regal-titel=""
+              disabled={!!ed}
+              onClick={() => setMenuOffen(true)}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, maxWidth: '100%', border: 0, background: 'transparent', padding: 0, cursor: ed ? 'default' : 'pointer', fontFamily: schrift, fontSize: schriftgroesse('seite'), lineHeight: 1.1, color: bibliothekFesteFarbe('wandTitel'), textAlign: 'left' }}
+            >
+              <span data-regal-name="" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {titel}
+              </span>
+              {ed ? null : <Linie name="chev" groesse={18} stil={{ opacity: 0.7 }} />}
+            </button>
+          )}
+          <div data-regal-anzahl="" style={{ fontSize: schriftgroesse('meta'), color: bibliothekFesteFarbe('wandText'), marginTop: 2 }}>
+            {buecherAnzahlText(anzahl)}
+          </div>
+        </div>
+        {ed ? (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flex: 'none' }}>
+            <button type="button" data-editor-abbrechen="" aria-label="Abbrechen" onClick={abbrechen} style={{ ...rundKnopf, background: bibliothekFesteFarbe('abbrechenFlaeche') }}>
+              <Ceo name="x" farbe={bibliothekFesteFarbe('kopfIcon')} groesse={18} />
+            </button>
+            <button
+              type="button"
+              data-editor-fertig=""
+              onClick={() => void fertig()}
+              style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: 'pointer' }}
+            >
+              Fertig
+            </button>
+          </div>
+        ) : (
+          <div
+            data-kopf-pille=""
+            style={{ display: 'flex', gap: 2, background: bibliothekFesteFarbe('kopfPille'), border: `1px solid ${bibliothekFesteFarbe('kopfPilleRahmen')}`, borderRadius: 24, padding: 3, flex: 'none' }}
+          >
+            <button type="button" data-kopf-lupe="" aria-label="Suchen" onClick={() => hinweisZeigen('nichtUmgesetzt')} style={rundKnopf}>
+              <Ceo name="lupe" farbe={bibliothekFesteFarbe('kopfIcon')} groesse={20} />
+            </button>
+            <button type="button" data-kopf-plus="" aria-label="Bücher hinzufügen" onClick={() => editorOeffnen(true)} style={rundKnopf}>
+              <Ceo name="plus" farbe={bibliothekFesteFarbe('kopfIcon')} groesse={20} />
+            </button>
+            <button
+              type="button"
+              data-kopf-zauberstab=""
+              aria-label="Bearbeiten"
+              onClick={() => editorOeffnen(false)}
+              style={{ ...rundKnopf, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFesteFarbe('kopfIcon') }}
+            >
+              <Linie name="wand" groesse={20} />
+            </button>
+          </div>
+        )}
+      </div>
+      <div data-header-brett="" style={{ marginTop: 12, boxShadow: regalSchatten.brett }}>
+        <Brett hoehe={BRETT_DICKE_DP} />
+      </div>
+    </div>
+  );
+
+  const regalKlick = () => {
+    const e = edRef.current;
+    if (e?.auswahl) setEd(auswahlSichern(e));
+  };
+
+  const bretterDarstellung = regalAnzeige
+    ? regalAnzeige.bretter.map((b, i) => (
+        <div key={b.id} data-brett={b.id} data-brett-nr={i + 1} style={{ position: 'relative', width: brettbreiteDp, height: fachDp + BRETT_DICKE_DP }}>
+          {regalAnzeige.objekte
+            .filter((o) => o.brettId === b.id)
+            .map((o) => {
+              const r = geo.get(o.id)!;
+              const buch = buchNachId.get(o.buchId);
+              const lageStil: CSSProperties = { position: 'absolute', left: r.x * S, bottom: BRETT_DICKE_DP + r.y * S, width: r.w * S, height: r.h * S };
+              if (o.id === ziehenId)
+                return (
+                  <div
+                    key={o.id}
+                    data-zielrahmen=""
+                    data-ziel-brett={b.id}
+                    data-ziel-x={r.x.toFixed(2)}
+                    style={{ ...lageStil, boxSizing: 'border-box', border: `1.6px dashed ${bibliothekFesteFarbe('zielrahmen')}`, background: bibliothekFesteFarbe('zielrahmenFlaeche'), borderRadius: 1, pointerEvents: 'none' }}
+                  />
+                );
+              const gewaehlt = auswahlId === o.id;
+              const leuchtet = !!ed?.neu.includes(o.buchId);
+              return (
+                <div
+                  key={o.id}
+                  data-regal-buch={o.buchId}
+                  data-lage={o.lage}
+                  data-x-cm={o.xCm.toFixed(2)}
+                  {...(gewaehlt ? { 'data-ausgewaehlt': '' } : {})}
+                  {...(leuchtet ? { 'data-leuchtrahmen': '' } : {})}
+                  role="button"
+                  aria-label={buch?.titel}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    buchAntippen(o);
+                  }}
+                  onPointerDown={buchDruck(o)}
+                  onContextMenu={(ev) => ev.preventDefault()}
+                  style={{
+                    ...lageStil,
+                    overflow: leuchtet ? 'visible' : 'hidden',
+                    boxShadow: regalSchatten.buch,
+                    cursor: 'pointer',
+                    touchAction: gewaehlt ? 'none' : 'pan-y',
+                    userSelect: 'none',
+                    WebkitUserSelect: 'none',
+                    zIndex: gewaehlt ? 2 : undefined,
+                    ...(gewaehlt ? { outline: `2.5px solid ${bibliothekFesteFarbe('auswahl')}`, outlineOffset: 1 } : {}),
+                    ...(leuchtet
+                      ? ({
+                          '--bz-leuchten': bibliothekFesteFarbe('leuchtrahmen'),
+                          '--bz-leuchten-hell': bibliothekFesteFarbe('leuchtrahmenHell'),
+                          animation: 'bz-leuchten 1.6s ease-in-out infinite alternate',
+                        } as CSSProperties)
+                      : {}),
+                  }}
+                >
+                  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+                    <RegalBuchFlaeche titel={buch?.titel ?? ''} lage={o.lage} bilder={bilder[o.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} />
+                  </div>
+                </div>
+              );
+            })}
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, boxShadow: regalSchatten.brett }}>
+            <Brett hoehe={BRETT_DICKE_DP} />
+          </div>
+          {ed?.werkzeug === 'bretter' && brettEntfernbar(regalAnzeige) ? (
+            <button
+              type="button"
+              data-brett-entfernen={b.id}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                setEd((e) => ({ ...e, regal: brettEntfernen(e.regal, b.id) }));
+              }}
+              style={{ position: 'absolute', left: '50%', bottom: -14, transform: 'translateX(-50%)', zIndex: 4, display: 'flex', alignItems: 'center', gap: 4, height: 30, borderRadius: 15, border: `1px solid ${bibliothekFesteFarbe('brettKnopfRahmen')}`, background: bibliothekFesteFarbe('brettKnopfFlaeche'), color: bibliothekFesteFarbe('brettKnopfSchrift'), fontSize: schriftgroesse('meta'), padding: '0 10px', cursor: 'pointer' }}
+            >
+              <Linie name="muell" groesse={16} /> Brett entfernen
+            </button>
+          ) : null}
+        </div>
+      ))
+    : null;
+
+  // Untere Leisten im Editor.
+  let unten: ReactNode = null;
+  if (ed && !ziehen) {
+    let panel: ReactNode = null;
+    let tipp = '';
+    if (ed.werkzeug === 'hand') {
+      const o = ed.auswahl ? ed.regal.objekte.find((q) => q.id === ed.auswahl!.objektId) : undefined;
+      if (ed.auswahl && o) {
+        panel = (
+          <Bearbeitungsleiste
+            titel={buchNachId.get(o.buchId)?.titel ?? ''}
+            lage={o.lage}
+            reiter={ed.auswahl.reiter}
+            onReiter={(r) => setEd((e) => (e.auswahl ? { ...e, auswahl: { ...e.auswahl, reiter: r } } : e))}
+            onLage={lageSetzen}
+            onEntfernen={ausBibliothekEntfernen}
+            onSichern={() => setEd((e) => auswahlSichern(e))}
+            onVerwerfen={auswahlVerwerfen}
+          />
+        );
+      } else {
+        tipp = EDITOR_TIPP;
+        panel = (
+          <div style={panelStil}>
+            <button
+              type="button"
+              data-buecher-hinzufuegen=""
+              onClick={() => setEd((e) => ({ ...auswahlSichern(e), blatt: neuerAuswahlZustand(), blattVersteckt: false }))}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: 'pointer' }}
+            >
+              <Ceo name="plus" farbe={bibliothekFarbe('hauptSchrift')} groesse={18} /> Bücher hinzufügen
+            </button>
+          </div>
+        );
+      }
+    } else if (ed.werkzeug === 'bretter') {
+      const min = mindestBrettabstand(ed.regal, masse);
+      panel = (
+        <div style={panelStil} data-bretter-werkzeug="">
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+            <span style={{ fontSize: schriftgroesse('meta') }}>Brettabstand</span>
+            <b data-brettabstand-wert="" style={{ fontFamily: schrift }}>
+              {cmText(ed.regal.einstellungen.brettabstandCm)}
+            </b>
+          </div>
+          <input
+            type="range"
+            data-brettabstand-regler=""
+            aria-label="Brettabstand"
+            min={BRETTABSTAND_MIN_CM}
+            max={BRETTABSTAND_MAX_CM}
+            step={BRETTABSTAND_SCHRITT_CM}
+            value={ed.regal.einstellungen.brettabstandCm}
+            onChange={(ev) => {
+              const e = edRef.current;
+              if (!e) return;
+              const r = brettabstandSetzen(e.regal, Number(ev.target.value), masse);
+              if (r.begrenzt) hinweisZeigen('min');
+              setEd({ ...e, regal: r.regal });
+            }}
+            style={{ width: '100%', accentColor: bibliothekFarbe('hauptFlaeche') }}
+          />
+          <div data-brettabstand-minimum={min} style={{ fontSize: schriftgroesse('label'), color: bibliothekFarbe('leisteTextSchwach') }}>
+            {`Minimum mit diesen Büchern: ${cmText(min)} · Luftspalt ${cmText(luftspaltCm(ed.regal.einstellungen.brettabstandCm))}`}
+          </div>
+        </div>
+      );
+    } else {
+      panel = (
+        <div data-platzhalter="werkzeug" data-platzhalter-werkzeug={ed.werkzeug} style={{ ...panelStil, textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach') }}>
+          {HINWEISE.nichtUmgesetzt}
+        </div>
+      );
+    }
+    unten = (
+      <div data-editor-unten="" style={{ position: 'relative', zIndex: 3, padding: '0 10px 10px' }}>
+        {tipp ? (
+          <div data-editor-tipp="" style={{ margin: '0 auto 8px', maxWidth: 330, background: bibliothekFesteFarbe('tippFlaeche'), borderRadius: 22, padding: '8px 16px', textAlign: 'center', fontFamily: schrift, fontStyle: 'italic', fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText') }}>
+            {tipp}
+          </div>
+        ) : null}
+        {panel}
+        <div
+          role="toolbar"
+          aria-label="Werkzeuge"
+          data-werkzeugleiste=""
+          style={{ display: 'flex', justifyContent: 'space-around', background: bibliothekFarbe('leisteFlaeche'), borderRadius: 30, padding: 6, maxWidth: 340, margin: '0 auto', boxShadow: kartenSchatten }}
+        >
+          {WERKZEUGE.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              data-werkzeug={w.id}
+              aria-label={w.text}
+              aria-pressed={ed.werkzeug === w.id}
+              title={w.text}
+              onClick={() => werkzeugWaehlen(w.id)}
+              style={{ width: 52, height: 46, borderRadius: 23, border: 0, display: 'grid', placeItems: 'center', background: ed.werkzeug === w.id ? bibliothekFarbe('werkzeugAktiv') : 'transparent', color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+            >
+              <Linie name={w.icon} groesse={22} />
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const gegriffenesBuch = ziehen ? buchNachId.get(ziehen.gegriffen.buchId) : undefined;
+  const gegriffenMasse = ziehen ? masse(ziehen.gegriffen.buchId) : undefined;
+  const gw = ziehen && gegriffenMasse ? (ziehen.gegriffen.lage === 'cover' ? gegriffenMasse.breite : ziehen.gegriffen.lage === 'liegend' ? gegriffenMasse.hoehe : gegriffenMasse.dicke) * S : 0;
+  const gh = ziehen && gegriffenMasse ? (ziehen.gegriffen.lage === 'liegend' ? gegriffenMasse.dicke : gegriffenMasse.hoehe) * S : 0;
+
+  return (
+    <>
+      <div
+        ref={wurzelRef}
+        data-bibliothek-regal=""
+        data-editor={ed ? 'an' : 'aus'}
+        style={{
+          position: 'relative',
+          height: '100%',
+          minHeight: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          userSelect: ziehen ? 'none' : undefined,
+          ...(ansicht3d && !backdrop ? { filter: UNSCHAERFE } : {}),
+        }}
+      >
+        <div data-wand="helles-holz" aria-hidden="true" style={wandStil} />
+        {kopf}
+        <div
+          ref={scrollRef}
+          data-regal=""
+          data-brettabstand-cm={abstandCm}
+          data-brettbreite-cm={ctx.brettbreiteCm.toFixed(2)}
+          onClick={regalKlick}
+          style={{ position: 'relative', zIndex: 2, flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: `0 ${BRETT_RAND_DP}px 24px`, scrollbarWidth: 'none' }}
+        >
+          {bretterDarstellung}
+          {ed ? (
+            <button
+              type="button"
+              data-plus-brett=""
+              aria-label="Brett hinzufügen"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                setEd((e) => ({ ...e, regal: brettHinzufuegen(e.regal) }));
+              }}
+              style={{ position: 'relative', display: 'block', width: brettbreiteDp, height: 60, marginTop: 20, opacity: 0.55, border: 0, padding: 0, background: 'transparent', cursor: 'pointer' }}
+            >
+              <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: BRETT_DICKE_DP, background: `repeating-linear-gradient(90deg, ${bibliothekFesteFarbe('plusBrettHell')} 0 10px, ${bibliothekFesteFarbe('plusBrettDunkel')} 10px 20px)` }} />
+              <span style={{ position: 'absolute', left: '50%', bottom: -12, transform: 'translateX(-50%)', width: 32, height: 32, borderRadius: '50%', background: bibliothekFesteFarbe('plusKreis'), display: 'grid', placeItems: 'center' }}>
+                <Ceo name="plus" farbe={bibliothekFesteFarbe('plusIcon')} groesse={18} />
+              </span>
+            </button>
+          ) : null}
+        </div>
+        {unten}
+        {hinweis ? (
+          <div
+            key={hinweis.nr}
+            role="status"
+            data-hinweis=""
+            style={{ position: 'absolute', left: '50%', bottom: 130, transform: 'translateX(-50%)', zIndex: 20, background: bibliothekFesteFarbe('hinweisFlaeche'), color: bibliothekFesteFarbe('hinweisSchrift'), padding: '10px 16px', borderRadius: 18, fontSize: schriftgroesse('meta'), maxWidth: '86%', textAlign: 'center', pointerEvents: 'none' }}
+          >
+            {hinweis.text}
+          </div>
+        ) : null}
+        {menuOffen && !ed ? (
+          <div data-bibliotheksmenue-aussen="" onClick={() => setMenuOffen(false)} style={{ position: 'absolute', inset: 0, zIndex: 10, background: bibliothekFesteFarbe('menueAbdunklung') }}>
+            <div
+              data-bibliotheksmenue=""
+              role="menu"
+              onClick={(ev) => ev.stopPropagation()}
+              style={{ ...panelStil, margin: '120px 16px 0', width: '78%', boxSizing: 'border-box' }}
+            >
+              <div style={{ fontSize: schriftgroesse('label'), letterSpacing: '.05em', color: bibliothekFarbe('leisteTextSchwach') }}>DEINE BIBLIOTHEKEN</div>
+              {bibliotheken.map((b) => {
+                const n = (daten?.zug ?? []).filter((z) => z.listeId === b.id && buchNachId.has(z.buchId)).length;
+                const an = b.id === daten?.aktuelleId;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={an}
+                    data-bibliothek-eintrag={b.id}
+                    {...(an ? { 'data-aktiv': '' } : {})}
+                    onClick={() => void bibliothekWaehlen(b.id)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', textAlign: 'left', border: 0, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, background: 'transparent', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+                  >
+                    <span>
+                      {b.name} <span style={{ fontSize: schriftgroesse('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>{`· ${buecherAnzahlText(n)}`}</span>
+                    </span>
+                    {an ? <Linie name="haken" groesse={18} stil={{ marginLeft: 'auto' }} /> : null}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                role="menuitem"
+                data-bibliothek-neu=""
+                onClick={() => void neueBibliothek()}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, background: 'transparent', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+              >
+                <Ceo name="plus" farbe={bibliothekFarbe('leisteText')} groesse={18} /> {NEUE_BIBLIOTHEK}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                data-bibliothek-umbenennen=""
+                onClick={() => {
+                  setMenuOffen(false);
+                  if (aktuelle) setUmbenennen({ id: aktuelle.id, name: aktuelle.name });
+                }}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, background: 'transparent', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+              >
+                <Linie name="stift" groesse={18} /> Umbenennen
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+      {ziehen && gegriffenesBuch ? (
+        <div
+          data-gegriffen={ziehen.gegriffen.buchId}
+          data-lage={ziehen.gegriffen.lage}
+          {...(ziehen.ziel?.regal ? {} : { 'data-ohne-ziel': '' })}
+          style={{ position: 'fixed', zIndex: 70, left: ziehen.px - gw / 2, top: ziehen.py - gh / 2, width: gw, height: gh, pointerEvents: 'none', opacity: ziehen.ziel?.regal ? 0.9 : 0.55, filter: regalSchatten.gegriffen, overflow: 'hidden' }}
+        >
+          <RegalBuchFlaeche titel={gegriffenesBuch.titel} lage={ziehen.gegriffen.lage} bilder={bilder[gegriffenesBuch.id] ?? {}} breiteDp={gw} hoeheDp={gh} />
+        </div>
+      ) : null}
+      {ed?.blatt && !ed.blattVersteckt && daten ? (
+        <Buecherauswahl
+          name={titel}
+          buecher={daten.buecher}
+          listen={daten.listen}
+          zug={daten.zug}
+          inListe={new Set(ed.liste)}
+          ausgestellt={new Set(ed.regal.objekte.map((o) => o.buchId))}
+          cover={cover}
+          zustand={ed.blatt}
+          onZustand={(z) => setEd((e) => ({ ...e, blatt: z }))}
+          onSchliessen={() => setEd((e) => ({ ...e, blatt: null, blattVersteckt: false }))}
+          onHinzufuegen={blattHinzufuegen}
+          onGreifen={ausBlattGreifen}
+          onSchon={() => hinweisZeigen('schon')}
+        />
+      ) : null}
+      {ed ? <EditorZurueck beiZurueck={editorZurueck} /> : null}
+      {ed?.rueckfrage ? (
+        <RueckfragefensterOhneZurueck name={VERWERFEN_FRAGE} kennung="verwerfen" onSchliessen={() => setEd((e) => ({ ...e, rueckfrage: null }))}>
+          <p style={rueckfrageTextStil}>{VERWERFEN_FRAGE}</p>
+          <button type="button" data-verwerfen="" onClick={verwerfen} style={nebenKnopfStil}>
+            Verwerfen
+          </button>
+          <button type="button" data-weiter-bearbeiten="" onClick={() => setEd((e) => ({ ...e, rueckfrage: null }))} style={hauptKnopfStil}>
+            Weiter bearbeiten
+          </button>
+        </RueckfragefensterOhneZurueck>
+      ) : null}
+      {ansicht3d ? (
+        <Ansicht3d
+          buch={ansicht3d.buch}
+          bilder={ansicht3d.bilder}
+          onSchliessen={() => setAnsicht3d(null)}
+          onBearbeiten={() => {
+            const b = ansicht3d.buch;
+            setAnsicht3d(null);
+            setAnsicht({ art: 'details', buch: b, reiter: 'details' });
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

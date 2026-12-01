@@ -208,7 +208,7 @@ async function seiteBuecher(w: Welt) {
   await screen.findByRole('heading', { name: 'Deine Bücher' }, W);
   await warte(80);
 }
-/** Liste öffnen: Sagas/Sammlungen über die Seite „Bücher“, Bibliotheken über die Zielansicht des Menüpunkts „Bibliothek“. */
+/** Liste öffnen: Sagas/Sammlungen über die Seite „Bücher“, Bibliotheken über die Listenübersicht „Bibliotheken“ (BibliothekAnsicht; seit REQ-131 nicht mehr Zielansicht des Menüpunkts). */
 async function oeffne(w: Welt, l: Liste) {
   if (l.art === 'bibliothek') {
     const BIB = w.BIB;

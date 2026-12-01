@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { regalRepositoryFuer } from '@/buecher/buchQuelle';
 import BlattUnten, { sichernStil } from '@/buchdetails/BlattUnten';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import type { Buch } from '@/domain/buch';
@@ -89,7 +90,11 @@ export default function BlattBuecherWaehlen({ liste, zug, buecher, frontcover, r
     const { aufnehmen, herausnehmen } = auswahlAenderungen(liste, zug, markiert, buecher);
     try {
       for (const z of aufnehmen) await repository.zuordnen(z);
-      for (const id of herausnehmen) await repository.herausnehmen(liste.id, id);
+      for (const id of herausnehmen) {
+        await repository.herausnehmen(liste.id, id);
+        // Aus der Liste genommen: auch aus dem Regal (REQ-132).
+        await regalRepositoryFuer(repository).buchEntfernen(liste.id, id);
+      }
     } catch (e) {
       console.warn('Auswahl konnte nicht gespeichert werden:', e);
     } finally {

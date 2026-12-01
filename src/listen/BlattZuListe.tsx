@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { regalRepositoryFuer } from '@/buecher/buchQuelle';
 import BlattUnten, { blattEingabeStil, sichernStil } from '@/buchdetails/BlattUnten';
 import type { Buch } from '@/domain/buch';
 import {
@@ -146,6 +147,7 @@ export default function BlattZuListe({ art, buch, listen, zug, repository, onBan
           await repository.zuordnen({ listeId: l.id, buchId: buch.id });
         } else if (eigene.some((z) => z.listeId === l.id)) {
           await repository.herausnehmen(l.id, buch.id);
+          await regalRepositoryFuer(repository).buchEntfernen(l.id, buch.id);
         }
       }
       // Bandnummer gehört zum Buch (REQ-112): nur speichern, wenn das Feld sichtbar war und sich etwas geändert hat.

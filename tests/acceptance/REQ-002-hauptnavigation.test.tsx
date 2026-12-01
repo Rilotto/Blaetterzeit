@@ -708,11 +708,12 @@ describe('REQ-002 Untere Hauptnavigation', () => {
     // REQ-066/AK-1, dass „under construction :)“ NICHT erscheint.
     // Sprint 09: „Statistik“ hat mit REQ-079 eine definierte Zielansicht (Seite „Dein Lesen“); dort prüft
     // REQ-079/AK-1, dass „under construction :)“ NICHT erscheint.
-    // Sprint 10: „Bibliothek“ hat mit REQ-097 eine definierte Zielansicht (Listenübersicht „Bibliotheken“); dort prüft
+    // Sprint 10: „Bibliothek“ hatte mit REQ-097 eine definierte Zielansicht (Listenübersicht „Bibliotheken“).
+    // Sprint 16: Zielansicht von „Bibliothek“ ist jetzt das Ausstellungsregal (REQ-131); dort prüfen REQ-131/AK-1 und
     // REQ-097/AK-7, dass „under construction :)“ NICHT erscheint.
     // Sprint 10 Teil C: „Start“ hat mit REQ-101 eine definierte Zielansicht; dort prüft REQ-101/AK-1, dass
     // „under construction :)“ NICHT erscheint. Hier wird „Start“ ohne Zielansicht simuliert (vi.mock oben).
-    const DEFINIERTE_ZIELANSICHTEN = ['Bücher', 'Profil', 'Statistik', 'Bibliothek']; // REQ-005, REQ-066, REQ-079, REQ-097 (+ Start, REQ-101)
+    const DEFINIERTE_ZIELANSICHTEN = ['Bücher', 'Profil', 'Statistik', 'Bibliothek']; // REQ-005, REQ-066, REQ-079, REQ-131 (+ Start, REQ-101)
     const OHNE_ZIELANSICHT = LABELS.filter((l) => !DEFINIERTE_ZIELANSICHTEN.includes(l));
 
     it('[REQ-002/AK-12] Voraussetzung: der für diese Datei simulierte Menüpunkt ohne Zielansicht ist „Start“', () => {

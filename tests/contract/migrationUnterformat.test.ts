@@ -46,7 +46,7 @@ describe('Migration „Weiß ich nicht“ (REQ-058, AK-11)', () => {
     await einfuegen(ID_ALT, 'print', 'weissNicht');
     await einfuegen(ID_HC, 'print', 'hardcover');
     await einfuegen(ID_OHNE, null, null);
-    expect(await migrieren(db)).toBe(13);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     const zeilen = await db.abfragen<{ id: string; format: string | null; unterformat: string | null }>('SELECT id, format, unterformat FROM buch ORDER BY id');
     expect(zeilen).toEqual([
       { id: ID_ALT, format: 'print', unterformat: null },
@@ -56,7 +56,7 @@ describe('Migration „Weiß ich nicht“ (REQ-058, AK-11)', () => {
     const repo = new SqliteBookRepository(db);
     expect(await repo.get(ID_ALT)).toMatchObject({ format: 'print', sonderausgabe: 'farbschnitt', exemplar: 'meins', hoeheMm: 210 });
     expect((await repo.get(ID_ALT))?.unterformat).toBeUndefined();
-    expect(await migrieren(db)).toBe(13);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     expect((await repo.get(ID_HC))?.unterformat).toBe('hardcover');
   });
 

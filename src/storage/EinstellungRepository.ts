@@ -6,7 +6,8 @@
  * REQ-122: gewähltes Logo (App-Symbol) als Logo-ID, z. B. "winter",
  * REQ-125: gewählte Variante des Regalbretts „Bücherziel“, z. B. "filigran",
  * REQ-128: Hintergrundbild – hochgeladene Bilder als JSON-Liste ihrer UUIDs (zuletzt hochgeladenes zuerst),
- *          aktives Bild als UUID ("" = „Kein Bild“) und Stärke der Abdeckung in Prozent 0–100, z. B. "60").
+ *          aktives Bild als UUID ("" = „Kein Bild“) und Stärke der Abdeckung in Prozent 0–100, z. B. "60"),
+ * REQ-131: zuletzt gewählte Bibliothek im Reiter „Bibliothek“ als Listen-UUID.
  */
 export type EinstellungSchluessel =
   | 'farbdesign'
@@ -20,7 +21,8 @@ export type EinstellungSchluessel =
   | 'regalBuecherziel'
   | 'hintergrundBilder'
   | 'hintergrundBild'
-  | 'hintergrundAbdeckung';
+  | 'hintergrundAbdeckung'
+  | 'bibliothekZuletzt';
 
 /**
  * Speicher-Schnittstelle für App-Einstellungen (ADR-0002). Werte sind Zeichenketten (z. B. die ID des

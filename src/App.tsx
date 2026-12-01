@@ -1,4 +1,5 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
 import { DesignAnbieter, useDesign } from '@/design/designwahl';
 import { standardBildspeicher } from '@/buecher/buchQuelle';
 import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
@@ -109,7 +110,14 @@ function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
   // (z. B. „Bücher“ aus den Buchdetails zurück zu „Deine Bücher“, REQ-013 AK-7).
   const [aufruf, setAufruf] = useState(0);
   const Ansicht = ansichten[aktiv];
+  // Eine Ansicht kann das Verlassen abfangen (Editor der Bibliothek mit Änderungen, REQ-134 AK-8).
+  const waechter = useRef<NavigationsWaechter | null>(null);
+  const navigationAbfangen = useCallback((w: NavigationsWaechter | null) => {
+    waechter.current = w;
+  }, []);
   const auswaehlen = (id: MenuePunktId) => {
+    if (waechter.current && !waechter.current(id)) return;
+    waechter.current = null;
     setAktiv(id);
     setAufruf((n) => n + 1);
   };
@@ -122,7 +130,7 @@ function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
         </div>
       ) : null}
       <main style={inhaltStil(bild !== undefined)}>
-        <Ansicht key={aufruf} navigieren={auswaehlen} />
+        <Ansicht key={aufruf} navigieren={auswaehlen} navigationAbfangen={navigationAbfangen} />
       </main>
       <Hauptnavigation aktiv={aktiv} onAuswahl={auswaehlen} />
     </div>

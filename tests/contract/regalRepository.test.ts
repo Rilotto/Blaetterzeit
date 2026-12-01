@@ -1,0 +1,59 @@
+import { IDBFactory } from 'fake-indexeddb';
+import { describe, expect, it } from 'vitest';
+import { IndexedDbListenRepository } from '@/storage/IndexedDbListenRepository';
+import { IndexedDbRegalRepository } from '@/storage/IndexedDbRegalRepository';
+import { InMemoryRegalRepository } from '@/storage/InMemoryRegalRepository';
+import { RueckfallRegalRepository } from '@/storage/RueckfallRegalRepository';
+import { SqliteListenRepository } from '@/storage/SqliteListenRepository';
+import { SqliteRegalRepository } from '@/storage/SqliteRegalRepository';
+import { MIGRATIONEN, migrieren } from '@/storage/sqlite/migrationen';
+import { runRegalRepositoryContract } from './regalRepository.contract';
+import { nodeSqlite } from './nodeSqlite';
+
+runRegalRepositoryContract('InMemory', () => ({ repo: new InMemoryRegalRepository() }));
+
+runRegalRepositoryContract('IndexedDB', () => {
+  const fabrik = new IDBFactory();
+  return { repo: new IndexedDbRegalRepository(fabrik, 't'), neustart: async () => new IndexedDbRegalRepository(fabrik, 't') };
+});
+
+runRegalRepositoryContract('Gerät (SQLite)', async () => {
+  const db = await nodeSqlite();
+  await migrieren(db);
+  return {
+    repo: new SqliteRegalRepository(db),
+    neustart: async () => {
+      await migrieren(db);
+      return new SqliteRegalRepository(db);
+    },
+  };
+});
+
+runRegalRepositoryContract('Rückfall', () => ({
+  repo: new RueckfallRegalRepository(async () => {
+    throw new Error('nicht verfügbar');
+  }),
+}));
+
+describe('Migration Ausstellungsregal (REQ-132, Qualitätsanforderung)', () => {
+  it('SQLite v13 → v14: bestehende Bibliotheken und Zugehörigkeiten bleiben, noch kein Regal gespeichert', async () => {
+    const db = await nodeSqlite();
+    await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 13));
+    const listen = new SqliteListenRepository(db);
+    await listen.listeSpeichern({ id: 'b1', art: 'bibliothek', name: 'Zuhause' });
+    await listen.zuordnen({ listeId: 'b1', buchId: 'x' });
+    expect(await migrieren(db)).toBe(14);
+    expect(await listen.listen()).toEqual([{ id: 'b1', art: 'bibliothek', name: 'Zuhause' }]);
+    expect(await listen.zugehoerigkeiten()).toEqual([{ listeId: 'b1', buchId: 'x' }]);
+    expect(await new SqliteRegalRepository(db).regal('b1')).toBeUndefined();
+  });
+
+  it('IndexedDB v11 → v12: Listen bleiben, Regal-Store ist nutzbar', async () => {
+    const fabrik = new IDBFactory();
+    const alt = new IndexedDbListenRepository(fabrik, 'm');
+    await alt.listeSpeichern({ id: 'b1', art: 'bibliothek', name: 'Zuhause' });
+    const regale = new IndexedDbRegalRepository(fabrik, 'm');
+    expect(await regale.regale()).toEqual([]);
+    expect((await new IndexedDbListenRepository(fabrik, 'm').listen()).map((l) => l.name)).toEqual(['Zuhause']);
+  });
+});

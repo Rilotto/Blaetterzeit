@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { regalRepositoryFuer } from '@/buecher/buchQuelle';
 import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { zuschneiden } from '@/bild/bildverarbeitung';
 import type { Ecken } from '@/bild/entzerren';
@@ -186,6 +187,8 @@ export default function ListeAnsicht({
   const loeschen = async () => {
     try {
       await repository.listeEntfernen(liste.id);
+      // Bibliothek gelöscht: Regal mit Brettern und Einstellungen mitlöschen (REQ-132).
+      await regalRepositoryFuer(repository).regalEntfernen(liste.id);
       // Das Listenbild wird mit gelöscht (REQ-100).
       await listenbildLoeschen(bildspeicher, liste.id);
     } catch (e) {

@@ -1,4 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { regalRepositoryFuer } from '@/buecher/buchQuelle';
 import BlattUnten from '@/buchdetails/BlattUnten';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import type { Buch } from '@/domain/buch';
@@ -114,7 +115,12 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
   const umschalten = (l: Liste) => {
     if (!buch) return;
     const drin = eigene.some((z) => z.listeId === l.id);
-    void speichern(() => (drin ? repository.herausnehmen(l.id, buch.id) : zuordnen(l.id)));
+    void speichern(async () => {
+      if (!drin) return zuordnen(l.id);
+      await repository.herausnehmen(l.id, buch.id);
+      // Aus der Bibliothek genommen: auch aus dem Regal (REQ-132).
+      await regalRepositoryFuer(repository).buchEntfernen(l.id, buch.id);
+    });
   };
 
   /** Feld „Band“: gültige Eingaben werden sofort als Bandnummer des Buches übernommen (REQ-097, REQ-112). */

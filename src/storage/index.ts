@@ -25,8 +25,13 @@ import type { ProfilRepository } from './ProfilRepository';
 import { InMemoryProfilRepository } from './InMemoryProfilRepository';
 import { IndexedDbProfilRepository } from './IndexedDbProfilRepository';
 import { RueckfallProfilRepository } from './RueckfallProfilRepository';
+import type { RegalRepository } from './RegalRepository';
+import { InMemoryRegalRepository } from './InMemoryRegalRepository';
+import { IndexedDbRegalRepository } from './IndexedDbRegalRepository';
+import { RueckfallRegalRepository } from './RueckfallRegalRepository';
 
-export type { BookRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository };
+export type { BookRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository, RegalRepository };
+export { InMemoryRegalRepository } from './InMemoryRegalRepository';
 export { InMemoryZitatRepository } from './InMemoryZitatRepository';
 export { InMemoryProfilRepository } from './InMemoryProfilRepository';
 export { InMemoryListenRepository } from './InMemoryListenRepository';
@@ -189,6 +194,31 @@ export function createProfilRepository(): ProfilRepository {
   if (typeof indexedDB === 'undefined') return new InMemoryProfilRepository();
   return new RueckfallProfilRepository(async () => {
     const repo = new IndexedDbProfilRepository(indexedDB);
+    await repo.bereit();
+    return repo;
+  }, meldung);
+}
+
+/**
+ * Ausstellungsregale der Bibliotheken (REQ-131, REQ-132):
+ *  - Android-APK: SQLite (Tabellen `regal`, `regal_brett`, `regal_objekt`, Migration 14)
+ *  - Web/Prototyp: IndexedDB (Store `regale`, Migration 12)
+ *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
+ */
+export function createRegalRepository(): RegalRepository {
+  const meldung = (fehler: unknown) => console.warn('Regalspeicher nicht dauerhaft verfügbar:', fehler);
+  if (Capacitor.isNativePlatform()) {
+    return new RueckfallRegalRepository(async () => {
+      const [{ sqliteOeffnen }, { SqliteRegalRepository }] = await Promise.all([
+        import('./sqlite/capacitorSqlite'),
+        import('./SqliteRegalRepository'),
+      ]);
+      return new SqliteRegalRepository(await sqliteOeffnen());
+    }, meldung);
+  }
+  if (typeof indexedDB === 'undefined') return new InMemoryRegalRepository();
+  return new RueckfallRegalRepository(async () => {
+    const repo = new IndexedDbRegalRepository(indexedDB);
     await repo.bereit();
     return repo;
   }, meldung);

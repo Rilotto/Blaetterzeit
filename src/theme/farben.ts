@@ -1339,3 +1339,120 @@ export const rueckfrageFarbrollen: Record<RueckfrageFarbrolle, FarbrubrikId> = {
 /** CSS-Ausdruck einer Farbrolle der Rückfragefenster (REQ-126, REQ-127). */
 export const rueckfrageFarbe = (rolle: RueckfrageFarbrolle): string =>
   rubrikFarbe(rueckfrageFarbrollen[rolle]);
+
+/**
+ * Farbrollen des Reiters „Bibliothek“ (Ausstellungsregal, REQ-131 bis REQ-139): Leisten, Fenster und Menüs in den
+ * Farbrubriken des aktiven Designs.
+ */
+export type BibliothekFarbrolle =
+  | "leisteFlaeche"
+  | "leisteText"
+  | "leisteTextSchwach"
+  | "werkzeugAktiv"
+  | "pilleRahmen"
+  | "pilleAktivFlaeche"
+  | "pilleAktivSchrift"
+  | "knopfFlaeche"
+  | "knopfSchrift"
+  | "hauptFlaeche"
+  | "hauptSchrift"
+  | "trennlinie"
+  | "entfernen"
+  | "hakenFlaeche"
+  | "hakenRahmen"
+  | "hakenIcon"
+  | "kennzeichenFlaeche"
+  | "kennzeichenSchrift";
+
+export const bibliothekFarbrollen: Record<BibliothekFarbrolle, FarbrubrikId> = {
+  leisteFlaeche: "hintergrund",
+  leisteText: "dunkelbraun",
+  leisteTextSchwach: "tertiaer",
+  werkzeugAktiv: "ghostframe",
+  pilleRahmen: "ghostframe",
+  pilleAktivFlaeche: "primaer",
+  pilleAktivSchrift: "hintergrund",
+  knopfFlaeche: "ghost",
+  knopfSchrift: "dunkelbraun",
+  hauptFlaeche: "primaer",
+  hauptSchrift: "hintergrund",
+  trennlinie: "ghostframe",
+  // „Aus der Bibliothek entfernen“ in Rot (REQ-138; Farbrolle für Warnungen).
+  entfernen: "flammerot",
+  hakenFlaeche: "gold",
+  hakenRahmen: "sekundaer",
+  hakenIcon: "hintergrund",
+  kennzeichenFlaeche: "ghost",
+  kennzeichenSchrift: "tertiaer",
+};
+
+/** CSS-Ausdruck einer Farbrolle des Reiters „Bibliothek“. */
+export const bibliothekFarbe = (rolle: BibliothekFarbrolle): string =>
+  rubrikFarbe(bibliothekFarbrollen[rolle]);
+
+/** Feste, designunabhängige Farben auf der Wand (Text auf „Helles Holz“, Auswahl, Zielrahmen, Leuchtrahmen). */
+export type BibliothekFesteFarbrolle =
+  | "wandTitel"
+  | "wandText"
+  | "kopfPille"
+  | "kopfPilleRahmen"
+  | "kopfIcon"
+  | "auswahl"
+  | "zielrahmen"
+  | "leuchtrahmen"
+  | "leuchtrahmenHell"
+  | "hinweisFlaeche"
+  | "hinweisSchrift"
+  | "plusBrett"
+  | "plusBrettHell"
+  | "plusBrettDunkel"
+  | "plusKreis"
+  | "plusIcon"
+  | "eingabeFlaeche"
+  | "abbrechenFlaeche"
+  | "zielrahmenFlaeche"
+  | "brettKnopfFlaeche"
+  | "brettKnopfRahmen"
+  | "brettKnopfSchrift"
+  | "tippFlaeche"
+  | "menueAbdunklung";
+
+export const bibliothekFesteFarben: Record<BibliothekFesteFarbrolle, Farbrubrik> = {
+  wandTitel: { name: "Wand Titel", wert: "#2F2219" },
+  wandText: { name: "Wand Text", wert: "#5B4533" },
+  kopfPille: { name: "Kopf Pille", wert: "rgba(30, 20, 20, 0.35)" },
+  kopfPilleRahmen: { name: "Kopf Pille Rahmen", wert: "rgba(255, 255, 255, 0.18)" },
+  kopfIcon: { name: "Kopf Icon", wert: "#FFFFFF" },
+  auswahl: { name: "Auswahl", wert: "#E9C46A" },
+  zielrahmen: { name: "Zielrahmen", wert: "#FFFFFF" },
+  // Goldener, pulsierender Leuchtrahmen neu platzierter Bücher (REQ-137, auf Zuruf änderbar).
+  leuchtrahmen: { name: "Leuchtrahmen", wert: "#F5C84A" },
+  leuchtrahmenHell: { name: "Leuchtrahmen hell", wert: "#FFF3C4" },
+  hinweisFlaeche: { name: "Hinweis Fläche", wert: "rgba(40, 28, 24, 0.95)" },
+  hinweisSchrift: { name: "Hinweis Schrift", wert: "#FFFFFF" },
+  plusBrett: { name: "Plus-Brett", wert: "#AAAAAA" },
+  plusBrettHell: { name: "Plus-Brett hell", wert: "#BBBBBB" },
+  plusBrettDunkel: { name: "Plus-Brett dunkel", wert: "#999999" },
+  plusKreis: { name: "Plus-Kreis", wert: "rgba(255, 255, 255, 0.85)" },
+  plusIcon: { name: "Plus-Icon", wert: "#333333" },
+  eingabeFlaeche: { name: "Titel-Eingabe Fläche", wert: "rgba(255, 255, 255, 0.25)" },
+  abbrechenFlaeche: { name: "Abbrechen Fläche", wert: "rgba(30, 20, 20, 0.45)" },
+  zielrahmenFlaeche: { name: "Zielrahmen Fläche", wert: "rgba(255, 255, 255, 0.12)" },
+  brettKnopfFlaeche: { name: "Brett-Knopf Fläche", wert: "rgba(20, 14, 14, 0.8)" },
+  brettKnopfRahmen: { name: "Brett-Knopf Rahmen", wert: "rgba(255, 255, 255, 0.35)" },
+  brettKnopfSchrift: { name: "Brett-Knopf Schrift", wert: "#FFB4AB" },
+  tippFlaeche: { name: "Tipp Fläche", wert: "rgba(250, 246, 235, 0.94)" },
+  menueAbdunklung: { name: "Menü Abdunklung", wert: "rgba(0, 0, 0, 0.4)" },
+};
+
+/** Schatten und Verläufe im Regal (feste Werte, auf Zuruf änderbar). */
+export const regalSchatten = {
+  brett: "0 3px 5px rgba(0, 0, 0, 0.35)",
+  buch: "1px 0 2px rgba(0, 0, 0, 0.35)",
+  gegriffen: "drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45))",
+  text: "0 1px 3px #000000",
+  ruecken: "linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 25%, transparent 75%, rgba(0, 0, 0, 0.2))",
+} as const;
+
+export const bibliothekFesteFarbe = (rolle: BibliothekFesteFarbrolle): string =>
+  bibliothekFesteFarben[rolle].wert;
