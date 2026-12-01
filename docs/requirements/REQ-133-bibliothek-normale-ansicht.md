@@ -1,7 +1,7 @@
 ---
 id: REQ-133
 titel: Reiter „Bibliothek“ – normale Ansicht: Kopf, Bibliotheksmenü (wechseln, neu, umbenennen), Tipp auf ein Buch öffnet die 3D-Ansicht
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

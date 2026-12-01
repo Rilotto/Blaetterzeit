@@ -1,7 +1,7 @@
 ---
 id: REQ-131
 titel: Reiter „Bibliothek“ – Ausstellungsregal als Zielansicht, Maßstab, Bretter, Header-Brett, Wand und vier Lagen
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

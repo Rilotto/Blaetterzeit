@@ -1,7 +1,7 @@
 ---
 id: REQ-137
 titel: Editor-Modus – Bücherauswahl mit Pillen, Suche und Haken, automatisches Platzieren mit Leuchtrahmen, Ziehen aus dem Fenster
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

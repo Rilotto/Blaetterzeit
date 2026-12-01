@@ -1,7 +1,7 @@
 ---
 id: REQ-139
 titel: Editor-Modus – Bretter (Grundversion): „+“-Brett, Brett entfernen, Brettabstand-Regler mit Mindestwert
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

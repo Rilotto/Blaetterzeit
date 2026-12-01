@@ -1,7 +1,7 @@
 ---
 id: REQ-135
 titel: Editor-Modus – Buch auswählen, greifen und frei ziehen (Zielrahmen, Ausweichen der Nachbarn, Brettwechsel, Auto-Scroll)
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

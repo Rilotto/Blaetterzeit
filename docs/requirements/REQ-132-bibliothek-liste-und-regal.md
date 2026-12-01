@@ -1,7 +1,7 @@
 ---
 id: REQ-132
 titel: Bibliothek – Liste und Regal sind eine Einheit, „nicht ausgestellt“, jedes Buch höchstens einmal, dauerhafte Speicherung
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

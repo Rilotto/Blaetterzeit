@@ -1,7 +1,7 @@
 ---
 id: REQ-136
 titel: Regal – Platzregeln (keine Überschneidung, kein Überstand, Höhengrenze mit Luftspalt) und Hinweistexte
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

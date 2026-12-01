@@ -1,7 +1,7 @@
 ---
 id: REQ-134
 titel: Editor-Modus – Betreten, Werkzeugleiste, „Fertig“ speichert, „✕“/Zurück fragt „Änderungen verwerfen?“
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

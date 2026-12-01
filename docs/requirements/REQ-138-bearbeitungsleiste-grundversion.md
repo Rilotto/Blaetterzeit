@@ -1,7 +1,7 @@
 ---
 id: REQ-138
 titel: Editor-Modus – Bearbeitungsleiste (Grundversion): Reiter „Lage“, „Aus der Bibliothek entfernen“, „Sichern“/„✕“, Platzhalter-Reiter
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
