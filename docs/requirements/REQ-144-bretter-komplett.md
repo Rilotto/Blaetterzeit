@@ -1,7 +1,7 @@
 ---
 id: REQ-144
 titel: Editor-Modus – Bretter komplett: einfügen, sperren, benennen, mit ↑ ↓ verschieben, „+ Brett hinzufügen“, „− Leere entfernen“
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

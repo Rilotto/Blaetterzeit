@@ -45,3 +45,41 @@
 - Teil B (Stapel, Lineal, Fixieren, Bretter komplett) und Teil C (Einräumen, Aussehen; die Texturen liefert der CEO).
 - Lineal: Werden die Maße erst bei „Fertig“ gespeichert? (Entscheidung des CEO steht aus.)
 - Die Auslieferung als signierte APK folgt nach Teil C, zusammen mit Sprint 15.
+
+---
+
+# Review Teil B (2026-12-01)
+
+**Branch:** `sprint-16/bibliothek-teil-b`, baut auf Teil A auf.
+**Ergebnis:** REQ-140 bis REQ-144 sind „Implementiert“. Lokaler Volllauf 4119/4119 Tests grün. Gegenprobe 5/5. Der flaky Unit-Test zum Zuschnitt (REQ-115) ist stabilisiert.
+
+## Umgesetzt
+- **REQ-140 Stapel:**
+  - Bücher oben drauf legen oder mit Einfügelinie an eine Stelle im Stapel einfügen.
+  - Auflage mindestens 75 %.
+  - Nachrutschen beim Herausnehmen, auch außerhalb des Editors. Das seitliche Bereinigen passiert beim nächsten Öffnen.
+  - Überragen niedrigerer Nachbarn ist erlaubt.
+- **REQ-141 Stapel in der Leiste:** „Buch | Stapel“, ↑ ↓. Ein Stapel weicht als Einheit aus.
+- **REQ-142 Lineal:**
+  - ↕/↔ mit verschiebbarer Skala in 0,1-cm-Schritten.
+  - Speichert sofort.
+  - Verschiebt nichts. Passt das Buch nicht mehr, erscheint ein Hinweis und „Sichern“ ist gesperrt.
+  - „✕“ setzt zurück.
+  - Der Zuschnitt (REQ-115) läuft einmal beim „Sichern“.
+- **REQ-143 Fixieren:** Pin im Editor. Ein fixiertes Buch lässt sich nicht greifen und weicht nicht aus.
+- **REQ-144 Bretter komplett:** einfügen, sperren, benennen, ↑ ↓, „+ Brett hinzufügen“, „− Leere entfernen“.
+
+## Auslegungen
+- **Stapel:**
+  - Ein Buch nur auf liegenden Büchern ablegen.
+  - Die Höhe des Zielpunkts entscheidet: oben drauf, einfügen oder ausweichen.
+  - Ein ganzer Stapel wird nur aufs Brett gelegt.
+- **Lineal:**
+  - Startet mit ↕, Bereich 0,1–60 cm.
+  - Bei E-Books und Hörbüchern ändert sich im Regal nichts (Taschenbuchmaß).
+  - Bücher auf dem geänderten Buch bleiben lückenlos darauf.
+- **Bretter:**
+  - „Brett einfügen“ legt das neue Brett darunter an.
+  - Ein gesperrtes Brett wird bei ↑ ↓ nicht getauscht.
+  - Ein leerer Name entfernt den Namen.
+  - Haken in der Bücherauswahl und in den Buchdetails wirken auch auf gesperrten Brettern.

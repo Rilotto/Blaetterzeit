@@ -1,7 +1,7 @@
 ---
 id: REQ-141
 titel: Editor-Modus – Stapel in der Bearbeitungsleiste – Pille „Buch / Stapel“, Reihenfolge mit ↑ ↓, Stapel weicht als Einheit aus
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

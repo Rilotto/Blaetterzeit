@@ -1,7 +1,7 @@
 ---
 id: REQ-142
 titel: Editor-Modus – Reiter „Maße“ mit Lineal (↕ ↔, 0,1-cm-Schritte), Speichern sofort in den Buchdaten
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

@@ -1,7 +1,7 @@
 ---
 id: REQ-143
 titel: Editor-Modus – Buch an seinem Platz fixieren: Eintrag im Reiter „Mehr“, Pin-Symbol, nicht greifbar, weicht nicht aus
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

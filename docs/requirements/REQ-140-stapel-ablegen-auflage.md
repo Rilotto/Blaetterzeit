@@ -1,7 +1,7 @@
 ---
 id: REQ-140
 titel: Regal – Stapel: Bücher aufeinander ablegen, 75-%-Auflage, Einfügen mit Einfügelinie, Nachrutschen, Überragen
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
