@@ -5,6 +5,7 @@ import type { Buch } from '@/domain/buch';
 import {
   createAnsichtRepository,
   createBookRepository,
+  createEinstellungRepository,
   createImageStore,
   createListenRepository,
   createProfilRepository,
@@ -15,6 +16,7 @@ import {
   type ProfilRepository,
   type ZitatRepository,
   type AnsichtRepository,
+  type EinstellungRepository,
   type ListenRepository,
   type BookRepository,
   type ImageStore,
@@ -29,6 +31,7 @@ let listenSpeicher: ListenRepository | undefined;
 let zitatSpeicher: ZitatRepository | undefined;
 let profilSpeicher: ProfilRepository | undefined;
 let regalSpeicher: RegalRepository | undefined;
+let einstellungSpeicher: EinstellungRepository | undefined;
 const regalKopplung = new WeakMap<ListenRepository, RegalRepository>();
 
 /** Ob Demodaten eingespielt werden (Build-Schalter `VITE_DEMODATEN=aus` schaltet sie ab). */
@@ -94,6 +97,12 @@ export function standardZitatRepository(): ZitatRepository {
 export function standardProfilRepository(): ProfilRepository {
   profilSpeicher ??= createProfilRepository();
   return profilSpeicher;
+}
+
+/** Einstellungsspeicher (z. B. Standard-Aussehen neuer Bibliotheken, REQ-148), eine Instanz für alle Ansichten. */
+export function standardEinstellungRepository(): EinstellungRepository {
+  einstellungSpeicher ??= createEinstellungRepository();
+  return einstellungSpeicher;
 }
 
 /** Regalspeicher der App (Ausstellungsregale der Bibliotheken, REQ-131/REQ-132), eine Instanz für alle Ansichten. */

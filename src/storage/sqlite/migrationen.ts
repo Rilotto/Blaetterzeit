@@ -231,6 +231,14 @@ export const MIGRATIONEN: readonly Migration[] = [
       'CREATE INDEX IF NOT EXISTS regal_objekt_buch ON regal_objekt (buch_id)',
     ],
   },
+  {
+    version: 15,
+    beschreibung: 'Eigenes Bild als Wand je Bibliothek (REQ-147)',
+    anweisungen: [
+      // UUID des Bildes im Bildspeicher; NULL = noch kein eigenes Bild. Wand und Brett bleiben Texte (Katalog-IDs).
+      'ALTER TABLE regal ADD COLUMN wand_bild TEXT',
+    ],
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */

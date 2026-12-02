@@ -15,6 +15,7 @@ import FensterHintergrundbild from '@/profil/FensterHintergrundbild';
 import { bildschirmVerhaeltnis, hintergrundWert, useHintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import FensterLogo from '@/profil/FensterLogo';
 import FensterRegalbretter from '@/profil/FensterRegalbretter';
+import { STANDARD_AUSSEHEN, standardAussehenLaden, standardAussehenSpeichern, type Aussehen } from '@/bibliothek/aussehen';
 import { regalVarianteLaden, regalVarianteSpeichern, STANDARD_REGAL_VARIANTE, type RegalVariante } from '@/regal/regal';
 import { logoLaden, logoUebernehmen, standardLogoWechsler, type LogoWechsler } from '@/profil/logoWechsel';
 import { LOGO_NAMEN, STANDARD_LOGO, type LogoId } from '@/profil/logos';
@@ -117,6 +118,21 @@ export default function ProfilAnsicht({
     regalGewaehlt.current = true;
     setRegal(v);
     void regalVarianteSpeichern(einstellungen, v).catch((f: unknown) => console.warn('Regalbrett nicht gespeichert:', f));
+  };
+  // Standard-Aussehen neuer Bibliotheken (REQ-148) über die Repository-Schnittstelle (ADR-0002).
+  const [bibAussehen, setBibAussehen] = useState<Aussehen>(STANDARD_AUSSEHEN);
+  const bibGewaehlt = useRef(false);
+  useEffect(() => {
+    let aktiv = true;
+    void standardAussehenLaden(einstellungen).then((a) => aktiv && !bibGewaehlt.current && setBibAussehen(a));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
+  const bibAussehenWaehlen = (a: Aussehen) => {
+    bibGewaehlt.current = true;
+    setBibAussehen(a);
+    void standardAussehenSpeichern(einstellungen, a).catch((f: unknown) => console.warn('Standard-Aussehen nicht gespeichert:', f));
   };
   // Hintergrundbild (REQ-128): Steuerung der App bzw. ohne Anbieter eine eigene über dieselben Schnittstellen.
   const hintergrund = useHintergrundSteuerung(einstellungen, () => bildspeicher ?? standardBildspeicher());
@@ -283,7 +299,15 @@ export default function ProfilAnsicht({
           onSchliessen={() => setHintergrundOffen(false)}
         />
       ) : null}
-      {regalOffen ? <FensterRegalbretter buecherziel={regal} onWaehlen={regalWaehlen} onSchliessen={() => setRegalOffen(false)} /> : null}
+      {regalOffen ? (
+        <FensterRegalbretter
+          buecherziel={regal}
+          onWaehlen={regalWaehlen}
+          bibliothek={bibAussehen}
+          onBibliothekWaehlen={bibAussehenWaehlen}
+          onSchliessen={() => setRegalOffen(false)}
+        />
+      ) : null}
       {zielOffen ? (
         <BlattFeld
           titel="Jahresziel"

@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { regalRepositoryFuer } from '@/buecher/buchQuelle';
+import { neueBibliothekAusstatten } from '@/bibliothek/aussehen';
+import { regalRepositoryFuer, standardEinstellungRepository } from '@/buecher/buchQuelle';
 import BlattUnten from '@/buchdetails/BlattUnten';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import type { Buch } from '@/domain/buch';
@@ -138,6 +139,8 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
     setNeuOffen(false);
     void speichern(async () => {
       await repository.listeSpeichern(l);
+      // Neue Bibliothek: Regal mit dem Standard-Aussehen aus dem Profil (REQ-148).
+      if (art === 'bibliothek') await neueBibliothekAusstatten(l.id, regalRepositoryFuer(repository), standardEinstellungRepository());
       // Aus den Buchdetails angelegt: sofort angehakt (REQ-097, AK-5).
       if (buch) await zuordnen(l.id);
     });

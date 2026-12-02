@@ -7,8 +7,9 @@ import type { Buch } from '@/domain/buch';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import Regal from '@/regal/Regal';
 import { REGAL_VARIANTEN, REGAL_VARIANTEN_NAMEN, regalBuecher, type RegalVariante } from '@/regal/regal';
-import { HINWEIS_3D_MS, HINWEIS_3D_TEXT } from '@/views/BuchDetails';
-import { abstand, ansicht3dFarbe, ansicht3dSchatten, bildschirmrand, rezensionFarbe, stilRolle, textstufe } from '@/theme';
+import { BRETTER, STANDARD_WAENDE, aussehenText, type Aussehen } from '@/bibliothek/aussehen';
+import { wandHintergrund } from '@/bibliothek/AussehenAnsicht';
+import { abstand, rezensionFarbe, stilRolle } from '@/theme';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
 import { Marke } from './FensterDesign';
 
@@ -16,23 +17,8 @@ const karteStil: CSSProperties = { ...karteDetails, margin: `${abstand('m')} 0 0
 
 const zurueckStil: CSSProperties = { position: 'absolute', left: '-8px', top: '50%', transform: 'translateY(-50%)' };
 
-/** Kurz eingeblendeter Hinweis wie in den Buchdetails (REQ-119-Muster). */
-const hinweisStil: CSSProperties = {
-  position: 'fixed',
-  left: '50%',
-  bottom: `calc(${abstand('xl')} * 3)`,
-  zIndex: 70,
-  transform: 'translateX(-50%)',
-  maxWidth: `calc(100% - 2 * ${bildschirmrand})`,
-  boxSizing: 'border-box',
-  padding: `${abstand('s')} ${abstand('l')}`,
-  borderRadius: '999px',
-  backgroundColor: ansicht3dFarbe('hinweisFlaeche'),
-  color: ansicht3dFarbe('hinweisSchrift'),
-  boxShadow: ansicht3dSchatten,
-  ...textstufe('text'),
-  textAlign: 'center',
-};
+const gruppenStil: CSSProperties = { ...listeStil, marginTop: abstand('m') };
+const wandVorschauStil: CSSProperties = { flex: '0 0 auto', width: '112px', height: '48px', borderRadius: '6px', overflow: 'hidden' };
 
 /** Breite der kleinen Vorschau im Fenster „Bücherziel“. */
 const VORSCHAU_BREITE = 112;
@@ -61,33 +47,31 @@ interface Props {
   buecherziel: RegalVariante;
   /** Antippen einer Variante: sofort übernehmen und speichern (REQ-125, AK-5). */
   onWaehlen: (v: RegalVariante) => void;
+  /** Standard-Aussehen neuer Bibliotheken (REQ-148). */
+  bibliothek: Aussehen;
+  /** Antippen einer Wand bzw. eines Regalbretts im Fenster „Bibliothek“: sofort übernehmen und speichern. */
+  onBibliothekWaehlen: (a: Aussehen) => void;
   /** X, Herunterziehen, Tippen außerhalb bzw. Zurück-Taste auf der ersten Stufe: beide Fenster schließen. */
   onSchliessen: () => void;
 }
 
 /**
- * Fenster „Regalbretter“ (REQ-125) mit den Zeilen „Bibliothek“ (noch ohne Funktion) und „Bücherziel“; zweite
- * Stufe „Bücherziel“ mit den Varianten, Zurück-Pfeil zur ersten Stufe. Stil wie die Fenster „Design“ und „Logo“.
+ * Fenster „Regalbretter“ (REQ-125) mit den Zeilen „Bibliothek“ und „Bücherziel“; zweite Stufe „Bücherziel“ mit den
+ * Varianten bzw. „Bibliothek“ mit Wand und Regalbrett für neue Bibliotheken (REQ-148), Zurück-Pfeil zur ersten
+ * Stufe. Stil wie die Fenster „Design“ und „Logo“.
  */
-export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliessen }: Props) {
-  const [stufe, setStufe] = useState<'regalbretter' | 'buecherziel'>('regalbretter');
+export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek, onBibliothekWaehlen, onSchliessen }: Props) {
+  const [stufe, setStufe] = useState<'regalbretter' | 'buecherziel' | 'bibliothek'>('regalbretter');
   const stufeRef = useRef(stufe);
   useEffect(() => {
     stufeRef.current = stufe;
   }, [stufe]);
-  const [hinweis, setHinweis] = useState(0);
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
 
-  useEffect(() => {
-    if (hinweis === 0) return;
-    const t = setTimeout(() => setHinweis(0), HINWEIS_3D_MS);
-    return () => clearTimeout(t);
-  }, [hinweis]);
-
-  // Zurück-Taste: auf der Stufe „Bücherziel“ zurück zu „Regalbretter“ (Fenster bleibt offen), sonst schließen.
+  // Zurück-Taste: auf der zweiten Stufe zurück zu „Regalbretter“ (Fenster bleibt offen), sonst schließen.
   const verlassen = useZurueckTaste(() => {
-    if (stufeRef.current === 'buecherziel') {
+    if (stufeRef.current !== 'regalbretter') {
       setStufe('regalbretter');
       return true;
     }
@@ -123,7 +107,7 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliess
     setVersatz(0);
   };
 
-  const titel = stufe === 'buecherziel' ? 'Bücherziel' : 'Regalbretter';
+  const titel = stufe === 'buecherziel' ? 'Bücherziel' : stufe === 'bibliothek' ? 'Bibliothek' : 'Regalbretter';
 
   return (
     <>
@@ -135,6 +119,7 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliess
         data-fenster-regalbretter=""
         data-stufe={stufe}
         {...(stufe === 'buecherziel' ? { 'data-fenster-buecherziel': '' } : {})}
+        {...(stufe === 'bibliothek' ? { 'data-standard-aussehen': '' } : {})}
         {...stilRolle('blatt')}
         style={fensterStil(versatz)}
       >
@@ -149,8 +134,8 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliess
           <span style={griffStil} />
         </div>
         <div style={kopfStil}>
-          {stufe === 'buecherziel' ? (
-            <span data-buecherziel-zurueck="" style={zurueckStil}>
+          {stufe !== 'regalbretter' ? (
+            <span data-buecherziel-zurueck="" data-regalbretter-zurueck="" style={zurueckStil}>
               <ZurueckSchaltflaeche onClick={() => setStufe('regalbretter')} />
             </span>
           ) : null}
@@ -164,13 +149,14 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliess
 
         {stufe === 'regalbretter' ? (
           <div data-regalbretter-karte="" {...stilRolle('karte')} style={karteStil}>
-            {/* „Bibliothek“ hat noch keine Funktion: nur „›“, kein Wert (REQ-125, AK-2/AK-3). */}
+            {/* „Bibliothek“: Standard-Aussehen neuer Bibliotheken (REQ-125, REQ-148). */}
             <KartenZeile
               zeilenAttribute={{ 'data-regalbretter-zeile': 'bibliothek' }}
+              anzeigeAttribute={{ 'data-bibliothek-anzeige': '' }}
               beschriftung="Bibliothek"
-              wert=""
+              wert={`${aussehenText(bibliothek)} `}
               pfeil
-              onAntippen={() => setHinweis((n) => n + 1)}
+              onAntippen={() => setStufe('bibliothek')}
             />
             <KartenZeile
               zeilenAttribute={{ 'data-regalbretter-zeile': 'buecherziel' }}
@@ -182,6 +168,59 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliess
               onAntippen={() => setStufe('buecherziel')}
             />
           </div>
+        ) : stufe === 'bibliothek' ? (
+          <>
+            <div role="radiogroup" aria-label="Wand" data-standard-gruppe="wand" style={gruppenStil}>
+              <h3 style={{ ...zeileNameStil, margin: 0 }}>Wand</h3>
+              {STANDARD_WAENDE.map((w) => {
+                const aktiv = w.id === bibliothek.wand;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={aktiv}
+                    data-standard-wand={w.id}
+                    data-aktiv={aktiv ? 'true' : 'false'}
+                    onClick={() => {
+                      if (!aktiv) onBibliothekWaehlen({ ...bibliothek, wand: w.id });
+                    }}
+                    {...stilRolle('eintrag')}
+                    style={zeileStil(aktiv)}
+                  >
+                    <span data-wand-vorschau={w.id} style={{ ...wandVorschauStil, ...wandHintergrund(w, undefined) }} />
+                    <span style={zeileNameStil}>{w.name}</span>
+                    <Marke aktiv={aktiv} />
+                  </button>
+                );
+              })}
+            </div>
+            <div role="radiogroup" aria-label="Regalbrett" data-standard-gruppe="brett" style={gruppenStil}>
+              <h3 style={{ ...zeileNameStil, margin: 0 }}>Regalbrett</h3>
+              {BRETTER.map((b) => {
+                const aktiv = b.id === bibliothek.brett;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={aktiv}
+                    data-standard-brett={b.id}
+                    data-aktiv={aktiv ? 'true' : 'false'}
+                    onClick={() => {
+                      if (!aktiv) onBibliothekWaehlen({ ...bibliothek, brett: b.id });
+                    }}
+                    {...stilRolle('eintrag')}
+                    style={zeileStil(aktiv)}
+                  >
+                    <RegalVorschau variante={b.winkel} />
+                    <span style={zeileNameStil}>{b.name}</span>
+                    <Marke aktiv={aktiv} />
+                  </button>
+                );
+              })}
+            </div>
+          </>
         ) : (
           <div role="radiogroup" aria-label="Bücherziel" data-buecherziel-liste="" style={listeStil}>
             {REGAL_VARIANTEN.map((v) => {
@@ -211,11 +250,6 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, onSchliess
           </div>
         )}
       </div>
-      {hinweis > 0 ? (
-        <p role="status" key={hinweis} data-regalbretter-hinweis="" style={hinweisStil}>
-          {HINWEIS_3D_TEXT}
-        </p>
-      ) : null}
     </>
   );
 }

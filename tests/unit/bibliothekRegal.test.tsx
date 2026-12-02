@@ -83,8 +83,11 @@ describe('Reiter „Bibliothek“ (REQ-131 bis REQ-139), Grundgerüst der Oberfl
     expect(alle('[data-werkzeug]').map((b) => b.dataset.werkzeug)).toEqual(['hand', 'funkeln', 'blatt', 'palette', 'bretter']);
     expect(q('[data-werkzeug="hand"]')).toHaveAttribute('aria-pressed', 'true');
     expect(q('[data-kopf-lupe]')).toBeNull();
-    await tippe(q('[data-werkzeug="funkeln"]'));
+    await tippe(q('[data-werkzeug="blatt"]'));
     expect(q('[data-platzhalter="werkzeug"]')).toHaveTextContent('Diese Funktion ist noch nicht umgesetzt');
+    await tippe(q('[data-werkzeug="funkeln"]'));
+    expect(q('[data-einraeumen]')).not.toBeNull();
+    expect(alle('[data-zusammenschieben]')).toHaveLength(2);
     await tippe(q('[data-plus-brett]'));
     expect(alle('[data-brett]')).toHaveLength(3);
     await tippe(q('[data-editor-fertig]'));

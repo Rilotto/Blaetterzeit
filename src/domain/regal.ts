@@ -38,10 +38,15 @@ export interface RegalObjekt {
 /** Einstellungen je Bibliothek. */
 export interface RegalEinstellungen {
   brettabstandCm: number;
-  /** Wand (Teil A nur „helles-holz“). */
+  /** Wand: ID aus dem Katalog (src/bibliothek/aussehen.ts), z. B. „helles-holz“ oder „eigenes-bild“ (REQ-147). */
   wand: string;
-  /** Regalbrett-Art (Teil A nur „walnuss“). */
+  /** Regalbrett: ID aus dem Katalog, z. B. „schlicht“ oder „filigran“; „walnuss“ (Teil A/B) gilt als „schlicht“. */
   brett: string;
+  /**
+   * Eigenes Bild der Bibliothek (REQ-147): UUID im Bildspeicher. Bleibt erhalten, auch wenn eine andere Wand gewählt
+   * ist („Eigenes Bild“ wählt es dann wieder). Fehlend = noch kein eigenes Bild.
+   */
+  wandBild?: string;
 }
 
 /** Das Regal einer Bibliothek (Liste der Art „Bibliothek“, REQ-132). */
@@ -53,7 +58,7 @@ export interface Regal {
 }
 
 export const STANDARD_WAND = 'helles-holz';
-export const STANDARD_BRETT_ART = 'walnuss';
+export const STANDARD_BRETT_ART = 'schlicht';
 /** Standard-Brettabstand neuer Bibliotheken in cm (REQ-131, REQ-136). */
 export const STANDARD_BRETTABSTAND_CM = 30;
 /** Bretter einer neuen Bibliothek (REQ-131). */
@@ -61,11 +66,18 @@ export const STANDARD_BRETTANZAHL = 2;
 
 export const neuesBrett = (id: string = crypto.randomUUID()): RegalBrett => ({ id, name: '', gesperrt: false });
 
-/** Regal einer neuen bzw. noch nie gespeicherten Bibliothek: zwei leere Bretter, 30 cm, „Helles Holz“, Walnuss. */
-export function standardRegal(listeId: string, neueId: () => string = () => crypto.randomUUID()): Regal {
+/**
+ * Regal einer neuen bzw. noch nie gespeicherten Bibliothek: zwei leere Bretter, 30 cm, „Helles Holz“, „Schlicht“;
+ * mit `aussehen` das Standard-Aussehen aus dem Profil (REQ-148).
+ */
+export function standardRegal(
+  listeId: string,
+  neueId: () => string = () => crypto.randomUUID(),
+  aussehen: { wand: string; brett: string } = { wand: STANDARD_WAND, brett: STANDARD_BRETT_ART },
+): Regal {
   return {
     listeId,
-    einstellungen: { brettabstandCm: STANDARD_BRETTABSTAND_CM, wand: STANDARD_WAND, brett: STANDARD_BRETT_ART },
+    einstellungen: { brettabstandCm: STANDARD_BRETTABSTAND_CM, wand: aussehen.wand, brett: aussehen.brett },
     bretter: Array.from({ length: STANDARD_BRETTANZAHL }, () => neuesBrett(neueId())),
     objekte: [],
   };
@@ -108,6 +120,7 @@ export function regalAusDaten(daten: unknown): Regal | undefined {
     brettabstandCm: istZahl(ein.brettabstandCm) && ein.brettabstandCm > 0 ? ein.brettabstandCm : STANDARD_BRETTABSTAND_CM,
     wand: istText(ein.wand) ? ein.wand : STANDARD_WAND,
     brett: istText(ein.brett) ? ein.brett : STANDARD_BRETT_ART,
+    ...(istText(ein.wandBild) ? { wandBild: ein.wandBild } : {}),
   };
   const bretter = (Array.isArray(e.bretter) ? e.bretter : []).map(brettAusDaten).filter((b): b is RegalBrett => b !== undefined);
   const brettIds = new Set(bretter.map((b) => b.id));

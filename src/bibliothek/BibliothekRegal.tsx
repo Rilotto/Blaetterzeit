@@ -1,22 +1,38 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import wandHellesHolz from '@/assets/bibliothek/wand-helles-holz.jpg';
-import type { Bildquelle } from '@/bild/bildquelle';
+import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import Ansicht3d, { UNSCHAERFE, backdropUnterstuetzt } from '@/buchdetails/ansicht3d/Ansicht3d';
 import type { Bilder } from '@/buchdetails/ansicht3d/modell';
 import { bilderNeuZuschneiden, geaenderteBereiche } from '@/buchdetails/automatischerZuschnitt';
 import type { ReiterId } from '@/buchdetails/reiter/rezension';
-import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
+import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
 import type { Buch } from '@/domain/buch';
 import { listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
 import { aufListeBeschraenken, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
 import type { MenuePunktId } from '@/navigation/menu';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
-import { Brett } from '@/regal/Regal';
-import { createEinstellungRepository, type BookRepository, type EinstellungRepository, type ImageStore, type ListenRepository, type RegalRepository, type ZitatRepository } from '@/storage';
-import { bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, schrift, schriftgroesse } from '@/theme';
+import { Brett, Winkel } from '@/regal/Regal';
+import HintergrundZuschnitt from '@/profil/HintergrundZuschnitt';
+import { bildschirmVerhaeltnis } from '@/profil/hintergrundbild';
+import { type BookRepository, type EinstellungRepository, type ImageStore, type ListenRepository, type RegalRepository, type ZitatRepository } from '@/storage';
+import { ansicht3dFarbe, bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, schrift, schriftgroesse } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
-import Bearbeitungsleiste, { panelStil, type LeistenReiter } from './Bearbeitungsleiste';
+import AussehenAnsicht, { type AussehenEntwurf } from './AussehenAnsicht';
+import { WAND_EIGENES_BILD, brettEintrag, neueBibliothekAusstatten, regalFuerNeueBibliothek, wandEintrag } from './aussehen';
+import Bearbeitungsleiste, { panelStil, pille, type LeistenReiter } from './Bearbeitungsleiste';
+import {
+  EINRAEUMEN_TIPP,
+  SORTIERUNGEN,
+  ZWEITE_KRITERIEN,
+  einraeumen as einraeumenLogik,
+  einraeumenHinweis,
+  sortieren,
+  sortierDatenQuelle,
+  zusammenschieben,
+  type Sortierung,
+  type ZweitesKriterium,
+} from './einraeumen';
+import { farbeAusBild, farbrolleAufloesen } from './farbe';
 import Buecherauswahl, { neuerAuswahlZustand, type AuswahlZustand } from './Buecherauswahl';
 import { buchMitMass, masseAusBuechern, masseGleich, masseWieVorher } from './buchMasse';
 import {
@@ -98,6 +114,10 @@ export interface BibliothekRegalProps {
   zitatRepository?: ZitatRepository;
   bildquelle?: Bildquelle;
   jetzt?: () => Date;
+  /** Vorherrschende Farbe eines Bildes für „Nach Farbe“ (REQ-145); Standard: Canvas-Auswertung. In Tests ersetzbar. */
+  farbanalyse?: (bildUrl: string) => Promise<string | undefined>;
+  /** Zufallsquelle für „Überrasch mich“ (REQ-145), Werte in [0, 1). In Tests ersetzbar. */
+  zufall?: () => number;
 }
 
 export type Werkzeug = 'hand' | 'funkeln' | 'blatt' | 'palette' | 'bretter';
@@ -137,6 +157,12 @@ interface Editor extends Entwurf {
   blatt: AuswahlZustand | null;
   blattVersteckt: boolean;
   rueckfrage: { ziel?: MenuePunktId } | null;
+  /** Werkzeug „Funkeln“ (REQ-145): Bereich und „Dann nach …“. */
+  einraeumen: { bereich: 'alle' | 'brett'; brettId: string | null; zweites: ZweitesKriterium };
+  /** Offene Ansicht „Aussehen“ (REQ-147) mit der gerade gewählten, noch nicht gesicherten Wahl. */
+  aussehen: AussehenEntwurf | null;
+  /** Im Editor neu gewähltes eigenes Bild (REQ-147): erst bei „Fertig“ im Bildspeicher abgelegt. */
+  wandBildNeu: { id: string; url: string } | null;
 }
 
 interface Daten {
@@ -159,11 +185,15 @@ interface Ziehen {
 
 // Eine erste Bibliothek wird je Listenspeicher nur einmal angelegt (auch bei doppeltem Laden).
 const ersteAnlage = new WeakMap<ListenRepository, Promise<void>>();
-function ersteBibliothek(listen: ListenRepository): Promise<void> {
+function ersteBibliothek(listen: ListenRepository, regale: RegalRepository, einstellungen: EinstellungRepository): Promise<void> {
   let p = ersteAnlage.get(listen);
   if (!p) {
     p = (async () => {
-      if (listenDerArt(await listen.listen(), 'bibliothek').length === 0) await listen.listeSpeichern(neueListe('bibliothek', MEINE_BIBLIOTHEK));
+      if (listenDerArt(await listen.listen(), 'bibliothek').length > 0) return;
+      const l = neueListe('bibliothek', MEINE_BIBLIOTHEK);
+      await listen.listeSpeichern(l);
+      // Automatisch angelegte „Meine Bibliothek“ ist neu: Standard-Aussehen aus dem Profil (REQ-148).
+      await neueBibliothekAusstatten(l.id, regale, einstellungen);
     })();
     ersteAnlage.set(listen, p);
     void p.finally(() => ersteAnlage.delete(listen));
@@ -171,7 +201,6 @@ function ersteBibliothek(listen: ListenRepository): Promise<void> {
   return p;
 }
 
-let einstellungSpeicher: EinstellungRepository | undefined;
 const ZULETZT = 'bibliothekZuletzt' as const;
 
 /** Freier Name „Neue Bibliothek“, „Neue Bibliothek 2“, … (REQ-133, Auslegung). */
@@ -208,7 +237,7 @@ function EditorZurueck({ beiZurueck }: { beiZurueck: () => boolean }) {
  * Editor-Modus. Speicherzugriff nur über die Repository-Schnittstellen (ADR-0002); die Logik liegt in ./logik.ts.
  */
 export default function BibliothekRegal(props: BibliothekRegalProps) {
-  const { navigieren, navigationAbfangen, repository, listenRepository, regalRepository, bildspeicher, einstellungRepository, zitatRepository, bildquelle, jetzt } = props;
+  const { navigieren, navigationAbfangen, repository, listenRepository, regalRepository, bildspeicher, einstellungRepository, zitatRepository, bildquelle, jetzt, farbanalyse, zufall } = props;
   const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
   const regalRepo = useMemo(() => {
     if (regalRepository) {
@@ -218,7 +247,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     return regalRepositoryFuer(listenRepo);
   }, [listenRepo, regalRepository]);
   const speicher = useMemo(() => bildspeicher ?? standardBildspeicher(), [bildspeicher]);
-  const einstellungen = useMemo(() => einstellungRepository ?? (einstellungSpeicher ??= createEinstellungRepository()), [einstellungRepository]);
+  const einstellungen = useMemo(() => einstellungRepository ?? standardEinstellungRepository(), [einstellungRepository]);
   const buchRepo = useCallback(async () => repository ?? (await standardRepository()), [repository]);
 
   const [daten, setDaten] = useState<Daten | undefined>(undefined);
@@ -265,7 +294,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
         const [buecher, listen0, zug0] = await Promise.all([(await buchRepo()).list(), listenRepo.listen(), listenRepo.zugehoerigkeiten()]);
         let listen = listen0;
         if (listenDerArt(listen, 'bibliothek').length === 0) {
-          await ersteBibliothek(listenRepo);
+          await ersteBibliothek(listenRepo, regalRepo, einstellungen);
           listen = await listenRepo.listen();
         }
         const zug = zug0;
@@ -275,6 +304,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
         const vorhanden = new Set(buecher.map((b) => b.id));
         const inListe = new Set(zug.filter((z) => z.listeId === id && vorhanden.has(z.buchId)).map((z) => z.buchId));
         const gespeichert = await regalRepo.regal(id);
+        // Bestehende Bibliothek ohne Regal (vor Teil C angelegt): fester Grundwert „Helles Holz“/„Schlicht“,
+        // nicht der Profil-Standard; der gilt nur beim Anlegen (REQ-147 AK-10, REQ-148).
         const regal = gespeichert ?? standardRegal(id);
         // Nicht mehr in der Liste → nicht im Regal; danach Nachrutschen nach Entfernen im Speicher (REQ-140).
         const gefiltert = aufListeBeschraenken(regal, inListe);
@@ -352,8 +383,27 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     };
   }, [blattOffen, daten, speicher]);
 
+  // Eigene Wandbilder (REQ-147): gespeicherte aus dem Bildspeicher, neu gewählte aus dem Entwurf.
+  const [wandUrls, setWandUrls] = useState<Record<string, string>>({});
+  const wandBildIds = [regalAnzeige?.einstellungen.wandBild, ed?.aussehen?.wandBild].filter((id): id is string => !!id && id !== ed?.wandBildNeu?.id).join('|');
+  useEffect(() => {
+    const fehlend = wandBildIds.split('|').filter((id) => id && !(id in wandUrls));
+    if (fehlend.length === 0) return;
+    let aktiv = true;
+    void Promise.all(fehlend.map(async (id) => [id, (await speicher.get(id, 'cover').catch(() => undefined)) ?? ''] as const)).then((paare) => {
+      if (aktiv) setWandUrls((alt) => ({ ...alt, ...Object.fromEntries(paare) }));
+    });
+    return () => {
+      aktiv = false;
+    };
+    // `wandUrls` bewusst nicht: nur fehlende nachladen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wandBildIds, speicher]);
+  const wandUrl = (id: string | undefined): string | undefined => (!id ? undefined : ed?.wandBildNeu?.id === id ? ed.wandBildNeu.url : wandUrls[id] || undefined);
+
   // ---------- Hinweise ----------
-  const hinweisZeigen = useCallback((k: HinweisSchluessel) => setHinweis((h) => ({ text: HINWEISE[k], nr: (h?.nr ?? 0) + 1 })), []);
+  const hinweisText = useCallback((text: string) => setHinweis((h) => ({ text, nr: (h?.nr ?? 0) + 1 })), []);
+  const hinweisZeigen = useCallback((k: HinweisSchluessel) => hinweisText(HINWEISE[k]), [hinweisText]);
   useEffect(() => {
     if (!hinweis) return;
     const t = setTimeout(() => setHinweis(null), HINWEIS_MS);
@@ -381,6 +431,9 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       blattVersteckt: false,
       rueckfrage: null,
       benennen: null,
+      einraeumen: { bereich: 'alle', brettId: null, zweites: 'titel' },
+      aussehen: null,
+      wandBildNeu: null,
     });
   };
 
@@ -438,7 +491,15 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     try {
       for (const id of liste) if (!vorher.has(id)) await listenRepo.zuordnen({ listeId: d.aktuelleId, buchId: id });
       for (const id of vorher) if (!liste.has(id)) await listenRepo.herausnehmen(d.aktuelleId, id);
+      // Eigenes Wandbild (REQ-147): neu gewähltes Bild erst jetzt ablegen; ein ersetztes Bild wird entfernt.
+      const neuesBild = e.wandBildNeu && regal.einstellungen.wandBild === e.wandBildNeu.id ? e.wandBildNeu : null;
+      if (neuesBild) {
+        await speicher.put(neuesBild.id, 'cover', neuesBild.url);
+        setWandUrls((alt) => ({ ...alt, [neuesBild.id]: neuesBild.url }));
+      }
       await regalRepo.regalSpeichern(regal);
+      const altesBild = d.regal.einstellungen.wandBild;
+      if (altesBild && altesBild !== regal.einstellungen.wandBild) await speicher.remove(altesBild, 'cover').catch(() => undefined);
       await speicherKette.current;
     } catch (fehler) {
       console.warn('Regal konnte nicht gespeichert werden:', fehler);
@@ -557,7 +618,104 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
 
   const werkzeugWaehlen = (w: Werkzeug) => {
     if (passtNicht(edRef.current)) return;
-    setEd((e) => ({ ...auswahlSichern(e), werkzeug: w, benennen: null }));
+    setEd((e) => {
+      const ein = e.regal.einstellungen;
+      // Palette (REQ-147): Ansicht „Aussehen“ mit der aktuellen Wahl der Bibliothek.
+      const aussehen = w === 'palette' ? { wand: wandEintrag(ein.wand).id, brett: brettEintrag(ein.brett).id, wandBild: ein.wandBild } : null;
+      return { ...auswahlSichern(e), werkzeug: w, benennen: null, aussehen };
+    });
+  };
+
+  // ---------- Einräumen (REQ-145) und „→|←“ (REQ-146) ----------
+  const farbCache = useRef(new Map<string, string | undefined>());
+  /** Vorherrschende Rückenfarbe je Buch: Foto des Rückens, sonst Frontcover, sonst Darstellung wie im 3D-Modell. */
+  const farbenErmitteln = async (buchIds: readonly string[]): Promise<Map<string, string | undefined>> => {
+    const analyse = farbanalyse ?? farbeAusBild;
+    const ohneFoto = farbrolleAufloesen(ansicht3dFarbe('modellFlaeche'));
+    const paare = await Promise.all(
+      buchIds.map(async (id) => {
+        const b = bilder[id] ?? (await ladeBilder(speicher, id).catch(() => ({}) as Bilder));
+        const url = b.ruecken ?? b.cover;
+        if (!url) return [id, ohneFoto] as const;
+        if (!farbCache.current.has(url)) farbCache.current.set(url, await analyse(url).catch(() => undefined));
+        return [id, farbCache.current.get(url) ?? ohneFoto] as const;
+      }),
+    );
+    return new Map(paare);
+  };
+
+  const sortierungAnwenden = async (k: Sortierung) => {
+    const e0 = edRef.current;
+    if (!e0 || !datenRef.current) return;
+    const brett = e0.einraeumen.bereich === 'brett' ? e0.einraeumen.brettId : null;
+    if (e0.einraeumen.bereich === 'brett' && !brett) return;
+    if (brett && e0.regal.bretter.some((b) => b.id === brett && b.gesperrt)) {
+      hinweisZeigen('gesperrt');
+      return;
+    }
+    const farben = k === 'farbe' ? await farbenErmitteln(e0.regal.objekte.map((o) => o.buchId)) : new Map<string, string | undefined>();
+    const e = edRef.current;
+    const d = datenRef.current;
+    if (!e || !d) return;
+    const quelle = sortierDatenQuelle(d.buecher, d.listen, d.zug, ctxRef.current.masse, (id) => farben.get(id));
+    const r = einraeumenLogik(e.regal, brett, (ids) => sortieren(ids, k, e.einraeumen.zweites, quelle, zufall), ctxRef.current);
+    if (r.fehler) {
+      hinweisZeigen(r.fehler);
+      return;
+    }
+    // Eingeräumte Bücher bekommen keinen Leuchtrahmen (REQ-145, Auslegung).
+    const bereich = new Set(e.regal.bretter.filter((b) => (brett ? b.id === brett : !b.gesperrt)).map((b) => b.id));
+    const eingeraeumt = new Set(e.regal.objekte.filter((o) => bereich.has(o.brettId)).map((o) => o.buchId));
+    setEd({ ...e, regal: r.regal, neu: e.neu.filter((b) => !eingeraeumt.has(b)) });
+    if (r.nichtAusgestellt.length > 0) hinweisText(einraeumenHinweis(r.nichtAusgestellt.length));
+  };
+
+  const zusammenschiebenAn = (brettId: string) => {
+    const e = edRef.current;
+    if (!e) return;
+    const r = zusammenschieben(e.regal, brettId, ctxRef.current);
+    if (r.fehler) hinweisZeigen(r.fehler);
+    else if (r.regal !== e.regal) setEd({ ...e, regal: r.regal });
+  };
+
+  /** „Ein Brett“: Brett durch Antippen im Regal wählen (REQ-145). */
+  const einraeumenBrettWaehlen = (brettId: string): boolean => {
+    const e = edRef.current;
+    if (!e || e.werkzeug !== 'funkeln' || e.einraeumen.bereich !== 'brett') return false;
+    setEd({ ...e, einraeumen: { ...e.einraeumen, brettId } });
+    return true;
+  };
+
+  // ---------- Aussehen (REQ-147) ----------
+  const [zuschnittBild, setZuschnittBild] = useState<string | null>(null);
+  const waehltBild = useRef(false);
+  const galerie = useMemo(() => bildquelle ?? standardBildquelle(async () => null), [bildquelle]);
+  const aussehenAendern = (teil: Partial<AussehenEntwurf>) => setEd((e) => (e.aussehen ? { ...e, aussehen: { ...e.aussehen, ...teil } } : e));
+  const aussehenSchliessen = () => setEd((e) => ({ ...e, aussehen: null, werkzeug: 'hand' }));
+  const aussehenSichern = () =>
+    setEd((e) => {
+      if (!e.aussehen) return e;
+      const { wand, brett, wandBild } = e.aussehen;
+      const einstellungen = { ...e.regal.einstellungen, wand, brett };
+      if (wandBild) einstellungen.wandBild = wandBild;
+      else delete einstellungen.wandBild;
+      return { ...e, regal: { ...e.regal, einstellungen }, aussehen: null, werkzeug: 'hand' };
+    });
+  /** „Eigenes Bild“ ohne Bild bzw. „Anderes Bild“: Galerie (REQ-016), dann Zuschnitt wie S15-4 (REQ-128). */
+  const wandBildWaehlen = async () => {
+    if (waehltBild.current) return;
+    waehltBild.current = true;
+    try {
+      const bild = await galerie.galerie().catch(() => null);
+      if (bild && edRef.current?.aussehen) setZuschnittBild(bild);
+    } finally {
+      waehltBild.current = false;
+    }
+  };
+  const wandBildUebernehmen = (url: string) => {
+    setZuschnittBild(null);
+    const id = crypto.randomUUID();
+    setEd((e) => (e.aussehen ? { ...e, wandBildNeu: { id, url }, aussehen: { ...e.aussehen, wand: WAND_EIGENES_BILD, wandBild: id } } : e));
   };
 
   const blattHinzufuegen = () => {
@@ -767,7 +925,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     const l = neueListe('bibliothek', name);
     try {
       await listenRepo.listeSpeichern(l);
-      await regalRepo.regalSpeichern(standardRegal(l.id));
+      await regalRepo.regalSpeichern(await regalFuerNeueBibliothek(l.id, einstellungen));
     } catch (fehler) {
       console.warn('Bibliothek konnte nicht angelegt werden:', fehler);
     }
@@ -795,6 +953,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     const e = edRef.current;
     if (e) {
       if (e.werkzeug === 'hand') auswaehlen(o.id);
+      else einraeumenBrettWaehlen(o.brettId);
       return;
     }
     const b = buchNachId.get(o.buchId);
@@ -814,6 +973,10 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     if (!e) return false;
     if (e.rueckfrage) {
       setEd({ ...e, rueckfrage: null });
+      return true;
+    }
+    if (e.aussehen) {
+      aussehenSchliessen();
       return true;
     }
     if (e.blatt) {
@@ -866,14 +1029,24 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const titel = aktuelle?.name ?? '';
   const anzahl = listeAnzeige.length;
 
+  // Wand und Regalbrett der Bibliothek (REQ-131, REQ-147); ein eigenes Bild ohne Abdeckung, steht beim Scrollen still.
+  const einAnzeige = regalAnzeige?.einstellungen;
+  const wand = wandEintrag(einAnzeige?.wand);
+  const eigeneWandUrl = wand.art === 'eigenesBild' ? wandUrl(einAnzeige?.wandBild) : undefined;
+  const brettArt = brettEintrag(einAnzeige?.brett);
+  // Solange das eigene Bild lädt (oder fehlt), steht die Standardwand dahinter.
+  const standardWand = wandEintrag(undefined);
+  const wandBildAdresse = wand.art === 'textur' ? wand.bild : (eigeneWandUrl ?? (standardWand.art === 'textur' ? standardWand.bild : ''));
   const wandStil: CSSProperties = {
     position: 'absolute',
     inset: 0,
-    backgroundImage: `url("${wandHellesHolz}")`,
+    backgroundImage: `url("${wandBildAdresse}")`,
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     pointerEvents: 'none',
   };
+  const winkelSkala = BRETT_DICKE_DP / 12;
+  const funkeln = ed?.werkzeug === 'funkeln' && !ziehen;
 
   const kopf = (
     <div data-regal-kopf="" style={{ position: 'relative', zIndex: 3, padding: '14px 16px 0' }}>
@@ -1071,8 +1244,19 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           key={b.id}
           data-brett={b.id}
           data-brett-nr={i + 1}
+          data-brett-variante={brettArt.id}
           {...(ed && b.gesperrt ? { 'data-brett-gesperrt': '' } : {})}
-          style={{ position: 'relative', width: brettbreiteDp, height: fachDp + BRETT_DICKE_DP }}
+          {...(funkeln && ed?.einraeumen.bereich === 'brett' && ed.einraeumen.brettId === b.id ? { 'data-einraeumen-gewaehlt': '' } : {})}
+          onClick={(ev) => {
+            if (einraeumenBrettWaehlen(b.id)) ev.stopPropagation();
+          }}
+          style={{
+            position: 'relative',
+            width: brettbreiteDp,
+            height: fachDp + BRETT_DICKE_DP,
+            ...(funkeln && ed?.einraeumen.bereich === 'brett' ? { cursor: 'pointer' } : {}),
+            ...(funkeln && ed?.einraeumen.bereich === 'brett' && ed.einraeumen.brettId === b.id ? { outline: `2px dashed ${bibliothekFesteFarbe('auswahl')}`, outlineOffset: 2 } : {}),
+          }}
         >
           {regalAnzeige.objekte
             .filter((o) => o.brettId === b.id)
@@ -1151,7 +1335,24 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           ) : null}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, boxShadow: regalSchatten.brett }}>
             <Brett hoehe={BRETT_DICKE_DP} />
+            <Winkel variante={brettArt.winkel} skala={winkelSkala} stil={{ position: 'absolute', left: '7%', top: '100%', pointerEvents: 'none' }} />
+            <Winkel variante={brettArt.winkel} skala={winkelSkala} gespiegelt stil={{ position: 'absolute', right: '7%', top: '100%', pointerEvents: 'none' }} />
           </div>
+          {funkeln ? (
+            <button
+              type="button"
+              data-zusammenschieben={b.id}
+              aria-label="Zusammenschieben"
+              title="Zusammenschieben"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                zusammenschiebenAn(b.id);
+              }}
+              style={{ ...brettKnopf(), position: 'absolute', right: -6, bottom: 14, zIndex: 4 }}
+            >
+              <Linie name="schieben" groesse={16} />
+            </button>
+          ) : null}
           {b.name && ed?.benennen !== b.id ? (
             <div
               data-brett-namensschild={b.id}
@@ -1276,6 +1477,47 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           </div>
         </div>
       );
+    } else if (ed.werkzeug === 'funkeln') {
+      tipp = EINRAEUMEN_TIPP;
+      const ein = ed.einraeumen;
+      const bedienbar = ein.bereich === 'alle' || !!ein.brettId;
+      const einSetzen = (teil: Partial<Editor['einraeumen']>) => setEd((e) => ({ ...e, einraeumen: { ...e.einraeumen, ...teil } }));
+      panel = (
+        <div style={panelStil} data-einraeumen="">
+          <div role="group" aria-label="Bereich" style={{ display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 8 }}>
+            <button type="button" data-einraeumen-bereich="alle" aria-pressed={ein.bereich === 'alle'} onClick={() => einSetzen({ bereich: 'alle', brettId: null })} style={pille(ein.bereich === 'alle')}>
+              Ganze Bibliothek
+            </button>
+            <button type="button" data-einraeumen-bereich="brett" aria-pressed={ein.bereich === 'brett'} onClick={() => einSetzen({ bereich: 'brett' })} style={pille(ein.bereich === 'brett')}>
+              Ein Brett
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            {SORTIERUNGEN.map((so) => (
+              <button
+                key={so.id}
+                type="button"
+                data-einraeumen-sortierung={so.id}
+                disabled={!bedienbar}
+                onClick={() => void sortierungAnwenden(so.id)}
+                style={{ ...leistenKnopf(bedienbar), padding: '9px 6px' }}
+              >
+                {so.text}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label="Dann nach" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 }}>
+            <span style={{ fontSize: schriftgroesse('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>Dann nach …</span>
+            {ZWEITE_KRITERIEN.map((z) => (
+              <button key={z.id} type="button" data-einraeumen-zweites={z.id} aria-pressed={ein.zweites === z.id} onClick={() => einSetzen({ zweites: z.id })} style={pille(ein.zweites === z.id)}>
+                {z.text}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    } else if (ed.werkzeug === 'palette') {
+      panel = null;
     } else {
       panel = (
         <div data-platzhalter="werkzeug" data-platzhalter-werkzeug={ed.werkzeug} style={{ ...panelStil, textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach') }}>
@@ -1342,7 +1584,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           ...(ansicht3d && !backdrop ? { filter: UNSCHAERFE } : {}),
         }}
       >
-        <div data-wand="helles-holz" aria-hidden="true" style={wandStil} />
+        <div data-wand={wand.id} {...(einAnzeige?.wandBild && wand.art === 'eigenesBild' ? { 'data-wand-bild': einAnzeige.wandBild } : {})} aria-hidden="true" style={wandStil} />
         {kopf}
         <div
           ref={scrollRef}
@@ -1371,7 +1613,18 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
             </button>
           ) : null}
         </div>
-        {unten}
+        {ed?.aussehen ? null : unten}
+        {ed?.aussehen ? (
+          <AussehenAnsicht
+            entwurf={ed.aussehen}
+            bildUrl={wandUrl(ed.aussehen.wandBild)}
+            onWand={(id) => aussehenAendern({ wand: id })}
+            onBrett={(id) => aussehenAendern({ brett: id })}
+            onBildWaehlen={() => void wandBildWaehlen()}
+            onSichern={aussehenSichern}
+            onVerwerfen={aussehenSchliessen}
+          />
+        ) : null}
         {hinweis ? (
           <div
             key={hinweis.nr}
@@ -1474,6 +1727,14 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
         />
       ) : null}
       {ed ? <EditorZurueck beiZurueck={editorZurueck} /> : null}
+      {zuschnittBild !== null && ed?.aussehen ? (
+        <HintergrundZuschnitt
+          bild={zuschnittBild}
+          verhaeltnis={bildschirmVerhaeltnis(window.innerWidth, window.innerHeight)}
+          onAbbrechen={() => setZuschnittBild(null)}
+          onUebernehmen={wandBildUebernehmen}
+        />
+      ) : null}
       {ed?.rueckfrage ? (
         <RueckfragefensterOhneZurueck name={VERWERFEN_FRAGE} kennung="verwerfen" onSchliessen={() => setEd((e) => ({ ...e, rueckfrage: null }))}>
           <p style={rueckfrageTextStil}>{VERWERFEN_FRAGE}</p>

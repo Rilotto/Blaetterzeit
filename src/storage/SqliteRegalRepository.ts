@@ -3,7 +3,7 @@ import type { RegalRepository } from './RegalRepository';
 import type { SqlVerbindung } from './sqlite/SqlVerbindung';
 
 /**
- * Regale auf dem Gerät (Tabellen `regal`, `regal_brett`, `regal_objekt`, Migration 14, REQ-132).
+ * Regale auf dem Gerät (Tabellen `regal`, `regal_brett`, `regal_objekt`, Migration 14; eigenes Wandbild Migration 15, REQ-132, REQ-147).
  * Speichern ersetzt den ganzen Stand einer Bibliothek.
  */
 export class SqliteRegalRepository implements RegalRepository {
@@ -14,7 +14,7 @@ export class SqliteRegalRepository implements RegalRepository {
   }
 
   private async laden(listeId: string): Promise<Regal | undefined> {
-    const kopf = await this.db.abfragen<Record<string, unknown>>('SELECT liste_id, brettabstand_cm, wand, brett FROM regal WHERE liste_id = ?', [listeId]);
+    const kopf = await this.db.abfragen<Record<string, unknown>>('SELECT liste_id, brettabstand_cm, wand, brett, wand_bild FROM regal WHERE liste_id = ?', [listeId]);
     if (kopf.length === 0) return undefined;
     const k = kopf[0];
     const bretter = await this.db.abfragen<Record<string, unknown>>(
@@ -27,7 +27,7 @@ export class SqliteRegalRepository implements RegalRepository {
     );
     return regalAusDaten({
       listeId: k.liste_id,
-      einstellungen: { brettabstandCm: Number(k.brettabstand_cm), wand: k.wand, brett: k.brett },
+      einstellungen: { brettabstandCm: Number(k.brettabstand_cm), wand: k.wand, brett: k.brett, wandBild: k.wand_bild ?? undefined },
       bretter: bretter.map((b) => ({ id: b.id, name: b.name ?? '', gesperrt: Number(b.gesperrt) === 1 })),
       objekte: objekte.map((o) => ({
         id: o.id,
@@ -57,11 +57,12 @@ export class SqliteRegalRepository implements RegalRepository {
     if (!r) throw new Error('Kein gültiges Regal');
     const jetzt = new Date().toISOString();
     await this.regalEntfernen(r.listeId);
-    await this.db.ausfuehren('INSERT INTO regal (liste_id, brettabstand_cm, wand, brett, geaendert) VALUES (?, ?, ?, ?, ?)', [
+    await this.db.ausfuehren('INSERT INTO regal (liste_id, brettabstand_cm, wand, brett, wand_bild, geaendert) VALUES (?, ?, ?, ?, ?, ?)', [
       r.listeId,
       r.einstellungen.brettabstandCm,
       r.einstellungen.wand,
       r.einstellungen.brett,
+      r.einstellungen.wandBild ?? null,
       jetzt,
     ]);
     for (const [i, b] of r.bretter.entries()) {
