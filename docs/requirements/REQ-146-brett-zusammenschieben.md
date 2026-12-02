@@ -1,7 +1,7 @@
 ---
 id: REQ-146
 titel: Editor-Modus – „→|←“ an jedem Brett: Bücher des Bretts lückenlos nach links zusammenschieben
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

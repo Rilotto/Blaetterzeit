@@ -1,7 +1,7 @@
 ---
 id: REQ-148
 titel: Profil – „Regalbretter“ › „Bibliothek“: Standard-Aussehen (Wand und Regalbrett) für neue Bibliotheken
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

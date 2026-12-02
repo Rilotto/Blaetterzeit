@@ -1,7 +1,7 @@
 ---
 id: REQ-147
 titel: Editor-Modus – Werkzeug „Palette“: Aussehen der Bibliothek (Wand „Helles Holz“ oder eigenes Bild, Regalbrett „Schlicht“/„Filigran“) mit Vorschau, pro Bibliothek
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

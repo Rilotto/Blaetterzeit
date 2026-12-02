@@ -1,7 +1,7 @@
 ---
 id: REQ-145
 titel: Editor-Modus – Werkzeug „Funkeln“: Bücher automatisch einräumen (Sortierung, „Dann nach …“, Bereich, fixierte Bücher und gesperrte Bretter bleiben)
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

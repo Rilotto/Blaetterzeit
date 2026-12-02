@@ -83,3 +83,43 @@
   - Ein gesperrtes Brett wird bei ↑ ↓ nicht getauscht.
   - Ein leerer Name entfernt den Namen.
   - Haken in der Bücherauswahl und in den Buchdetails wirken auch auf gesperrten Brettern.
+
+---
+
+# Review Teil C (2026-12-02)
+
+**Branch:** `sprint-16/bibliothek-teil-c`, basiert auf main (Teil A und B gemergt).
+**Ergebnis:** REQ-145 bis REQ-148 sind „Implementiert“. Lokaler Volllauf: 4240/4240 grün. CI grün. Gegenprobe 5/5.
+
+## Umgesetzt
+- **REQ-145 Automatisch einräumen:**
+  - 8 Sortierungen plus „Dann nach …“, für die ganze Bibliothek oder ein Brett.
+  - Fixierte Bücher und gesperrte Bretter bleiben unberührt.
+  - Stapel werden aufgelöst, danach Rücken vorn.
+  - Überlauf wird „nicht ausgestellt“, mit Hinweis.
+- **REQ-146 „→|←“:** schiebt die Bücher eines Bretts lückenlos nach links. Stapel bleiben dabei zusammen, fixierte Bücher bleiben stehen.
+- **REQ-147 Aussehen (Palette):**
+  - Wand: „Helles Holz“ oder ein eigenes Bild (hochladen und zuschneiden).
+  - Brett: Walnuss „Schlicht“ oder „Filigran“.
+  - Vorschau mit „Sichern“ und „✕“, pro Bibliothek.
+  - Themes entfallen vorerst.
+- **REQ-148 Standard-Aussehen im Profil:**
+  - Zeile „Bibliothek“ unter „Regalbretter“ für neue Bibliotheken.
+  - Bestehende Bibliotheken behalten „Helles Holz“ und „Schlicht“.
+- **Migration 15:** Spalte `wand_bild`.
+
+## Auslegungen
+- **Einräumen:**
+  - Ein Tipp auf die Sortierung führt sie sofort aus. Die Grundeinstellung ist „Ganze Bibliothek“ und „Dann nach Titel“.
+  - Es wird kein neues Brett angelegt.
+  - Die Lücke vor einem fixierten Buch bleibt frei.
+- **Farbe:**
+  - Die Farbe wird aus dem Rückenfoto gelesen (Canvas, nur auf dem Gerät prüfbar). Ohne Foto gilt „Primär“.
+  - Reihenfolge Rot → Violett, unbunte Farben zuletzt.
+- **Aussehen:** Wand und Brett stehen untereinander. Die Vorschau zeigt keine Bücher.
+- **Profil:** zeigt „Wand · Brett“. Im Profil gibt es kein eigenes Bild.
+
+## Bitte prüfen (APK)
+- „Nach Farbe“ mit echten Rückenfotos.
+- Eigenes Bild als Wand.
+- Das app-weite Hintergrundbild ist im Reiter „Bibliothek“ nicht sichtbar.
