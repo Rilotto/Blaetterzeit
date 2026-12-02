@@ -3,7 +3,7 @@
  * Varianten „Schlicht“/„Filigran“. Abgeleitet aus dem REQ-Text (Sprint 14, Paket C).
  * Schnittstellen laut Entwickler: [data-profil-zeile="regalbretter"], Fenster [data-fenster-regalbretter][data-stufe]
  * (role=dialog), [data-fenster-buecherziel], [data-regalbretter-zeile=bibliothek|buecherziel], [data-buecherziel-anzeige],
- * [data-regalbretter-hinweis], [data-regal-variante][data-aktiv], [data-regal-vorschau], [data-buecherziel-zurueck],
+ * [data-regal-variante][data-aktiv], [data-regal-vorschau], [data-buecherziel-zurueck],
  * [data-regalbretter-schliessen], [data-ziehgriff]. Speicher: EinstellungRepository (ADR-0002).
  */
 import '@testing-library/jest-dom/vitest';
@@ -127,7 +127,7 @@ describe('REQ-125 Profil › Regalbretter', () => {
   });
 
   describe('AK-2 Fenster „Regalbretter“', () => {
-    it('[REQ-125/AK-2] Blatt mit Ziehgriff, Titel „Regalbretter“, X; Zeilen Bibliothek, Bücherziel; „Schlicht ›“ bzw. nur „›“', async () => {
+    it('[REQ-125/AK-2] Blatt mit Ziehgriff, Titel „Regalbretter“, X; Zeilen Bibliothek, Bücherziel; „Schlicht ›“ bzw. „Helles Holz · Schlicht ›“', async () => {
       await profil();
       await oeffneRegalbretter();
       const f = fenster()!;
@@ -137,31 +137,25 @@ describe('REQ-125 Profil › Regalbretter', () => {
       expect(within(f).getByRole('button', { name: 'Schließen' })).toBeInTheDocument();
       expect(zeilenNamen()).toEqual(['Bibliothek', 'Bücherziel']);
       expect(wertRechts('buecherziel')).toBe('Schlicht ›');
-      expect(wertRechts('bibliothek')).toBe('›');
+      expect(wertRechts('bibliothek')).toBe('Helles Holz · Schlicht ›');
     });
   });
 
-  describe('AK-3 „Bibliothek“ ohne Funktion', () => {
-    it('[REQ-125/AK-3] Antippen: kurz „Diese Funktion ist noch nicht umgesetzt“, kein weiteres Fenster, keine Änderung', async () => {
+  describe('AK-3 „Bibliothek“ öffnet das Fenster „Bibliothek“', () => {
+    it('[REQ-125/AK-3] Antippen öffnet das Fenster „Bibliothek“ (REQ-148), kein Hinweis „noch nicht umgesetzt“, Bücherziel unverändert', async () => {
       const repo = await profil();
-      const speichern = vi.spyOn(repo, 'speichern');
       await oeffneRegalbretter();
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-      await act(async () => {
-        fireEvent.click(q('[data-regalbretter-zeile="bibliothek"]', fenster()!)!);
-      });
-      expect(screen.getByText('Diese Funktion ist noch nicht umgesetzt')).toBeInTheDocument();
-      expect(screen.getAllByRole('dialog')).toHaveLength(1);
-      expect(fenster()!.getAttribute('data-stufe')).toBe('regalbretter');
-      expect(titel()).toBe('Regalbretter');
-      expect(wertRechts('buecherziel')).toBe('Schlicht ›');
-      expect(speichern).not.toHaveBeenCalled();
-      await act(async () => {
-        vi.advanceTimersByTime(10000);
-      });
-      vi.useRealTimers();
+      await tippe(q('[data-regalbretter-zeile="bibliothek"]', fenster()!));
+      const fensterTitel = () => norm(within(fenster()!).getAllByRole('heading')[0]?.textContent);
+      await vi.waitFor(() => expect(fensterTitel()).toBe('Bibliothek'), W);
+      expect(q('[data-standard-aussehen]')).not.toBeNull();
+      expect(screen.queryByText('Diese Funktion ist noch nicht umgesetzt')).toBeNull();
+      await warte(200);
       expect(screen.queryByText('Diese Funktion ist noch nicht umgesetzt')).toBeNull();
       expect(await repo.lesen('regalBuecherziel')).toBeUndefined();
+      await tippe(q('[data-regalbretter-zurueck] button', fenster()!) ?? q('[data-regalbretter-zurueck]', fenster()!));
+      expect(titel()).toBe('Regalbretter');
+      expect(wertRechts('buecherziel')).toBe('Schlicht ›');
     });
   });
 

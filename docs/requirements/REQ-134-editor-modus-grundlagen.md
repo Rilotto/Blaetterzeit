@@ -27,7 +27,8 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Das System muss im Editor-Modus unten eine Werkzeugleiste mit Hand, Funkeln, Blatt, Palette und Bretter zeigen, in dieser Reihenfolge. Beim Betreten ist die Hand aktiv (**Auslegung**).
 - Hand: Auswählen und Verschieben (REQ-135) und „Bücher hinzufügen“ (öffnet die Bücherauswahl, REQ-137) (**Auslegung**).
 - Bretter: Werkzeug „Bretter“ (REQ-139).
-- Funkeln (Einräumen) und Palette (Aussehen) kommen in Teil C, Blatt (Deko) später. Antippen zeigt einen sichtbaren Platzhalter mit dem Text „Diese Funktion ist noch nicht umgesetzt“ und ändert am Regal nichts (**Auslegung**, Muster REQ-125).
+- Funkeln: Einräumen (REQ-145) und „→|←“ (REQ-146). Palette: Aussehen (REQ-147).
+- Blatt (Deko) kommt später. Antippen zeigt einen sichtbaren Platzhalter mit dem Text „Diese Funktion ist noch nicht umgesetzt“ und ändert am Regal nichts (**Auslegung**, Muster REQ-125).
 - Icons nach B4-14: im Stil der CEO-Icons nachgezeichnet, keine Icon-Bibliothek.
 
 **Entwurf, „Fertig“ und Verwerfen**
@@ -52,10 +53,10 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Wenn** der Nutzer „Alpha“ antippt
 - **Dann** öffnet sich keine 3D-Ansicht, „Alpha“ ist ausgewählt (REQ-135)
 
-### AK-3 Platzhalter-Werkzeuge
+### AK-3 Platzhalter-Werkzeug „Blatt“
 - **Gegeben** der Editor-Modus ist aktiv
-- **Wenn** der Nutzer nacheinander Funkeln, Blatt und Palette antippt
-- **Dann** zeigt jedes Mal ein sichtbarer Platzhalter „Diese Funktion ist noch nicht umgesetzt“
+- **Wenn** der Nutzer Blatt antippt
+- **Dann** zeigt ein sichtbarer Platzhalter „Diese Funktion ist noch nicht umgesetzt“
 - **Und** am Regal hat sich nichts geändert, „✕“ verlässt den Editor ohne Rückfrage
 
 ### AK-4 „Fertig“ speichert dauerhaft
@@ -94,7 +95,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Einräumen (Funkeln) und Aussehen (Palette) – Teil C; Deko (Blatt) – später.
+- Einräumen und „→|←“ (Funkeln, REQ-145, REQ-146), Aussehen (Palette, REQ-147); Deko (Blatt) – später.
 - Mehrfachauswahl (später).
 
 ## Qualitätsanforderungen
@@ -116,3 +117,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (Vision, B4-6, B4-8, B4-9, Architektur-Leitplanken, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Kopf im Editor, Hand aktiv, Platzhaltertext, Listenänderungen erst bei „Fertig“, Schaltflächen „Verwerfen“/„Weiter bearbeiten“, Zurück-Taste schließt zuerst offene Leiste, Rückfrage auch bei Hauptnavigation, Definition „Änderung“). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“; CEO zum Lineal wörtlich: „nein direkt bei Änderung“): Entwurf umfasst Stapel, Fixierung, Brettname und Sperre; Maße sind ausgenommen (REQ-142). AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-02 | Anpassung für Teil C (CEO: „starte bitte mit Teil C“): Funkeln und Palette sind keine Platzhalter mehr (REQ-145 bis REQ-147); nur Blatt bleibt Platzhalter. Anforderung, AK-3 und Abgrenzung geändert. Status unverändert | Anforderungsmanager |

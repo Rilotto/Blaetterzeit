@@ -111,3 +111,34 @@ Grundlage: REQ-Texte nach dem Stand der Mini-Änderungen des SM (REQ-142 AK-5 �
 - REQ-142 AK-3, „Zeile ‚Maße‘ in den Buchdetails“: geprüft sind die Werte im `BookRepository` nach dem Neustart, nicht die gerenderte Zeile der Buchdetails. Diese ist durch REQ-072 abgedeckt.
 
 **Empfehlung:** Freigabefähig, sobald der CI-Volllauf grün ist.
+
+## Teil C (REQ-145 bis REQ-148), 2026-12-02
+
+**Neue Tests** in `tests/acceptance/`, jeweils Logik (`sortieren`, `einraeumen`, `zusammenschieben`, `einraeumenHinweis`, `neueBibliothekAusstatten`) und Oberfläche (data-Attribute, fake-indexeddb, Neustart):
+- REQ-145: 44 Tests, AK-1 bis AK-15. Dazu: Nachname als letztes Wort, leerer Autor, erstes Genre, erste Saga nach A–Z, Bände ohne Nummer, Rückenfoto vor Cover, unbunt hell → dunkel, Lücke genau passend, Höhengrenze 27,0 genau, Überlauf über ein gesperrtes Brett hinweg, „Ein Brett“ ohne Überlauf auf andere Bretter, „Überrasch mich“ bei jedem Tipp neu.
+- REQ-146: 15 Tests, AK-1 bis AK-6. Dazu: Reihenfolge bleibt trotz passender Lücke, Stapel mit fixiertem Buch bleibt, Stapel mit drei Büchern, keine Lücke ohne Hinweis.
+- REQ-147: 15 Tests, AK-1 bis AK-10. Dazu: Zurück-Taste wie „✕“, verworfenes eigenes Bild wird nicht abgelegt, Grenzfall bestehende Bibliothek ohne gespeichertes Regal.
+- REQ-148: 14 Tests, AK-1 bis AK-7. Dazu: ungültige gespeicherte Werte, Bücherziel ändert den Standard nicht, bestehende Bibliothek behält ihr Aussehen nach Standardwechsel, Zurück-Taste.
+- **Angepasst:** REQ-125 AK-2/AK-3 (Zeile „Bibliothek“ zeigt „Helles Holz · Schlicht ›“ und öffnet das Fenster „Bibliothek“) und REQ-134 AK-3 (nur „Blatt“ ist Platzhalter, Funkeln und Palette nicht mehr). Eine `grep`-Suche in `tests/` (inkl. `tests/grob/`) nach „noch nicht umgesetzt“, `data-regalbretter-hinweis`, `data-platzhalter="werkzeug"` und `wertRechts('bibliothek')` fand sonst nur den Unit-Test des Entwicklers (`tests/unit/bibliothekRegal.test.tsx`, bereits angepasst). `tests/grob/` enthält keine Tests zu REQ-125/13x.
+
+**Lauf** (`--reporter=dot`): `npx vitest run tests/acceptance/REQ-12 tests/acceptance/REQ-13 tests/acceptance/REQ-14 tests/unit tests/grob` ergab 199 Dateien und 1327 Tests, davon 1326 grün und 1 rot (F1). `tsc -b` und `oxlint` sind sauber. Die volle Suite prüft die CI.
+
+**Ergebnis je AK:** REQ-145 AK-1 bis AK-15, REQ-146 AK-1 bis AK-6 und REQ-148 AK-1 bis AK-7 sind bestanden. REQ-147 AK-1 bis AK-9 sind bestanden, AK-10 ist **nicht bestanden** (F1). Die angepassten Tests REQ-125 AK-2/AK-3 und REQ-134 AK-3 sind grün.
+
+**Gegenprobe:** 5 von 5 eingebauten Fehlern wurden erkannt (fixierte Bücher werden bewegt, Höhengrenze ignoriert, gesperrte Bretter werden eingeräumt, „Dann nach …“ ignoriert, „→|←“ ignoriert fixierte Bücher).
+
+**Fehler:**
+- **F1 (REQ-147 AK-10, Anforderung „Bestehende Bibliotheken ohne gespeichertes Aussehen haben ‚Helles Holz‘ und ‚Schlicht‘“; REQ-148 „Bestehende Bibliotheken behalten ihr Aussehen“).** Datei: `src/bibliothek/BibliothekRegal.tsx`, Ladepfad `gespeichert ?? (await regalFuerNeueBibliothek(id, einstellungen))`.
+  - Schritte: Eine Bibliotheksliste ist schon vorhanden, wurde aber nie im Reiter „Bibliothek“ geöffnet, hat also kein Regal (z. B. vor Teil A über die Listen angelegt). Im Profil wird „Filigran“ als Standard gewählt. Danach wird die Bibliothek geöffnet.
+  - Erwartet: „Helles Holz“ und „Schlicht“.
+  - Tatsächlich: „Filigran“. Jede Bibliothek ohne gespeichertes Regal übernimmt beim ersten Öffnen den aktuellen Profil-Standard.
+  - Test: `REQ-147/AK-10 Grenzfall …`.
+  - Lösungsidee: Nur „Meine Bibliothek“ aus `ersteBibliothek` bekommt den Standard. Alle anderen Bibliotheken ohne Regal bekommen `standardRegal(id)`.
+  - Falls der Scrum Master das Verhalten als gewollt ansieht, muss der Anforderungsmanager die Auslegung im REQ klären.
+
+**Hinweise und Risiken:**
+- R6: „Nach Farbe“ ohne Foto nutzt die Farbrolle „Primär“ des 3D-Modells. Damit stehen alle Bücher ohne Foto mit gleicher Farbe nebeneinander. Das entspricht REQ-076. In jsdom ist die Farbe nicht auflösbar, solche Bücher stehen dort zuletzt. Die echte Farbauswertung über Canvas ist nur in der APK prüfbar.
+- R7: REQ-147 AK-4 „app-weites Hintergrundbild im Reiter nicht zu sehen“ ist nur auf Komponentenebene geprüft (die Wand liegt außerhalb des Scrollbereichs, das Bild ist ohne Abdeckung). Die App-Ebene deckt REQ-131 ab. Der Zuschnitt ist über das Seitenverhältnis des Rahmens geprüft, nicht über die Pixel.
+- R8: `BlattZuListe`/`Listenuebersicht` nutzen `standardEinstellungRepository()` fest (nicht injizierbar). Das Profil nutzt eine eigene Instanz. Beide liegen auf localStorage und sind daher konsistent. Die Wege „+“ und Buchdetails sind nur über `neueBibliothekAusstatten` geprüft, nicht über die Oberfläche.
+
+**Empfehlung:** Nicht freigabefähig, bis F1 behoben (oder per REQ-Klärung entschieden) und die CI grün ist.

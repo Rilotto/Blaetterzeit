@@ -39,7 +39,7 @@ Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breit
 | 3 | Kein Platz | Auf diesem Brett ist nicht genug Platz |
 
 - Weitere Hinweise aus B4-8, die in Teil A vorkommen, stehen in ihrem REQ: „Dieses Buch steht schon in dieser Bibliothek“ (REQ-137), „Kleiner geht nicht – das höchste Buch braucht den Platz“ (REQ-139), „Änderungen verwerfen?“ (REQ-134).
-- Hinweise für Stapel und Auflage stehen in REQ-140 und REQ-141, für neue Maße in REQ-142, für fixierte Bücher in REQ-143, für gesperrte Bretter in REQ-144; der Hinweis zum Einräumen kommt mit Teil C.
+- Hinweise für Stapel und Auflage stehen in REQ-140 und REQ-141, für neue Maße in REQ-142, für fixierte Bücher in REQ-143, für gesperrte Bretter in REQ-144, zum Einräumen in REQ-145.
 
 ## Akzeptanzkriterien
 
@@ -102,3 +102,4 @@ Jedes ausgestellte Buch nimmt auf seinem Brett ein Rechteck ein: sichtbare Breit
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B2-1, B2-7, B2-8, B3-1, B3-2, B3-4, B4-8, Architektur-Leitplanken, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Einblenddauer, Reihenfolge bei mehreren Verstößen). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Rechteck auch auf einem aufliegenden Buch, Höhengrenze über die Oberkante (REQ-140); Verweise „kommt mit Teil B“ durch REQ-140 bis REQ-144 ersetzt. AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-02 | Anpassung für Teil C (CEO: „starte bitte mit Teil C“): Verweis auf den Hinweis zum Einräumen (REQ-145). AKs unverändert. Status unverändert | Anforderungsmanager |

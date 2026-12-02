@@ -229,23 +229,33 @@ describe('REQ-134 Editor-Modus – Grundlagen', () => {
     });
   });
 
-  describe('AK-3 Platzhalter-Werkzeuge', () => {
-    it('[REQ-134/AK-3] Funkeln, Blatt, Palette zeigen je „Diese Funktion ist noch nicht umgesetzt“, Regal unverändert, „✕“ ohne Rückfrage', async () => {
+  describe('AK-3 Platzhalter-Werkzeug „Blatt“', () => {
+    it('[REQ-134/AK-3] Blatt zeigt „Diese Funktion ist noch nicht umgesetzt“, Regal unverändert, „✕“ ohne Rückfrage', async () => {
       const { w, alpha } = await grundstand();
       await zeige(w);
       await editor();
       const vorher = regalEl()!.innerHTML;
-      for (const x of ['funkeln', 'blatt', 'palette']) {
-        await tippe(q(`[data-werkzeug="${x}"]`));
-        expect(norm(q('[data-platzhalter="werkzeug"]')?.textContent)).toBe('Diese Funktion ist noch nicht umgesetzt');
-        expect(q(`[data-werkzeug="${x}"]`)).toHaveAttribute('aria-pressed', 'true');
-      }
-      // Ein Tipp auf ein Buch wählt in diesen Werkzeugen nichts aus und verschiebt nichts
+      await tippe(q('[data-werkzeug="blatt"]'));
+      expect(norm(q('[data-platzhalter="werkzeug"]')?.textContent)).toBe('Diese Funktion ist noch nicht umgesetzt');
+      expect(q('[data-werkzeug="blatt"]')).toHaveAttribute('aria-pressed', 'true');
+      // Ein Tipp auf ein Buch wählt in diesem Werkzeug nichts aus und verschiebt nichts
       await tippe(buchEl(alpha));
       expect(regalEl()!.innerHTML).toBe(vorher);
       await tippe(q('[data-editor-abbrechen]'));
       expect(rueckfrage()).toBeNull();
       expect(q('[data-bibliothek-regal]')!.dataset.editor).toBe('aus');
+    });
+
+    it('[REQ-134/AK-3] Funkeln und Palette sind keine Platzhalter mehr (REQ-145, REQ-147)', async () => {
+      const { w } = await grundstand();
+      await zeige(w);
+      await editor();
+      await tippe(q('[data-werkzeug="funkeln"]'));
+      expect(q('[data-platzhalter="werkzeug"]')).toBeNull();
+      expect(q('[data-einraeumen]')).not.toBeNull();
+      await tippe(q('[data-werkzeug="palette"]'));
+      expect(q('[data-platzhalter="werkzeug"]')).toBeNull();
+      expect(q('[data-aussehen]')).not.toBeNull();
     });
   });
 

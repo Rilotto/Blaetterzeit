@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { regalRepositoryFuer } from '@/buecher/buchQuelle';
+import { neueBibliothekAusstatten } from '@/bibliothek/aussehen';
+import { regalRepositoryFuer, standardEinstellungRepository } from '@/buecher/buchQuelle';
 import BlattUnten, { blattEingabeStil, sichernStil } from '@/buchdetails/BlattUnten';
 import type { Buch } from '@/domain/buch';
 import {
@@ -141,7 +142,11 @@ export default function BlattZuListe({ art, buch, listen, zug, repository, onBan
     }
     speichert.laeuft = true;
     try {
-      for (const l of neue) await repository.listeSpeichern(l);
+      for (const l of neue) {
+        await repository.listeSpeichern(l);
+        // Neue Bibliothek: Regal mit dem Standard-Aussehen aus dem Profil (REQ-148).
+        if (l.art === 'bibliothek') await neueBibliothekAusstatten(l.id, regalRepositoryFuer(repository), standardEinstellungRepository());
+      }
       for (const l of alle) {
         if (haken.has(l.id)) {
           await repository.zuordnen({ listeId: l.id, buchId: buch.id });

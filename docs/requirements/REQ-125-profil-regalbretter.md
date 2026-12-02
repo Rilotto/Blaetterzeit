@@ -24,8 +24,8 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 
 **Fenster „Regalbretter“**
 - Das System muss das Fenster als von unten eingeblendetes Blatt mit Ziehgriff, Titel „Regalbretter“ und X-Schaltfläche darstellen, im selben Stil wie die Fenster „Design“ (REQ-067) und „Logo“ (REQ-122).
-- Darin steht eine Karte mit den Zeilen „Bibliothek“ und darunter „Bücherziel“. „Bücherziel“ zeigt rechts die aktuelle Wahl mit Pfeil, z. B. „Schlicht ›“. „Bibliothek“ zeigt rechts keinen Wert, nur den Pfeil „›“, weil sie noch keine Funktion hat.
-- Wenn der Nutzer „Bibliothek“ antippt, muss das System kurz den Hinweis „Diese Funktion ist noch nicht umgesetzt“ anzeigen (**Auslegung**: kurz eingeblendeter Hinweis wie REQ-119) und nichts öffnen oder ändern.
+- Darin steht eine Karte mit den Zeilen „Bibliothek“ und darunter „Bücherziel“. „Bücherziel“ zeigt rechts die aktuelle Wahl mit Pfeil, z. B. „Schlicht ›“. „Bibliothek“ zeigt rechts das Standard-Aussehen für neue Bibliotheken mit Pfeil, z. B. „Helles Holz · Schlicht ›“ (REQ-148).
+- Wenn der Nutzer „Bibliothek“ antippt, muss das System das Fenster „Bibliothek“ öffnen (REQ-148).
 - Wenn der Nutzer „Bücherziel“ antippt, muss das System das Fenster „Bücherziel“ öffnen.
 
 **Fenster „Bücherziel“**
@@ -52,13 +52,13 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 - **Wenn** der Nutzer „Regalbretter“ antippt
 - **Dann** erscheint ein Blatt mit Ziehgriff, Titel „Regalbretter“ und X
 - **Und** es zeigt die Zeilen „Bibliothek“ und „Bücherziel“ in dieser Reihenfolge
-- **Und** „Bücherziel“ zeigt rechts „Schlicht ›“, „Bibliothek“ nur „›“ ohne Wert
+- **Und** „Bücherziel“ zeigt rechts „Schlicht ›“, „Bibliothek“ „Helles Holz · Schlicht ›“
 
-### AK-3 „Bibliothek“ ohne Funktion
+### AK-3 „Bibliothek“ öffnet das Fenster „Bibliothek“
 - **Gegeben** das Fenster „Regalbretter“ ist offen
 - **Wenn** der Nutzer „Bibliothek“ antippt
-- **Dann** erscheint kurz „Diese Funktion ist noch nicht umgesetzt“
-- **Und** es öffnet sich kein weiteres Fenster, und keine Wahl ändert sich
+- **Dann** öffnet sich das Fenster „Bibliothek“ (REQ-148), kein Hinweis „Diese Funktion ist noch nicht umgesetzt“
+- **Und** die Wahl unter „Bücherziel“ ändert sich nicht
 
 ### AK-4 Fenster „Bücherziel“ mit Varianten
 - **Gegeben** das Fenster „Regalbretter“ ist offen, keine gespeicherte Wahl
@@ -87,7 +87,7 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Regalbrett im Reiter „Bibliothek“ (To-do-Liste).
+- Regalbrett im Reiter „Bibliothek“ und Inhalt des Fensters „Bibliothek“ (REQ-147, REQ-148).
 - Weitere Varianten, eigene Holzfarben.
 
 ## Qualitätsanforderungen
@@ -109,3 +109,4 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 | 2026-11-30 | Erstellt (S14-6). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Zeile ohne Wert, kurzer Hinweis, zweite Stufe mit Zurück-Pfeil). Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Korrektur (Auftrag des Scrum Masters): Zeile „Bibliothek“ zeigt keinen Wert, nur „›“; nur „Bücherziel“ zeigt die Wahl. Anforderung und AK-2 geändert. Status unverändert | Anforderungsmanager |
 | 2026-11-30 | S15-4: Zeile „Hintergrundbild“ (REQ-128) zwischen „Design“ und „Regalbretter“. Anforderung, AK-1 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-02 | Sprint 16 Teil C (CEO: „starte bitte mit Teil C“): Zeile „Bibliothek“ hat jetzt eine Funktion (REQ-148), zeigt das Standard-Aussehen und öffnet das Fenster „Bibliothek“. Anforderung, AK-2, AK-3 und Abgrenzung geändert. Status unverändert | Anforderungsmanager |

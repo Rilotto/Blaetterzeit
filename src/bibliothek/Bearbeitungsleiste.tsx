@@ -65,7 +65,7 @@ const knopf = (an: boolean): CSSProperties => ({
   cursor: 'pointer',
 });
 
-const pille = (an: boolean): CSSProperties => ({
+export const pille = (an: boolean): CSSProperties => ({
   border: `1px solid ${an ? bibliothekFarbe('pilleAktivFlaeche') : bibliothekFarbe('pilleRahmen')}`,
   background: an ? bibliothekFarbe('pilleAktivFlaeche') : 'transparent',
   color: an ? bibliothekFarbe('pilleAktivSchrift') : bibliothekFarbe('leisteText'),

@@ -36,7 +36,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Die Bretter sind aus Walnussholz und beziehen ihre Farben aus den Holz-Farbrollen von REQ-124 („Holz Oberkante“, „Holz Brett“, „Holz Maserung“), unabhängig vom Farbdesign.
 
 **Wand**
-- Das System muss hinter dem Regal die Wand „Helles Holz“ darstellen (CEO-Datei vom 2026-12-01, helle Holzmaserung mit Astloch). Andere Wände sind nicht Teil A.
+- Das System muss hinter dem Regal die Wand der Bibliothek darstellen. Standard ist „Helles Holz“ (CEO-Datei vom 2026-12-01, helle Holzmaserung mit Astloch); Wand und Regalbrett-Variante wählt der Nutzer pro Bibliothek (REQ-147, Standard für neue Bibliotheken REQ-148).
 - Die Wand muss beim Scrollen stillstehen; nur die Bretter und Bücher bewegen sich.
 - Im Reiter „Bibliothek“ ersetzt die Wand das app-weite Hintergrundbild (REQ-128) (**Auslegung**: Konzept „Hintergrund, unabhängig vom app-weiten Hintergrundbild“).
 
@@ -113,7 +113,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 - Bibliothek wechseln, neu anlegen, umbenennen und Antippen eines Buches (REQ-133).
 - Bearbeiten im Editor-Modus (REQ-134 bis REQ-139).
-- Andere Wände, Regalbretter, Themes, eigenes Bild als Wand und Standard-Aussehen im Profil (Teil C, B4-11/B4-12).
+- Eigenes Bild als Wand, Regalbrett-Varianten (REQ-147) und Standard-Aussehen im Profil (REQ-148); weitere Wände und Themes später.
 - Stapel (REQ-140, REQ-141), Brettnamen und gesperrte Bretter (REQ-144).
 - Dekoobjekte (später, B1-5).
 
@@ -139,3 +139,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B1-3, B1-4, B2-3, B2-4, B4-11, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (zuletzt gewählte Bibliothek, erste Bibliothek „Meine Bibliothek“, Rand 16 dp, Definition Brettabstand, keine Bücher auf dem Header-Brett, Wand ersetzt Hintergrundbild, liegend = Rücken gedreht, E-Book/Hörbuch im Taschenbuchformat). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Bücher können auf anderen Büchern aufliegen (REQ-140), Brettname sichtbar (REQ-144); Abgrenzung „Teil B“ ersetzt. AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-02 | Anpassung für Teil C (CEO: „starte bitte mit Teil C“): Wand pro Bibliothek wählbar, „Helles Holz“ ist Standard (REQ-147, REQ-148); Abgrenzung angepasst. AKs unverändert. Status unverändert | Anforderungsmanager |

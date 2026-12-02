@@ -42,10 +42,19 @@ describe('Migration Ausstellungsregal (REQ-132, Qualitätsanforderung)', () => {
     const listen = new SqliteListenRepository(db);
     await listen.listeSpeichern({ id: 'b1', art: 'bibliothek', name: 'Zuhause' });
     await listen.zuordnen({ listeId: 'b1', buchId: 'x' });
-    expect(await migrieren(db)).toBe(14);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     expect(await listen.listen()).toEqual([{ id: 'b1', art: 'bibliothek', name: 'Zuhause' }]);
     expect(await listen.zugehoerigkeiten()).toEqual([{ listeId: 'b1', buchId: 'x' }]);
     expect(await new SqliteRegalRepository(db).regal('b1')).toBeUndefined();
+  });
+
+  it('SQLite v14 → v15: gespeicherte Regale bleiben, eigenes Wandbild fehlt noch (REQ-147)', async () => {
+    const db = await nodeSqlite();
+    await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 14));
+    await db.ausfuehren("INSERT INTO regal (liste_id, brettabstand_cm, wand, brett, geaendert) VALUES ('b1', 30, 'helles-holz', 'walnuss', 'x')");
+    expect(await migrieren(db)).toBe(15);
+    const r = await new SqliteRegalRepository(db).regal('b1');
+    expect(r?.einstellungen).toEqual({ brettabstandCm: 30, wand: 'helles-holz', brett: 'walnuss' });
   });
 
   it('IndexedDB v11 → v12: Listen bleiben, Regal-Store ist nutzbar', async () => {

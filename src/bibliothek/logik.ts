@@ -20,6 +20,7 @@ import {
   POSITION_TOLERANZ_CM,
   hoehengrenzeCm,
 } from './konstanten';
+import { brettId } from './aussehen';
 
 /** Maße eines Buches in cm (Breite × Höhe × Dicke). */
 export interface BuchMasseCm {
@@ -712,7 +713,8 @@ export const leereEntfernbar = (regal: Regal): boolean => leereEntfernen(regal).
  */
 export function regaleGleich(a: Regal, b: Regal): boolean {
   if (a.einstellungen.brettabstandCm !== b.einstellungen.brettabstandCm) return false;
-  if (a.einstellungen.wand !== b.einstellungen.wand || a.einstellungen.brett !== b.einstellungen.brett) return false;
+  if (a.einstellungen.wand !== b.einstellungen.wand || brettId(a.einstellungen.brett) !== brettId(b.einstellungen.brett)) return false;
+  if ((a.einstellungen.wandBild ?? '') !== (b.einstellungen.wandBild ?? '')) return false;
   if (a.bretter.length !== b.bretter.length) return false;
   for (let i = 0; i < a.bretter.length; i++) {
     const x = a.bretter[i];
