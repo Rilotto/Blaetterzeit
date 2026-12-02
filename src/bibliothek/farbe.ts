@@ -37,7 +37,7 @@ export function vorherrschendeFarbe(rgba: ArrayLike<number>): string | undefined
   return best ? rgbZuHex(best.r / best.n, best.g / best.n, best.b / best.n) : undefined;
 }
 
-/** CSS-Farbe („#rgb“, „#rrggbb“, „rgb(r, g, b)“) → „#rrggbb“; sonst undefined. */
+/** CSS-Farbe (Hex-Kurzform, Hex-Langform, rgb-Funktion) → Hex-Langform in Kleinbuchstaben; sonst undefined. */
 export function cssFarbeZuHex(wert: string | undefined): string | undefined {
   const w = (wert ?? '').trim();
   if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(w)) return w.length === 4 ? `#${[...w.slice(1)].map((c) => c + c).join('')}`.toLowerCase() : w.toLowerCase();
