@@ -27,7 +27,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 **Randbedingung: eine einzige Versionsquelle (Auslegung)**
 - Die Version wird an genau einer Stelle im Projekt gepflegt: im Feld `version` der `package.json`. Die angezeigte Version, der `versionName` der Android-APK und das Release-Tag werden daraus abgeleitet, damit sie nie auseinanderlaufen.
-- Aktueller Stand: 0.14.0, angezeigt „0.14“.
+- Aktueller Stand: 0.16.0, angezeigt „0.16“.
 
 ## Akzeptanzkriterien
 
@@ -37,10 +37,10 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat keinen Pfeil „›“
 
-### AK-2 Aktuelle Version 0.14.0
-- **Gegeben** die zentrale Versionsquelle enthält 0.14.0
+### AK-2 Aktuelle Version 0.16.0
+- **Gegeben** die zentrale Versionsquelle enthält 0.16.0
 - **Wenn** die Seite „Profil“ angezeigt wird
-- **Dann** zeigt die Zeile „Versionsinfo“ rechts genau „0.14“
+- **Dann** zeigt die Zeile „Versionsinfo“ rechts genau „0.16“
 
 ### AK-3 Anzeigeformat
 - **Gegeben** die zentrale Versionsquelle enthält 0.12.0 bzw. 0.11.2 bzw. 1.0.0
@@ -85,3 +85,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-11-30 | S14-1/S14-6: Position „Versionsinfo“ als letzte Zeile unter „Logo“ (Reihenfolge vom CEO am 2026-11-30 festgelegt). Anforderung, AK-1 geändert. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Sprint 14: Version 0.14.0 (Scrum Master). Mini-Änderung: aktueller Stand und AK-2 auf 0.14.0; Anzeige nach AK-3 „0.14“. | Anforderungsmanager |
 | 2026-11-30 | S15-4: Reihenfolge um „Hintergrundbild“ (REQ-128) ergänzt. Anforderung, AK-1 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-02 | Version 0.16.0 für die Update-APK mit Sprint 15 und 16 (CEO: „Baue mir bitte die apk als update … mit Sprint 15 und 16“). Mini-Änderung: aktueller Stand und AK-2 auf 0.16.0; Anzeige nach AK-3 „0.16“. | Anforderungsmanager |
