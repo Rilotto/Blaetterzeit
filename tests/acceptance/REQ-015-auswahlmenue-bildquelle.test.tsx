@@ -151,8 +151,9 @@ describe('REQ-015 Auswahlmenü beim Antippen eines Bereichs', () => {
     it.each(BEREICHE)('[REQ-015/AK-2] Bild in %s: Menü mit den Optionen des Bereichs und „Foto entfernen“ mit X-Icon', async (b) => {
       await zeige({ [b]: PNG.rot });
       await oeffne(b);
-      expect(namen()).toEqual(expect.arrayContaining([...optionen(b), 'Foto entfernen']));
-      expect(namen()).toHaveLength(optionen(b).length + 1);
+      // seit REQ-129: im Bereich „Cover“ mit Frontcover zusätzlich „Cover in Galerie speichern“ direkt über „Foto entfernen“
+      const extra = b === 'cover' ? ['Cover in Galerie speichern'] : [];
+      expect(namen()).toEqual([...optionen(b), ...extra, 'Foto entfernen']);
       const icon = within(menue()!).getByRole('menuitem', { name: 'Foto entfernen' }).querySelector('[data-icon]');
       expect(icon).not.toBeNull();
       expect(icon!.getAttribute('data-icon')).toMatch(/(^|[-_])(x|kreuz|schliessen|schließen|close|entfernen)([-_.]|$)/i);

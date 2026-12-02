@@ -1,5 +1,7 @@
-// ISBN-Suche (REQ-062): DNB und Open Library gleichzeitig, Cover als Data-URL. Hinter einer Schnittstelle,
+// ISBN-Suche (REQ-062): DNB, Open Library und Google Books (REQ-130) gleichzeitig, Cover als Data-URL. Hinter einer Schnittstelle,
 // damit Tests sie durch einen Fake ersetzen können. An die Dienste geht ausschließlich die ISBN (ADR-0003).
+import { bildFlaeche } from './bildmasse';
+import { googleBooksIsbnUrl, googleBooksSucheUrl, googleBooksTrefferLesen, googleBooksVolumeUrl, googleVolumeBild, GOOGLE_MAX } from './googlebooks';
 import { standardHttpClient, type HttpClient } from './http';
 import { isbnNormalisieren } from './isbn';
 import {
@@ -18,8 +20,11 @@ import {
   openLibrarySucheUrl,
   openLibraryTrefferLesen,
   openLibraryUrl,
+  nachQualitaet,
+  QUELLEN_REIHENFOLGE,
+  quellenMischen,
   suchwoerter,
-  trefferMischen,
+  type QuelleId,
   type Treffer,
 } from './treffer';
 
@@ -49,6 +54,18 @@ const mitFrist = <T,>(p: Promise<T>, ms: number): Promise<T> =>
     );
   });
 
+type Ergebnis = PromiseSettledResult<Treffer[]>;
+
+/**
+ * „Keine Quelle erreichbar“: DNB und Open Library sind nicht erreichbar und Google Books ebenfalls nicht. Antwortet
+ * Google Books ohne Treffer, gilt das als „keine Treffer“ (nicht als fehlende Verbindung). Fehler oder
+ * Ausfall von Google Books allein wird still übergangen (REQ-130 AK-6).
+ */
+const keineQuelle = (dnb: Ergebnis, ol: Ergebnis, google: Ergebnis): boolean =>
+  dnb.status === 'rejected' && ol.status === 'rejected' && google.status === 'rejected';
+
+const werte = (e: Ergebnis): Treffer[] => (e.status === 'fulfilled' ? e.value : []);
+
 async function abfragen(http: HttpClient, url: string, lesen: (text: string) => Treffer[]): Promise<Treffer[]> {
   const antwort = await http.text(url);
   // 404 = nichts gefunden; andere Fehlerstatus gelten als nicht erreichbar.
@@ -77,16 +94,18 @@ async function coverLaden(http: HttpClient, treffer: Treffer[], frist: number): 
   );
 }
 
-/** Suche über DNB (SRU) und Open Library mit dem übergebenen HTTP-Client. */
+/** Suche über DNB (SRU), Open Library und Google Books mit dem übergebenen HTTP-Client. */
 export function isbnSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): IsbnSuche {
   return {
     async suchen(isbn) {
-      const [dnb, ol] = await Promise.allSettled([
+      // An Google Books geht nur die ISBN, ohne API-Schlüssel (REQ-130 AK-2); kein Sprachfilter beim Scan.
+      const [dnb, ol, google] = await Promise.allSettled([
         mitFrist(abfragen(http, dnbUrl(isbn), (t) => dnbTrefferLesen(t, isbn)), frist),
         mitFrist(abfragen(http, openLibraryUrl(isbn), (t) => openLibraryTrefferLesen(t, isbn)), frist),
+        mitFrist(abfragen(http, googleBooksIsbnUrl(isbn), (t) => googleBooksTrefferLesen(t, isbn)), frist),
       ]);
-      if (dnb.status === 'rejected' && ol.status === 'rejected') throw new Error('Keine Quelle erreichbar');
-      const alle = [...(dnb.status === 'fulfilled' ? dnb.value : []), ...(ol.status === 'fulfilled' ? ol.value : [])];
+      if (keineQuelle(dnb, ol, google)) throw new Error('Keine Quelle erreichbar');
+      const alle = [...werte(dnb), ...werte(ol), ...werte(google)];
       return coverLaden(http, alle, frist);
     },
   };
@@ -101,7 +120,7 @@ export const standardIsbnSuche = (): IsbnSuche => isbnSucheMit(standardHttpClien
 
 export interface OnlineSuche {
   /**
-   * Höchstens 15 Treffer, abwechselnd DNB/Open Library (REQ-117), Cover als Data-URL. Leere Liste = nichts gefunden.
+   * Höchstens 15 Treffer, abwechselnd DNB/Open Library/Google Books (REQ-117, REQ-130), Cover als Data-URL. Leere Liste = nichts gefunden.
    * `sprachen` (Sprachcodes „ger“/„eng“, REQ-119): Anfrage und Ergebnis auf diese Sprachen beschränkt, Treffer ohne
    * Sprachangabe entfallen; ohne Angabe ungefiltert.
    * Schlägt fehl, wenn keine Quelle erreichbar war (z. B. keine Internetverbindung).
@@ -157,32 +176,36 @@ export function coverSuchtexte(text: string, zusatz?: CoverZusatz): string[] {
   return [isbn, autor ? `${titel} ${autor}` : titel];
 }
 
-/** Beide Quellen gleichzeitig abfragen; nach Sprache gefiltert. Wirft, wenn keine Quelle erreichbar war. */
+/** Alle drei Quellen gleichzeitig abfragen; nach Sprache gefiltert. Wirft, wenn keine Quelle erreichbar war. */
 async function quellenAbfragen(
   http: HttpClient,
   text: string,
   sprachen: readonly string[] | undefined,
   max: number,
   frist: number,
-): Promise<[Treffer[], Treffer[]]> {
+): Promise<[Treffer[], Treffer[], Treffer[]]> {
   const isbn = isbnNormalisieren(text);
   const spr = sprachen ?? [];
-  const [dnb, ol] = await Promise.allSettled([
+  const [dnb, ol, google] = await Promise.allSettled([
     mitFrist(abfragen(http, dnbSucheUrl(text, max, spr), (t) => dnbTrefferLesen(t, isbn ?? undefined)), frist),
     mitFrist(abfragen(http, openLibrarySucheUrl(text, max, spr), (t) => openLibrarySucheLesen(t, isbn)), frist),
+    mitFrist(abfragen(http, googleBooksSucheUrl(text, Math.min(max, GOOGLE_MAX), spr), (t) => googleBooksTrefferLesen(t, isbn)), frist),
   ]);
-  if (dnb.status === 'rejected' && ol.status === 'rejected') throw new Error('Keine Quelle erreichbar');
+  if (keineQuelle(dnb, ol, google)) throw new Error('Keine Quelle erreichbar');
   const filtern = (t: Treffer[]) => (sprachen ? nachSpracheFiltern(t, sprachen) : t);
-  return [filtern(dnb.status === 'fulfilled' ? dnb.value : []), filtern(ol.status === 'fulfilled' ? ol.value : [])];
+  return [filtern(werte(dnb)), filtern(werte(ol)), filtern(werte(google))];
 }
 
-/** Freitextsuche über DNB (SRU) und Open Library (search.json). An die Dienste gehen nur Suchtext und Sprachauswahl. */
+/**
+ * Freitextsuche über DNB (SRU), Open Library (search.json) und Google Books (REQ-130), abwechselnd gemischt.
+ * An die Dienste gehen nur Suchtext und Sprachauswahl.
+ */
 export function onlineSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): OnlineSuche {
   return {
     async suchen(text, sprachen) {
       if (suchwoerter(text).length === 0) return [];
-      const [dnb, ol] = await quellenAbfragen(http, text, sprachen, ONLINE_SUCHE_MAX, frist);
-      return coverLaden(http, trefferMischen(dnb, ol), frist);
+      const listen = await quellenAbfragen(http, text, sprachen, ONLINE_SUCHE_MAX, frist);
+      return coverLaden(http, quellenMischen(listen, ONLINE_SUCHE_MAX), frist);
     },
   };
 }
@@ -192,32 +215,60 @@ export const standardOnlineSuche = (): OnlineSuche => onlineSucheMit(standardHtt
 /** So viele Seiten editions.json je Werk höchstens (Schutz gegen endloses Blättern). */
 const OL_AUSGABEN_SEITEN_MAX = 50;
 
+/**
+ * Vorrat der Qualitätsordnung (REQ-130): Für jede Seite werden so viele Cover über die Seitengröße hinaus geladen und
+ * gemeinsam mit den Seiten-Covern nach Qualität geordnet; Übriggebliebene bleiben für die nächste Seite im Vorrat.
+ */
+export const COVER_VORRAT = COVER_SEITE;
+
 type Klasse = 'passt' | 'ohne';
-type Quelle = Treffer['quelle'];
+type Quelle = QuelleId;
+
+/** Geladener, noch nicht angezeigter Kandidat mit Bildfläche. */
+interface Vorratscover {
+  treffer: Treffer;
+  cover: string;
+  flaeche: number;
+}
 
 /**
- * Cover-Suche über DNB und Open Library (REQ-118): ISBN- und Titel-Suche, bei Open Library alle Ausgaben der
- * gefundenen Werke (editions.json, mit offset nachgeblättert, erst bei Bedarf), Duplikate entfernt.
- * Die Reihenfolge ist eine einzige fortlaufende Liste (REQ-118, REQ-119 AK-8): zuerst passende Sprache abwechselnd
- * DNB, Open Library, …, dann ohne Sprachangabe ebenso; ist eine Quelle erschöpft, füllt die andere auf. Seiten
- * schneiden diese Liste nur in Stücke zu 15 (AK-22). Nicht ladbare Cover entfallen ohne Lücke in der Abwechslung.
- * An die Dienste gehen nur Suchtext, Titel/Autor, Sprachauswahl und Werk-Kennungen.
+ * Cover-Suche über DNB, Open Library und Google Books (REQ-118, REQ-130): ISBN- und Titel-Suche, bei Open Library
+ * alle Ausgaben der gefundenen Werke (editions.json, mit offset nachgeblättert, erst bei Bedarf), Duplikate entfernt
+ * (Bild-URL, Ausgabe/Volume-Kennung, byteidentische Bilddatei).
+ *
+ * Grundreihenfolge: zuerst passende Sprache abwechselnd DNB, Open Library, Google Books, dann ohne Sprachangabe
+ * ebenso; ist eine Quelle erschöpft, füllen die übrigen auf. Nicht ladbare Cover entfallen ohne Lücke.
+ * Qualität (REQ-130): Jede Seite zieht Kandidaten in Grundreihenfolge, bis Seite + {@link COVER_VORRAT} Cover geladen
+ * sind, ordnet diese nach Bildfläche (Pixel, größere zuerst; Gleichstand: Grundreihenfolge; ohne Sprachangabe hinten)
+ * und gibt die besten aus. Angezeigte Cover bleiben an ihrem Platz, die nächste Seite wird dahinter angehängt.
+ * Von Google Books wird je Volume das größte angebotene Bild angefordert (Einzelabfrage mit der Volume-Kennung,
+ * bei Fehler das Bild aus der Suche).
+ * An die Dienste gehen nur Suchtext, Titel/Autor, Sprachauswahl und gelieferte Kennungen.
  */
+/** Höchstzahl der Google-Books-Detailabfragen (/volumes/<id>) je Seite bzw. Ladevorgang der Cover-Suche. */
+export const GOOGLE_DETAIL_MAX = 10;
+
 export function coverSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): CoverSuche & { starten: NonNullable<CoverSuche['starten']> } {
   const starten = (text: string, sprachen?: readonly string[], zusatz?: CoverZusatz): CoverSuchlauf => {
     const texte = coverSuchtexte(text, zusatz);
     const spr = sprachen ?? [];
+    const leer = <T,>(f: () => T): Record<Quelle, T> => ({ dnb: f(), openlibrary: f(), google: f() });
     // Warteschlangen je Quelle und Sprachklasse; sie wachsen nur am Ende (Open Library beim Nachladen).
-    const schlange: Record<Quelle, Record<Klasse, Treffer[]>> = { dnb: { passt: [], ohne: [] }, openlibrary: { passt: [], ohne: [] } };
-    const zeiger: Record<Quelle, Record<Klasse, number>> = { dnb: { passt: 0, ohne: 0 }, openlibrary: { passt: 0, ohne: 0 } };
-    const schluessel: Record<Quelle, Set<string>> = { dnb: new Set(), openlibrary: new Set() };
+    const schlange = leer<Record<Klasse, Treffer[]>>(() => ({ passt: [], ohne: [] }));
+    const zeiger = leer<Record<Klasse, number>>(() => ({ passt: 0, ohne: 0 }));
+    const schluessel = leer(() => new Set<string>());
     const gezeigteUrls = new Set<string>();
+    const gezeigteBilder = new Set<string>();
     const bilder = new Map<string, Promise<string | null>>();
+    const googleBilder = new Map<string, Promise<string>>();
+    // Detailabfragen je Ladevorgang begrenzt (Kontingent ohne API-Schlüssel); darüber hinaus Bild aus der Suche.
+    let detailBudget = GOOGLE_DETAIL_MAX;
+    const vorrat: Vorratscover[] = [];
     // Werke von Open Library in Reihenfolge (ISBN-Suche vor Titel-Suche); strikt nacheinander nachgeladen.
     const werke: { vertreter: Treffer; offset: number; fertig: boolean; cover: number }[] = [];
     let werkNr = 0;
     let klasse: Klasse = 'passt';
-    let dran: Quelle = 'dnb';
+    let dran = 0; // Index in QUELLEN_REIHENFOLGE
     let start: Promise<void> | undefined;
 
     const einreihen = (t: Treffer) => {
@@ -237,17 +288,19 @@ export function coverSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): CoverSu
           return Promise.allSettled([
             mitFrist(abfragen(http, dnbSucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => dnbTrefferLesen(x, isbn ?? undefined)), frist),
             mitFrist(abfragen(http, openLibrarySucheUrl(t, COVER_SUCHE_ANFRAGE, spr), (x) => openLibrarySucheLesen(x, isbn)), frist),
+            mitFrist(abfragen(http, googleBooksSucheUrl(t, GOOGLE_MAX, spr), (x) => googleBooksTrefferLesen(x, isbn)), frist),
           ]);
         }),
       );
-      if (ergebnisse.length > 0 && ergebnisse.every(([d, o]) => d.status === 'rejected' && o.status === 'rejected')) {
+      if (ergebnisse.length > 0 && ergebnisse.every(([d, o, g]) => keineQuelle(d, o, g))) {
         throw new Error('Keine Quelle erreichbar');
       }
       // Innerhalb einer Quelle zuerst die ISBN-Suche, dann die Titel-Suche (REQ-118, Auslegung).
-      for (const [d] of ergebnisse) for (const t of d.status === 'fulfilled' ? d.value : []) einreihen(t);
+      for (const [d] of ergebnisse) werte(d).forEach(einreihen);
+      for (const [, , g] of ergebnisse) werte(g).forEach(einreihen);
       const gesehen = new Set<string>();
       for (const [, o] of ergebnisse) {
-        for (const t of o.status === 'fulfilled' ? o.value : []) {
+        for (const t of werte(o)) {
           if (t.werk && gesehen.has(t.werk)) continue;
           if (t.werk) gesehen.add(t.werk);
           werke.push({ vertreter: t, offset: 0, fertig: false, cover: 0 });
@@ -287,70 +340,99 @@ export function coverSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): CoverSu
     };
 
     const rest = (q: Quelle, k: Klasse) => schlange[q][k].length - zeiger[q][k];
-    const erschoepft = (q: Quelle) => q === 'dnb' || olErschoepft();
-    const andere = (q: Quelle): Quelle => (q === 'dnb' ? 'openlibrary' : 'dnb');
+    const erschoepft = (q: Quelle) => q !== 'openlibrary' || olErschoepft();
 
-    const bild = (url: string) => {
-      let p = bilder.get(url);
+    /** Bildadresse: bei Google Books das größte angebotene Bild des Volumes (REQ-130), sonst die Adresse der Quelle. */
+    const bildAdresse = (t: Treffer): Promise<string> => {
+      const url = t.coverUrl!;
+      const volume = t.quelle === 'google' && t.ausgabe ? googleBooksVolumeUrl(t.ausgabe) : undefined;
+      if (!volume) return Promise.resolve(url);
+      let p = googleBilder.get(volume);
       if (!p) {
-        p = mitFrist(http.bild(url), frist).catch(() => null);
-        bilder.set(url, p);
+        if (detailBudget <= 0) return Promise.resolve(url);
+        detailBudget--;
+        p = mitFrist(http.text(volume), frist)
+          .then((a) => (a.status >= 200 && a.status < 300 ? (googleVolumeBild(a.text) ?? url) : url))
+          .catch(() => url);
+        googleBilder.set(volume, p);
       }
       return p;
     };
+    const bild = (t: Treffer) =>
+      bildAdresse(t).then((url) => {
+        let p = bilder.get(url);
+        if (!p) {
+          p = mitFrist(http.bild(url), frist).catch(() => null);
+          bilder.set(url, p);
+        }
+        return p;
+      });
     /** Bilder der nächsten Kandidaten vorab parallel anfordern. */
     const vorladen = (anzahl: number) => {
-      for (const q of ['dnb', 'openlibrary'] as const)
-        for (const k of ['passt', 'ohne'] as const)
-          schlange[q][k].slice(zeiger[q][k], zeiger[q][k] + anzahl).forEach((t) => void bild(t.coverUrl!));
+      for (const q of QUELLEN_REIHENFOLGE)
+        for (const k of ['passt', 'ohne'] as const) schlange[q][k].slice(zeiger[q][k], zeiger[q][k] + anzahl).forEach((t) => void bild(t));
     };
 
-    /** Nächster Treffer der Gesamtreihenfolge (ohne Bildprüfung); undefined = keine weiteren. */
+    /** Nächster Treffer der Grundreihenfolge (ohne Bildprüfung); undefined = keine weiteren. */
     const naechsterKandidat = async (): Promise<Treffer | undefined> => {
       for (;;) {
-        if (rest(dran, klasse) > 0) return schlange[dran][klasse][zeiger[dran][klasse]++];
-        if (!erschoepft(dran)) {
-          await olNachladen();
-          continue;
+        let nachgeladen = false;
+        for (let n = 0; n < QUELLEN_REIHENFOLGE.length; n++) {
+          const q = QUELLEN_REIHENFOLGE[(dran + n) % QUELLEN_REIHENFOLGE.length];
+          if (rest(q, klasse) > 0) return schlange[q][klasse][zeiger[q][klasse]++];
+          if (!erschoepft(q)) {
+            await olNachladen();
+            nachgeladen = true;
+            break;
+          }
         }
-        const o = andere(dran);
-        if (rest(o, klasse) > 0) return schlange[o][klasse][zeiger[o][klasse]++];
-        if (!erschoepft(o)) {
-          await olNachladen();
-          continue;
-        }
+        if (nachgeladen) continue;
         if (klasse === 'passt') {
           klasse = 'ohne';
-          dran = 'dnb';
+          dran = 0;
           continue;
         }
         return undefined;
       }
     };
 
+    /** Nächsten ladbaren, nicht doppelten Kandidaten in den Vorrat legen; false = keine weiteren. */
+    const vorratFuellen = async (): Promise<boolean> => {
+      for (;;) {
+        const t = await naechsterKandidat();
+        if (!t) return false;
+        const url = t.coverUrl!;
+        if (gezeigteUrls.has(url)) continue; // gleiche Bild-URL aus einer anderen Quelle
+        const cover = await bild(t);
+        if (!cover) continue; // nicht ladbar: entfällt, die Abwechslung bleibt erhalten
+        if (gezeigteBilder.has(cover)) continue; // byteidentische Bilddatei (REQ-130 AK-5)
+        gezeigteUrls.add(url);
+        gezeigteBilder.add(cover);
+        // Abwechseln nur, solange eine andere Quelle in dieser Klasse noch etwas liefern kann.
+        dran = (QUELLEN_REIHENFOLGE.indexOf(t.quelle) + 1) % QUELLEN_REIHENFOLGE.length;
+        const { coverUrl: _u, ...ohneUrl } = t;
+        void _u;
+        vorrat.push({ treffer: { ...ohneUrl, angaben: { ...ohneUrl.angaben, cover } }, cover, flaeche: bildFlaeche(cover) });
+        return true;
+      }
+    };
+
     const naechste = async (anzahl = COVER_SEITE): Promise<CoverSeite> => {
       start ??= anfangen();
       await start;
-      const treffer: Treffer[] = [];
-      vorladen(anzahl);
-      while (treffer.length < anzahl) {
-        const t = await naechsterKandidat();
-        if (!t) break;
-        const url = t.coverUrl!;
-        if (gezeigteUrls.has(url)) continue; // gleiche Bild-URL aus der anderen Quelle
-        const cover = await bild(url);
-        if (!cover) continue; // nicht ladbar: entfällt, die Abwechslung bleibt erhalten
-        gezeigteUrls.add(url);
-        // Abwechseln nur, solange die andere Quelle in dieser Klasse noch etwas liefern kann.
-        dran = andere(t.quelle);
-        const { coverUrl: _u, ...rest2 } = t;
-        void _u;
-        treffer.push({ ...rest2, angaben: { ...rest2.angaben, cover } });
-        if (treffer.length < anzahl && treffer.length % 5 === 0) vorladen(anzahl);
+      detailBudget = GOOGLE_DETAIL_MAX;
+      const ziel = anzahl + COVER_VORRAT;
+      vorladen(ziel - vorrat.length);
+      let mehr = true;
+      while (vorrat.length < ziel && mehr) {
+        mehr = await vorratFuellen();
+        if (mehr && vorrat.length < ziel && vorrat.length % 5 === 0) vorladen(ziel - vorrat.length);
       }
-      const weitere =
-        rest('dnb', 'passt') + rest('dnb', 'ohne') + rest('openlibrary', 'passt') + rest('openlibrary', 'ohne') > 0 || !olErschoepft();
-      return { treffer, weitere };
+      const geordnet = nachQualitaet(vorrat, sprachen);
+      const seite = geordnet.slice(0, anzahl);
+      vorrat.splice(0, vorrat.length, ...geordnet.slice(anzahl));
+      const offen = QUELLEN_REIHENFOLGE.some((q) => rest(q, 'passt') + rest(q, 'ohne') > 0);
+      return { treffer: seite.map((x) => x.treffer), weitere: vorrat.length > 0 || offen || !olErschoepft() };
     };
 
     return { naechste };

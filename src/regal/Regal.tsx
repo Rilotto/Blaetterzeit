@@ -143,7 +143,9 @@ export default function Regal({ buecher, variante, onBuch, leerHinweis, skala = 
       {...kennung}
       // Antippen außerhalb eines Buches öffnet nichts, auch nicht die Kachel (REQ-124).
       onClick={(e) => e.stopPropagation()}
-      style={{ position: 'relative', cursor: 'default' }}
+      // Höchstens so breit wie die Kachel (REQ-124, AK-11): `contain: inline-size` verhindert, dass die Breite aller
+      // Bücher die Kachel oder die Startseite verbreitert; die Bücher scrollen innerhalb des Regals.
+      style={{ position: 'relative', cursor: 'default', boxSizing: 'border-box', width: '100%', maxWidth: '100%', minWidth: 0, contain: 'inline-size' }}
     >
       <div
         ref={scroller}
@@ -151,6 +153,8 @@ export default function Regal({ buecher, variante, onBuch, leerHinweis, skala = 
         data-regal-ausblenden={mehrRechts ? 'true' : 'false'}
         onScroll={pruefen}
         style={{
+          width: '100%',
+          maxWidth: '100%',
           overflowX: scrollbar ? 'auto' : 'hidden',
           overflowY: 'hidden',
           overscrollBehaviorX: 'contain',

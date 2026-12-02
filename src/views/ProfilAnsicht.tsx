@@ -8,13 +8,17 @@ import type { Buch } from '@/domain/buch';
 import { jahreszielPruefen, jahreszielWertText, jahreszielZeileText, nameBereinigt } from '@/domain/startseite';
 import { useUhr } from '@/plattform/uhr';
 import { APP_VERSION, versionAnzeige } from '@/plattform/version';
+import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
+import { standardBildspeicher } from '@/buecher/buchQuelle';
 import FensterDesign from '@/profil/FensterDesign';
+import FensterHintergrundbild from '@/profil/FensterHintergrundbild';
+import { bildschirmVerhaeltnis, hintergrundWert, useHintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import FensterLogo from '@/profil/FensterLogo';
 import FensterRegalbretter from '@/profil/FensterRegalbretter';
 import { regalVarianteLaden, regalVarianteSpeichern, STANDARD_REGAL_VARIANTE, type RegalVariante } from '@/regal/regal';
 import { logoLaden, logoUebernehmen, standardLogoWechsler, type LogoWechsler } from '@/profil/logoWechsel';
 import { LOGO_NAMEN, STANDARD_LOGO, type LogoId } from '@/profil/logos';
-import { InMemoryEinstellungRepository, type BookRepository, type EinstellungRepository, type ProfilRepository } from '@/storage';
+import { InMemoryEinstellungRepository, type BookRepository, type EinstellungRepository, type ImageStore, type ProfilRepository } from '@/storage';
 import { abstand, bildschirmrand, farbdesigns, rezensionFarbe, schriften, stile, stilRolle, textstufe } from '@/theme';
 
 /**
@@ -48,12 +52,16 @@ interface Props {
   einstellungRepository?: EinstellungRepository;
   /** Uhr für das laufende Jahr der Zeile „Jahresziel <Jahr>“ (REQ-121); ohne Angabe die des UhrAnbieters. */
   jetzt?: () => Date;
+  /** Galerie für „Bild hinzufügen“ (REQ-128, REQ-016); ohne Angabe die der Plattform. In Tests ersetzbar. */
+  bildquelle?: Pick<Bildquelle, 'galerie'>;
+  /** Bildablage der Hintergrundbilder ohne App-Anbieter (REQ-128); in der App gilt die der App. In Tests ersetzbar. */
+  bildspeicher?: ImageStore;
 }
 
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
  * Zeilen „Aktueller Wert“ und „Jahresziel <Jahr>“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066),
- * „Regalbretter“ (REQ-125), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113).
+ * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113).
  */
 export default function ProfilAnsicht({
   profilRepository,
@@ -62,6 +70,8 @@ export default function ProfilAnsicht({
   logoWechsler,
   einstellungRepository,
   jetzt,
+  bildquelle,
+  bildspeicher,
 }: Props = {}) {
   const kontextUhr = useUhr();
   const jahr = (jetzt ?? kontextUhr)().getFullYear();
@@ -108,6 +118,11 @@ export default function ProfilAnsicht({
     setRegal(v);
     void regalVarianteSpeichern(einstellungen, v).catch((f: unknown) => console.warn('Regalbrett nicht gespeichert:', f));
   };
+  // Hintergrundbild (REQ-128): Steuerung der App bzw. ohne Anbieter eine eigene über dieselben Schnittstellen.
+  const hintergrund = useHintergrundSteuerung(einstellungen, () => bildspeicher ?? standardBildspeicher());
+  const hintergrundZustand = useHintergrundZustand(hintergrund);
+  const [hintergrundOffen, setHintergrundOffen] = useState(false);
+  const galerie = useMemo(() => bildquelle ?? standardBildquelle(async () => null), [bildquelle]);
   const profil = useMemo(() => profilRepository ?? standardProfilRepository(), [profilRepository]);
   // Jahresziel des laufenden Jahres (REQ-121, AK-7; Blatt aus REQ-104).
   const [ziel, setZiel] = useState<number | undefined>(undefined);
@@ -218,7 +233,16 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setOffen(true)}
           />
-          {/* Regalbretter (REQ-125): zwischen „Design“ und „Logo“, mit Pfeil, ohne Wert. */}
+          {/* Hintergrundbild (REQ-128): direkt unter „Design“, Wert „Kein Bild“ bzw. „Eigenes Bild“ mit Pfeil. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'hintergrundbild' }}
+            anzeigeAttribute={{ 'data-hintergrundbild-anzeige': '' }}
+            beschriftung="Hintergrundbild"
+            wert={`${hintergrundWert(hintergrundZustand)} `}
+            pfeil
+            onAntippen={() => setHintergrundOffen(true)}
+          />
+          {/* Regalbretter (REQ-125): zwischen „Hintergrundbild“ und „Logo“, mit Pfeil, ohne Wert. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'regalbretter' }}
             beschriftung="Regalbretter"
@@ -249,6 +273,15 @@ export default function ProfilAnsicht({
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
       {logoOffen ? (
         <FensterLogo aktiv={logo} onWaehlen={logoWaehlen} android={wechsler.android} onSchliessen={() => setLogoOffen(false)} />
+      ) : null}
+      {hintergrundOffen ? (
+        <FensterHintergrundbild
+          steuerung={hintergrund}
+          zustand={hintergrundZustand}
+          bildquelle={galerie}
+          verhaeltnis={bildschirmVerhaeltnis(window.innerWidth, window.innerHeight)}
+          onSchliessen={() => setHintergrundOffen(false)}
+        />
       ) : null}
       {regalOffen ? <FensterRegalbretter buecherziel={regal} onWaehlen={regalWaehlen} onSchliessen={() => setRegalOffen(false)} /> : null}
       {zielOffen ? (

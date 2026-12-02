@@ -4,12 +4,16 @@ import { cmZuMm, type Masse } from '@/domain/ausgabe';
 import { coverFormatAus, formatAus, type QuellUnterformat } from './formatzuordnung';
 import { isbnNormalisieren } from './isbn';
 
-export type QuelleId = 'dnb' | 'openlibrary';
+export type QuelleId = 'dnb' | 'openlibrary' | 'google';
+
+/** Wechselreihenfolge der Quellen (REQ-117, REQ-118, REQ-130). */
+export const QUELLEN_REIHENFOLGE: readonly QuelleId[] = ['dnb', 'openlibrary', 'google'];
 
 /** Anzeigename je Quelle im Auswahlfenster (REQ-062, AK-2). */
 export const QUELLEN_NAME: Record<QuelleId, string> = {
   dnb: 'Deutsche Nationalbibliothek',
   openlibrary: 'Open Library',
+  google: 'Google Books',
 };
 
 export interface Treffer {
@@ -480,18 +484,24 @@ export function openLibrarySucheLesen(json: string, gesuchteIsbn?: string | null
 }
 
 /**
- * Ordnet die Treffer abwechselnd an (DNB, Open Library, DNB, …), je in der Reihenfolge der Quelle; liefert eine
- * Quelle weniger, füllt die andere auf. Höchstens `max` Treffer (REQ-117, AK-1 bis AK-3). Keine Zusammenführung.
+ * Ordnet die Treffer mehrerer Quellen abwechselnd an (DNB, Open Library, Google Books, DNB, …), je in der Reihenfolge
+ * der Quelle; liefert eine Quelle weniger, füllen die übrigen in der Wechselreihenfolge auf. Höchstens `max` Treffer
+ * (REQ-117, REQ-130 AK-1). Keine Zusammenführung.
  */
-export function trefferMischen(dnb: readonly Treffer[], ol: readonly Treffer[], max = ONLINE_SUCHE_MAX): Treffer[] {
+export function quellenMischen(listen: readonly (readonly Treffer[])[], max = ONLINE_SUCHE_MAX): Treffer[] {
   const ergebnis: Treffer[] = [];
-  let i = 0;
-  let j = 0;
-  while (ergebnis.length < max && (i < dnb.length || j < ol.length)) {
-    if (i < dnb.length) ergebnis.push(dnb[i++]);
-    if (ergebnis.length < max && j < ol.length) ergebnis.push(ol[j++]);
+  const zeiger = listen.map(() => 0);
+  while (ergebnis.length < max && listen.some((l, i) => zeiger[i] < l.length)) {
+    for (let i = 0; i < listen.length && ergebnis.length < max; i++) {
+      if (zeiger[i] < listen[i].length) ergebnis.push(listen[i][zeiger[i]++]);
+    }
   }
   return ergebnis;
+}
+
+/** Zwei bzw. drei Quellen abwechselnd (DNB, Open Library[, Google Books]); siehe {@link quellenMischen}. */
+export function trefferMischen(dnb: readonly Treffer[], ol: readonly Treffer[], max = ONLINE_SUCHE_MAX, google: readonly Treffer[] = []): Treffer[] {
+  return quellenMischen([dnb, ol, google], max);
 }
 
 /**
@@ -507,7 +517,7 @@ export function nachSpracheFiltern(treffer: readonly Treffer[], sprachen: readon
 // ---------------------------------------------------------------------------
 
 /** Kurzname der Quelle in der Beschriftung „<Format> · <Quelle>“ (REQ-118 AK-7/AK-23). */
-export const COVER_QUELLEN_NAME: Record<QuelleId, string> = { dnb: 'DNB', openlibrary: 'Open Library' };
+export const COVER_QUELLEN_NAME: Record<QuelleId, string> = { dnb: 'DNB', openlibrary: 'Open Library', google: 'Google Books' };
 
 /** So viele Ausgaben eines Werks fragt das System bei Open Library höchstens an. */
 export const OL_AUSGABEN_MAX = 100;
@@ -607,13 +617,33 @@ export function sprachklasse(t: Treffer, sprachen: readonly string[] | undefined
 }
 
 /**
- * Reihenfolge der Cover (REQ-118, REQ-119 AK-8): zuerst die Treffer mit passender Sprache abwechselnd DNB, Open
- * Library, …, dann die ohne Sprachangabe nach derselben Regel; andere Sprachen entfallen. Ohne Höchstzahl.
+ * Grundreihenfolge der Cover ohne Bildgrößen (REQ-118, REQ-119 AK-8): zuerst die Treffer mit passender Sprache
+ * abwechselnd DNB, Open Library, Google Books, dann die ohne Sprachangabe nach derselben Regel; andere Sprachen
+ * entfallen. Ohne Höchstzahl. Die Qualitätsordnung (REQ-130) setzt darauf auf, siehe {@link nachQualitaet}.
  */
-export function coverReihenfolge(dnb: readonly Treffer[], ol: readonly Treffer[], sprachen?: readonly string[]): Treffer[] {
+export function coverReihenfolge(dnb: readonly Treffer[], ol: readonly Treffer[], sprachen?: readonly string[], google: readonly Treffer[] = []): Treffer[] {
   const klasse = (liste: readonly Treffer[], k: 'passt' | 'ohne') => liste.filter((t) => sprachklasse(t, sprachen) === k);
   return [
-    ...trefferMischen(klasse(dnb, 'passt'), klasse(ol, 'passt'), Infinity),
-    ...trefferMischen(klasse(dnb, 'ohne'), klasse(ol, 'ohne'), Infinity),
+    ...trefferMischen(klasse(dnb, 'passt'), klasse(ol, 'passt'), Infinity, klasse(google, 'passt')),
+    ...trefferMischen(klasse(dnb, 'ohne'), klasse(ol, 'ohne'), Infinity, klasse(google, 'ohne')),
   ];
+}
+
+/** Cover mit Bildfläche (Breite × Höhe in Pixeln, 0 = unbekannt) für die Qualitätsordnung (REQ-130). */
+export interface CoverMitFlaeche {
+  treffer: Treffer;
+  flaeche: number;
+}
+
+/**
+ * Qualitätsordnung (REQ-130, REQ-118): Treffer mit passender Sprache vor solchen ohne Sprachangabe, innerhalb der
+ * Klasse größere Bildfläche zuerst, quellenübergreifend; bei gleicher Fläche bleibt die Reihenfolge der Eingabe
+ * (= Grundreihenfolge, {@link coverReihenfolge}). Stabil, verändert die Eingabe nicht.
+ */
+export function nachQualitaet<T extends CoverMitFlaeche>(liste: readonly T[], sprachen?: readonly string[]): T[] {
+  const rang = (x: T) => (sprachklasse(x.treffer, sprachen) === 'ohne' ? 1 : 0);
+  return liste
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => rang(a.x) - rang(b.x) || b.x.flaeche - a.x.flaeche || a.i - b.i)
+    .map(({ x }) => x);
 }

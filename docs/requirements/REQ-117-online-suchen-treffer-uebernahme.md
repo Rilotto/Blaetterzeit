@@ -22,8 +22,8 @@ CEO (2026-11-26, im Chat festgelegt): bis zu 15 statt 9 Treffer; Raster bleibt 3
 
 **Auswahl und Reihenfolge**
 - Das System muss nach einer Suche (REQ-116) höchstens 15 Treffer anzeigen; gibt es weniger, entsprechend weniger.
-- Das System muss die Treffer abwechselnd aus beiden Quellen anordnen, beginnend mit der Deutschen Nationalbibliothek (DNB, Open Library, DNB, …), jeweils in der von der Quelle gelieferten Reihenfolge.
-- Wenn eine Quelle weniger Treffer liefert, muss das System die freien Plätze mit den weiteren Treffern der anderen Quelle in deren Reihenfolge auffüllen.
+- Das System muss die Treffer abwechselnd aus den Quellen anordnen, beginnend mit der Deutschen Nationalbibliothek (DNB, Open Library, Google Books, DNB, …; Google Books seit REQ-130), jeweils in der von der Quelle gelieferten Reihenfolge.
+- Wenn eine Quelle weniger Treffer liefert, muss das System die freien Plätze mit den weiteren Treffern der übrigen Quellen in der Wechselreihenfolge auffüllen.
 - Das System darf Treffer verschiedener Quellen nicht zusammenführen; dasselbe Buch aus beiden Quellen erscheint als zwei Einträge.
 
 **Darstellung**
@@ -107,3 +107,4 @@ CEO (2026-11-26, im Chat festgelegt): bis zu 15 statt 9 Treffer; Raster bleibt 3
 |---|---|---|
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-26 | Mini-Änderung: bis zu 15 statt 9 Treffer, Raster 3 × 5, scrollbar (**Auslegung**). Titel, Anforderung, AK-1, AK-2, AK-4 und Abgrenzung angepasst; Verweis auf Sprachfilter REQ-119. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
+| 2026-11-30 | S15-5: Wechselreihenfolge mit Google Books als dritter Quelle (REQ-130, Auslegung). Anforderung geändert; bestehende AKs (ohne Google-Treffer) unverändert gültig. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

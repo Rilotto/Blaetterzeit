@@ -6,7 +6,7 @@ import Bewertung from './Bewertung';
 import DeineRezension from './DeineRezension';
 import DetailsBereich, { type ListenAbschnittProps } from './DetailsBereich';
 import type { ReiterId } from './rezension';
-import { abstand } from '@/theme';
+import { abstand, rueckfrageFarbe, textstufe } from '@/theme';
 
 const platzhalterStil: CSSProperties = { padding: `calc(${abstand('xl')} * 2) ${abstand('xl')}` };
 
@@ -35,10 +35,31 @@ interface Props {
   listen?: ListenAbschnittProps;
   /** Inhalt des Reiters „Notizbuch“: Abschnitt „Zitate“ (REQ-105). */
   notizbuch?: ReactNode;
+  /** „Buch löschen“ als letztes Element des Reiters „Details“ (REQ-127); ohne Angabe nicht angezeigt. */
+  onLoeschen?: () => void;
 }
 
+// „Buch löschen“ (REQ-127, AK-1): Text in Primär ohne Pille/Knopf wie im Stil „Feuilleton“, in beiden Stilen gleich
+// (keine Stil-Rolle, daher von den Stil-Regeln unberührt).
+const buchLoeschenStil: CSSProperties = {
+  display: 'block',
+  margin: `${abstand('xl')} auto 0`,
+  padding: abstand('m'),
+  border: 'none',
+  borderRadius: 0,
+  background: 'none',
+  boxShadow: 'none',
+  fontFamily: 'inherit',
+  ...textstufe('text'),
+  fontWeight: 600,
+  textAlign: 'center',
+  color: rueckfrageFarbe('buchLoeschen'),
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+};
+
 /** Inhalt des aktiven Reiters (REQ-043). Notizbuch: Zitate (REQ-105). Figuren & Orte: „under construction :)“. */
-export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, listen, notizbuch }: Props) {
+export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, listen, notizbuch, onLoeschen }: Props) {
   if (reiter === 'details') {
     return (
       <div role="tabpanel" aria-label="Details" data-reiter-bereich="details">
@@ -56,6 +77,11 @@ export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onSch
           onBand={onBand}
           listen={listen}
         />
+        {onLoeschen ? (
+          <button type="button" data-buch-loeschen="" onClick={onLoeschen} style={buchLoeschenStil}>
+            Buch löschen
+          </button>
+        ) : null}
       </div>
     );
   }

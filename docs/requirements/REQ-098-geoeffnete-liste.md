@@ -128,6 +128,7 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkt 5: Filter, Suche, Sortierung u
 
 - **REQ-036 bis REQ-038** (Muster der Übersicht). Dort hat der Sortierknopf „Zuletzt“ keine Funktion. In Sagas bekommt er hier eine.
 - **REQ-063** (Blattmuster), **REQ-095, REQ-097, REQ-099, ADR-0002.**
+- **REQ-132:** Bei Bibliotheken gehört zu jeder Liste ein Regal. Über das Plus aufgenommene Bücher sind dort „nicht ausgestellt“, herausgenommene verlassen auch das Regal, „Liste löschen“ löscht das Regal mit, ein neuer Name gilt auch im Regal.
 - **REQ-100 (Entwurf):** Das Blatt „Liste bearbeiten“ (Stift) bekommt unter dem Namensfeld ein Bildfeld. „Sichern“ übernimmt auch das Bild, „Liste löschen“ löscht es mit. Die geöffnete Liste zeigt das Listenbild klein links neben dem Namen.
 
 ## Offene Fragen
@@ -148,3 +149,4 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkt 5: Filter, Suche, Sortierung u
 | 2026-11-24 | Änderung (Plus wählt Bücher aus, AK-6 bis AK-9) vom CEO bestätigt (wörtlich): „passt für mich :)“. Status bleibt „In Umsetzung“ | Anforderungsmanager |
 | 2026-11-25 | Fehler (High): Raster zeigte nur 2 Bücher mit großer Lücke. Raster immer dreispaltig wie REQ-037 (AK-10 neu). CEO (wörtlich): „Es sollen immer drei Bücher nebeneinander passen in den Listen. Hier muss das aber dynamisch an das Handy anpassbar sein, falls jemand ein schmaleres Handy haben sollte.“ | Anforderungsmanager |
 | 2026-11-25 | An REQ-112 angepasst (eine Bandnummer je Buch, CEO-Entscheidung „a“): Hinzufügen/Herausnehmen ändert die Bandnummer nicht, Sortierung nach der Bandnummer des Buches, Löschen der Saga behält die Bandnummer (Anforderung, AK-11 neu). CEO (wörtlich): „Der Band soll aus dem ISBN Code auch ausgelesen werden, sofern er hinterlegt ist“. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-01 | Abhängigkeit zu REQ-132 (Bibliothek = Liste und Regal, Sprint 16 Teil A) ergänzt. Verhalten dieses REQ und AKs unverändert. Grundlage: Konzept „Bibliothek“, vom CEO am 2026-12-01 blockweise entschieden; Beauftragt (wörtlich): „setze teil a bitte um“. Status unverändert | Anforderungsmanager |

@@ -46,7 +46,7 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 ### AK-1 Zeile „Logo“ in der Karte „App“
 - **Gegeben** es gibt keine gespeicherte Logo-Wahl
 - **Wenn** der Nutzer die Seite „Profil“ öffnet
-- **Dann** zeigt die Karte „App“ die Zeilen „Design“, „Regalbretter“, „Logo“, „Versionsinfo“ in dieser Reihenfolge
+- **Dann** zeigt die Karte „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Versionsinfo“ in dieser Reihenfolge
 - **Und** die Zeile „Logo“ zeigt rechts „Herbst ›“
 
 ### AK-2 Fenster „Logo“ mit vorhandenen Logos
@@ -125,3 +125,4 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-30 | Erstellt (S14-1). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Fenster ohne Pille/Vorschau, Haken in Primär, zentrale Logo-Liste, Hinweistexte Android/Web, Web nur speichern, Pergamentfarbe Winter). Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-11-30 | S15-4: Reihenfolge um „Hintergrundbild“ (REQ-128) ergänzt. AK geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

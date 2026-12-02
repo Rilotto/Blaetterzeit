@@ -19,7 +19,7 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 ## Anforderung (Satzschablone)
 
 **Zeile „Regalbretter“**
-- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Regalbretter“ zwischen „Design“ und „Logo“ (REQ-122) anzeigen, gestaltet wie die Zeile „Design“, mit Pfeil und ohne Wert rechts (**Auslegung**: zwei Wahlen passen nicht in eine Zeile).
+- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Regalbretter“ zwischen „Hintergrundbild“ (REQ-128) und „Logo“ (REQ-122) anzeigen, gestaltet wie die Zeile „Design“, mit Pfeil und ohne Wert rechts (**Auslegung**: zwei Wahlen passen nicht in eine Zeile).
 - Wenn der Nutzer die Zeile antippt, muss das System das Fenster „Regalbretter“ öffnen.
 
 **Fenster „Regalbretter“**
@@ -42,10 +42,10 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 
 ## Akzeptanzkriterien
 
-### AK-1 Zeile „Regalbretter“ zwischen „Design“ und „Logo“
+### AK-1 Zeile „Regalbretter“ zwischen „Hintergrundbild“ und „Logo“
 - **Gegeben** die Seite „Profil“
 - **Wenn** der Nutzer die Karte „App“ betrachtet
-- **Dann** steht „Regalbretter“ mit Pfeil direkt unter „Design“ und direkt über „Logo“
+- **Dann** steht „Regalbretter“ mit Pfeil direkt unter „Hintergrundbild“ und direkt über „Logo“
 
 ### AK-2 Fenster „Regalbretter“
 - **Gegeben** keine gespeicherte Wahl
@@ -108,3 +108,4 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 |---|---|---|
 | 2026-11-30 | Erstellt (S14-6). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Zeile ohne Wert, kurzer Hinweis, zweite Stufe mit Zurück-Pfeil). Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Korrektur (Auftrag des Scrum Masters): Zeile „Bibliothek“ zeigt keinen Wert, nur „›“; nur „Bücherziel“ zeigt die Wahl. Anforderung und AK-2 geändert. Status unverändert | Anforderungsmanager |
+| 2026-11-30 | S15-4: Zeile „Hintergrundbild“ (REQ-128) zwischen „Design“ und „Regalbretter“. Anforderung, AK-1 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

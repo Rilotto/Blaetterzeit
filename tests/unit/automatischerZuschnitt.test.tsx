@@ -106,7 +106,14 @@ describe('REQ-115 Buchdetails: Zuschnitt nur nach erfolgreichem Speichern', () =
   const klick = async (el: Element) =>
     act(async () => {
       fireEvent.click(el);
-      await new Promise((r) => setTimeout(r, 15));
+    });
+
+  /** Wartet, bis das Element da ist (waitFor wiederholt nur bei Ausnahme, nicht bei null). */
+  const finde = (wurzel: ParentNode, selektor: string) =>
+    waitFor(() => {
+      const el = wurzel.querySelector<HTMLElement>(selektor);
+      if (!el) throw new Error(`nicht gefunden: ${selektor}`);
+      return el;
     });
 
   async function formatWechsel(saveSchlaegtFehl: boolean) {
@@ -116,18 +123,25 @@ describe('REQ-115 Buchdetails: Zuschnitt nur nach erfolgreichem Speichern', () =
     const bilder = new InMemoryImageStore();
     await bilder.put(id, 'cover', 'C');
     const put = vi.spyOn(bilder, 'put');
-    if (saveSchlaegtFehl) vi.spyOn(repo, 'save').mockRejectedValue(new Error('voll'));
+    const save = vi.spyOn(repo, 'save');
+    if (saveSchlaegtFehl) save.mockRejectedValue(new Error('voll'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<BuchDetails buchId={id} repository={repo} bildspeicher={bilder} onZurueck={() => {}} />);
     const d = await screen.findByRole('region', { name: 'Buchdetails' });
-    await klick(await waitFor(() => d.querySelector<HTMLElement>('[data-reiter="details"]')!));
-    await klick(await waitFor(() => d.querySelector<HTMLElement>('[data-ausgabe-zeile="format"]')!));
-    const f = await waitFor(() => document.querySelector<HTMLElement>('[data-fenster-format]')!);
-    await klick(f.querySelector('[data-unterformat="kleinformat"]')!);
-    await klick(f.querySelector('[data-format-sichern]')!);
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 100));
-    });
+    await klick(await finde(d, '[data-reiter="details"]'));
+    await klick(await finde(d, '[data-ausgabe-zeile="format"]'));
+    const f = await finde(document, '[data-fenster-format]');
+    await klick(await finde(f, '[data-unterformat="kleinformat"]'));
+    await klick(await finde(f, '[data-format-sichern]'));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    if (saveSchlaegtFehl) {
+      // Negativfall: nach dem abgelehnten save etwas Zeit lassen, damit ein fälschliches put auffiele.
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 50));
+      });
+    } else {
+      await waitFor(async () => expect(await bilder.get(id, 'cover')).not.toBe('C'));
+    }
     warn.mockRestore();
     return { put, cover: await bilder.get(id, 'cover') };
   }

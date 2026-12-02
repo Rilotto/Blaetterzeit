@@ -20,7 +20,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 ## Anforderung (Satzschablone)
 
-- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Logo“ (REQ-122), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Regalbretter, Logo, Versionsinfo; CEO 2026-11-30). Sie ist gestaltet wie die übrigen Zeilen der Karte, aber ohne Pfeil.
+- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Logo“ (REQ-122), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Hintergrundbild, Regalbretter, Logo, Versionsinfo; CEO 2026-11-30). Sie ist gestaltet wie die übrigen Zeilen der Karte, aber ohne Pfeil.
 - Das System muss in der Zeile rechts die Version der laufenden App anzeigen.
 - Die Zeile dient nur der Anzeige. Wenn der Nutzer sie antippt, darf das System nichts öffnen und nichts verändern. Der Nutzer kann die Version in der App nicht ändern.
 - Anzeigeformat (**Auslegung**): „<Hauptversion>.<Nebenversion>“, z. B. „0.11“. Die dritte Stelle (Patch) wird nur angezeigt, wenn sie größer als 0 ist, z. B. „0.11.2“.
@@ -34,7 +34,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 ### AK-1 Zeile „Versionsinfo“ als letzte Zeile
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
-- **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“
+- **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat keinen Pfeil „›“
 
 ### AK-2 Aktuelle Version 0.14.0
@@ -84,3 +84,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-11-26 | Mini-Änderung: aktueller Stand und AK-2 auf 0.13.1 (Anzeige „0.13.1“). CEO (wörtlich): „in der App die Versionsinfo auf 0.13.1 upzudaten“. AK-3 unverändert. | Anforderungsmanager |
 | 2026-11-30 | S14-1/S14-6: Position „Versionsinfo“ als letzte Zeile unter „Logo“ (Reihenfolge vom CEO am 2026-11-30 festgelegt). Anforderung, AK-1 geändert. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Sprint 14: Version 0.14.0 (Scrum Master). Mini-Änderung: aktueller Stand und AK-2 auf 0.14.0; Anzeige nach AK-3 „0.14“. | Anforderungsmanager |
+| 2026-11-30 | S15-4: Reihenfolge um „Hintergrundbild“ (REQ-128) ergänzt. Anforderung, AK-1 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

@@ -123,6 +123,8 @@ function httpFake(dnb: string | null, ol: string | null, bild: (url: string) => 
     text: vi.fn(async (url: string) => {
       if (url.includes('dnb.de')) return dnb === null ? Promise.reject(new TypeError('offline')) : { status: 200, text: dnb };
       if (url.includes('openlibrary')) return ol === null ? Promise.reject(new TypeError('offline')) : { status: 200, text: ol };
+      // Ohne Internet (DNB und Open Library aus) ist auch Google Books nicht erreichbar (REQ-130).
+      if (dnb === null && ol === null) return Promise.reject(new TypeError('offline'));
       return { status: 404, text: '' };
     }),
     bild: vi.fn(async (url: string) => bild(url)),
@@ -241,15 +243,16 @@ describe('REQ-118 Vorbelegung und automatischer Start', () => {
     expect(document.activeElement).not.toBe(suchzeile());
   });
 
-  it('[REQ-118/AK-2] Datenebene: ohne weitere Eingabe gehen Anfragen an DNB und Open Library', async () => {
+  it('[REQ-118/AK-2] Datenebene: ohne weitere Eingabe gehen Anfragen an DNB, Open Library und Google Books', async () => {
     const http = httpFake(dnbN(0), olN(0));
     const s = sucheMit((t, spr) => coverSucheMit(http).suchen(t, spr));
     await zeigeDetails(HP, { suche: s });
     await oeffneCoverSuche();
-    await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(2), W);
+    await vi.waitFor(() => expect(http.text).toHaveBeenCalledTimes(3), W);
     const urls = http.text.mock.calls.map((c) => c[0] as string);
     expect(urls.some((u) => u.includes('dnb.de'))).toBe(true);
     expect(urls.some((u) => u.includes('openlibrary.org'))).toBe(true);
+    expect(urls.some((u) => u.includes('googleapis.com'))).toBe(true);
   });
 
   it.each([
@@ -311,7 +314,8 @@ describe('REQ-118 Ergebnis (Datenebene coverSucheMit)', () => {
   });
 
   it('[REQ-118/AK-5] Cover-Adresse vorhanden, Bild aber nicht ladbar: Treffer entfällt ebenfalls', async () => {
-    const http = httpFake(dnbN(3), olN(3), (u) => (u.includes(isbn13(1)) || u.includes('/1002-') ? null : bildUrl('ok')));
+    // je Cover eine eigene Bilddatei (sonst wären sie byteidentisch und damit Duplikate, REQ-130)
+    const http = httpFake(dnbN(3), olN(3), (u) => (u.includes(isbn13(1)) || u.includes('/1002-') ? null : bildUrl(encodeURIComponent(u))));
     const t = await coverSucheMit(http).suchen('Harry Potter', ['ger']);
     expect(titel(t)).toEqual(['D2', 'O1', 'D3', 'O3']);
   });
@@ -639,7 +643,9 @@ describe('REQ-118 Datenschutz', () => {
         continue;
       }
       expect(u.includes(ISBN) || ["Geheimes", "Tagebuch", "Privatperson", "Xaver"].every((w) => u.includes(w)), u).toBe(true);
-      expect(u).toMatch(/ger/);
+      // Google Books erwartet ISO 639-1 („de“), DNB/Open Library MARC („ger“)
+      if (u.includes('googleapis.com')) expect(u).toMatch(/[?&]langRestrict=de(&|$)/);
+      else expect(u).toMatch(/ger/);
     }
   });
 });
@@ -731,34 +737,39 @@ describe('REQ-118 Sprint 14: ISBN und zusätzlich Titel/Autor (AK-18)', () => {
   const leer = () => httpRoute((u) => (istDnb(u) ? dnbXml([]) : olSuche([])));
   const HP_TITEL = 'Harry Potter und der Stein der Weisen';
   const woerter = (u: string, ...w: string[]) => w.every((x) => u.includes(x));
+  const istGoogle = (u: string) => u.includes('googleapis.com/books/v1/volumes');
 
-  it('[REQ-118/AK-18] Buchdetails, Buch mit ISBN, Titel und Autor: an beide Quellen ISBN-Anfrage und zusätzlich Titel + Autor', async () => {
+  it('[REQ-118/AK-18] Buchdetails, Buch mit ISBN, Titel und Autor: an alle drei Quellen ISBN-Anfrage und zusätzlich Titel + Autor', async () => {
     const http = leer();
     await zeigeDetails(HP, { suche: coverSucheMit(http) as unknown as SucheMock });
     await oeffneCoverSuche();
-    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(4), W);
+    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(6), W);
     await warte(50);
     const u = textUrls(http);
     const dnb = u.filter(istDnb);
     const ol = u.filter(istOlSuche);
+    const g = u.filter(istGoogle);
     expect(dnb.filter((x) => x.includes(ISBN))).toHaveLength(1);
     expect(ol.filter((x) => x.includes(ISBN))).toHaveLength(1);
+    expect(g.filter((x) => x.includes(ISBN))).toHaveLength(1);
     expect(dnb.filter((x) => woerter(x, 'Harry', 'Potter', 'Weisen', 'Rowling'))).toHaveLength(1);
     expect(ol.filter((x) => woerter(x, 'Harry', 'Potter', 'Weisen', 'Rowling'))).toHaveLength(1);
-    expect(u).toHaveLength(4);
+    expect(g.filter((x) => woerter(x, 'Harry', 'Potter', 'Weisen', 'Rowling'))).toHaveLength(1);
+    expect(u).toHaveLength(6);
   });
 
   it('[REQ-118/AK-18] zweiter Durchlauf: dasselbe Buch ohne Autor → zusätzlich nur mit dem Titel', async () => {
     const http = leer();
     await zeigeDetails({ ...HP, autor: undefined }, { suche: coverSucheMit(http) as unknown as SucheMock });
     await oeffneCoverSuche();
-    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(4), W);
+    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(6), W);
     await warte(50);
     const u = textUrls(http);
-    expect(u).toHaveLength(4);
+    expect(u).toHaveLength(6);
     const titelAnfragen = u.filter((x) => !x.includes(ISBN));
     expect(titelAnfragen.filter(istDnb)).toHaveLength(1);
     expect(titelAnfragen.filter(istOlSuche)).toHaveLength(1);
+    expect(titelAnfragen.filter(istGoogle)).toHaveLength(1);
     titelAnfragen.forEach((x) => {
       expect(woerter(x, 'Harry', 'Potter', 'Weisen')).toBe(true);
       expect(x).not.toContain('Rowling');
@@ -777,12 +788,13 @@ describe('REQ-118 Sprint 14: ISBN und zusätzlich Titel/Autor (AK-18)', () => {
     fireEvent.click(document.querySelector<HTMLElement>('[data-cover-hinzufuegen]')!);
     const menu = await screen.findByRole('menu', { name: 'Bild hinzufügen' }, W);
     await tippe(within(menu).getByRole('menuitem', { name: 'Cover online suchen' }));
-    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(2), W);
+    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(3), W);
     await warte(80);
     const u = textUrls(http);
-    expect(u).toHaveLength(2);
+    expect(u).toHaveLength(3);
     expect(u.filter(istDnb)).toHaveLength(1);
     expect(u.filter(istOlSuche)).toHaveLength(1);
+    expect(u.filter(istGoogle)).toHaveLength(1);
     u.forEach((x) => expect(x).toContain(ISBN));
   });
 
@@ -800,19 +812,19 @@ describe('REQ-118 Sprint 14: ISBN und zusätzlich Titel/Autor (AK-18)', () => {
     fireEvent.click(document.querySelector<HTMLElement>('[data-cover-hinzufuegen]')!);
     const menu = await screen.findByRole('menu', { name: 'Bild hinzufügen' }, W);
     await tippe(within(menu).getByRole('menuitem', { name: 'Cover online suchen' }));
-    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(4), W);
+    await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(6), W);
     await warte(50);
     const u = textUrls(http);
-    expect(u).toHaveLength(4);
-    expect(u.filter((x) => woerter(x, 'Iron', 'Flame', 'Yarros'))).toHaveLength(2);
-    expect(u.filter((x) => x.includes(ISBN))).toHaveLength(2);
+    expect(u).toHaveLength(6);
+    expect(u.filter((x) => woerter(x, 'Iron', 'Flame', 'Yarros'))).toHaveLength(3);
+    expect(u.filter((x) => x.includes(ISBN))).toHaveLength(3);
   });
 
   it('[REQ-118/AK-18] Negativfall: Suchtext ist keine ISBN → keine Zusatzsuche (je Quelle genau eine Anfrage)', async () => {
     const http = leer();
     await coverSucheMit(http).suchen('Onyx Storm', ['ger'], { titel: HP_TITEL, autor: 'J. K. Rowling' });
     const u = textUrls(http);
-    expect(u).toHaveLength(2);
+    expect(u).toHaveLength(3);
     u.forEach((x) => expect(x).not.toContain('Potter'));
   });
 
@@ -820,8 +832,8 @@ describe('REQ-118 Sprint 14: ISBN und zusätzlich Titel/Autor (AK-18)', () => {
     const http = leer();
     await coverSucheMit(http).suchen('978-3-551-55167 2', ['ger'], { titel: HP_TITEL });
     const u = textUrls(http);
-    expect(u.filter((x) => x.includes(ISBN))).toHaveLength(2);
-    expect(u.filter((x) => woerter(x, 'Harry', 'Potter'))).toHaveLength(2);
+    expect(u.filter((x) => x.includes(ISBN))).toHaveLength(3);
+    expect(u.filter((x) => woerter(x, 'Harry', 'Potter'))).toHaveLength(3);
   });
 
   it('[REQ-118/AK-18] Reihenfolge: innerhalb einer Quelle zuerst Treffer der ISBN-Suche, dann der Titel-Suche (Auslegung)', async () => {

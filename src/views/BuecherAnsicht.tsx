@@ -312,6 +312,12 @@ export default function BuecherAnsicht({
           setStand((n) => n + 1);
           oeffnen(buch);
         }}
+        // Rückfrage „Dieses Buch hast du schon“ → „Vorhandenes öffnen“ (REQ-126, AK-6): Buchdetails des vorhandenen
+        // Buches, deren Zurück-Pfeil zur Seite „Bücher“ führt.
+        onVorhandenesOeffnen={(buch) => {
+          setOrt({ art: 'seite' });
+          oeffnen(buch);
+        }}
       />
     );
   }

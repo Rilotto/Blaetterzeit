@@ -272,6 +272,44 @@ describe('REQ-124 Regalbrett auf der Jahresziel-Kachel', () => {
     });
   });
 
+  describe('AK-11 Regal nicht breiter als der Bildschirm', () => {
+    const viele = () => Array.from({ length: 25 }, (_, i) => buch(`Buch ${String(i + 1).padStart(2, '0')}`, { beendetAm: `2026-${String((i % 11) + 1).padStart(2, '0')}-15` }));
+
+    it('[REQ-124/AK-11] 25 Bücher: Regal höchstens kachelbreit (Breite der Bücher verbreitert nichts), Kachel und Startseite höchstens bildschirmbreit; Bücher scrollen im Regal', async () => {
+      await start({ ziel: 20, buecher: viele() });
+      const regal = q('[data-start-jahresziel] [data-regal]')!;
+      // Regal: höchstens so breit wie die Kachel; seine Inhaltsbreite fließt nicht in die Breite der Kachel ein.
+      expect(regal.style.maxWidth).toBe('100%');
+      expect(regal.style.contain).toContain('inline-size');
+      const s = q('[data-start-jahresziel] [data-regal-scroller]')!;
+      expect(s.style.maxWidth).toBe('100%');
+      expect(['auto', 'scroll']).toContain(s.style.overflowX);
+      for (const b of qa('[data-start-jahresziel] [data-regal-buch]')) expect(s.contains(b)).toBe(true);
+      // Kachel höchstens so breit wie die Startseite, Startseite höchstens so breit wie der Bildschirm und ohne waagerechtes Scrollen.
+      const kachel = q('[data-start-jahresziel]')!;
+      expect(kachel.style.maxWidth).toBe('100%');
+      expect(kachel.style.boxSizing).toBe('border-box');
+      const seite = q('[data-startseite]')!;
+      expect(seite.style.maxWidth).toBe('100%');
+      expect(seite.style.boxSizing).toBe('border-box');
+      expect(['hidden', 'clip']).toContain(seite.style.overflowX);
+    });
+
+    it('[REQ-124/AK-11] rechts leicht ausgeblendet, solange weitere Bücher folgen', async () => {
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-regal-scroller') ? 1400 : 0;
+      });
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-regal-scroller') ? 300 : 0;
+      });
+      await start({ ziel: 20, buecher: viele() });
+      await act(async () => {
+        window.dispatchEvent(new Event('resize'));
+      });
+      await vi.waitFor(() => expect(q('[data-start-jahresziel] [data-regal-ausblendung]')).not.toBeNull(), W);
+    });
+  });
+
   describe('AK-7 Antippen öffnet die 3D-Ansicht', () => {
     const alpha = () => buch('Alpha', { beendetAm: '2026-04-04', format: 'print', unterformat: 'taschenbuch', seitenanzahl: 200 });
 

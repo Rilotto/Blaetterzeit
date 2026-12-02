@@ -80,7 +80,14 @@ type Ansicht =
   // `zurueck`: wohin der Zurück-Pfeil der Buchdetails führt (Startseite bzw. Übersicht „Gelesen <Jahr>“, REQ-123 AK-6).
   | { art: 'details'; buch: Buch; reiter?: ReiterId; zurueck?: 'start' | 'gelesen' };
 
-const seiteStil: CSSProperties = { padding: `${abstand('xl')} ${bildschirmrand} ${abstand('xl')}` };
+// Die Startseite ist nie breiter als der Bildschirm und scrollt nicht waagerecht (REQ-124, AK-11).
+const seiteStil: CSSProperties = {
+  boxSizing: 'border-box',
+  width: '100%',
+  maxWidth: '100%',
+  overflowX: 'clip',
+  padding: `${abstand('xl')} ${bildschirmrand} ${abstand('xl')}`,
+};
 
 const kopfStil: CSSProperties = { display: 'flex', flexDirection: 'column', gap: abstand('xs') };
 const datumStil: CSSProperties = { margin: 0, ...textstufe('meta'), color: startFarbe('datum') };
@@ -158,6 +165,8 @@ const kachelStil: CSSProperties = {
   ...karteStil,
   display: 'block',
   width: '100%',
+  maxWidth: '100%',
+  minWidth: 0,
   margin: 0,
   fontFamily: 'inherit',
   textAlign: 'left',
@@ -172,7 +181,7 @@ const linieStil: CSSProperties = {
   borderRadius: '2px',
   backgroundColor: startFarbe('jahreszielLinieRest'),
 };
-const regalBereichStil: CSSProperties = { marginTop: abstand('m') };
+const regalBereichStil: CSSProperties = { marginTop: abstand('m'), minWidth: 0, maxWidth: '100%' };
 const jahreszielStil = (mitZiel: boolean): CSSProperties => ({
   ...textstufe('titel'),
   fontWeight: 600,

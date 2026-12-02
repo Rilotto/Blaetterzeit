@@ -307,7 +307,8 @@ describe('onlineSucheMit mit Sprachen', () => {
       () => null,
     );
     expect(titel(await onlineSucheMit(h).suchen('Harry', ['ger']))).toEqual(['D-de', 'O-de']);
-    expect(h.text.mock.calls.every(([u]) => decodeURIComponent(u).includes('ger'))).toBe(true);
+    // DNB/Open Library mit Sprachcode „ger“, Google Books mit „langRestrict=de“ (REQ-130 AK-3).
+    expect(h.text.mock.calls.every(([u]) => decodeURIComponent(u).includes(u.includes('googleapis') ? 'langRestrict=de' : 'ger'))).toBe(true);
   });
 });
 

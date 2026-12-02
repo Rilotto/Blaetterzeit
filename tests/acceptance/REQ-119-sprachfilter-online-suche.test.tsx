@@ -337,7 +337,7 @@ describe('REQ-119 Auswahl in der Oberfläche', () => {
     expect(document.querySelector('[data-sprachfilter-hinweis]')?.textContent).toBe('Mindestens eine Sprache muss ausgewählt sein');
   });
 
-  it('[REQ-119/AK-6] nach Suche „Fourth Wing“ (Deutsch) „Englisch“ antippen: neue Anfragen mit beiden Sprachen an beide Quellen, Ergebnisse ersetzt', async () => {
+  it('[REQ-119/AK-6] nach Suche „Fourth Wing“ (Deutsch) „Englisch“ antippen: neue Anfragen mit beiden Sprachen an alle drei Quellen, Ergebnisse ersetzt', async () => {
     const h = httpFake();
     await oeffneOnline(onlineSucheMit(h));
     fireEvent.change(suchzeile('online'), { target: { value: 'Fourth Wing' } });
@@ -347,9 +347,13 @@ describe('REQ-119 Auswahl in der Oberfläche', () => {
     await tippe(knopf('online', 'eng'));
     await vi.waitFor(() => expect(kacheln('online')).toHaveLength(5), W);
     const neu = h.text.mock.calls.slice(vorher).map((c) => decodeURIComponent(c[0] as string).replace(/\+/g, ' '));
-    expect(neu).toHaveLength(2);
+    expect(neu).toHaveLength(3);
     const dnb = neu.find((u) => u.includes('dnb.de'))!;
     const ol = neu.find((u) => u.includes('openlibrary'))!;
+    const google = neu.find((u) => u.includes('googleapis.com'))!;
+    // Google Books kennt nur eine Sprache je Anfrage: bei beiden Sprachen keine Einschränkung (lokal gefiltert, Auslegung Entwickler)
+    expect(google).toMatch(/Fourth Wing/);
+    expect(google).not.toMatch(/langRestrict=(de|en)\b/);
     expect(dnb).toMatch(/Fourth/);
     expect(dnb).toMatch(/spr=ger or spr=eng/);
     expect(ol).toMatch(/Fourth Wing/);
@@ -392,7 +396,9 @@ describe('REQ-119 Merken', () => {
     const h = httpFake();
     await oeffneCover(coverSucheMit(h), einst);
     expect(gewaehlt('cover')).toEqual(['eng']);
-    await vi.waitFor(() => expect(h.text).toHaveBeenCalledTimes(2), W);
+    await vi.waitFor(() => expect(h.text).toHaveBeenCalledTimes(3), W);
+    const google = h.text.mock.calls.map((c) => c[0] as string).find((u) => u.includes('googleapis.com'))!;
+    expect(google).toMatch(/[?&]langRestrict=en(&|$)/);
     expect(dnbUrl(h)).toMatch(/spr=eng/);
     expect(dnbUrl(h)).not.toMatch(/spr=ger/);
     expect(olUrl(h)).toMatch(/language:eng/);

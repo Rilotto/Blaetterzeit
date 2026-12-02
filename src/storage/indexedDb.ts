@@ -13,6 +13,7 @@ export const STORE_LISTEN_BUECHER = 'listenBuecher';
 export const STORE_ZITATE = 'zitate';
 export const STORE_PROFIL = 'profil';
 export const STORE_JAHRESZIELE = 'jahresziele';
+export const STORE_REGALE = 'regale';
 
 /** Versionierte Schemaänderungen (Index = Zielversion - 1). */
 const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
@@ -104,6 +105,11 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
       }
       cursor.continue();
     };
+  },
+  // Version 12: Ausstellungsregal je Bibliothek (REQ-131, REQ-132), ein Datensatz je Liste mit Einstellungen, Brettern
+  // und Objekten. Neuer Store; bestehende Bibliotheken bleiben, ihre Bücher sind „nicht ausgestellt“ (abgeleitet).
+  (db) => {
+    db.createObjectStore(STORE_REGALE, { keyPath: 'listeId' });
   },
 ];
 

@@ -37,6 +37,7 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 - Wenn der Nutzer „Cover online suchen“ antippt, muss das System das Auswahlmenü schließen und das Fenster „Cover online suchen“ öffnen (REQ-118). (Bis 2026-11-25: „ohne Funktion“.)
 - Wenn für den Bereich ein Bild hinterlegt ist, muss das System im Auswahlmenü zusätzlich die Option „Foto entfernen“ mit einem X-Icon anbieten.
 - Wenn für den Bereich kein Bild hinterlegt ist, darf das System die Option „Foto entfernen“ nicht darstellen.
+- Im Bereich „Cover“ mit hinterlegtem Frontcover zusätzlich „Cover in Galerie speichern“ direkt über „Foto entfernen“ (REQ-129).
 
 **Wirkung der Optionen**
 - Wenn der Nutzer „Scannen“ wählt, muss das System die Kameraansicht starten (REQ-016) und das Auswahlmenü schließen.
@@ -137,3 +138,4 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 | 2026-11-09 | Priorität Must (CEO). Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
 | 2026-11-21 | CEO (wörtlich): „ja passt.“ Hinweis ergänzt: Einfacher Tipp aufs Cover öffnet das Menü erst nach etwa 0,3 s Wartezeit auf einen Doppeltipp (REQ-074). AKs unverändert; Tests müssen die Wartezeit abwarten. Status unverändert | Anforderungsmanager |
 | 2026-11-26 | „Cover online suchen“ bekommt Funktion (REQ-118): AK-5 geändert (öffnet das Cover-Suchfenster statt „ohne Funktion“). **Auslegung:** Option nur noch im Menü des Bereichs „Cover“, bei Buchrücken und Schnitt entfällt sie (AK-1 geändert). Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
+| 2026-11-30 | S15-6: Option „Cover in Galerie speichern“ ergänzt (Verweis REQ-129). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |

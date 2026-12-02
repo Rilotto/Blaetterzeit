@@ -9,6 +9,9 @@ import {
   createListenRepository,
   createProfilRepository,
   createZitatRepository,
+  createRegalRepository,
+  InMemoryRegalRepository,
+  type RegalRepository,
   type ProfilRepository,
   type ZitatRepository,
   type AnsichtRepository,
@@ -25,6 +28,8 @@ let ansichtSpeicher: AnsichtRepository | undefined;
 let listenSpeicher: ListenRepository | undefined;
 let zitatSpeicher: ZitatRepository | undefined;
 let profilSpeicher: ProfilRepository | undefined;
+let regalSpeicher: RegalRepository | undefined;
+const regalKopplung = new WeakMap<ListenRepository, RegalRepository>();
 
 /** Ob Demodaten eingespielt werden (Build-Schalter `VITE_DEMODATEN=aus` schaltet sie ab). */
 export function demodatenAktiv(wert: string | undefined = import.meta.env.VITE_DEMODATEN): boolean {
@@ -89,4 +94,30 @@ export function standardZitatRepository(): ZitatRepository {
 export function standardProfilRepository(): ProfilRepository {
   profilSpeicher ??= createProfilRepository();
   return profilSpeicher;
+}
+
+/** Regalspeicher der App (Ausstellungsregale der Bibliotheken, REQ-131/REQ-132), eine Instanz für alle Ansichten. */
+export function standardRegalRepository(): RegalRepository {
+  regalSpeicher ??= createRegalRepository();
+  return regalSpeicher;
+}
+
+/**
+ * Liste und Regal sind eine Einheit (REQ-132): Zu jedem Listenspeicher gehört genau ein Regalspeicher. Zum
+ * Listenspeicher der App gehört der Regalspeicher der App; ein in Tests ersetzter Listenspeicher bekommt einen
+ * eigenen im Arbeitsspeicher, sofern nicht vorher mit `regalKoppeln` ein bestimmter zugeordnet wurde.
+ */
+export function regalRepositoryFuer(listen?: ListenRepository): RegalRepository {
+  if (!listen) return standardRegalRepository();
+  let r = regalKopplung.get(listen);
+  if (!r) {
+    r = listen === listenSpeicher ? standardRegalRepository() : new InMemoryRegalRepository();
+    regalKopplung.set(listen, r);
+  }
+  return r;
+}
+
+/** Ordnet einem Listenspeicher seinen Regalspeicher zu (z. B. in Tests beide ersetzt). */
+export function regalKoppeln(listen: ListenRepository, regal: RegalRepository): void {
+  regalKopplung.set(listen, regal);
 }

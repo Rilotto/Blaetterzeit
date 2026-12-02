@@ -31,11 +31,14 @@ import { START_REITER, type ReiterId } from '@/buchdetails/reiter/rezension';
 import FensterFormat from '@/buchdetails/reiter/FensterFormat';
 import Schreibfenster from '@/buchdetails/reiter/Schreibfenster';
 import Zuschnitt from '@/buchdetails/Zuschnitt';
+import { buchLoeschen, loeschenRueckfrage } from '@/buchdetails/buchLoeschen';
+import Rueckfragefenster, { hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
 import Icon from '@/components/Icon';
 import { beendetAusText, eintragungsdatumAusText, erscheinungAusText, erschienenEingabeText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Zitat } from '@/domain/zitat';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
 import BlattZuListe from '@/listen/BlattZuListe';
+import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher } from '@/bild/galerie';
 import { useListen } from '@/listen/gemeinsam';
 import ListenNavigation, { type ListenZiel } from '@/listen/ListenNavigation';
 import { bewertungAntippen, rezensionSichern, type KriteriumId } from '@/domain/bewertung';
@@ -74,12 +77,19 @@ export interface BuchDetailsProps {
   startReiter?: ReiterId;
   /** Bereits geladene Zitate des Buches (z. B. von der Startseite), damit das Notizbuch sofort gefüllt ist. */
   zitateVorab?: Zitat[];
-  /** Cover-Suche „Cover online suchen“ (REQ-118); ohne Angabe DNB + Open Library. In Tests ersetzbar. */
+  /** Cover-Suche „Cover online suchen“ (REQ-118); ohne Angabe DNB + Open Library + Google Books. In Tests ersetzbar. */
   coverSuche?: CoverSuche;
+  /** Galerie für „Cover in Galerie speichern“ (REQ-129); ohne Angabe die der Plattform. In Tests ersetzbar. */
+  galerieSpeicher?: GalerieSpeicher;
   /** Speicher der Sprachauswahl (REQ-119); ohne Angabe der des DesignAnbieters bzw. flüchtig. In Tests ersetzbar. */
   einstellungRepository?: EinstellungRepository;
   /** Zurück zur Seite „Bücher“. */
   onZurueck: () => void;
+  /**
+   * Das Buch wurde gelöscht (REQ-127): zur Seite, von der aus die Buchdetails geöffnet wurden, in aktuellem Stand.
+   * Ohne Angabe `onZurueck` (alle Aufrufer laden beim Zurückkehren neu).
+   */
+  onGeloescht?: () => void;
 }
 
 /** Platzhalter an der Stelle der Autorzeile, wenn kein Autor gespeichert ist (REQ-094). */
@@ -221,8 +231,10 @@ export default function BuchDetails({
   startReiter = START_REITER,
   zitateVorab,
   coverSuche,
+  galerieSpeicher,
   einstellungRepository,
   onZurueck,
+  onGeloescht,
 }: BuchDetailsProps) {
   const coverSucheAktiv = useMemo(() => coverSuche ?? standardCoverSuche(), [coverSuche]);
   // Fenster „Cover online suchen“ (REQ-118) mit der Vorbelegung beim Öffnen.
@@ -251,9 +263,14 @@ export default function BuchDetails({
   // 3D-Ansicht (REQ-074) und Hinweis bei Hörbüchern (REQ-078).
   const [ansicht3d, setAnsicht3d] = useState(false);
   const [hinweis3d, setHinweis3d] = useState(false);
+  // Kurzer Hinweis nach „Cover in Galerie speichern“ (REQ-129).
+  const [galerieHinweis, setGalerieHinweis] = useState<string | null>(null);
   const [backdrop] = useState(backdropUnterstuetzt);
   const doppeltipp = useRef<Doppeltipp | null>(null);
   const buchRef = useRef<Buch | undefined>(undefined);
+  // Rückfrage „‚<Titel>‘ wirklich löschen?“ (REQ-127); nach dem Löschen wird nichts mehr gespeichert.
+  const [loeschFrage, setLoeschFrage] = useState(false);
+  const geloescht = useRef(false);
 
   useEffect(() => {
     aktiv.current = true;
@@ -269,6 +286,12 @@ export default function BuchDetails({
     const t = setTimeout(() => setHinweis3d(false), HINWEIS_3D_MS);
     return () => clearTimeout(t);
   }, [hinweis3d]);
+
+  useEffect(() => {
+    if (galerieHinweis === null) return;
+    const t = setTimeout(() => setGalerieHinweis(null), HINWEIS_3D_MS);
+    return () => clearTimeout(t);
+  }, [galerieHinweis]);
 
   useEffect(() => {
     if (vorgegeben && vorgegeben.id === buchId) return;
@@ -294,6 +317,7 @@ export default function BuchDetails({
 
   /** Speichert das geänderte Buch über die Repository-Schnittstelle (ADR-0002); Speichervorgänge laufen nacheinander. */
   const speichern = (neu: Buch) => {
+    if (geloescht.current) return;
     const alt = buch;
     setGeaendert(neu);
     const vorher = ausstehend.current ?? Promise.resolve();
@@ -505,9 +529,33 @@ export default function BuchDetails({
     void (async () => {
       const lauf = ausstehend.current;
       if (lauf) await lauf;
-      const b = await (repository ?? (await standardRepository())).get(buchId).catch(() => undefined);
+      const b = await (repository ?? (await standardRepository())).get(buchId).catch(() => null);
       if (b && aktiv.current) setGeaendert(b);
+      // In der Listen-Ansicht gelöscht (REQ-127): diese Buchdetails gibt es nicht mehr.
+      if (b === undefined && aktiv.current) (onGeloescht ?? onZurueck)();
     })();
+  };
+
+  // „Löschen“ (REQ-127): erst ausstehende Änderungen abwarten, dann alles über die Repositories entfernen.
+  const loeschen = async () => {
+    if (geloescht.current) return;
+    geloescht.current = true;
+    setLoeschFrage(false);
+    try {
+      const lauf = ausstehend.current;
+      if (lauf) await lauf;
+      await buchLoeschen(buchId, {
+        repository: repository ?? (await standardRepository()),
+        bildspeicher: speicher,
+        listenRepository: listenRepo,
+        zitatRepository: zitatRepo,
+      });
+    } catch (fehler: unknown) {
+      console.warn('Buch konnte nicht gelöscht werden:', fehler);
+      geloescht.current = false;
+      return;
+    }
+    if (aktiv.current) (onGeloescht ?? onZurueck)();
   };
 
   // Standard-Bildquelle: „Scannen“ zeigt die Kameraansicht der App und liefert deren Foto bzw. null (Zurück).
@@ -554,6 +602,15 @@ export default function BuchDetails({
         setMenue(null);
         if (bereich === 'cover') setCoverSucheText(coverSuchtext(buch ?? {}));
         return;
+      case 'galerie-speichern': {
+        // REQ-129: gespeichertes Frontcover in voller Auflösung; Buch und Cover bleiben unverändert.
+        setMenue(null);
+        if (bereich !== 'cover') return;
+        const gespeichert = await speicher.get(buchId, 'cover').catch(() => undefined);
+        const meldung = await coverInGalerieSpeichern(galerieSpeicher ?? standardGalerieSpeicher(), gespeichert ?? bilder.cover, buch?.titel);
+        if (aktiv.current) setGalerieHinweis(meldung);
+        return;
+      }
       case 'entfernen':
         await speicher.remove(buchId, bereich);
         if (!aktiv.current) return;
@@ -683,6 +740,7 @@ export default function BuchDetails({
               onZeile: (art) => setListenZiel({ art: 'uebersicht', listenArt: art, buchId: buch.id }),
             }}
             notizbuch={<Notizbuch buchId={buch.id} repository={zitatRepo} jetzt={jetzt} vorab={zitateVorab} />}
+            onLoeschen={() => setLoeschFrage(true)}
           />
         </>
       ) : null}
@@ -771,6 +829,7 @@ export default function BuchDetails({
           oben={menueOben(darstellungsMasse(buch).hoehe)}
           mitEntfernen={Boolean(bilder[menue])}
           mitOnline={menue === 'cover'}
+          mitGalerieSpeichern={menue === 'cover' && Boolean(bilder.cover)}
           onAktion={(a) => void aktion(a)}
           onSchliessen={() => setMenue(null)}
         />
@@ -787,9 +846,27 @@ export default function BuchDetails({
         }}
       />
     ) : null}
+    {buch && loeschFrage ? (
+      <Rueckfragefenster name="Buch löschen" kennung="buch-loeschen" onSchliessen={() => setLoeschFrage(false)}>
+        <p data-loeschen-text="" style={rueckfrageTextStil}>
+          {loeschenRueckfrage(buch.titel)}
+        </p>
+        <button type="button" data-buch-loeschen-bestaetigen="" onClick={() => void loeschen()} style={hauptKnopfStil}>
+          Löschen
+        </button>
+        <button type="button" data-buch-loeschen-abbrechen="" onClick={() => setLoeschFrage(false)} style={nebenKnopfStil}>
+          Abbrechen
+        </button>
+      </Rueckfragefenster>
+    ) : null}
     {hinweis3d ? (
       <p role="status" data-hinweis-3d="" style={hinweisStil}>
         {HINWEIS_3D_TEXT}
+      </p>
+    ) : null}
+    {galerieHinweis !== null ? (
+      <p role="status" data-hinweis-galerie="" style={hinweisStil}>
+        {galerieHinweis}
       </p>
     ) : null}
     {coverSucheText !== null ? (
