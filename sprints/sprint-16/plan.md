@@ -93,3 +93,33 @@ Im Reiter „Bibliothek“ steht ein maßstabsgetreues Regal. Der CEO kann Büch
    - Pro Brett: einfügen, sperren/entsperren, benennen (Name erscheint am Brett), mit ↑ ↓ samt Büchern verschieben.
    - In der unteren Leiste: „+ Brett hinzufügen“ und „− Leere entfernen“.
    - Gesperrtes Brett: nichts ablegen, verschieben oder entfernen; es weicht nicht aus (Hinweis „Dieses Brett ist gesperrt“).
+
+---
+
+# Teil C – Einräumen und Gestalten (Start 2026-12-02, CEO: „starte bitte mit Teil C“)
+
+**Branch:** `sprint-16/bibliothek-teil-c`, basiert auf `main`. Teil A, Teil B und Sprint 15 sind gemergt (PR #17), kein Branch ist ahead.
+**Konzept:** B4-10, B4-11, B4-12, Hinweistexte nach B4-8.
+
+## Umfang Teil C
+1. **Automatisch einräumen (Werkzeug „Funkeln“, B4-10)**
+   - Sortierungen: Nach Farbe, Nach Höhe, Nach Genre, Nach Autor, Vorname, Nach Saga, Saga umgekehrt, Überrasch mich. Dazu ein zweites Kriterium „Dann nach …“ (Titel, Saga-Reihenfolge, Höhe).
+   - Bereich: ganze Bibliothek oder ein einzelnes Brett.
+   - Fixierte Bücher und gesperrte Bretter werden nie bewegt. Stapel mit fixierten Büchern gelten als unbeweglich (**Auslegung**).
+   - Alle anderen Stapel werden aufgelöst. Danach stehen alle Bücher mit dem Rücken nach vorn, von links lückenlos, fixierte Bücher werden übersprungen.
+   - Was nicht passt, gilt als „nicht ausgestellt“ und bleibt in der Liste. Hinweis: „X Bücher passen nicht mehr ins Regal und sind jetzt nicht ausgestellt“.
+   - Hinweispille: „Ein Tippen, und die Bücher finden ihren Platz“.
+   - „→|←“ an jedem Brett: Die Bücher dieses Bretts rücken lückenlos nach links. Fixierte Bücher bleiben stehen, ein gesperrtes Brett gibt den Hinweis „Dieses Brett ist gesperrt“.
+   - Gespeichert wird erst bei „Fertig“.
+2. **Aussehen (Werkzeug „Palette“, B4-11), CEO-Vorgabe 2026-12-01: „nehme erstmal das Brett wie beim Bücherziel und Hintergrund bleibt leer sprich die default einstellung“**
+   - Ansicht mit Vorschau, „Sichern“ (übernehmen und schließen) und „✕“ (verwerfen und schließen).
+   - **Wand:** „Helles Holz“ (Standard). Außerdem „Eigenes Bild“: aus der Galerie hochladen und auf das Bildschirmformat zuschneiden, wie S15-4 (**Auslegung**: bleibt, weil es keine Texturen braucht).
+   - **Regalbrett:** das Bücherziel-Brett aus Walnuss mit den Varianten „Schlicht“ und „Filigran“ (wie S14-6/REQ-125).
+   - **Themes:** entfallen vorerst, bis der CEO Texturen liefert (**Auslegung**). Der Katalog für Wände und Bretter wird so gebaut, dass später neue Texturen nur als Einträge dazukommen.
+   - Die Einstellungen gelten pro Bibliothek.
+3. **Standard-Aussehen im Profil (B4-12)**
+   - Profil › App › Regalbretter › „Bibliothek“: Bisher ohne Funktion (REQ-125), jetzt Auswahl von Wand und Brett-Variante für **neue** Bibliotheken.
+   - Bestehende Bibliotheken behalten ihr Aussehen.
+
+## Danach
+- Prototyp-Artefakt (Web-Build) und signierte Release-APK mit Sprint 15 und Sprint 16 komplett, nur auf ausdrückliche Bitte des CEO.
