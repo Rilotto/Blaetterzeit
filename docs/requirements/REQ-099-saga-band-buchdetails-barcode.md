@@ -30,7 +30,7 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkt 6: Unter dem Autor steht „Ba
 **Barcode-Scan**
 - Das System darf ein Buch aufgrund einer vom Barcode-Scan (REQ-062) gelieferten Reihe nicht automatisch einer Saga zuordnen und keine Saga automatisch anlegen. CEO (wörtlich, 2026-11-23): „nein, das ordne ich selbst immer zu“.
 - Liefert der übernommene Treffer eine Bandnummer, muss das System sie in die Zeile „Band“ des Manuellen Eintrags übernehmen und beim Anlegen als Bandnummer des Buches speichern (REQ-112). CEO (wörtlich, 2026-11-25): „Der Band soll aus dem ISBN Code auch ausgelesen werden, sofern er hinterlegt ist“. Ordnet der Nutzer das Buch danach einer Saga zu (REQ-096, REQ-097), zeigt das Feld „Band“ diese Bandnummer. Der Nutzer kann sie dort oder in der Zeile „Band“ ändern oder leeren. CEO (wörtlich, 2026-11-23): „ja soll schon im Feld "Band" stehen und übernommen werden“.
-- Ist die gelieferte Angabe keine ganze Zahl ≥ 1 (Regel REQ-096), übernimmt das System sie nicht (**Auslegung**).
+- Ist die gelieferte Angabe keine Zahl ≥ 1 mit höchstens einer Nachkommastelle, mit Komma oder Punkt (Regel REQ-150), übernimmt das System sie nicht (**Auslegung**).
 
 ## Akzeptanzkriterien
 
@@ -99,3 +99,4 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkt 6: Unter dem Autor steht „Ba
 | 2026-11-23 | CEO: „ja soll schon im Feld "Band" stehen und übernommen werden“. Bandnummer aus dem Scan wird gespeichert und bei der Saga-Zuordnung vorausgefüllt (AK-6, AK-7 neu). Keine offenen Fragen. Status Entwurf | Anforderungsmanager |
 | 2026-11-23 | Vom CEO bestätigt (wörtlich): „okay, freigegeben. Starte mit dem nächsten Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-25 | An REQ-112 angepasst: eine Bandnummer je Buch (CEO-Entscheidung „a“), gilt in allen Saga-Zeilen. Scan-Band landet in der Zeile „Band“. CEO (wörtlich): „Der Band soll aus dem ISBN Code auch ausgelesen werden, sofern er hinterlegt ist“. Anforderung, AK-2 und AK-6 geändert. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 5: Übernahmeregel für den Scan-Band an REQ-150 angepasst (Zahl ≥ 1, höchstens eine Nachkommastelle, Komma oder Punkt). AKs unverändert. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

@@ -31,8 +31,8 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - „Nach Farbe“: nach dem Farbton der vorherrschenden Farbe des Buchrückens im Farbkreis, beginnend bei Rot über Gelb, Grün, Blau bis Violett; unbunte Bücher (Weiß, Grau, Schwarz) zuletzt, von hell nach dunkel. Die Farbe stammt aus dem Foto des Buchrückens, sonst aus dem Frontcover, sonst aus der Darstellung wie im 3D-Modell (REQ-076). Die Grenze für „unbunt“ ist zentral definiert.
 - „Nach Höhe“: höchstes Buch zuerst (Höhe nach REQ-131).
 - „Nach Genre“: nach dem ersten Genre des Buches (REQ-052) A–Z; Bücher ohne Genre zuletzt.
-- „Nach Autor“: nach dem Nachnamen (letztes Wort des Autors, wie REQ-137) A–Z; Bücher ohne Autor zuletzt.
-- „Vorname“: nach dem Autor, wie er gespeichert ist („Vorname Nachname“, REQ-008), A–Z; Bücher ohne Autor zuletzt.
+- „Nach Autor“: nach dem Feld „Nachname“, dann „Vorname“ (REQ-156), A–Z; Bücher ohne Autor zuletzt.
+- „Vorname“: nach dem Feld „Vorname“, dann „Nachname“ (REQ-156), A–Z; fehlt der Vorname, zählt der Nachname an seiner Stelle; Bücher ohne Autor zuletzt.
 - „Nach Saga“: nach dem Namen der Saga (REQ-095) A–Z, innerhalb der Saga nach Bandnummer (REQ-112) aufsteigend, Bände ohne Nummer danach; Bücher ohne Saga zuletzt. Steht ein Buch in mehreren Sagas, zählt die erste nach A–Z.
 - „Saga umgekehrt“: wie „Nach Saga“, aber innerhalb der Saga nach Bandnummer absteigend.
 - „Überrasch mich“: zufällige Reihenfolge, bei jedem Tipp neu. „Dann nach …“ wirkt hier nicht.
@@ -74,7 +74,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Und** Brett 2 ist leer, es erscheint kein Hinweis
 
 ### AK-3 Sortierschlüssel Autor, Vorname, Genre
-- **Gegeben** auf Brett 1 stehen „Eins“ von „Anna Zeller“ (Genre „Fantasy“), „Zwei“ von „Bernd Adler“ (Genre „Krimi“) und „Drei“ ohne Autor und ohne Genre
+- **Gegeben** auf Brett 1 stehen „Eins“ von „Anna“ | „Zeller“ (Vorname | Nachname, Genre „Fantasy“), „Zwei“ von „Bernd“ | „Adler“ (Genre „Krimi“) und „Drei“ ohne Autor und ohne Genre
 - **Wenn** der Nutzer nacheinander „Nach Autor“, „Vorname“ und „Nach Genre“ antippt
 - **Dann** ist die Reihenfolge von links „Zwei“, „Eins“, „Drei“, danach „Eins“, „Zwei“, „Drei“, danach „Eins“, „Zwei“, „Drei“
 
@@ -174,3 +174,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-02 | Erstellt aus dem Konzept „Bibliothek“ (B4-10, B4-8) und dem Sprintplan Sprint 16 Teil C, Punkt 1. Beauftragt (wörtlich): „starte bitte mit Teil C“. Auslegungen markiert (Startwerte von Bereich und „Dann nach …“, „Vorname“/„Saga umgekehrt“ als eigene Sortierungen, Sortierschlüssel, Tipp führt sofort aus, Brettwahl durch Antippen, nicht ausgestellte Bücher bleiben draußen, Stapel mit fixiertem Buch unbeweglich, Leserichtung, Lücke vor fixiertem Buch bleibt frei, kein neues Brett, Einzahl des Hinweises, kein Leuchtrahmen). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkte 5 und 12: „Nach Autor“ und „Vorname“ nutzen die Felder „Nachname“/„Vorname“ (REQ-156); Bandnummern mit Nachkommastelle sortieren numerisch (REQ-150). Anforderung und AK-3 (Gegeben in zwei Feldern) angepasst, Ergebnis unverändert. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

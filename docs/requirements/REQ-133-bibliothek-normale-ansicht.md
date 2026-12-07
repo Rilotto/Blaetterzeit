@@ -24,6 +24,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Die Pille mit Lupe ist ein Platzhalter: Antippen zeigt kurz den Hinweis „Diese Funktion ist noch nicht umgesetzt“ und ändert nichts (**Auslegung**, Muster REQ-125).
 - Antippen des Plus öffnet den Editor-Modus (REQ-134) und darin sofort die Bücherauswahl (REQ-137).
 - Antippen des Zauberstabs öffnet den Editor-Modus (REQ-134).
+- Titel, Bücheranzahl, das Pfeilchen am Titel sowie Lupe, Plus und Zauberstab erscheinen in der Kopfschrift der Bibliothek, „Dunkel“ (Standard) oder „Hell“ (REQ-151).
 
 **Bibliotheksmenü**
 - Wenn der Nutzer den Titel antippt, muss das System das Bibliotheksmenü öffnen. Es zeigt:
@@ -120,3 +121,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B1-6, B1-7, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Anzahl inkl. nicht ausgestellter, Lupe-Hinweis, Reihenfolge A–Z, Name „Neue Bibliothek“, leerer Name, Rückwege der 3D-Ansicht, kein Verschieben in der normalen Ansicht). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 1: Kopf erscheint in der Kopfschrift der Bibliothek (REQ-151). AKs unverändert. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

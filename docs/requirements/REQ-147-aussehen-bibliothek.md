@@ -36,6 +36,10 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Das System muss die Regalbretter „Schlicht“ und „Filigran“ anbieten: das Walnussbrett der Jahresziel-Kachel mit den Winkeln der Varianten aus REQ-125, in den Holz- und Eisen-Farbrollen aus REQ-124.
 - Die gewählte Variante gilt für alle Bretter der Bibliothek, in der normalen Ansicht und im Editor-Modus. Header-Brett und „+“-Brett bleiben unverändert (**Auslegung**).
 - Die Wahl im Profil unter „Bücherziel“ (REQ-125) und die Wahl hier sind unabhängig voneinander.
+- Zusätzlich bietet das System die dritte Variante „Ohne Halterung“ an (REQ-153). Die Reihenfolge ist „Schlicht“, „Filigran“, „Ohne Halterung“.
+
+**Kopfschrift**
+- Unter „Regalbrett“ steht der Bereich „Kopfschrift“ mit „Dunkel“ und „Hell“ (REQ-151).
 
 **Themes und Katalog**
 - Themes entfallen vorerst, bis der CEO Texturen liefert (**Auslegung**, Sprintplan).
@@ -52,7 +56,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 ### AK-1 Ansicht „Aussehen“
 - **Gegeben** die Bibliothek „Zuhause“ mit „Helles Holz“ und „Schlicht“, der Editor-Modus ist aktiv
 - **Wenn** der Nutzer „Palette“ antippt
-- **Dann** erscheint die Ansicht „Aussehen“ mit Vorschau, „Sichern“, „✕“ und den Bereichen „Wand“ („Helles Holz“, „Eigenes Bild“) und „Regalbrett“ („Schlicht“, „Filigran“)
+- **Dann** erscheint die Ansicht „Aussehen“ mit Vorschau, „Sichern“, „✕“ und den Bereichen „Wand“ („Helles Holz“, „Eigenes Bild“), „Regalbrett“ („Schlicht“, „Filigran“, „Ohne Halterung“, REQ-153) und „Kopfschrift“ (REQ-151)
 - **Und** „Helles Holz“ und „Schlicht“ sind markiert, Themes gibt es nicht
 
 ### AK-2 Regalbrett wählen und sichern
@@ -130,3 +134,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-02 | Erstellt aus dem Konzept „Bibliothek“ (B4-11) und dem Sprintplan Sprint 16 Teil C, Punkt 2. Aussehen nach CEO-Vorgabe vom 2026-12-01 („nehme erstmal das Brett wie beim Bücherziel und Hintergrund bleibt leer sprich die default einstellung“). Beauftragt (wörtlich): „starte bitte mit Teil C“. Auslegungen markiert (Bereichsnamen, Vorschau als Ausschnitt des eigenen Regals, Zurück-Taste wie „✕“, eigenes Bild wie S15-4, ein Bild je Bibliothek mit „Anderes Bild“, ohne Abdeckung, Header-Brett und „+“-Brett unverändert, Themes entfallen, Bestand „Helles Holz“/„Schlicht“, Wahl Teil des Entwurfs). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkte 1 und 11: Bereich „Kopfschrift“ (REQ-151) und dritte Brett-Variante „Ohne Halterung“ (REQ-153) ergänzt. AK-1 angepasst. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

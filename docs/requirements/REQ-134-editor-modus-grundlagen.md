@@ -30,6 +30,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Funkeln: Einräumen (REQ-145) und „→|←“ (REQ-146). Palette: Aussehen (REQ-147).
 - Blatt (Deko) kommt später. Antippen zeigt einen sichtbaren Platzhalter mit dem Text „Diese Funktion ist noch nicht umgesetzt“ und ändert am Regal nichts (**Auslegung**, Muster REQ-125).
 - Icons nach B4-14: im Stil der CEO-Icons nachgezeichnet, keine Icon-Bibliothek.
+- Darstellung seit 0.16.1 (REQ-154): Die Werkzeugleiste ist eine Karte mit der Pille „+ Bücher hinzufügen“. Die Werkzeuge tragen Icon und Beschriftung: Hand = „Verschieben“, Funkeln = „Einräumen“, Blatt = „Deko“, Palette = „Aussehen“, Bretter = „Bretter“. Das aktive Werkzeug steht in einer Sekundär-Pille.
 
 **Entwurf, „Fertig“ und Verwerfen**
 - Alle Änderungen im Editor-Modus (Platz, Lage, Stapel, Fixierung, Bretter mit Name und Sperre, Brettabstand, Aufnahme in die und Entfernen aus der Liste) sind ein Entwurf. Ausnahme: Maße aus dem Lineal speichert das System sofort; sie sind nicht Teil des Entwurfs und zählen nicht als „Änderung“ (REQ-142). Das System darf sie erst bei „Fertig“ dauerhaft speichern (**Auslegung** für Listenänderungen: „Endgültig gespeichert wird erst bei ‚Fertig‘“, B4-6).
@@ -46,7 +47,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Gegeben** die normale Ansicht der Bibliothek „Zuhause“
 - **Wenn** der Nutzer den Zauberstab antippt
 - **Dann** zeigt der Kopf „Zuhause“, die Anzahl, „✕“ und „Fertig“, aber weder Lupe noch Plus noch Zauberstab
-- **Und** unten steht die Werkzeugleiste mit Hand, Funkeln, Blatt, Palette und Bretter, die Hand ist aktiv
+- **Und** unten steht die Werkzeugleiste mit „Verschieben“ (Hand), „Einräumen“ (Funkeln), „Deko“ (Blatt), „Aussehen“ (Palette) und „Bretter“, „Verschieben“ ist aktiv (Darstellung REQ-154)
 
 ### AK-2 Tipp auf ein Buch im Editor öffnet keine 3D-Ansicht
 - **Gegeben** der Editor-Modus ist aktiv, „Alpha“ ist ausgestellt
@@ -55,7 +56,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 ### AK-3 Platzhalter-Werkzeug „Blatt“
 - **Gegeben** der Editor-Modus ist aktiv
-- **Wenn** der Nutzer Blatt antippt
+- **Wenn** der Nutzer „Deko“ (Blatt) antippt
 - **Dann** zeigt ein sichtbarer Platzhalter „Diese Funktion ist noch nicht umgesetzt“
 - **Und** am Regal hat sich nichts geändert, „✕“ verlässt den Editor ohne Rückfrage
 
@@ -118,3 +119,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (Vision, B4-6, B4-8, B4-9, Architektur-Leitplanken, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Kopf im Editor, Hand aktiv, Platzhaltertext, Listenänderungen erst bei „Fertig“, Schaltflächen „Verwerfen“/„Weiter bearbeiten“, Zurück-Taste schließt zuerst offene Leiste, Rückfrage auch bei Hauptnavigation, Definition „Änderung“). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“; CEO zum Lineal wörtlich: „nein direkt bei Änderung“): Entwurf umfasst Stapel, Fixierung, Brettname und Sperre; Maße sind ausgenommen (REQ-142). AKs unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-02 | Anpassung für Teil C (CEO: „starte bitte mit Teil C“): Funkeln und Palette sind keine Platzhalter mehr (REQ-145 bis REQ-147); nur Blatt bleibt Platzhalter. Anforderung, AK-3 und Abgrenzung geändert. Status unverändert | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 9: Werkzeugleiste als Karte mit „+ Bücher hinzufügen“ und beschrifteten Werkzeugen (REQ-154). AK-1 (Beschriftungen) und AK-3 (Name „Deko“) angepasst, Funktion unverändert. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

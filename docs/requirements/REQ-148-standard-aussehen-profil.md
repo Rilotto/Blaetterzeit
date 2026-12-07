@@ -26,7 +26,8 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Das System muss das Fenster als Blatt im Stil des Fensters „Bücherziel“ (REQ-125) darstellen: Titel „Bibliothek“, X-Schaltfläche und Zurück-Pfeil zum Fenster „Regalbretter“; X schließt beide Fenster.
 - Darin stehen die Gruppen „Wand“ und darunter „Regalbrett“ (**Auslegung**: Gruppennamen wie in REQ-147). Jede Gruppe zeigt ihre Einträge aus dem Katalog (REQ-147) untereinander, je links eine kleine Vorschau und rechts der Name:
   - „Wand“: „Helles Holz“. „Eigenes Bild“ wird hier nicht angeboten (**Auslegung**: Ein eigenes Bild gehört zu einer Bibliothek; die Gruppe wächst mit neuen Texturen).
-  - „Regalbrett“: „Schlicht“, „Filigran“.
+  - „Regalbrett“: „Schlicht“, „Filigran“, „Ohne Halterung“ (REQ-153).
+  - Die Kopfschrift (REQ-151) gehört nicht zum Standard-Aussehen.
 - Das System muss je Gruppe die aktive Wahl mit einem Haken in der Farbrubrik „Primär“ markieren.
 - Wenn der Nutzer einen Eintrag antippt, muss das System ihn sofort übernehmen und dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern. Es gibt kein „Sichern“; Schließen behält die Wahl (wie REQ-125).
 - Ohne gespeicherte Wahl sind „Helles Holz“ und „Schlicht“ aktiv.
@@ -47,7 +48,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Gegeben** das Fenster „Regalbretter“ ist offen, keine gespeicherte Wahl
 - **Wenn** der Nutzer „Bibliothek“ antippt
 - **Dann** erscheint kein Hinweis „Diese Funktion ist noch nicht umgesetzt“, sondern das Fenster „Bibliothek“ mit Titel, X und Zurück-Pfeil
-- **Und** es zeigt die Gruppe „Wand“ mit „Helles Holz“ (Haken) und darunter die Gruppe „Regalbrett“ mit „Schlicht“ (Haken) und „Filigran“, je mit kleiner Vorschau links und Name rechts
+- **Und** es zeigt die Gruppe „Wand“ mit „Helles Holz“ (Haken) und darunter die Gruppe „Regalbrett“ mit „Schlicht“ (Haken), „Filigran“ und „Ohne Halterung“, je mit kleiner Vorschau links und Name rechts
 - **Und** „Eigenes Bild“ ist nicht zu sehen
 
 ### AK-3 Antippen übernimmt sofort und dauerhaft
@@ -100,3 +101,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-02 | Erstellt aus dem Konzept „Bibliothek“ (B4-12) und dem Sprintplan Sprint 16 Teil C, Punkt 3. Aussehen nach CEO-Vorgabe vom 2026-12-01. Beauftragt (wörtlich): „starte bitte mit Teil C“. Auslegungen markiert (Zeilenwert „Wand · Regalbrett“, Gruppennamen, kein „Eigenes Bild“ im Profil, gilt für alle Wege zum Anlegen). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkte 1 und 11: dritte Variante „Ohne Halterung“ (REQ-153); Kopfschrift (REQ-151) ausdrücklich nicht Teil des Standard-Aussehens. AK-2 angepasst. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |
