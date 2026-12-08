@@ -1,7 +1,7 @@
 ---
 id: REQ-155
 titel: Blatt „„Für dich“ anpassen“ – Reihenfolge der Abschnitte per Griff „≡“ und Drag and Drop ändern
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

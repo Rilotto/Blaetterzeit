@@ -1,7 +1,7 @@
 ---
 id: REQ-150
 titel: Bandnummer mit einer Nachkommastelle (Zwischenbände wie 3,5), Eingabe mit Komma oder Punkt, numerische Sortierung, Migration
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

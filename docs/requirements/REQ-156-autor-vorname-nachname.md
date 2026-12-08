@@ -1,7 +1,7 @@
 ---
 id: REQ-156
 titel: Autor getrennt nach Vorname und Nachname (ein Autor je Buch), Anzeige wählbar in Profil › „Autorennamen“, Migration, alle Eingabewege, Anzeigen, Suche, Duplikatprüfung und Sortierungen
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

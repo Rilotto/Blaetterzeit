@@ -1,7 +1,7 @@
 ---
 id: REQ-154
 titel: Reiter „Bibliothek“ – Look and Feel im klassischen Blätterzeit-Stil, schmal; Werkzeugleiste als Karte mit „+ Bücher hinzufügen“ und beschrifteten Werkzeugen
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

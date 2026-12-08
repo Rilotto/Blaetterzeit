@@ -1,7 +1,7 @@
 ---
 id: REQ-152
 titel: Bücherauswahl – Umschalter „Alle drin“ / „Alle raus“ für die angezeigten Bücher
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

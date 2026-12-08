@@ -1,7 +1,7 @@
 ---
 id: REQ-153
 titel: Regalbrett-Variante „Ohne Halterung“ (Brett ohne Wandwinkel) für Bücherziel, Aussehen der Bibliothek und Standard-Aussehen
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

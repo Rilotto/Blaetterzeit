@@ -1,7 +1,7 @@
 ---
 id: REQ-151
 titel: Bibliothek – Kopfschrift „Hell“ oder „Dunkel“ pro Bibliothek, wählbar im Fenster „Aussehen“, Standard „Dunkel“
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

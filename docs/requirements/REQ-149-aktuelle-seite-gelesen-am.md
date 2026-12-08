@@ -1,7 +1,7 @@
 ---
 id: REQ-149
 titel: Menü „Aktuelle Seite“ – Zeile „Gelesen am“ mit Monatsansicht, Fortschritt für einen früheren Tag nachtragen
-status: Abgestimmt
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
