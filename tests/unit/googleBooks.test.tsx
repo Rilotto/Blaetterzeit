@@ -87,7 +87,7 @@ describe('Google Books: Adressen und Parser', () => {
       ausgabe: 'VOL1aaaa',
       sprachen: ['ger'],
       coverUrl: 'https://books.google.com/books/content?id=VOL1aaaa&zoom=1',
-      angaben: { titel: 'Fourth Wing', autor: 'Rebecca Yarros', verlag: 'dtv', erscheinungsjahr: 2023, seitenanzahl: 704, isbn: ISBN },
+      angaben: { titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', verlag: 'dtv', erscheinungsjahr: 2023, seitenanzahl: 704, isbn: ISBN },
     });
     expect(a.angaben.format).toBeUndefined();
     expect(a.coverFormat).toBeUndefined();

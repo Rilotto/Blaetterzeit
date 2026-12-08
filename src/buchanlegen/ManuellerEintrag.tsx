@@ -9,6 +9,7 @@ import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
 import { standardRepository } from '@/buecher/buchQuelle';
 import { onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
+import { autorText } from '@/domain/autor';
 import Auswahlmenue, { type MenueAktion } from '@/buchdetails/Auswahlmenue';
 import BlattMasse from '@/buchdetails/BlattMasse';
 import BlattPreis from '@/buchdetails/BlattPreis';
@@ -408,7 +409,7 @@ export default function ManuellerEintrag({
   // Anzeige „Hinzugefügt“ ohne Überschreiben: der Tag des Öffnens (REQ-060, AK-8).
   const [heute] = useState(() => datumText(jetzt ? jetzt() : new Date()));
 
-  const aendern = (feld: 'titel' | 'autor' | 'seiten', wert: string) => {
+  const aendern = (feld: 'titel' | 'vorname' | 'nachname' | 'seiten', wert: string) => {
     setEingaben((alt) => ({ ...alt, [feld]: wert }));
     // Hinweis bzw. Hervorhebung verschwinden bei der nächsten Eingabe im jeweiligen Feld (REQ-031, AK-10/AK-14; REQ-060, AK-6).
     if (feld === 'titel') setTitelHinweis(false);
@@ -558,7 +559,7 @@ export default function ManuellerEintrag({
       case 'online':
         // „Cover online suchen“ (REQ-118, REQ-032 AK-6): Vorbelegung aus den eingetippten Angaben.
         setMenue(false);
-        setCoverSucheText(coverSuchtext(eingaben));
+        setCoverSucheText(coverSuchtext({ ...eingaben, autor: autorText(eingaben) }));
         return;
       case 'entfernen':
         setCover(null);
@@ -692,13 +693,9 @@ export default function ManuellerEintrag({
             ) : null}
           </Feld>
           {/* Kein Feld „JAHR“ mehr: die Erscheinungsangabe steht nur in „Erschienen“ (REQ-092, AK-9). */}
-          <Feld
-            name="Autor"
-            platzhalter="Autor"
-            wert={eingaben.autor}
-            onWert={(w) => aendern('autor', w)}
-            stil={zeileStil(true)}
-          />
+          {/* Autor als Vor- und Nachname, in dieser Reihenfolge (REQ-156). */}
+          <Feld name="Vorname" platzhalter="Vorname" wert={eingaben.vorname} onWert={(w) => aendern('vorname', w)} stil={zeileStil(false)} />
+          <Feld name="Nachname" platzhalter="Nachname" wert={eingaben.nachname} onWert={(w) => aendern('nachname', w)} stil={zeileStil(true)} />
         </div>
 
         {/* Karte „Ausgabe“ wie im Reiter „Details“, ohne „Fotos“ (REQ-060, AK-1). */}
@@ -819,7 +816,7 @@ export default function ManuellerEintrag({
       <CoverSuchfenster
         suche={coverSucheAktiv}
         vorbelegung={coverSucheText}
-        zusatz={{ titel: eingaben.titel, autor: eingaben.autor }}
+        zusatz={{ titel: eingaben.titel, autor: autorText(eingaben) }}
         einstellungRepository={einstellungRepository}
         onZurueck={() => setCoverSucheText(null)}
         onWahl={(bild) => void onlineCoverVormerken(bild)}

@@ -158,7 +158,7 @@ describe('AK-1 Zeile und Reihenfolge', () => {
     await appProfil();
     const karte = q('[data-profil-karte]')!;
     const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm(q('[data-zeile-bezeichnung]', z)?.textContent ?? z.textContent).split(' ')[0]);
-    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Versionsinfo']);
+    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Autorennamen', 'Versionsinfo']);
     expect(zeile()!.previousElementSibling).toBe(q('[data-profil-zeile="design"]'));
     expect(zeile()!.nextElementSibling).toBe(q('[data-profil-zeile="regalbretter"]'));
     expect(norm(q('[data-zeile-bezeichnung]', zeile()!)?.textContent)).toBe('Hintergrundbild');

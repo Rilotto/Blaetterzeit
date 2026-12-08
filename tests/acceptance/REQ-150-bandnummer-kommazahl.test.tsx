@@ -42,7 +42,7 @@ const HEUTE = new Date(2026, 11, 7, 15, 0, 0);
 const jetzt = () => HEUTE;
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 const quelle = { scannen: async () => null, galerie: async () => null };
-const buch = (titel = 'Fourth Wing', f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, autor: 'Rebecca Yarros', status: 'ungelesen', seitenanzahl: 500, ...f });
+const buch = (titel = 'Fourth Wing', f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen', seitenanzahl: 500, ...f });
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
 
 async function starte(): Promise<Welt> {

@@ -173,7 +173,7 @@ async function onlineSuchen(h: Fake, text = 'Fourth Wing') {
   return { repo };
 }
 
-const FW: Buch = { id: '13000000-0000-4000-8000-000000000001', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'ungelesen' };
+const FW: Buch = { id: '13000000-0000-4000-8000-000000000001', titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen' };
 async function coverSuchen(h: Fake, buch: Buch = FW) {
   render(
     <BuchDetails
@@ -327,7 +327,8 @@ describe('REQ-130 AK-2 Barcode-Scan', () => {
     await vi.waitFor(() => expect(blatt()).not.toBeNull(), W);
     await warte(40);
     expect(feld('Titel').value).toBe('Onyx Storm');
-    expect(feld('Autor').value).toBe('Rebecca Yarros');
+    // Seit REQ-156: Vor- und Nachname getrennt.
+    expect([feld('Vorname').value, feld('Nachname').value]).toEqual(['Rebecca', 'Yarros']);
     expect(repo.save).not.toHaveBeenCalled();
     // keine Anfrage enthält etwas anderes als die ISBN (Cover-Abruf ausgenommen: Google-Bildserver mit Volume-Kennung)
     for (const u of textUrls(h)) expect(u).toContain(ISBN);

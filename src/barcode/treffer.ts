@@ -1,5 +1,6 @@
 // Treffer der ISBN-Suche (REQ-062) und Parser der beiden Quellen. Ohne Netz, damit einzeln testbar.
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
+import { autorAufteilen } from '@/domain/autor';
 import { cmZuMm, type Masse } from '@/domain/ausgabe';
 import { bandNormal, istBandnummer } from '@/domain/buch';
 import { coverFormatAus, formatAus, type QuellUnterformat } from './formatzuordnung';
@@ -205,7 +206,8 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const titel = textBereinigen(unterfeld(erstes('245'), 'a'));
     const autorFeld =
       erstes('100') ?? erstes('700', (x) => x.unterfelder.some(([c, w]) => (c === '4' && w.includes('aut')) || (c === 'e' && /verfasser/i.test(w))));
-    const autor = textBereinigen(unterfeld(autorFeld, 'a'));
+    // Nur der erste Autor, aufgeteilt nach den Regeln der Migration (REQ-156); DNB liefert „Nachname, Vorname“.
+    const autor = autorAufteilen(textBereinigen(unterfeld(autorFeld, 'a')));
     const veroeff = erstes('264', (x) => x.ind2 === '1') ?? erstes('264') ?? erstes('260');
     const verlag = textBereinigen(unterfeld(veroeff, 'b'))?.replace(/^\[|\]$/g, '');
     const kontroll = Array.from(rec.getElementsByTagNameNS(MARC_NS, 'controlfield')).find((c) => c.getAttribute('tag') === '008');
@@ -236,7 +238,7 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const t: Treffer = {
       quelle: 'dnb',
       // Maße (REQ-072, AK-8): Höhe aus 300 $c.
-      angaben: ohneLeere({ titel, autor, verlag, erscheinungsjahr: jahr, seitenanzahl: seiten, isbn, ...fmt, preisCent, ...masse, reihe, bandnummer }),
+      angaben: ohneLeere({ titel, ...autor, verlag, erscheinungsjahr: jahr, seitenanzahl: seiten, isbn, ...fmt, preisCent, ...masse, reihe, bandnummer }),
       ...(coverIsbn ? { coverUrl: dnbCoverUrl(coverIsbn) } : {}),
       ...(sprachen.length ? { sprachen } : {}),
       ...(idn ? { ausgabe: idn } : {}),
@@ -350,7 +352,8 @@ export function openLibraryTrefferLesen(json: string, gesuchteIsbn: string): Tre
       quelle: 'openlibrary',
       angaben: ohneLeere({
         titel: textBereinigen(zeichen(eintrag.title)),
-        autor: autoren.length ? autoren.join('; ') : verfasser,
+        // Nur der erste Autor (REQ-156); ohne Autorennamen die Verfasserangabe.
+        ...autorAufteilen(autoren[0] ?? verfasser),
         verlag: verlage[0],
         erscheinungsjahr: jahrAus(zeichen(eintrag.publish_date)),
         seitenanzahl: seiten,
@@ -472,7 +475,7 @@ export function openLibrarySucheLesen(json: string, gesuchteIsbn?: string | null
       quelle: 'openlibrary',
       angaben: ohneLeere({
         titel: textBereinigen(zeichen(d.title)),
-        autor: autoren.length ? autoren.join('; ') : undefined,
+        ...autorAufteilen(autoren[0]),
         verlag: namen(d.publisher)[0],
         erscheinungsjahr: ganzeZahl(d.first_publish_year),
         seitenanzahl: ganzeZahl(d.number_of_pages_median),

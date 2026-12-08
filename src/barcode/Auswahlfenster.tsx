@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import iconZurueck from '@/assets/icons/icon-zurueck.png';
 import Icon from '@/components/Icon';
+import { useAutorText } from '@/design/designwahl';
 import { barcodeFarbe, textstufe, zeilenabstand, abstand, bildschirmrand, stilRolle } from '@/theme';
 import { QUELLEN_NAME, type Treffer } from './treffer';
 
@@ -119,6 +120,7 @@ const details = (t: Treffer): string =>
 
 /** Auswahlfenster (REQ-062): alle Treffer beider Quellen, je mit Quelle, und Zurück-Pfeil. */
 export default function Auswahlfenster({ isbn, treffer, onWahl, onZurueck }: Props) {
+  const autorText = useAutorText();
   return (
     <div
       role="dialog"
@@ -161,9 +163,9 @@ export default function Auswahlfenster({ isbn, treffer, onWahl, onZurueck }: Pro
                 <span data-treffer-titel="" style={titelStil}>
                   {t.angaben.titel}
                 </span>
-                {t.angaben.autor ? (
+                {autorText(t.angaben) ? (
                   <span data-treffer-autor="" style={{ ...zeileStil, fontStyle: 'italic' }}>
-                    {t.angaben.autor}
+                    {autorText(t.angaben)}
                   </span>
                 ) : null}
                 {zeile ? <span style={zeileStil}>{zeile}</span> : null}

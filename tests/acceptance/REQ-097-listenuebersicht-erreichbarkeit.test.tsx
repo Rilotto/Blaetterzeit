@@ -420,7 +420,7 @@ describe('REQ-097 Listenübersicht und Erreichbarkeit', () => {
   describe('AK-11 Ein Feld „Band“ mit der Bandnummer des Buches', () => {
     async function aufbau(band?: number) {
       const w = await starte();
-      const b = buch('Crossover', { autor: 'Rebecca Yarros', ...(band === undefined ? {} : { bandnummer: band }) });
+      const b = buch('Crossover', { vorname: 'Rebecca', nachname: 'Yarros', ...(band === undefined ? {} : { bandnummer: band }) });
       await w.repo.save(b);
       const e = await liste(w, 'saga', 'The Empyrean');
       const c = await liste(w, 'saga', 'Crescent City');

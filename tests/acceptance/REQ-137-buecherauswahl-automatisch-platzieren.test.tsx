@@ -199,9 +199,9 @@ async function zeileHalten(b: Buch, x = 120, y = 600) {
 /** „Alpha“ ausgestellt (Brett 2, 0,0 cm), „Beta“ nur in der Liste, „Gamma“ gespeichert (Yarros, Saga „The Empyrean“ Band 1). */
 async function grund(o: { gammaDicke?: number } = {}) {
   const w = await welt();
-  const alpha = buch('Alpha', [15, 22, 3], { autor: 'Anna Berg' });
-  const beta = buch('Beta', [15, 22, 3], { autor: 'Carl Zander' });
-  const gamma = buch('Gamma', [15, 22, o.gammaDicke ?? 4], { autor: 'Rebecca Yarros', bandnummer: 1 } as Partial<Buch>);
+  const alpha = buch('Alpha', [15, 22, 3], { vorname: 'Anna', nachname: 'Berg' });
+  const beta = buch('Beta', [15, 22, 3], { vorname: 'Carl', nachname: 'Zander' });
+  const gamma = buch('Gamma', [15, 22, o.gammaDicke ?? 4], { vorname: 'Rebecca', nachname: 'Yarros', bandnummer: 1 } as Partial<Buch>);
   await speichern(w, gamma);
   const saga: Liste = { id: crypto.randomUUID(), art: 'saga', name: 'The Empyrean' };
   await w.listen.listeSpeichern(saga);

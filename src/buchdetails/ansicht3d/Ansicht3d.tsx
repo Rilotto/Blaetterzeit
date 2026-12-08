@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { bildBegrenzen } from '@/bild/bildverarbeitung';
 import Symbolbild from '@/components/Symbolbild';
+import { useAutorText } from '@/design/designwahl';
+import type { Autorname } from '@/domain/autor';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { ansicht3dFarbe, ansicht3dSchatten, seitenmusterFarbe, abstand, bildschirmrand, pillenhoehe, textstufe } from '@/theme';
 import type { MassQuelle } from '../masse';
@@ -8,7 +10,7 @@ import { Trackball, cssDrehung } from './drehung';
 import { TEXTUR_MAX_KANTE, buchModell, type Bilder, type Flaeche, type Inhalt } from './modell';
 
 interface Props {
-  buch: MassQuelle & { titel: string; autor?: string };
+  buch: MassQuelle & Autorname & { titel: string };
   bilder: Bilder;
   /** X oder Zurück-Taste: zurück in die Buchdetails im vorherigen Zustand (REQ-074, AK-7). */
   onSchliessen: () => void;
@@ -214,6 +216,7 @@ function useTexturen(bilder: Bilder): Bilder {
  * Autor und Pille „Bearbeiten“, oben links X. Pro Frame wird nur `transform` des Modells gesetzt (kein React-State).
  */
 export default function Ansicht3d({ buch, bilder, onSchliessen, onBearbeiten }: Props) {
+  const autor = useAutorText()(buch);
   const texturen = useTexturen(bilder);
   const modell = useMemo(
     () => buchModell(buch, texturen),
@@ -333,9 +336,9 @@ export default function Ansicht3d({ buch, bilder, onSchliessen, onBearbeiten }: 
         <h2 data-ansicht3d-titel="" style={titelStil}>
           {buch.titel}
         </h2>
-        {buch.autor ? (
+        {autor ? (
           <p data-ansicht3d-autor="" style={autorStil}>
-            {buch.autor}
+            {autor}
           </p>
         ) : null}
         <button type="button" data-ansicht3d-bearbeiten="" onClick={bearbeiten} style={pilleStil}>

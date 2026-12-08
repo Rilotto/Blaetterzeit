@@ -1,5 +1,6 @@
 // Suchfenster „Online suchen“ (REQ-116) mit Trefferraster (REQ-117) und gemeinsamer Rahmen für
 // „Cover online suchen“ (REQ-118): Ziehgriff, Zurück-Pfeil, Sprachfilter (REQ-119), Suchzeile, Hinweise, Raster.
+import type { Autorname } from '@/domain/autor';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import iconLupe from '@/assets/icons/icon-lupe.png';
 import iconZurueck from '@/assets/icons/icon-zurueck.png';
@@ -10,7 +11,7 @@ import { SCHREIBFENSTER_ZUG_SCHWELLE } from '@/buchdetails/reiter/rezension';
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import Icon from '@/components/Icon';
-import { useDesign } from '@/design/designwahl';
+import { useAutorText, useDesign } from '@/design/designwahl';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import type { EinstellungRepository } from '@/storage';
 import Sprachfilter from './Sprachfilter';
@@ -500,7 +501,8 @@ export function Suchblatt({
 }
 
 /** Kachel eines Buch-Treffers: Cover (sonst Platzhalter), Titel, Autor, Quelle (REQ-117, AK-4/AK-5). */
-function buchKachel(t: Treffer) {
+function buchKachel(t: Treffer, autorText: (a: Autorname) => string | undefined) {
+  const autor = autorText(t.angaben);
   return (
     <>
       <span style={coverRahmenStil}>
@@ -509,9 +511,9 @@ function buchKachel(t: Treffer) {
       <span data-treffer-titel="" style={titelStil}>
         {t.angaben.titel}
       </span>
-      {t.angaben.autor ? (
+      {autor ? (
         <span data-treffer-autor="" style={autorStil}>
-          {t.angaben.autor}
+          {autor}
         </span>
       ) : null}
       <span data-treffer-quelle="" style={quelleStil}>
@@ -526,6 +528,7 @@ function buchKachel(t: Treffer) {
  * (Fokus beim Öffnen). Gesucht wird erst mit der Such-Taste; Treffer erscheinen im 3-Spalten-Raster (REQ-117).
  */
 export default function Suchfenster({ suche, onZurueck, onWahl, einstellungRepository }: Props) {
+  const autorText = useAutorText();
   return (
     <Suchblatt
       art="online"
@@ -535,7 +538,7 @@ export default function Suchfenster({ suche, onZurueck, onWahl, einstellungRepos
       hinweisMs={ONLINE_SUCHE_HINWEIS_MS}
       einstellungRepository={einstellungRepository}
       rasterName="Gefundene Bücher"
-      kachel={buchKachel}
+      kachel={(t) => buchKachel(t, autorText)}
       onZurueck={onZurueck}
       onWahl={(t) => onWahl(t.angaben)}
     />

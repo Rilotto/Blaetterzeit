@@ -1,3 +1,4 @@
+import { useAutorText, useDesign } from '@/design/designwahl';
 import { useMemo, useRef, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import type { Buch } from '@/domain/buch';
 import type { Liste, Zugehoerigkeit } from '@/domain/listen';
@@ -72,6 +73,8 @@ const pille = (an: boolean): CSSProperties => ({ ...pilleStil(an), flex: 'none' 
 
 export default function Buecherauswahl(p: Props) {
   const { zustand: z } = p;
+  const { autorformat } = useDesign();
+  const autorText = useAutorText();
   const umgeschaltet = useMemo(() => new Set(z.umgeschaltet), [z.umgeschaltet]);
   const ergebnis = useMemo(
     () =>
@@ -86,8 +89,9 @@ export default function Buecherauswahl(p: Props) {
         ausblenden: z.ausblenden,
         sortierung: z.sortierung,
         sammlungId: z.sammlungId,
+        autorformat,
       }),
-    [p.buecher, p.listen, p.zug, p.inListe, p.ausgestellt, z.pille, z.suche, z.ausblenden, z.sortierung, z.sammlungId],
+    [p.buecher, p.listen, p.zug, p.inListe, p.ausgestellt, z.pille, z.suche, z.ausblenden, z.sortierung, z.sammlungId, autorformat],
   );
   const setze = (teil: Partial<AuswahlZustand>) => p.onZustand({ ...z, ...teil });
   const umschalten = (id: string) =>
@@ -271,7 +275,7 @@ export default function Buecherauswahl(p: Props) {
                           </div>
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div style={{ ...textstufe('text'), fontWeight: 600, lineHeight: 1.25 }}>{b.titel}</div>
-                            {b.autor ? <div style={meta}>{b.autor}</div> : null}
+                            {autorText(b) ? <div style={meta}>{autorText(b)}</div> : null}
                             {k ? (
                               <span
                                 data-buecherauswahl-kennzeichnung={k}

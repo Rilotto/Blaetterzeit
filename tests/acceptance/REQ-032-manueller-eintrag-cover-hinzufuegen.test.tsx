@@ -202,10 +202,10 @@ describe('REQ-032 Cover beim manuellen Eintrag', () => {
       const { repo, s } = await zeige();
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       gib('Seiten', '320');
       await merkeVor();
-      expect([feld('Titel').value, feld('Autor').value, feld('Seiten').value]).toEqual(['Testbuch', 'Vorname Nachname', '320']);
+      expect([feld('Titel').value, feld('Nachname').value, feld('Seiten').value]).toEqual(['Testbuch', 'Vorname Nachname', '320']);
       expect(repo.save).not.toHaveBeenCalled();
       expect(s.put).not.toHaveBeenCalled();
     });
@@ -219,7 +219,7 @@ describe('REQ-032 Cover beim manuellen Eintrag', () => {
       const { s } = await zeige({ q });
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       await merkeVor();
       const bild = vorgemerkt();
       q.aktuell = abbruch === 'quelle' ? null : PNG.gruen;
@@ -232,7 +232,7 @@ describe('REQ-032 Cover beim manuellen Eintrag', () => {
       expect(await screen.findByRole('dialog', { name: 'Manueller Eintrag' })).toBeVisible();
       expect(zuschnitt()).toBeNull();
       expect(feld('Titel').value).toBe('Testbuch');
-      expect(feld('Autor').value).toBe('Vorname Nachname');
+      expect(feld('Nachname').value).toBe('Vorname Nachname');
       expect(vorgemerkt()).toBe(bild);
       expect(s.put).not.toHaveBeenCalled();
     });
@@ -323,7 +323,7 @@ describe('REQ-032 Cover beim manuellen Eintrag', () => {
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
       // AK-6 (Stand 2026-11-26): Titel und Autor sind eingetragen (Tester-Ergänzung).
-      gib('Autor', 'Testautorin');
+      gib('Nachname', 'Testautorin');
       if (mitBild) await merkeVor();
       q.scannen.mockClear();
       q.galerie.mockClear();
@@ -343,7 +343,7 @@ describe('REQ-032 Cover beim manuellen Eintrag', () => {
       expect(blatt()).toBeVisible();
       expect(coverFeld().innerHTML).toBe(vorher);
       expect(feld('Titel').value).toBe('Testbuch');
-      expect(feld('Autor').value).toBe('Testautorin');
+      expect(feld('Nachname').value).toBe('Testautorin');
     });
   });
 

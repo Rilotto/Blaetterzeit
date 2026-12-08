@@ -1,5 +1,6 @@
 // Bücherauswahl (REQ-137): Filter, Gruppierung, Kennzeichnung und Haken. Reine Logik ohne UI; Filter und
 // Sortierungen sind austauschbare Bausteine (Konzept, Architektur-Leitplanken).
+import { autorPasst, autorSchluessel, autorText, autorVergleich, hatAutor, STANDARD_AUTORFORMAT, type Autorformat } from '@/domain/autor';
 import type { Buch } from '@/domain/buch';
 import { istBandnummer } from '@/domain/buch';
 import type { Liste, Zugehoerigkeit } from '@/domain/listen';
@@ -52,6 +53,8 @@ export interface AuswahlEingabe {
   sortierung: AuswahlSortierung;
   /** Geöffnete Sammlung (Pille „Sammlungen“). */
   sammlungId?: string;
+  /** Anzeigeformat der Gruppenüberschriften „Autoren“ (REQ-156); ohne Angabe „Vorname Nachname“. */
+  autorformat?: Autorformat;
 }
 
 export interface AuswahlGruppe {
@@ -68,12 +71,12 @@ export interface AuswahlErgebnis {
 }
 
 const vergleich = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
-const nachname = (autor: string): string => autor.trim().split(/\s+/).pop() ?? autor;
 
 /** Liste der Bücher für Pille, Suche, Schalter und Sortierung (REQ-137). */
 export function auswahlListe(e: AuswahlEingabe): AuswahlErgebnis {
   const q = e.suche.trim().toLowerCase();
-  let bs = e.buecher.filter((b) => !q || `${b.titel} ${b.autor ?? ''}`.toLowerCase().includes(q));
+  // Suche in Titel und Autor; Autor mit Vorname, Nachname und beiden Reihenfolgen (REQ-156).
+  let bs = e.buecher.filter((b) => !q || b.titel.toLowerCase().includes(q) || autorPasst(b, q));
   if (e.ausblenden) bs = bs.filter((b) => !e.inListe.has(b.id));
   if (e.pille === 'nicht') bs = bs.filter((b) => e.inListe.has(b.id) && !e.ausgestellt.has(b.id));
   if (e.pille === 'sammlungen') {
@@ -108,11 +111,17 @@ export function auswahlListe(e: AuswahlEingabe): AuswahlErgebnis {
       (x) => alphabetisch(x).sort((a, b) => band(a) - band(b)),
     );
   } else if (e.pille === 'autoren') {
-    gruppen = gruppenNach(
-      (b) => [b.autor?.trim() || OHNE_AUTOR],
-      (a, b) => (a === OHNE_AUTOR ? 1 : b === OHNE_AUTOR ? -1 : vergleich.compare(nachname(a), nachname(b)) || vergleich.compare(a, b)),
-      alphabetisch,
-    );
+    // Je Autor eine Gruppe, nach Nachname, dann Vorname A–Z; „Ohne Autor“ zuletzt (REQ-156). Überschrift im
+    // gewählten Format.
+    const format = e.autorformat ?? STANDARD_AUTORFORMAT;
+    const m = new Map<string, Buch[]>();
+    for (const b of bs) {
+      const k = hatAutor(b) ? autorSchluessel(b) : '';
+      m.set(k, [...(m.get(k) ?? []), b]);
+    }
+    gruppen = [...m.values()]
+      .sort((x, y) => autorVergleich(x[0], y[0]))
+      .map((x) => ({ titel: hatAutor(x[0]) ? (autorText(x[0], format) ?? OHNE_AUTOR) : OHNE_AUTOR, buecher: alphabetisch(x) }));
   } else if (e.sortierung === 'genre' && mitSortierknopf(e.pille)) {
     gruppen = gruppenNach(
       (b) => [b.genres?.[0] ?? OHNE_GENRE],

@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 const um = (t: number, h = 12, monat = 11, jahr = 2026) => new Date(jahr, monat, t, h).toISOString();
 const MITTAG = (t: number, monat = 11, jahr = 2026) => new Date(jahr, monat, t, 12, 0, 0, 0).toISOString();
-const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'am_lesen', seitenanzahl: 400, ...f });
+const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'am_lesen', seitenanzahl: 400, ...f });
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];

@@ -216,7 +216,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
   describe('AK-1 Band und Saga unter dem Autor', () => {
     it('[REQ-099/AK-1] Rebecca Yarros, „The Empyrean“ Band 1: direkt unter der Autorzeile „Band 1 · The Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Fourth Wing', { autor: 'Rebecca Yarros' });
+      const b = buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b, 1);
       const d = await details(w, b.id, false);
@@ -225,7 +225,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-1] Auslegung: ohne Bandnummer zeigt die Zeile nur den Saga-Namen', async () => {
       const w = await starte();
-      const b = buch('Fourth Wing', { autor: 'Rebecca Yarros' });
+      const b = buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b);
       const d = await details(w, b.id, false);
@@ -247,7 +247,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
     // Fassung 2026-11-25 (REQ-112): eine Bandnummer je Buch, in allen Saga-Zeilen dieselbe.
     it('[REQ-099/AK-2] Buch mit Bandnummer 1 in „The Empyrean“ und „Crescent City“: zwei Zeilen „Band 1 · Crescent City“, „Band 1 · The Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Crossover', { autor: 'Rebecca Yarros', bandnummer: 1 });
+      const b = buch('Crossover', { vorname: 'Rebecca', nachname: 'Yarros', bandnummer: 1 });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b);
       await zuordnen(w, await liste(w, 'saga', 'Crescent City'), b);
@@ -257,7 +257,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-2] ohne Bandnummer: zwei Zeilen „Crescent City“, „The Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Crossover', { autor: 'Rebecca Yarros' });
+      const b = buch('Crossover', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b);
       await zuordnen(w, await liste(w, 'saga', 'Crescent City'), b);
@@ -268,7 +268,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-2] Negativfall: Sammlungen und Bibliotheken erzeugen keine Zeile unter dem Autor', async () => {
       const w = await starte();
-      const b = buch('Momo', { autor: 'Michael Ende' });
+      const b = buch('Momo', { vorname: 'Michael', nachname: 'Ende' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b, 2);
       await zuordnen(w, await liste(w, 'sammlung', 'Lieblingsbücher'), b);
@@ -283,7 +283,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
   describe('AK-3 Ohne Saga keine Zeile', () => {
     it('[REQ-099/AK-3] Buch in keiner Saga: unter dem Autor keine Saga-Zeile', async () => {
       const w = await starte();
-      const b = buch('Momo', { autor: 'Michael Ende' });
+      const b = buch('Momo', { vorname: 'Michael', nachname: 'Ende' });
       await w.repo.save(b);
       await liste(w, 'saga', 'The Empyrean');
       const d = await details(w, b.id, false);
@@ -294,8 +294,8 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-3] Gegenprobe zur Zeile: ohne Saga folgt auf den Autor dasselbe wie bei einem Buch ohne Listen', async () => {
       const w = await starte();
-      const a = buch('Momo', { autor: 'Michael Ende' });
-      const c = buch('Momo', { autor: 'Michael Ende' });
+      const a = buch('Momo', { vorname: 'Michael', nachname: 'Ende' });
+      const c = buch('Momo', { vorname: 'Michael', nachname: 'Ende' });
       await w.repo.save(a);
       await w.repo.save(c);
       await zuordnen(w, await liste(w, 'sammlung', 'Lieblingsbücher'), c);
@@ -312,7 +312,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
   describe('AK-4 Antippen öffnet die Saga', () => {
     it('[REQ-099/AK-4] „Band 1 · The Empyrean“ antippen öffnet die Liste „The Empyrean“; Zurück führt zu den Buchdetails', async () => {
       const w = await starte();
-      const b = buch('Fourth Wing', { autor: 'Rebecca Yarros' });
+      const b = buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b, 1);
       const d = await details(w, b.id, false);
@@ -326,7 +326,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-4] bei zwei Sagas öffnet jede Zeile ihre eigene Saga', async () => {
       const w = await starte();
-      const b = buch('Crossover', { autor: 'X' });
+      const b = buch('Crossover', { nachname: 'X' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b, 1);
       await zuordnen(w, await liste(w, 'saga', 'Crescent City'), b);
@@ -341,7 +341,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
   describe('AK-6 Bandnummer aus dem Scan', () => {
     async function gescannt(band: number | undefined) {
       const w = await starte();
-      const b = buch('Onyx Storm', { autor: 'Rebecca Yarros', ...(band === undefined ? {} : { bandnummer: band }) });
+      const b = buch('Onyx Storm', { vorname: 'Rebecca', nachname: 'Yarros', ...(band === undefined ? {} : { bandnummer: band }) });
       await w.repo.save(b);
       const s = await liste(w, 'saga', 'The Empyrean');
       const d = await details(w, b.id);
@@ -459,7 +459,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
   describe('AK-5 Änderungen wirken sofort', () => {
     it('[REQ-099/AK-5] Saga in „Empyrean“ umbenannt (Stift in der Liste) → zurück in den Buchdetails steht „Band 1 · Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Fourth Wing', { autor: 'Rebecca Yarros' });
+      const b = buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       await zuordnen(w, await liste(w, 'saga', 'The Empyrean'), b, 1);
       const d = await details(w, b.id, false);
@@ -479,7 +479,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-5] Band über die Listenübersicht (aus „In Saga“) auf 2 geändert → „Band 2 · The Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Fourth Wing', { autor: 'Rebecca Yarros' });
+      const b = buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       const s = await liste(w, 'saga', 'The Empyrean');
       await zuordnen(w, s, b, 1);
@@ -500,7 +500,7 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
 
     it('[REQ-099/AK-5] Umbenennen und neuer Band zusammen (über das Repository), Buchdetails neu angezeigt: „Band 2 · Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Fourth Wing', { autor: 'Rebecca Yarros' });
+      const b = buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       const s = await liste(w, 'saga', 'The Empyrean');
       await zuordnen(w, s, b, 1);
@@ -525,7 +525,7 @@ function scannerFake() {
 /** Scannt eine ISBN, übernimmt den Treffer und legt das Buch an; danach sind die Buchdetails offen. */
 async function scanneUndLege(w: Welt, angaben: Record<string, unknown>) {
   const scanner = scannerFake();
-  const treffer = { quelle: 'dnb', angaben: { titel: 'Gescannt', autor: 'Rebecca Yarros', isbn: '9783551551672', seitenanzahl: 500, ...angaben } };
+  const treffer = { quelle: 'dnb', angaben: { titel: 'Gescannt', vorname: 'Rebecca', nachname: 'Yarros', isbn: '9783551551672', seitenanzahl: 500, ...angaben } };
   const BA = w.BA;
   render(<BA bildspeicher={bilder} bildquelle={quelle} jetzt={jetzt} barcodeScanner={scanner} isbnSuche={{ suchen: async () => [treffer] }} />);
   await screen.findByRole('heading', { name: 'Deine Bücher' }, W);

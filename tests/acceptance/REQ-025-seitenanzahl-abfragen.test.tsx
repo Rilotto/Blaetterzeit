@@ -254,7 +254,7 @@ describe('REQ-025 Seitenanzahl abfragen (Menü „Buchlänge“)', () => {
 
   describe('AK-3 Sichern speichert und öffnet „Aktuelle Seite“', () => {
     it('[REQ-025/AK-3] 400 sichern: „Buchlänge“ zu, „Aktuelle Seite“ offen; nach Neustart Seitenanzahl 400, andere Daten erhalten', async () => {
-      const b = buchB({ autor: 'Michael Ende', status: 'am_lesen' });
+      const b = buchB({ vorname: 'Michael', nachname: 'Ende', status: 'am_lesen' });
       await details(await starte(), b);
       const d = await oeffneBL();
       gib(feldBL(d), '400');

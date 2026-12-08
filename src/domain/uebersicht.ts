@@ -2,6 +2,7 @@
  * Reihenfolge, Suche und Anzeigetexte der Übersichten und des Abschnitts „Alle Bücher“
  * (REQ-035 bis REQ-038, REQ-041). Reine Fachlogik ohne UI und Speicher.
  */
+import { autorPasst } from './autor';
 import { LESESTATUS, type Buch } from './buch';
 import { fortschrittExakt, fortschrittGerundet, hatSeitenanzahl, modusVon } from './fortschritt';
 
@@ -41,7 +42,8 @@ export const alphabetisch = (buecher: readonly Buch[]): Buch[] =>
 export function suchen(buecher: readonly Buch[], begriff: string): Buch[] {
   const s = begriff.trim().toLocaleLowerCase('de');
   if (s === '') return [...buecher];
-  return buecher.filter((b) => b.titel.toLocaleLowerCase('de').includes(s) || (b.autor ?? '').toLocaleLowerCase('de').includes(s));
+  // Autor: Vorname, Nachname und beide Reihenfolgen (REQ-156).
+  return buecher.filter((b) => b.titel.toLocaleLowerCase('de').includes(s) || autorPasst(b, s));
 }
 
 /** Anzahlzeile „<n> Bücher“ bzw. „1 Buch“ (REQ-036). */

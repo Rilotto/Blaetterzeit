@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BibliothekRegal from '@/bibliothek/BibliothekRegal';
 import { alleAngehakt, alleDrin, alleRaus, alleUmschaltenText } from '@/bibliothek/auswahl';
+import { autorAufteilen } from '@/domain/autor';
 import type { Buch } from '@/domain/buch';
 import type { Regal } from '@/domain/regal';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
@@ -13,7 +14,7 @@ import { bibliothekFesteFarbe } from '@/theme';
 // Nacharbeit 0.16.1, Paket A: Kopfschrift (REQ-151), „Alle drin“/„Alle raus“ (REQ-152), „Ohne Halterung“ (REQ-153),
 // Werkzeugleiste als Karte (REQ-154), sicherer Bereich unten (REQ-131, AK-10).
 
-const buch = (titel: string, autor?: string): Buch => ({ id: crypto.randomUUID(), titel, autor, status: 'ungelesen', breiteMm: 150, hoeheMm: 220, dickeMm: 30 });
+const buch = (titel: string, autor?: string): Buch => ({ id: crypto.randomUUID(), titel, ...autorAufteilen(autor), status: 'ungelesen', breiteMm: 150, hoeheMm: 220, dickeMm: 30 });
 const q = (s: string) => document.querySelector<HTMLElement>(s);
 const alle = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
 async function warte(ms = 20) {

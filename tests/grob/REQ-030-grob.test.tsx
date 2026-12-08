@@ -52,7 +52,7 @@ it('[REQ-030/GROB] Blatt mit X, Ziehgriff, „Cover hinzufügen“, Titel/Autor/
   const d = await oeffneBlatt();
   expect(d.querySelector('[data-ziehgriff]')).not.toBeNull();
   expect(d.querySelector('[data-cover-hinzufuegen]')?.textContent).toContain('Cover hinzufügen');
-  for (const [n, p] of [['Titel', 'Buchtitel'], ['Autor', 'Autor'], ['Seiten', '496']]) expect(feld(d, n)).toHaveAttribute('placeholder', p);
+  for (const [n, p] of [['Titel', 'Buchtitel'], ['Vorname', 'Vorname'], ['Nachname', 'Nachname'], ['Seiten', '496']]) expect(feld(d, n)).toHaveAttribute('placeholder', p);
   // Seit REQ-092 (2026-11-23): kein Feld „JAHR“.
   expect(within(d).queryAllByLabelText(/^\s*Jahr\s*$/i)).toHaveLength(0);
   // Seit REQ-060: statt „+ Erscheinungsdatum hinzufügen“ die Zeile „Erschienen“ der Karte „Ausgabe“.

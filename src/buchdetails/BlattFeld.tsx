@@ -264,7 +264,49 @@ export function BlattTitel({ titel, ...rest }: EinfachProps & { titel: string })
   );
 }
 
-/** Blatt „Autor“ in den Buchdetails (REQ-094): Muster „Verlag“; leer entfernt den Autor (REQ-093). */
-export function BlattAutor({ autor, ...rest }: EinfachProps & { autor?: string }) {
-  return <BlattFeld titel="Autor" kennung="autor" startWert={autor ?? ''} platzhalter="Autor" maxLength={300} pruefen={(w) => w.trim()} {...rest} />;
+/**
+ * Blatt „Autor“ in den Buchdetails (REQ-094, REQ-156): Felder „Vorname“ und „Nachname“ (in dieser Reihenfolge),
+ * vorbefüllt; „Sichern“ speichert beide. Sind beide leer, entfernt der Aufrufer den Autor (REQ-093).
+ */
+export function BlattAutor({
+  vorname,
+  nachname,
+  onSichern,
+  onSchliessen,
+}: {
+  vorname?: string;
+  nachname?: string;
+  onSichern: (autor: { vorname: string; nachname: string }) => void;
+  onSchliessen: () => void;
+}) {
+  const [werte, setWerte] = useState({ vorname: vorname ?? '', nachname: nachname ?? '' });
+  const sichern = () => onSichern({ vorname: werte.vorname.trim(), nachname: werte.nachname.trim() });
+  const feld = (kennung: 'vorname' | 'nachname', name: string, oben: boolean) => (
+    <input
+      type="text"
+      autoComplete="off"
+      aria-label={name}
+      data-blatt-feld={kennung}
+      maxLength={300}
+      placeholder={name}
+      value={werte[kennung]}
+      onChange={(e) => {
+        const w = e.target.value;
+        setWerte((x) => ({ ...x, [kennung]: w }));
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') sichern();
+      }}
+      style={{ ...blattEingabeStil, marginTop: abstand(oben ? 'm' : 's') }}
+    />
+  );
+  return (
+    <BlattUnten titel="Autor" onSchliessen={onSchliessen}>
+      {feld('vorname', 'Vorname', true)}
+      {feld('nachname', 'Nachname', false)}
+      <button type="button" data-blatt-sichern="autor" onClick={sichern} style={sichernStil}>
+        Sichern
+      </button>
+    </BlattUnten>
+  );
 }

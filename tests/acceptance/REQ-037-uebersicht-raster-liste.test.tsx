@@ -169,7 +169,7 @@ describe('REQ-037 Übersichten: Raster oder Liste', () => {
 
   describe('AK-4 Rastereintrag', () => {
     it('[REQ-037/AK-4] Frontcover, Buchtitel, Icon und Autor; Reihenfolge Cover → Titel → Autorzeile', async () => {
-      await zeige([buch('Mit allem', 'gelesen', { cover: PNG, autor: 'Sable Sorensen' })]);
+      await zeige([buch('Mit allem', 'gelesen', { cover: PNG, vorname: 'Sable', nachname: 'Sorensen' })]);
       await ansicht('raster');
       const li = eintrag('Mit allem');
       expect(li.hasAttribute('data-rastereintrag')).toBe(true);
@@ -186,8 +186,9 @@ describe('REQ-037 Übersichten: Raster oder Liste', () => {
     });
 
     it('[REQ-037/AK-4] Autor wird als gespeicherter Text unverändert dargestellt (Sonderzeichen, mehrere Namen)', async () => {
+      // Seit REQ-156: unklarer Fall steht vollständig im Nachnamen und wird so angezeigt.
       const autor = 'J. R. R. Tolkien & Christopher  Tolkien';
-      await zeige([buch('T', 'ungelesen', { autor })]);
+      await zeige([buch('T', 'ungelesen', { nachname: autor })]);
       for (const a of ['raster', 'liste'] as const) {
         await ansicht(a);
         expect(eintrag('T').querySelector('[data-autor]')?.textContent).toBe(autor);
@@ -215,7 +216,7 @@ describe('REQ-037 Übersichten: Raster oder Liste', () => {
     });
 
     it('[REQ-037/AK-5] Liste: Buch mit Cover zeigt das Bild statt des Platzhalters', async () => {
-      await zeige([buch('Bild', 'ungelesen', { cover: PNG, autor: 'X' })]);
+      await zeige([buch('Bild', 'ungelesen', { cover: PNG, nachname: 'X' })]);
       await ansicht('liste');
       expect(eintrag('Bild').querySelector('img')?.getAttribute('src')).toBe(PNG);
       expect(eintrag('Bild').querySelector('[data-cover-platzhalter]')).toBeNull();

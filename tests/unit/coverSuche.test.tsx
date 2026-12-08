@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mittigZuschneiden } from '@/bild/bildverarbeitung';
 import type { Treffer } from '@/barcode/treffer';
 import type { Buch } from '@/domain/buch';
+import { autorText } from '@/domain/autor';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import { InMemoryEinstellungRepository } from '@/storage/InMemoryEinstellungRepository';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
@@ -25,13 +26,13 @@ const B = 'data:image/png;base64,BB';
 const buch: Buch = {
   id: '11800000-0000-4000-8000-000000000001',
   titel: 'Harry Potter und der Stein der Weisen',
-  autor: 'J. K. Rowling',
+  vorname: 'J. K.', nachname: 'Rowling',
   isbn: '9783551551672',
   status: 'ungelesen',
   format: 'print',
   unterformat: 'taschenbuch',
 };
-const treffer: Treffer[] = [{ quelle: 'openlibrary', angaben: { titel: 'Anders', autor: 'X', cover: B } }];
+const treffer: Treffer[] = [{ quelle: 'openlibrary', angaben: { titel: 'Anders', nachname: 'X', cover: B } }];
 const fenster = () => screen.queryByRole('dialog', { name: 'Cover online suchen' });
 
 describe('Cover online suchen in den Buchdetails (REQ-118)', () => {
@@ -54,7 +55,7 @@ describe('Cover online suchen in den Buchdetails (REQ-118)', () => {
     expect((within(fenster()!).getByRole('searchbox') as HTMLInputElement).value).toBe('9783551551672');
     await vi.waitFor(() => expect(fenster()!.querySelector('[data-cover-treffer="0"]')).not.toBeNull());
     // ISBN und zusätzlich Titel/Autor des Buches (REQ-118 AK-18).
-    expect(coverSuche.suchen).toHaveBeenCalledWith('9783551551672', ['ger'], { titel: buch.titel, autor: buch.autor });
+    expect(coverSuche.suchen).toHaveBeenCalledWith('9783551551672', ['ger'], { titel: buch.titel, autor: autorText(buch) });
     await act(async () => {
       fireEvent.click(fenster()!.querySelector('[data-cover-treffer="0"]')!);
     });
@@ -88,7 +89,7 @@ describe('Cover online suchen im Manuellen Eintrag (REQ-118)', () => {
     expect(within(fenster()!).getByRole('button', { name: 'Englisch' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(within(fenster()!).getByRole('button', { name: 'Zurück' }));
     fireEvent.change(within(blatt).getByLabelText(/^\s*Titel\s*$/i), { target: { value: 'Iron Flame' } });
-    fireEvent.change(within(blatt).getByLabelText(/^\s*Autor\s*$/i), { target: { value: 'Rebecca Yarros' } });
+    fireEvent.change(within(blatt).getByLabelText(/^\s*Nachname\s*$/i), { target: { value: 'Rebecca Yarros' } });
     await menuePunkt();
     expect((within(fenster()!).getByRole('searchbox') as HTMLInputElement).value).toBe('Iron Flame Rebecca Yarros');
     await vi.waitFor(() => expect(coverSuche.suchen).toHaveBeenCalledWith('Iron Flame Rebecca Yarros', ['eng']));

@@ -40,7 +40,7 @@ const HEUTE = () => new Date(2026, 10, 30, 14, 5);
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
 const q = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const qa = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
-const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, autor: 'Autorin', status: 'ungelesen', seitenanzahl: 300, ...f });
+const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, nachname: 'Autorin', status: 'ungelesen', seitenanzahl: 300, ...f });
 
 async function warte(ms = 40) {
   await act(async () => {

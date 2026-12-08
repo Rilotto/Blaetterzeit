@@ -32,7 +32,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeA
 const MOMO: Buch = { id: '30000000-0000-4000-8000-000000000001', titel: 'Momo', status: 'ungelesen' };
 const FELDER: [string, string][] = [
   ['Titel', 'Buchtitel'],
-  ['Autor', 'Autor'],
+  // Seit REQ-156: Autor als „Vorname“ und „Nachname“.
+  ['Vorname', 'Vorname'],
+  ['Nachname', 'Nachname'],
   ['Seiten', '496'],
 ];
 
@@ -128,7 +130,7 @@ function mitFlaeche(start: HTMLElement, grenze: HTMLElement, abwaerts = false): 
 }
 // Seit REQ-060 liegt „Seiten“ in der Karte „Ausgabe“; seit REQ-092 (2026-11-23) umfasst die Formular-Karte Titel und Autor.
 const karte = () => {
-  const s = feld('Autor');
+  const s = feld('Nachname');
   for (let n = feld('Titel').parentElement; n && n !== d(); n = n.parentElement) {
     if (n.contains(s) && !TRANSPARENT.test(getComputedStyle(n).backgroundColor)) return n;
   }
@@ -171,7 +173,8 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
         xBtn(),
         coverFeld(),
         feld('Titel'),
-        feld('Autor'),
+        feld('Vorname'),
+        feld('Nachname'),
         pille(),
       ];
       reihe.forEach((el, i) => expect(el, `Element ${i}`).toBeTruthy());
@@ -221,8 +224,11 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
       await zeige();
       await oeffneBlatt();
       expect(karte().contains(feld('Titel'))).toBe(true);
-      expect(karte().contains(feld('Autor'))).toBe(true);
-      expect(vor(feld('Titel'), feld('Autor'))).toBe(true);
+      // Seit REQ-156: „Vorname“, dann „Nachname“ statt „Autor“.
+      expect(karte().contains(feld('Vorname'))).toBe(true);
+      expect(karte().contains(feld('Nachname'))).toBe(true);
+      expect(vor(feld('Titel'), feld('Vorname'))).toBe(true);
+      expect(vor(feld('Vorname'), feld('Nachname'))).toBe(true);
       expect(within(d()).queryAllByLabelText(/^\s*Jahr\s*$/i)).toHaveLength(0);
       expect(within(d()).queryAllByPlaceholderText('2024')).toHaveLength(0);
       expect(Array.from(d().querySelectorAll<HTMLElement>('*')).filter((e) => e.children.length === 0 && /^\s*JAHR\s*$/i.test(e.textContent ?? ''))).toHaveLength(0);
@@ -310,7 +316,7 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
       // Formular-Karte: seit REQ-065 AK-11 weicher Schatten statt Rahmen (eigener Test unten).
       ['dunkelbraun', 'Beschriftung TITEL', 'text', () => beschriftung('Titel')],
       ['dunkelbraun', 'Beschriftung SEITEN', 'text', () => beschriftung('Seiten')],
-      ['dunkelbraun', 'eingegebener Text', 'text', () => feld('Autor')],
+      ['dunkelbraun', 'eingegebener Text', 'text', () => feld('Nachname')],
       ['primaer', 'Pille „Hinzufügen“ Fläche', 'hintergrund', pille],
       ['hintergrund', 'Pille „Hinzufügen“ Schrift', 'text', () => textElement(pille(), 'Hinzufügen')],
     ];
@@ -379,7 +385,7 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
       const { repo, s } = await zeige();
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       await tippe(xBtn());
       expect(blatt()).toBeNull();
       expect(screen.getByRole('heading', { name: 'Deine Bücher' })).toBeVisible();
@@ -392,7 +398,7 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
       await zeige();
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       await tippe(xBtn());
       await oeffneBlatt();
       for (const [n] of FELDER) expect(feld(n).value, n).toBe('');
@@ -429,7 +435,7 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
       const { repo, s } = await zeige();
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       await androidZurueck();
       expect(blatt()).toBeNull();
       expect(screen.getByRole('heading', { name: 'Deine Bücher' })).toBeVisible();
@@ -454,7 +460,7 @@ describe('REQ-030 Blatt „Manueller Eintrag“', () => {
       const { repo, s } = await zeige();
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       await ziehe(griff(), 400);
       expect(blatt()).toBeNull();
       expect(screen.getByRole('heading', { name: 'Deine Bücher' })).toBeVisible();

@@ -129,7 +129,7 @@ async function details(buch: Buch, listen = new InMemoryListenRepository(), repo
 
 describe('Buchdetails: Abschnitt, Blatt und Listenübersicht', () => {
   it('Pille → Blatt → neue Saga über „+“ mit Band → Zeile „In Saga“ und „Band 2 · …“ unter dem Autor (REQ-095, REQ-096, REQ-099)', async () => {
-    const buch = b('Iron Flame', { autor: 'Rebecca Yarros', bandnummer: 2 });
+    const buch = b('Iron Flame', { vorname: 'Rebecca', nachname: 'Yarros', bandnummer: 2 });
     const { listen, repo } = await details(buch);
     expect(q('[data-abschnitt-ueberschrift]') && alle('[data-abschnitt-ueberschrift]').map((h) => h.textContent)).toContain('Sagas, Sammlungen und Bibliotheken');
     await tippe(q('[data-listen-pille="saga"]'));
@@ -224,7 +224,7 @@ describe('Buchdetails: Abschnitt, Blatt und Listenübersicht', () => {
     const listen = new InMemoryListenRepository();
     const s = liste('saga', 'The Empyrean');
     await listen.listeSpeichern(s);
-    const buch = b('Fourth Wing', { autor: 'Rebecca Yarros', bandnummer: 1 });
+    const buch = b('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros', bandnummer: 1 });
     const zweites = b('Iron Flame', { bandnummer: 2 });
     const repo = new InMemoryBookRepository();
     await repo.save(zweites);
@@ -255,7 +255,7 @@ describe('Buchdetails: Abschnitt, Blatt und Listenübersicht', () => {
   });
 
   it('Titel ändern (Pflicht) und Autor leeren bzw. nachtragen (REQ-094)', async () => {
-    const { repo } = await details(b('Der Testroman', { autor: 'Ann Leckie' }));
+    const { repo } = await details(b('Der Testroman', { vorname: 'Ann', nachname: 'Leckie' }));
     await tippe(q('[data-buchdetails-titel]'));
     gib(q('[data-blatt-feld="titel"]'), '   ');
     await tippe(q('[data-blatt-sichern="titel"]'));
@@ -264,15 +264,19 @@ describe('Buchdetails: Abschnitt, Blatt und Listenübersicht', () => {
     await tippe(q('[data-blatt-sichern="titel"]'));
     expect(q('[data-buchdetails-titel]')).toHaveTextContent('Der Testroman, Band 2');
     await tippe(q('[data-buchdetails-autor]'));
-    expect(q<HTMLInputElement>('[data-blatt-feld="autor"]')!.value).toBe('Ann Leckie');
-    gib(q('[data-blatt-feld="autor"]'), '');
+    // Seit REQ-156: Felder „Vorname“ und „Nachname“.
+    expect(q<HTMLInputElement>('[data-blatt-feld="vorname"]')!.value).toBe('Ann');
+    expect(q<HTMLInputElement>('[data-blatt-feld="nachname"]')!.value).toBe('Leckie');
+    gib(q('[data-blatt-feld="vorname"]'), '');
+    gib(q('[data-blatt-feld="nachname"]'), '');
     await tippe(q('[data-blatt-sichern="autor"]'));
     expect(q('[data-buchdetails-autor]')).toHaveTextContent('unbekannter Autor');
     const [gespeichert] = await repo.list();
     expect(gespeichert.titel).toBe('Der Testroman, Band 2');
-    expect(gespeichert).not.toHaveProperty('autor');
+    expect(gespeichert).not.toHaveProperty('vorname');
+    expect(gespeichert).not.toHaveProperty('nachname');
     await tippe(q('[data-buchdetails-autor]'));
-    expect(q<HTMLInputElement>('[data-blatt-feld="autor"]')!.value).toBe('');
+    expect(q<HTMLInputElement>('[data-blatt-feld="nachname"]')!.value).toBe('');
   });
 });
 

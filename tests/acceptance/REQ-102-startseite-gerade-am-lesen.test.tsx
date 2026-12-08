@@ -103,9 +103,9 @@ async function karteDa(titel: string) {
 describe('REQ-102 Bücher „am lesen“', () => {
   it('[REQ-102/AK-1] genau „Fourth Wing“ und „Iron Flame“ untereinander, je mit Cover, Titel, Autor und Fortschritt; „Onyx Storm“ fehlt', async () => {
     await starte([
-      buch('Iron Flame', { autor: 'Rebecca Yarros', seitenanzahl: 600, aktuelleSeite: 100 }),
-      buch('Onyx Storm', { autor: 'Rebecca Yarros', status: 'ungelesen', seitenanzahl: 500 }),
-      buch('Fourth Wing', { autor: 'Rebecca Yarros', seitenanzahl: 400, aktuelleSeite: 42 }),
+      buch('Iron Flame', { vorname: 'Rebecca', nachname: 'Yarros', seitenanzahl: 600, aktuelleSeite: 100 }),
+      buch('Onyx Storm', { vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen', seitenanzahl: 500 }),
+      buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros', seitenanzahl: 400, aktuelleSeite: 42 }),
     ]);
     const fw = await karteDa('Fourth Wing');
     const ifl = karte('Iron Flame');
@@ -206,7 +206,7 @@ describe('REQ-102 Fortschritt wie in den Buchdetails', () => {
     ['Modus „%“', { seitenanzahl: 400, fortschrittsmodus: 'prozent', fortschrittProzent: 5 }, '5 %'],
   ] as const)('[REQ-102/AK-2] Anordnung (%s): Balken unter Titel/Autor linksbündig über die Restbreite, „%s“ rechts daneben', async (_n, f, wert) => {
     // Mini-Änderung 2026-11-25. jsdom berechnet kein Layout, geprüft werden Reihenfolge und Stilangaben.
-    await starte([buch('Fourth Wing', { autor: 'Rebecca Yarros', ...(f as Partial<Buch>) })]);
+    await starte([buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros', ...(f as Partial<Buch>) })]);
     const k = await karteDa('Fourth Wing');
     const balken = within(k).getByRole('progressbar', { name: 'Lesefortschritt' });
     const angabe = textEls(wert, k)[0];

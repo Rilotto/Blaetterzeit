@@ -42,13 +42,13 @@ const B = bildUrl('COVER_B');
 const RUECKEN = bildUrl('RUECKEN');
 const SCHNITT = bildUrl('SCHNITT');
 
-const HP: Buch = { id: '11800000-0000-4000-8000-000000000001', titel: 'Harry Potter und der Stein der Weisen', autor: 'J. K. Rowling', isbn: ISBN, status: 'ungelesen' };
-const FW: Buch = { id: '11800000-0000-4000-8000-000000000002', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'ungelesen' };
+const HP: Buch = { id: '11800000-0000-4000-8000-000000000001', titel: 'Harry Potter und der Stein der Weisen', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN, status: 'ungelesen' };
+const FW: Buch = { id: '11800000-0000-4000-8000-000000000002', titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen' };
 const FW_OHNE: Buch = { id: '11800000-0000-4000-8000-000000000003', titel: 'Fourth Wing', status: 'ungelesen' };
 const VOLL: Buch = {
   id: '11800000-0000-4000-8000-000000000004',
   titel: 'Onyx Storm',
-  autor: 'Rebecca Yarros',
+  vorname: 'Rebecca', nachname: 'Yarros',
   isbn: ISBN,
   seitenanzahl: 544,
   status: 'am_lesen',
@@ -346,7 +346,7 @@ describe('REQ-118 Ergebnis (Datenebene coverSucheMit)', () => {
 describe('REQ-118 Raster', () => {
   it('[REQ-118/AK-7] 15 Cover: 3 Spalten (5 Zeilen), zeilenweise in Lieferreihenfolge, scrollbar; ohne bestimmbares Format unter jedem Cover nur die Quelle', async () => {
     const liste = Array.from({ length: 15 }, (_, i) =>
-      tr(i % 2 ? 'openlibrary' : 'dnb', `Titel ${i + 1}`, bildUrl(`K${i + 1}`), { autor: `Autor ${i + 1}` }),
+      tr(i % 2 ? 'openlibrary' : 'dnb', `Titel ${i + 1}`, bildUrl(`K${i + 1}`), { vorname: 'Autor', nachname: `${i + 1}` }),
     );
     await zeigeDetails(HP, { suche: sucheMit(async () => liste) });
     const f = await oeffneCoverSuche();
@@ -412,7 +412,7 @@ describe('REQ-118 Übernahme in den Buchdetails', () => {
   it('[REQ-118/AK-9] nur das Frontcover ändert sich: Titel, Autor, ISBN, Seiten, Status, Rücken und Schnitt unverändert', async () => {
     const s = speicherFake({ [`${VOLL.id}|ruecken`]: RUECKEN, [`${VOLL.id}|schnitt`]: SCHNITT });
     const repo = repoFake([VOLL]);
-    const treffer = tr('dnb', 'Ganz anderer Titel', B, { autor: 'Jemand Anderes', isbn: '9780000000002', seitenanzahl: 12, verlag: 'X' });
+    const treffer = tr('dnb', 'Ganz anderer Titel', B, { vorname: 'Jemand', nachname: 'Anderes', isbn: '9780000000002', seitenanzahl: 12, verlag: 'X' });
     await zeigeDetails(VOLL, { s, repo, suche: sucheMit(async () => [treffer]) });
     const vorher = structuredClone(repo.daten.get(VOLL.id));
     await oeffneCoverSuche();
@@ -505,7 +505,7 @@ describe('REQ-118 Manueller Eintrag', () => {
     const suche = sucheMit(async () => []);
     await zeigeAnsicht(suche);
     gib('Titel', 'Iron Flame');
-    gib('Autor', 'Rebecca Yarros');
+    gib('Nachname', 'Rebecca Yarros');
     await oeffneAusBlatt();
     expect(suchzeile().value).toBe('Iron Flame Rebecca Yarros');
     await vi.waitFor(() => expect(suche.suchen).toHaveBeenCalledWith('Iron Flame Rebecca Yarros', ['ger']), W);
@@ -533,7 +533,7 @@ describe('REQ-118 Manueller Eintrag', () => {
   });
 
   it('[REQ-118/AK-14] Cover antippen: Fenster zu, zugeschnittenes Cover im Feld, Titel bleibt, kein Buch angelegt; nach „Hinzufügen“ Frontcover', async () => {
-    const suche = sucheMit(async () => [tr('openlibrary', 'Fremder Titel', B, { autor: 'Fremd' })]);
+    const suche = sucheMit(async () => [tr('openlibrary', 'Fremder Titel', B, { nachname: 'Fremd' })]);
     const { s, repo } = await zeigeAnsicht(suche);
     gib('Titel', 'Iron Flame');
     await oeffneAusBlatt();
@@ -543,7 +543,7 @@ describe('REQ-118 Manueller Eintrag', () => {
     const soll = `${B}|${TB}`;
     await vi.waitFor(() => expect(coverFeld().querySelector('img')?.getAttribute('src')).toBe(soll), W);
     expect(feld('Titel').value).toBe('Iron Flame');
-    expect(feld('Autor').value).toBe('');
+    expect(feld('Nachname').value).toBe('');
     expect(repo.save).not.toHaveBeenCalled();
     expect(s.put).not.toHaveBeenCalled();
     if (feld('Seiten').value === '') gib('Seiten', '100');
@@ -625,8 +625,8 @@ describe('REQ-118 Datenschutz', () => {
       text: vi.fn(async (u: string) => (u.includes('dnb.de') ? { status: 200, text: dnbXml([dnbRecord('Treffer', ISBN)]) } : { status: 200, text: ol(u) })),
       bild: vi.fn(async (u: string) => bildUrl(encodeURIComponent(u))),
     };
-    const geheim: Buch = { ...HP, id: '11800000-0000-4000-8000-000000000016', titel: 'Geheimes Tagebuch', autor: 'Privatperson Xaver', verlag: 'Hausverlag Zett', seitenanzahl: 4711, rezension: 'Streng vertraulich' };
-    const anderes: Buch = { id: '11800000-0000-4000-8000-000000000017', titel: 'Fremdes Notizbuch', autor: 'Nachbarin Ypsilon', isbn: '9783000000019', status: 'gelesen' };
+    const geheim: Buch = { ...HP, id: '11800000-0000-4000-8000-000000000016', titel: 'Geheimes Tagebuch', vorname: 'Privatperson', nachname: 'Xaver', verlag: 'Hausverlag Zett', seitenanzahl: 4711, rezension: 'Streng vertraulich' };
+    const anderes: Buch = { id: '11800000-0000-4000-8000-000000000017', titel: 'Fremdes Notizbuch', vorname: 'Nachbarin', nachname: 'Ypsilon', isbn: '9783000000019', status: 'gelesen' };
     await zeigeDetails(geheim, { suche: coverSucheMit(http) as unknown as SucheMock, repo: repoFake([geheim, anderes]) });
     await oeffneCoverSuche();
     await vi.waitFor(() => expect(kacheln().length).toBeGreaterThan(0), W);
@@ -760,7 +760,7 @@ describe('REQ-118 Sprint 14: ISBN und zusätzlich Titel/Autor (AK-18)', () => {
 
   it('[REQ-118/AK-18] zweiter Durchlauf: dasselbe Buch ohne Autor → zusätzlich nur mit dem Titel', async () => {
     const http = leer();
-    await zeigeDetails({ ...HP, autor: undefined }, { suche: coverSucheMit(http) as unknown as SucheMock });
+    await zeigeDetails({ ...HP, vorname: undefined, nachname: undefined }, { suche: coverSucheMit(http) as unknown as SucheMock });
     await oeffneCoverSuche();
     await vi.waitFor(() => expect(http.text.mock.calls.length).toBeGreaterThanOrEqual(6), W);
     await warte(50);
@@ -808,7 +808,7 @@ describe('REQ-118 Sprint 14: ISBN und zusätzlich Titel/Autor (AK-18)', () => {
     const blatt = await screen.findByRole('dialog', { name: 'Manueller Eintrag' }, W);
     await isbnEintragen(blatt);
     fireEvent.change(within(blatt).getByLabelText(/^\s*Titel\s*$/i), { target: { value: 'Iron Flame' } });
-    fireEvent.change(within(blatt).getByLabelText(/^\s*Autor\s*$/i), { target: { value: 'Rebecca Yarros' } });
+    fireEvent.change(within(blatt).getByLabelText(/^\s*Nachname\s*$/i), { target: { value: 'Rebecca Yarros' } });
     fireEvent.click(document.querySelector<HTMLElement>('[data-cover-hinzufuegen]')!);
     const menu = await screen.findByRole('menu', { name: 'Bild hinzufügen' }, W);
     await tippe(within(menu).getByRole('menuitem', { name: 'Cover online suchen' }));

@@ -13,7 +13,7 @@ import Symbolbild from '@/components/Symbolbild';
 afterEach(cleanup);
 
 const ID = '0b9a7c1e-2d3f-4a5b-8c6d-7e8f9a0b1c2d';
-const buch = (extra: Partial<Buch> = {}): Buch => ({ id: ID, titel: 'Momo', autor: 'Michael Ende', status: 'gelesen', ...extra });
+const buch = (extra: Partial<Buch> = {}): Buch => ({ id: ID, titel: 'Momo', vorname: 'Michael', nachname: 'Ende', status: 'gelesen', ...extra });
 
 describe('Domäne Bewertung', () => {
   it('14 Kriterien in fester Reihenfolge, je 5 Stufentexte, eigenes Symbol und eigene Farbrubrik', () => {

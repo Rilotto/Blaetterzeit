@@ -35,7 +35,7 @@ const daten = (d: Record<string, Partial<SortierDaten>>) => (id: string): Sortie
 
 describe('Sortierungen (REQ-145)', () => {
   it('Autor nach Nachname, Vorname nach ganzem Namen, Genre; fehlende Werte zuletzt', () => {
-    const q = daten({ Eins: { autor: 'Anna Zeller', genre: 'Fantasy' }, Zwei: { autor: 'Bernd Adler', genre: 'Krimi' }, Drei: {} });
+    const q = daten({ Eins: { vorname: 'Anna', nachname: 'Zeller', genre: 'Fantasy' }, Zwei: { vorname: 'Bernd', nachname: 'Adler', genre: 'Krimi' }, Drei: {} });
     const ids = ['Drei', 'Eins', 'Zwei'];
     expect(sortieren(ids, 'autor', 'titel', q)).toEqual(['Zwei', 'Eins', 'Drei']);
     expect(sortieren(ids, 'vorname', 'titel', q)).toEqual(['Eins', 'Zwei', 'Drei']);
@@ -85,7 +85,7 @@ describe('Sortierungen (REQ-145)', () => {
 
   it('Sortierdaten: erstes Genre, erste Saga nach A–Z, Bandnummer, Höhe', () => {
     const quelle = sortierDatenQuelle(
-      [{ id: 'x', titel: 'X', status: 'ungelesen', autor: 'A B', genres: ['', 'Krimi', 'Fantasy'], bandnummer: 2 }],
+      [{ id: 'x', titel: 'X', status: 'ungelesen', vorname: 'A', nachname: 'B', genres: ['', 'Krimi', 'Fantasy'], bandnummer: 2 }],
       [
         { id: 's1', art: 'saga', name: 'Zorro' },
         { id: 's2', art: 'saga', name: 'Alpha' },
@@ -99,7 +99,7 @@ describe('Sortierungen (REQ-145)', () => {
       () => ({ breite: 1, hoehe: 21, dicke: 2 }),
       () => '#ffffff',
     );
-    expect(quelle('x')).toEqual({ titel: 'X', autor: 'A B', genre: 'Krimi', saga: 'Alpha', band: 2, hoehe: 21, farbe: '#ffffff' });
+    expect(quelle('x')).toEqual({ titel: 'X', vorname: 'A', nachname: 'B', genre: 'Krimi', saga: 'Alpha', band: 2, hoehe: 21, farbe: '#ffffff' });
   });
 });
 

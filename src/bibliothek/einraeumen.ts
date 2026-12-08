@@ -2,6 +2,7 @@
  * Automatisch einräumen (REQ-145) und Zusammenschieben „→|←“ (REQ-146): reine Logik ohne UI und Speicher.
  * Vorlage: Prototyp „Blätterzeit Bibliothek“ (sortBooks, arrange, compress). Längen in cm, x vom linken Brettende.
  */
+import { autorVergleich, vornameVergleich } from '@/domain/autor';
 import type { Buch } from '@/domain/buch';
 import { listenDerArt, type Liste, type Zugehoerigkeit } from '@/domain/listen';
 import type { Regal, RegalObjekt } from '@/domain/regal';
@@ -41,7 +42,9 @@ export const einraeumenHinweis = (n: number): string =>
 /** Was die Sortierungen von einem Buch brauchen. */
 export interface SortierDaten {
   titel: string;
-  autor?: string;
+  /** Autor als Vor- und Nachname (REQ-156). */
+  vorname?: string;
+  nachname?: string;
   /** Erstes Genre (REQ-052). */
   genre?: string;
   /** Name der ersten Saga nach A–Z (REQ-095). */
@@ -96,8 +99,6 @@ function textZuletzt(a: string | undefined, b: string | undefined): number {
   if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
   return textVergleich(x, y);
 }
-/** Nachname = letztes Wort des Autors (wie REQ-137). */
-const nachname = (autor: string | undefined): string | undefined => autor?.trim().split(/\s+/).pop() || undefined;
 
 function sagaVergleich(a: SortierDaten, b: SortierDaten, umgekehrt: boolean): number {
   const s = textZuletzt(a.saga, b.saga);
@@ -112,8 +113,9 @@ const VERGLEICHE: Readonly<Record<Exclude<Sortierung, 'zufall'>, Vergleich>> = {
   farbe: (a, b) => farbSchluessel(a.farbe) - farbSchluessel(b.farbe),
   hoehe: (a, b) => b.hoehe - a.hoehe,
   genre: (a, b) => textZuletzt(a.genre, b.genre),
-  autor: (a, b) => textZuletzt(nachname(a.autor), nachname(b.autor)),
-  vorname: (a, b) => textZuletzt(a.autor, b.autor),
+  // Nach Nachname, dann Vorname bzw. nach Vorname, dann Nachname; ohne Autor zuletzt (REQ-156).
+  autor: autorVergleich,
+  vorname: vornameVergleich,
   saga: (a, b) => sagaVergleich(a, b, false),
   'saga-umgekehrt': (a, b) => sagaVergleich(a, b, true),
 };
@@ -175,7 +177,8 @@ export function sortierDatenQuelle(
     const saga = (sagas.get(id) ?? []).filter((n) => n.trim()).sort(textVergleich)[0];
     return {
       titel: b?.titel ?? '',
-      autor: b?.autor,
+      vorname: b?.vorname,
+      nachname: b?.nachname,
       genre: b?.genres?.find((g) => g.trim()),
       saga,
       band: b?.bandnummer,

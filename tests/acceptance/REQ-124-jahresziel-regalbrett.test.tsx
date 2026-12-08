@@ -45,7 +45,7 @@ async function tippe(el: Element | null | undefined) {
     await new Promise((r) => setTimeout(r, 30));
   });
 }
-const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, autor: 'Autorin', status: 'gelesen', ...f });
+const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, nachname: 'Autorin', status: 'gelesen', ...f });
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 async function start(o: { buecher?: Buch[]; ziel?: number; variante?: string; cover?: Record<string, string> } = {}) {

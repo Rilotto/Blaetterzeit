@@ -21,7 +21,7 @@ const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' '
 it('[REQ-074/GROB] Doppeltipp aufs Cover öffnet die 3D-Ansicht mit Titel, Autor und „Bearbeiten“ (kein Menü); X schließt sie', async () => {
   const repo = new InMemoryBookRepository();
   const id = crypto.randomUUID();
-  await repo.save({ id, titel: 'Der Hobbit', autor: 'J. R. R. Tolkien', status: 'ungelesen', format: 'print', unterformat: 'taschenbuch' } as Buch);
+  await repo.save({ id, titel: 'Der Hobbit', vorname: 'J. R. R.', nachname: 'Tolkien', status: 'ungelesen', format: 'print', unterformat: 'taschenbuch' } as Buch);
   render(<BuchDetails buchId={id} repository={repo} bildspeicher={leer} bildquelle={{ scannen: async () => null, galerie: async () => null }} onZurueck={() => {}} />);
   await screen.findByRole('region', { name: 'Buchdetails' }, W);
   await vi.waitFor(() => expect(document.querySelectorAll('[data-bereich]')).toHaveLength(3), W);

@@ -749,7 +749,7 @@ describe('REQ-098 Geöffnete Liste', () => {
 
     it('[REQ-098/AK-11] Variante: Buch auch in einer zweiten Saga → dort weiter „Band 1 · The Empyrean“', async () => {
       const w = await starte();
-      const b = buch('Crossover', { autor: 'Rebecca Yarros' });
+      const b = buch('Crossover', { vorname: 'Rebecca', nachname: 'Yarros' });
       await w.repo.save(b);
       const s = await liste(w, 'saga', 'Crescent City');
       const e = await liste(w, 'saga', 'The Empyrean');

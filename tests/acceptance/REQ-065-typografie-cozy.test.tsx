@@ -56,7 +56,7 @@ const STUFEN = ['label', 'meta', 'text', 'titel', 'abschnitt', 'seite'] as const
 const STUFE_RE = /^var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\)$/;
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 const quelle = { scannen: async () => null, galerie: async () => null };
-const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Die unendliche Geschichte', autor: 'Michael Ende', status: 'ungelesen', ...f });
+const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Die unendliche Geschichte', vorname: 'Michael', nachname: 'Ende', status: 'ungelesen', ...f });
 async function tippe(el: Element) {
   await act(async () => {
     fireEvent.click(el);

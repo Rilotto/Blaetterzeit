@@ -36,6 +36,8 @@ import Rueckfragefenster, { hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil }
 import Icon from '@/components/Icon';
 import { beendetAusText, eintragungsdatumAusText, erscheinungAusText, erschienenEingabeText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Zitat } from '@/domain/zitat';
+import { autorSetzen, autorText as autorTextIn, hatAutor, STANDARD_AUTORFORMAT } from '@/domain/autor';
+import { useAutorText } from '@/design/designwahl';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
 import BlattZuListe from '@/listen/BlattZuListe';
 import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher } from '@/bild/galerie';
@@ -236,6 +238,7 @@ export default function BuchDetails({
   onZurueck,
   onGeloescht,
 }: BuchDetailsProps) {
+  const autorText = useAutorText();
   const coverSucheAktiv = useMemo(() => coverSuche ?? standardCoverSuche(), [coverSuche]);
   // Fenster „Cover online suchen“ (REQ-118) mit der Vorbelegung beim Öffnen.
   const [coverSucheText, setCoverSucheText] = useState<string | null>(null);
@@ -521,9 +524,10 @@ export default function BuchDetails({
     speichern({ ...buch, titel });
     setBlatt(null);
   };
-  const autorSpeichern = (autor: string) => {
+  // Autor als Vor- und Nachname (REQ-156); beide leer entfernt den Autor.
+  const autorSpeichern = (autor: { vorname: string; nachname: string }) => {
     if (!buch) return;
-    speichern(autor ? { ...buch, autor } : ohne(buch, 'autor'));
+    speichern(autorSetzen(buch, autor));
     setBlatt(null);
   };
 
@@ -605,7 +609,7 @@ export default function BuchDetails({
       case 'online':
         // „Cover online suchen“ (REQ-118): nur im Bereich „Cover“; Vorbelegung ISBN, sonst Titel + Autor.
         setMenue(null);
-        if (bereich === 'cover') setCoverSucheText(coverSuchtext(buch ?? {}));
+        if (bereich === 'cover') setCoverSucheText(coverSuchtext(buch ? { ...buch, autor: autorTextIn(buch, STANDARD_AUTORFORMAT) } : {}));
         return;
       case 'galerie-speichern': {
         // REQ-129: gespeichertes Frontcover in voller Auflösung; Buch und Cover bleiben unverändert.
@@ -700,11 +704,11 @@ export default function BuchDetails({
           {/* Ohne Autor der Platzhalter „unbekannter Autor“ (kein gespeicherter Autor), antippbar zum Nachtragen (REQ-094). */}
           <p
             data-buchdetails-autor=""
-            data-autor-platzhalter={buch.autor ? undefined : 'true'}
+            data-autor-platzhalter={hatAutor(buch) ? undefined : 'true'}
             onClick={() => setBlatt('autor')}
             style={{ ...autorStil, ...antippbar }}
           >
-            {buch.autor || AUTOR_PLATZHALTER}
+            {autorText(buch) ?? AUTOR_PLATZHALTER}
           </p>
           {sagen.map(({ liste, band }) => (
             <button
@@ -767,7 +771,7 @@ export default function BuchDetails({
       {buch && blatt === 'rezension' ? (
         <Schreibfenster
           titel={buch.titel}
-          autor={buch.autor}
+          autor={autorText(buch)}
           sterne={buch.bewertungen?.sterne}
           rezension={buch.rezension}
           onSichern={rezensionSpeichern}
@@ -808,7 +812,7 @@ export default function BuchDetails({
         <BlattErschienen erschienen={erschienenEingabeText(buch)} jetzt={jetzt} onSichern={erschienenSpeichern} onSchliessen={() => setBlatt(null)} />
       ) : null}
       {buch && blatt === 'titel' ? <BlattTitel titel={buch.titel} onSichern={titelSpeichern} onSchliessen={() => setBlatt(null)} /> : null}
-      {buch && blatt === 'autor' ? <BlattAutor autor={buch.autor} onSichern={autorSpeichern} onSchliessen={() => setBlatt(null)} /> : null}
+      {buch && blatt === 'autor' ? <BlattAutor vorname={buch.vorname} nachname={buch.nachname} onSichern={autorSpeichern} onSchliessen={() => setBlatt(null)} /> : null}
       {buch && listenBlatt !== null ? (
         <BlattZuListe
           art={listenBlatt}
@@ -880,7 +884,7 @@ export default function BuchDetails({
       <CoverSuchfenster
         suche={coverSucheAktiv}
         vorbelegung={coverSucheText}
-        zusatz={{ titel: buch?.titel, autor: buch?.autor }}
+        zusatz={{ titel: buch?.titel, autor: buch ? autorTextIn(buch, STANDARD_AUTORFORMAT) : undefined }}
         einstellungRepository={einstellungRepository}
         onZurueck={() => setCoverSucheText(null)}
         onWahl={(cover) => {

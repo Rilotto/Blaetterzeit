@@ -191,7 +191,7 @@ describe('Format und Standardmaße nach dem Scan (REQ-062 AK-10, REQ-077 AK-8 bi
       },
     });
     const [t] = openLibraryTrefferLesen(json, '9781649374042');
-    expect(t.angaben).toMatchObject({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', format: 'print', unterformat: 'hardcover', seitenanzahl: 528, reihe: 'The Empyrean', bandnummer: 1 });
+    expect(t.angaben).toMatchObject({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', format: 'print', unterformat: 'hardcover', seitenanzahl: 528, reihe: 'The Empyrean', bandnummer: 1 });
     expect(t.angaben.hoeheMm).toBe(235);
     expect(t.coverUrl).toBe('https://covers.openlibrary.org/b/id/123-L.jpg');
   });

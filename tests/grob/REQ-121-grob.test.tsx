@@ -18,7 +18,7 @@ const wert = () => norm(document.querySelector('[data-profil-bibliothek-zeile="w
 
 it('[REQ-121/GROB] 12,99 € gelesen + 20,00 € ungelesen + 30,00 € Wunschliste → „32,99 €“', async () => {
   const repo = new InMemoryBookRepository();
-  const b = (titel: string, status: Buch['status'], preisCent: number) => ({ id: crypto.randomUUID(), titel, autor: 'X', status, preisCent }) as unknown as Buch;
+  const b = (titel: string, status: Buch['status'], preisCent: number) => ({ id: crypto.randomUUID(), titel, nachname: 'X', status, preisCent }) as unknown as Buch;
   for (const x of [b('A', 'gelesen', 1299), b('B', 'ungelesen', 2000), b('C', 'wunschliste', 3000)]) await repo.save(x);
   render(<ProfilAnsicht repository={repo} profilRepository={new InMemoryProfilRepository()} />);
   await vi.waitFor(() => expect(wert()).toBe('32,99 €'), { timeout: 3000 });

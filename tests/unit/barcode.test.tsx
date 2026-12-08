@@ -80,7 +80,7 @@ describe('Parser', () => {
     expect(t!.quelle).toBe('dnb');
     expect(t!.angaben).toEqual({
       titel: 'Harry Potter und der Stein der Weisen',
-      autor: 'Rowling, J. K.',
+      vorname: 'J. K.', nachname: 'Rowling',
       verlag: 'Carlsen',
       erscheinungsjahr: 2019,
       seitenanzahl: 335,
@@ -101,7 +101,7 @@ describe('Parser', () => {
     const [t] = openLibraryTrefferLesen(OL_JSON, '9783551551672');
     expect(t!.angaben).toEqual({
       titel: 'Harry Potter und der Stein der Weisen',
-      autor: 'J. K. Rowling',
+      vorname: 'J. K.', nachname: 'Rowling',
       erscheinungsjahr: 2005,
       seitenanzahl: 336,
       isbn: '9783551551672',
@@ -200,7 +200,7 @@ function aufbauen(suche: IsbnSuche, scanner = fakeScanner()) {
 describe('Ablauf Barcode scannen', () => {
   it('Menü → Scan-Bildschirm, Licht, Erkennung → Auswahl → Manueller Eintrag', async () => {
     const suchen = vi.fn(async () => [
-      treffer('dnb', { titel: 'Titel A', autor: 'Autor A', verlag: 'Verlag A', seitenanzahl: 120, cover: PNG }),
+      treffer('dnb', { titel: 'Titel A', vorname: 'Autor', nachname: 'A', verlag: 'Verlag A', seitenanzahl: 120, cover: PNG }),
       treffer('openlibrary', { titel: 'Titel B' }),
     ]);
     const { scanner, repository } = aufbauen({ suchen });

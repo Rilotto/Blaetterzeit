@@ -17,8 +17,8 @@ import { InMemoryEinstellungRepository, type EinstellungRepository, type Einstel
 
 const T = vi.hoisted(() => ({
   buecher: [
-    { id: '71000000-0000-4000-8000-000000000001', titel: 'Momo', autor: 'Michael Ende', status: 'am_lesen' as const, seitenanzahl: 300, aktuelleSeite: 120 },
-    { id: '71000000-0000-4000-8000-000000000002', titel: 'Krabat', autor: 'Otfried Preußler', status: 'ungelesen' as const },
+    { id: '71000000-0000-4000-8000-000000000001', titel: 'Momo', vorname: 'Michael', nachname: 'Ende', status: 'am_lesen' as const, seitenanzahl: 300, aktuelleSeite: 120 },
+    { id: '71000000-0000-4000-8000-000000000002', titel: 'Krabat', vorname: 'Otfried', nachname: 'Preußler', status: 'ungelesen' as const },
   ],
 }));
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: T.buecher }));

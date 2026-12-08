@@ -5,12 +5,14 @@
  *   Bindestriche, Leerzeichen und Groß-/Kleinschreibung von „X“ zählen nicht.
  * - Sonst: Titel und Autor nach Angleichung gleich (ohne Groß-/Kleinschreibung, Leerzeichen, Satzzeichen; Umlaute
  *   und Akzente bleiben unterschieden). Fehlt bei beiden der Autor, entscheidet der Titel; fehlt er nur bei einem,
- *   ist es kein Duplikat.
+ *   ist es kein Duplikat. Der Autor wird als „Vorname Nachname“ verglichen (REQ-156), „Rebecca | Yarros“ gleich
+ *   „ | Rebecca Yarros“.
  * - Format, Lesestatus und alle übrigen Angaben spielen keine Rolle.
  */
+import { autorVergleichstext } from './autor';
 import type { Buch } from './buch';
 
-type Vergleichsangaben = Pick<Buch, 'titel' | 'autor' | 'isbn'>;
+type Vergleichsangaben = Pick<Buch, 'titel' | 'vorname' | 'nachname' | 'isbn'>;
 
 /** ISBN-10 → ISBN-13 (Präfix 978, neue Prüfziffer). */
 function isbn10Zu13(isbn10: string): string {
@@ -45,8 +47,8 @@ export function istDuplikat(neu: Vergleichsangaben, vorhanden: Vergleichsangaben
   const b = isbnSchluessel(vorhanden.isbn);
   if (a !== undefined && b !== undefined) return a === b;
   if (angleichen(neu.titel) !== angleichen(vorhanden.titel)) return false;
-  const autorA = angleichen(neu.autor);
-  const autorB = angleichen(vorhanden.autor);
+  const autorA = angleichen(autorVergleichstext(neu));
+  const autorB = angleichen(autorVergleichstext(vorhanden));
   if (autorA === '' && autorB === '') return true;
   if (autorA === '' || autorB === '') return false;
   return autorA === autorB;

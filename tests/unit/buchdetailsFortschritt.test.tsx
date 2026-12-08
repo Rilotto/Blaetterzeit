@@ -100,7 +100,7 @@ describe('Statuspille und Statusmenü', () => {
 
 describe('Autor', () => {
   it('steht unter dem Titel, ohne Autor der Platzhalter „unbekannter Autor“ (REQ-094)', async () => {
-    await zeige(buch({ autor: 'Michael Ende' }));
+    await zeige(buch({ vorname: 'Michael', nachname: 'Ende' }));
     expect(document.querySelector('[data-buchdetails-autor]')).toHaveTextContent('Michael Ende');
     cleanup();
     await zeige(buch());

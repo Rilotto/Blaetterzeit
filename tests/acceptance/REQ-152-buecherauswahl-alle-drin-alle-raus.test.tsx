@@ -161,9 +161,9 @@ async function auswahlOffen() {
 /** „Alpha“ ausgestellt, „Beta“ nur in der Liste (beide angehakt), „Gamma“ von Rebecca Yarros nicht in der Liste. */
 async function grund() {
   const w = await welt();
-  const alpha = buch('Alpha', { autor: 'Anna Berg' });
-  const beta = buch('Beta', { autor: 'Carl Zander' });
-  const gamma = buch('Gamma', { autor: 'Rebecca Yarros' });
+  const alpha = buch('Alpha', { vorname: 'Anna', nachname: 'Berg' });
+  const beta = buch('Beta', { vorname: 'Carl', nachname: 'Zander' });
+  const gamma = buch('Gamma', { vorname: 'Rebecca', nachname: 'Yarros' });
   await w.repo.save(gamma);
   const { liste } = await bibliothek(w, { plaetze: [[alpha, 2, 0]], nurListe: [beta] });
   return { w, alpha, beta, gamma, liste };

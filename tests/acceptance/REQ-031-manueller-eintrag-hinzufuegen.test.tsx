@@ -156,12 +156,12 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
     it('[REQ-031/AK-1] Titel „Testbuch“ und Autor „Vorname Nachname“ ergeben genau ein neues Buch mit eigener UUID', async () => {
       const repo = repoFake();
       await zeige(repo);
-      await legeAn({ Titel: 'Testbuch', Autor: 'Vorname Nachname' });
+      await legeAn({ Titel: 'Testbuch', Nachname: 'Vorname Nachname' });
       expect(repo.save).toHaveBeenCalledTimes(1);
       const n = neue(repo);
       expect(n).toHaveLength(1);
       expect(n[0].titel).toBe('Testbuch');
-      expect(n[0].autor).toBe('Vorname Nachname');
+      expect(n[0].nachname).toBe('Vorname Nachname');
       expect(n[0].id).toMatch(UUID);
       expect(n[0].id).not.toBe(MOMO.id);
       expect(repo.daten.get(MOMO.id), 'bestehendes Buch unverändert').toEqual(MOMO);
@@ -197,12 +197,12 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
       await zeige(repo);
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'Vorname Nachname');
+      gib('Nachname', 'Vorname Nachname');
       gib('Seiten', '350');
       expect(await erschienen('2019')).toBe(false);
       await hinzufuegen();
       const [b] = neue(repo);
-      expect(b).toMatchObject({ titel: 'Testbuch', autor: 'Vorname Nachname', erscheinungsjahr: 2019, seitenanzahl: 350, status: 'ungelesen' });
+      expect(b).toMatchObject({ titel: 'Testbuch', nachname: 'Vorname Nachname', erscheinungsjahr: 2019, seitenanzahl: 350, status: 'ungelesen' });
     });
 
     it('[REQ-031/AK-1] Doppeltippen auf „Hinzufügen“ legt genau ein Buch an', async () => {
@@ -230,10 +230,11 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
       const [b] = neue(repo);
       expect(b.erscheinungsjahr).toBeUndefined();
       expect(b.seitenanzahl).toBe(320);
-      expect(b.autor).toBeUndefined();
+      expect(b.vorname).toBeUndefined();
+      expect(b.nachname).toBeUndefined();
       expect(b.erscheinungsdatum).toBeUndefined();
       const werte = Object.values(b).map(String);
-      for (const p of ['2024', '496', 'Autor', 'Buchtitel']) expect(werte, p).not.toContain(p);
+      for (const p of ['2024', '496', 'Autor', 'Vorname', 'Nachname', 'Buchtitel']) expect(werte, p).not.toContain(p);
     });
   });
 
@@ -243,7 +244,7 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
         const s1 = await zentral();
         await zeige(s1.createBookRepository(), s1.createImageStore());
         await oeffneBlatt();
-        for (const [k, v] of [['Titel', 'Dauerbuch'], ['Autor', 'Vorname Nachname'], ['Seiten', '350']]) gib(k, v);
+        for (const [k, v] of [['Titel', 'Dauerbuch'], ['Nachname', 'Vorname Nachname'], ['Seiten', '350']]) gib(k, v);
         await erschienen('2019');
         await hinzufuegen();
         await screen.findByRole('region', { name: 'Buchdetails' });
@@ -251,7 +252,7 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
         const s2 = await zentral();
         const b = (await s2.createBookRepository().list()).filter((x) => x.titel === 'Dauerbuch');
         expect(b).toHaveLength(1);
-        expect(b[0]).toMatchObject({ autor: 'Vorname Nachname', erscheinungsjahr: 2019, seitenanzahl: 350, status: 'ungelesen' });
+        expect(b[0]).toMatchObject({ nachname: 'Vorname Nachname', erscheinungsjahr: 2019, seitenanzahl: 350, status: 'ungelesen' });
         expect(b[0].id).toMatch(UUID);
       });
     });
@@ -261,11 +262,11 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
     it('[REQ-031/AK-4] leerer Titel, Autor eingetragen: kein Buch, Blatt bleibt offen, Autor bleibt, Hinweis erscheint', async () => {
       const repo = repoFake();
       await zeige(repo);
-      await legeAn({ Autor: 'Vorname Nachname' });
+      await legeAn({ Nachname: 'Vorname Nachname' });
       expect(repo.save).not.toHaveBeenCalled();
       expect(neue(repo)).toHaveLength(0);
       expect(blatt()).toBeVisible();
-      expect(feld('Autor').value).toBe('Vorname Nachname');
+      expect(feld('Nachname').value).toBe('Vorname Nachname');
       expect(feld('Titel').value).toBe('');
       expect(screen.getByRole('alert')).toHaveTextContent(HINWEIS);
       expect(screen.queryByRole('region', { name: 'Buchdetails' })).toBeNull();
@@ -277,7 +278,7 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
       const a = screen.getByRole('alert');
       expect(a.textContent?.trim()).toBe(HINWEIS);
       expect(feld('Titel').compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(a.compareDocumentPosition(feld('Autor')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(a.compareDocumentPosition(feld('Nachname')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(getComputedStyle(a).color).toBe(primaer());
     });
 
@@ -308,11 +309,11 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
     it.each([' ', '     '])('[REQ-031/AK-11] Titel „%s“: kein Buch, Blatt offen, Hinweis', async (titel) => {
       const repo = repoFake();
       await zeige(repo);
-      await legeAn({ Titel: titel, Autor: 'Vorname Nachname' });
+      await legeAn({ Titel: titel, Nachname: 'Vorname Nachname' });
       expect(repo.save).not.toHaveBeenCalled();
       expect(blatt()).toBeVisible();
       expect(screen.getByRole('alert')).toHaveTextContent(HINWEIS);
-      expect(feld('Autor').value).toBe('Vorname Nachname');
+      expect(feld('Nachname').value).toBe('Vorname Nachname');
     });
 
     it('[REQ-031/AK-11] Gegenprobe: ein Titel mit Leerzeichen und Text wird angelegt', async () => {
@@ -451,7 +452,7 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
       await zeige(repo);
       await oeffneBlatt();
       gib('Titel', 'Testbuch');
-      gib('Autor', 'A. B.');
+      gib('Nachname', 'A. B.');
       gib('Seiten', '100');
       await ungueltigesErschienen(wert);
       expect(repo.save).not.toHaveBeenCalled();
@@ -459,7 +460,7 @@ describe('REQ-031 Neues Buch mit „Hinzufügen“ anlegen', () => {
       expect(screen.queryByRole('region', { name: 'Buchdetails' })).toBeNull();
       if (erschFeld()) expect(erschFeld()!.value).toBe(wert);
       expect(feld('Titel').value).toBe('Testbuch');
-      expect(feld('Autor').value).toBe('A. B.');
+      expect(feld('Nachname').value).toBe('A. B.');
       expect(feld('Seiten').value).toBe('100');
     });
   });

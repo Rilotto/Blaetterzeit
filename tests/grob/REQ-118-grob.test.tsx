@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 const W = { timeout: 4000 };
 const B = 'data:image/png;base64,COVER_B';
-const FW: Buch = { id: '11800000-0000-4000-8000-0000000000a1', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'ungelesen' };
+const FW: Buch = { id: '11800000-0000-4000-8000-0000000000a1', titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen' };
 
 it('[REQ-118/GROB] „Cover online suchen“ öffnet das Fenster; Treffer antippen speichert ihn als Frontcover', async () => {
   const repo = { list: async () => [FW], get: async () => ({ ...FW }), save: async () => {}, remove: async () => {} } as unknown as BookRepository;

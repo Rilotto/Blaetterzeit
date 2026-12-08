@@ -134,7 +134,7 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
     it('[REQ-034/AK-1] Titel, Autor, Jahr (über „Erschienen“), Seiten: nach Neustart gleiche ID und unveränderte Angaben, Status „ungelesen“', async () => {
       const s1 = await starte();
       await zeige(s1);
-      await legeAn({ Titel: 'Dauerbuch', Autor: 'Vorname Nachname', Jahr: '2019', Seiten: '350' });
+      await legeAn({ Titel: 'Dauerbuch', Nachname: 'Vorname Nachname', Jahr: '2019', Seiten: '350' });
       const [vorher] = await finde(s1.repo, 'Dauerbuch');
       expect(vorher.id).toMatch(UUID);
       cleanup();
@@ -145,7 +145,7 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
       expect(nachher[0]).toEqual({
         id: vorher.id,
         titel: 'Dauerbuch',
-        autor: 'Vorname Nachname',
+        nachname: 'Vorname Nachname',
         erscheinungsjahr: 2019,
         seitenanzahl: 350,
         status: 'ungelesen',
@@ -158,7 +158,7 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
     it('[REQ-034/AK-1] nach Neustart zeigen Buchliste und Buchdetails das Buch', async () => {
       const s1 = await starte();
       await zeige(s1);
-      await legeAn({ Titel: 'Dauerbuch', Autor: 'Vorname Nachname' });
+      await legeAn({ Titel: 'Dauerbuch', Nachname: 'Vorname Nachname' });
       cleanup();
       const s2 = await starte();
       await zeige(s2);
@@ -240,8 +240,8 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
   describe('AK-5 Mehrere Bücher, richtige Zuordnung', () => {
     it('[REQ-034/AK-5] drei Bücher mit verschiedenen Angaben und Covern: nach Neustart jedes mit genau seinen Angaben und seinem Cover', async () => {
       const soll: [Record<string, string>, string | null][] = [
-        [{ Titel: 'Erstes', Autor: 'A', Jahr: '2001', Seiten: '100' }, PNG.rot],
-        [{ Titel: 'Zweites', Autor: 'B' }, null],
+        [{ Titel: 'Erstes', Nachname: 'A', Jahr: '2001', Seiten: '100' }, PNG.rot],
+        [{ Titel: 'Zweites', Nachname: 'B' }, null],
         [{ Titel: 'Drittes', Seiten: '300' }, PNG.blau],
       ];
       const covers: Record<string, string | null> = {};
@@ -256,8 +256,8 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
       const s2 = await starte();
       const alle = await s2.repo.list();
       const erwartet = {
-        Erstes: { autor: 'A', erscheinungsjahr: 2001, seitenanzahl: 100 },
-        Zweites: { autor: 'B', seitenanzahl: 100 }, // Seiten seit REQ-060 Pflicht (Hilfsablauf trägt 100 ein)
+        Erstes: { nachname: 'A', erscheinungsjahr: 2001, seitenanzahl: 100 },
+        Zweites: { nachname: 'B', seitenanzahl: 100 }, // Seiten seit REQ-060 Pflicht (Hilfsablauf trägt 100 ein)
         Drittes: { seitenanzahl: 300 },
       } as Record<string, Partial<Buch>>;
       for (const [titel, felder] of Object.entries(erwartet)) {
@@ -280,14 +280,14 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
     it('[REQ-034/AK-6] geänderter Lesestatus (und Autor) eines angelegten Buches: nach Neustart der geänderte Wert, kein Duplikat', async () => {
       const s1 = await starte();
       await zeige(s1);
-      await legeAn({ Titel: 'Ändern', Autor: 'Alt' });
+      await legeAn({ Titel: 'Ändern', Nachname: 'Alt' });
       const [b] = await finde(s1.repo, 'Ändern');
-      await s1.repo.save({ ...b, status: 'gelesen', autor: 'Neu' });
+      await s1.repo.save({ ...b, status: 'gelesen', nachname: 'Neu' });
       cleanup();
       const s2 = await starte();
       const n = await finde(s2.repo, 'Ändern');
       expect(n).toHaveLength(1);
-      expect(n[0]).toMatchObject({ id: b.id, status: 'gelesen', autor: 'Neu' });
+      expect(n[0]).toMatchObject({ id: b.id, status: 'gelesen', nachname: 'Neu' });
       // Gegenprobe: zurückändern bleibt ebenfalls
       await s2.repo.save({ ...n[0], status: 'ungelesen' });
       const s3 = await starte();
@@ -296,7 +296,7 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
 
     it('[REQ-034/AK-6] eine entfernte optionale Angabe bleibt nach Neustart entfernt', async () => {
       const s1 = await starte();
-      const b: Buch = { id: crypto.randomUUID(), titel: 'X', status: 'ungelesen', autor: 'Weg', seitenanzahl: 10 };
+      const b: Buch = { id: crypto.randomUUID(), titel: 'X', status: 'ungelesen', nachname: 'Weg', seitenanzahl: 10 };
       await s1.repo.save(b);
       await s1.repo.save({ id: b.id, titel: 'X', status: 'ungelesen' });
       const s2 = await starte();
@@ -335,7 +335,7 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {});
       const s = await starte();
       await zeige(s);
-      const bild = await legeAn({ Titel: 'Ohne Speicher', Autor: 'A' }, true);
+      const bild = await legeAn({ Titel: 'Ohne Speicher', Nachname: 'A' }, true);
       const details = screen.getByRole('region', { name: 'Buchdetails' });
       await vi.waitFor(() => expect(details.querySelector('[data-buchdetails-titel]')?.textContent?.trim()).toBe('Ohne Speicher'));
       await vi.waitFor(() => expect(details.querySelector('[data-bereich="cover"] img')?.getAttribute('src')).toBe(bild));

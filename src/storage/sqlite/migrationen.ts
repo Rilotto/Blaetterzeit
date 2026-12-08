@@ -1,3 +1,4 @@
+import { autorAufteilen } from '../../domain/autor';
 import type { SqlVerbindung } from './SqlVerbindung';
 
 /**
@@ -8,6 +9,8 @@ export interface Migration {
   version: number;
   beschreibung: string;
   anweisungen: string[];
+  /** Optionaler Datenschritt nach den Anweisungen, wenn sich Daten nicht in reinem SQL umbauen lassen (z. B. REQ-156). */
+  daten?: (db: SqlVerbindung) => Promise<void>;
 }
 
 export const MIGRATIONEN: readonly Migration[] = [
@@ -258,6 +261,20 @@ export const MIGRATIONEN: readonly Migration[] = [
       'ALTER TABLE regal ADD COLUMN kopfschrift TEXT',
     ],
   },
+  {
+    version: 18,
+    beschreibung: 'Autor als Vor- und Nachname (REQ-156)',
+    anweisungen: ['ALTER TABLE buch ADD COLUMN vorname TEXT', 'ALTER TABLE buch ADD COLUMN nachname TEXT'],
+    // Bisherigen Autor nach den Regeln aus REQ-156 aufteilen (unklarer Fall: ganzer Text in „nachname“). Die alte
+    // Spalte autor wird danach weder gelesen noch geschrieben (bleibt als Altbestand erhalten, wie Migration 16).
+    daten: async (db) => {
+      const zeilen = await db.abfragen<{ id: string; autor: string | null }>('SELECT id, autor FROM buch WHERE autor IS NOT NULL');
+      for (const z of zeilen) {
+        const { vorname, nachname } = autorAufteilen(z.autor ?? '');
+        await db.ausfuehren('UPDATE buch SET vorname = ?, nachname = ? WHERE id = ?', [vorname ?? null, nachname ?? null, z.id]);
+      }
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */
@@ -276,6 +293,7 @@ export async function migrieren(
   const offen = [...migrationen].filter((m) => m.version > aktuell).sort((a, b) => a.version - b.version);
   for (const m of offen) {
     for (const sql of m.anweisungen) await db.ausfuehren(sql);
+    if (m.daten) await m.daten(db);
     await db.ausfuehren('INSERT INTO schema_version (version) VALUES (?)', [m.version]);
     aktuell = m.version;
   }

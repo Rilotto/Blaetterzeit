@@ -103,10 +103,11 @@ describe('REQ-122 Logo-Auswahl', () => {
     const zeilen = Array.from(karte.children) as HTMLElement[];
     const namen = zeilen.map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
     // Genau die vom REQ vorgesehenen Zeilen in der REQ-Reihenfolge.
-    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Versionsinfo']);
-    expect(namen.at(-2)).toBe('Logo');
+    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Autorennamen', 'Versionsinfo']);
+    // Seit REQ-156 steht „Autorennamen“ direkt unter „Logo“.
+    expect(namen.at(-3)).toBe('Logo');
     expect(namen.at(-1)).toBe('Versionsinfo');
-    expect(zeilen.at(-2)).toBe(logoZeile());
+    expect(zeilen.at(-3)).toBe(logoZeile());
   });
 
   it('[REQ-122/AK-1] ohne gespeicherte Wahl zeigt die Zeile „Logo“ rechts „Herbst ›“, gestaltet wie „Design“ mit Pfeil', async () => {

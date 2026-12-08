@@ -32,13 +32,14 @@ async function aendere(el: Element | null, wert: string) {
 }
 
 it('[REQ-094/GROB] Autor und Titel ändern speichert; leerer Titel bleibt offen und unverändert', async () => {
-  const b: Buch = { id: crypto.randomUUID(), titel: 'Der Testroman', autor: 'Ann Leckie', status: 'ungelesen' };
+  const b: Buch = { id: crypto.randomUUID(), titel: 'Der Testroman', vorname: 'Ann', nachname: 'Leckie', status: 'ungelesen' };
   const repo = new InMemoryBookRepository();
   await repo.save(b);
   render(<BuchDetails buchId={b.id} repository={repo} bildspeicher={leer} bildquelle={{ scannen: async () => null, galerie: async () => null }} onZurueck={() => {}} />);
   const d = await screen.findByRole('region', { name: 'Buchdetails' }, W);
   await waitFor(() => expect(d.querySelector('[data-buchdetails-titel]')).not.toBeNull(), W);
-  await aendere(d.querySelector('[data-buchdetails-autor]'), 'Anne Leckie');
+  // Seit REQ-156: erstes Feld des Blatts ist „Vorname“, „Nachname“ bleibt „Leckie“.
+  await aendere(d.querySelector('[data-buchdetails-autor]'), 'Anne');
   await waitFor(() => expect(blatt()).toBeNull(), W);
   await waitFor(() => expect(d.querySelector('[data-buchdetails-autor]')?.textContent).toContain('Anne Leckie'), W);
   await aendere(d.querySelector('[data-buchdetails-titel]'), '   ');
@@ -51,7 +52,7 @@ it('[REQ-094/GROB] Autor und Titel ändern speichert; leerer Titel bleibt offen 
   await waitFor(async () => {
     const g = await repo.get(b.id);
     expect(g?.titel).toBe('Der Testroman, Band 2');
-    expect(g?.autor).toBe('Anne Leckie');
+    expect([g?.vorname, g?.nachname]).toEqual(['Anne', 'Leckie']);
   }, W);
   expect(d.querySelector('[data-buchdetails-titel]')?.textContent).toContain('Der Testroman, Band 2');
 });

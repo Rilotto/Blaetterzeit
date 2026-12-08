@@ -35,7 +35,7 @@ async function tippe(el: Element | null) {
 
 it('[REQ-102/GROB] „Gerade am Lesen“ zeigt nur *am lesen* mit „11 %“/„Seite 42 von 400“; Balken → 60 sichern: „Seite 60 von 400“ und eine Sitzung mehr', async () => {
   const repo = new InMemoryBookRepository();
-  const fw: Buch = { id: 'fw', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 };
+  const fw: Buch = { id: 'fw', titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 };
   await repo.save(fw);
   await repo.save({ id: 'os', titel: 'Onyx Storm', status: 'ungelesen', seitenanzahl: 500 });
   render(
