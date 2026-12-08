@@ -20,7 +20,7 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 ## Anforderung (Satzschablone)
 
 - Das System muss in der Zielansicht des Menüpunkts „Profil“ einen Abschnitt mit der Überschrift „App“ in der Schriftgrößenstufe „Label“ (REQ-065) darstellen.
-- Das System muss unter dieser Überschrift eine Karte darstellen, die die Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113) in dieser Reihenfolge enthält und genauso aussieht wie die Karte „Ausgabe“ in den Buchdetails (REQ-056): dieselbe Kartenfläche (heller als der Hintergrund) sowie dieselbe Zeilengestaltung, Trennlinien und Pfeile.
+- Das System muss unter dieser Überschrift eine Karte darstellen, die die Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113) in dieser Reihenfolge enthält (**Auslegung**: Reihenfolge an REQ-156 angeglichen) und genauso aussieht wie die Karte „Ausgabe“ in den Buchdetails (REQ-056): dieselbe Kartenfläche (heller als der Hintergrund) sowie dieselbe Zeilengestaltung, Trennlinien und Pfeile.
 - Das System muss in der Zeile „Design“ rechts die aktuelle Wahl als „<Farbdesign> · <Schrift> ›“ anzeigen (z. B. „Klassisch · Fraunces ›“).
 - Wenn der Nutzer die Zeile „Design“ antippt, muss das System das Fenster „Design“ (REQ-067) öffnen.
 - Die Zielansicht „Profil“ zeigt nicht mehr „under construction :)“.
@@ -31,9 +31,9 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 ### AK-1 Abschnitt „App“ mit Karte und Zeile „Design“
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
-- **Dann** erscheint die Überschrift „App“ in der Stufe „Label“ und darunter eine Karte mit genau den Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113), in dieser Reihenfolge
+- **Dann** erscheint die Überschrift „App“ in der Stufe „Label“ und darunter eine Karte mit genau den Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113), in dieser Reihenfolge
 - **Und** „under construction :)“ wird nicht angezeigt
-- **Und** die Karte verwendet für Fläche, Zeilen, Trennlinien und Pfeil (bei „Design“, „Hintergrundbild“, „Regalbretter“ und „Logo“, nicht bei „Versionsinfo“) dieselben Farbrollen und dieselbe Gestaltung wie die Karte „Ausgabe“ (REQ-056); ihre Fläche hebt sich hell vom Hintergrund ab
+- **Und** die Karte verwendet für Fläche, Zeilen, Trennlinien und Pfeil (bei „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“ und „Autorennamen“, nicht bei „Versionsinfo“) dieselben Farbrollen und dieselbe Gestaltung wie die Karte „Ausgabe“ (REQ-056); ihre Fläche hebt sich hell vom Hintergrund ab
 
 ### AK-2 Aktuelle Wahl in der Zeile
 - **Gegeben** das Farbdesign „Salbei“ und die Schrift „Systemschrift“ sind gewählt
@@ -54,7 +54,7 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Weitere Abschnitte oder Zeilen der Seite „Profil“. Die Zeile „Versionsinfo“ regelt REQ-113, die Zeile „Hintergrundbild“ REQ-128, die Zeile „Regalbretter“ REQ-125, die Zeile „Logo“ REQ-122, den Abschnitt „Du“ REQ-107, den Abschnitt „Deine Bibliothek“ REQ-121. Die Breitenregel (AK-4) gilt für alle Abschnitte.
+- Weitere Abschnitte oder Zeilen der Seite „Profil“. Die Zeile „Versionsinfo“ regelt REQ-113, die Zeile „Hintergrundbild“ REQ-128, die Zeile „Regalbretter“ REQ-125, die Zeile „Logo“ REQ-122, die Zeile „Autorennamen“ REQ-156, den Abschnitt „Du“ REQ-107, den Abschnitt „Deine Bibliothek“ REQ-121. Die Breitenregel (AK-4) gilt für alle Abschnitte.
 - Inhalt des Fensters „Design“ (REQ-067 bis REQ-069).
 
 ## Qualitätsanforderungen
@@ -80,3 +80,4 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 | 2026-11-26 | Mini-Änderung: Zeilen im Reiter „Profil“ in voller Breite, Randabstand wie im Reiter „Bücher“ (Anforderung ergänzt, neu AK-4, gilt für alle Profil-Abschnitte). Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „In Umsetzung“) | Anforderungsmanager |
 | 2026-11-30 | S14-1/S14-6: Karte „App“ mit vier Zeilen „Design“, „Regalbretter“, „Logo“, „Versionsinfo“ (REQ-125, REQ-122). Anforderung, AK-1 und Abgrenzung geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | S15-4: Karte „App“ mit fünf Zeilen, „Hintergrundbild“ (REQ-128) nach „Design“. Anforderung, AK-1 und Abgrenzung geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-08 | Mini-Änderung (0.16.1): Reihenfolge an REQ-156 angeglichen, „Autorennamen“ zwischen „Logo“ und „Versionsinfo“ (**Auslegung**, abgeleitet aus REQ-156). Anforderung, AK-1 und Abgrenzung angepasst. Status unverändert | Anforderungsmanager |

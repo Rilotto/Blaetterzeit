@@ -101,6 +101,22 @@ export function autorPasst(a: Autorname, begriff: string): boolean {
   return [`${v} ${n}`, `${n} ${v}`, `${n}, ${v}`].some((x) => x.trim().toLocaleLowerCase('de').includes(s));
 }
 
+/**
+ * Kombinierte Suche in Titel und Autor (REQ-137, REQ-156): wie bisher „<Titel> <Autor>“ als ein Text, damit z. B.
+ * „wing yarros“ „Fourth Wing“ von Rebecca Yarros findet. Der Autor zählt in jeder Reihenfolge („Vorname Nachname“,
+ * „Nachname Vorname“, „Nachname, Vorname“); dazu Titel bzw. Autor allein.
+ */
+export function titelOderAutorPasst(titel: string, a: Autorname, begriff: string): boolean {
+  const s = begriff.trim().toLocaleLowerCase('de');
+  if (!s) return true;
+  const t = titel.toLocaleLowerCase('de');
+  if (t.includes(s) || autorPasst(a, s)) return true;
+  const v = teil(a.vorname) ?? '';
+  const n = teil(a.nachname) ?? '';
+  if (!v && !n) return false;
+  return [`${v} ${n}`, `${n} ${v}`, `${n}, ${v}`].some((x) => `${t} ${x.trim().toLocaleLowerCase('de')}`.includes(s));
+}
+
 const vergleich = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
 
 /** Text A–Z ohne Groß-/Kleinschreibung; leere Texte zuletzt. */

@@ -8,6 +8,7 @@ import {
   autorVergleich,
   hatAutor,
   istUnklarerAutor,
+  titelOderAutorPasst,
   vornameVergleich,
   type Autorname,
 } from '@/domain/autor';
@@ -80,6 +81,23 @@ describe('Suche, Duplikat, Sortierung', () => {
     const e = { buecher, listen: [], zug: [], inListe: new Set<string>(), ausgestellt: new Set<string>(), pille: 'autoren' as const, suche: '', ausblenden: false, sortierung: 'az' as const };
     expect(auswahlListe({ ...e, autorformat: 'nachname-vorname' }).gruppen.map((g) => g.titel)).toEqual(['Adler, Bernd', 'Adler, Carl', 'Zeller, Anna', 'Ohne Autor']);
     expect(auswahlListe({ ...e, suche: 'adler bernd' }).anzahl).toBe(1);
+  });
+
+  it('Kombinierte Suche Titel + Autor wie bisher („wing yarros“), neue Reihenfolgen bleiben', () => {
+    const fw = { titel: 'Fourth Wing', ...ry };
+    for (const q of ['wing yarros', 'Fourth Wing Rebecca', 'fourth wing rebecca yarros', 'wing yarros, rebecca', 'yarros, rebecca', 'yarros rebecca', 'rebecca', 'WING']) {
+      expect(titelOderAutorPasst(fw.titel, fw, q), q).toBe(true);
+    }
+    expect(titelOderAutorPasst('Fourth Wing', {}, 'wing yarros')).toBe(false);
+    expect(titelOderAutorPasst('Fourth Wing', ry, 'iron yarros')).toBe(false);
+    expect(titelOderAutorPasst('Fourth Wing', {}, '  ')).toBe(true);
+    const buecher = [
+      { id: '1', status: 'ungelesen' as const, ...fw },
+      { id: '2', status: 'ungelesen' as const, titel: 'Iron Flame', ...ry },
+    ];
+    const e = { buecher, listen: [], zug: [], inListe: new Set<string>(), ausgestellt: new Set<string>(), pille: 'buecher' as const, suche: 'wing yarros', ausblenden: false, sortierung: 'az' as const };
+    expect(auswahlListe(e).anzahl).toBe(1);
+    expect(auswahlListe({ ...e, suche: 'yarros, rebecca' }).anzahl).toBe(2);
   });
 
   it('buchAusDaten teilt ein altes Feld „autor“ auf; neue Felder haben Vorrang', () => {

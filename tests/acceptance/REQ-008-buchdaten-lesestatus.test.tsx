@@ -230,6 +230,7 @@ describe('REQ-008 Buchdaten und Lesestatus', () => {
       const b = await neu();
       expect(await b.get(MIT.id)).toEqual(MIT);
       expect(await b.get(OHNE.id)).toEqual(OHNE);
+      expect(await b.get(OHNE.id)).not.toHaveProperty('vorname');
       expect(await b.get(OHNE.id)).not.toHaveProperty('nachname');
     });
 
@@ -251,6 +252,7 @@ describe('REQ-008 Buchdaten und Lesestatus', () => {
       const { vorname: _v, nachname: _weg, ...ohne } = MIT;
       void _v;
       await repo.save(ohne);
+      expect(await repo.get(MIT.id)).not.toHaveProperty('vorname');
       expect(await repo.get(MIT.id)).not.toHaveProperty('nachname');
     });
   });

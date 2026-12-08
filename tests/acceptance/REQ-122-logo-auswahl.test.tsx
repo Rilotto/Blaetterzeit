@@ -6,7 +6,7 @@
  *    Zeilen [data-logo="<id>"] mit [data-logo-bild], [data-logo-name], [data-haken]; Hinweis [data-logo-hinweis]
  *  - ProfilAnsicht: Props `logoWechsler` (Attrappe für Android) und `einstellungRepository`
  * AK-9 (Geräteprüfung S23 Ultra) ist manuell und wird im Testbericht geführt.
- * Reihenfolge der Karte „App“ (seit Paket C, Sprint 14, vollständig): „Design“, „Regalbretter“ (REQ-125), „Logo“, „Versionsinfo“.
+ * Reihenfolge der Karte „App“ (seit 0.16.1, REQ-156): „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“, „Autorennamen“ (REQ-156), „Versionsinfo“.
  */
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -97,7 +97,7 @@ async function androidProfil(w: LogoWechsler, repo = new InMemoryEinstellungRepo
 
 describe('REQ-122 Logo-Auswahl', () => {
   // ---------- AK-1 ----------
-  it('[REQ-122/AK-1] Karte „App“: „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Versionsinfo“ – „Logo“ direkt vor „Versionsinfo“ als letzter Zeile', async () => {
+  it('[REQ-122/AK-1] Karte „App“: „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“, „Versionsinfo“ – „Logo“ direkt vor „Autorennamen“, „Versionsinfo“ als letzte Zeile', async () => {
     await appProfil();
     const karte = document.querySelector<HTMLElement>('[data-profil-karte]')!;
     const zeilen = Array.from(karte.children) as HTMLElement[];

@@ -1,6 +1,6 @@
 // Bücherauswahl (REQ-137): Filter, Gruppierung, Kennzeichnung und Haken. Reine Logik ohne UI; Filter und
 // Sortierungen sind austauschbare Bausteine (Konzept, Architektur-Leitplanken).
-import { autorPasst, autorSchluessel, autorText, autorVergleich, hatAutor, STANDARD_AUTORFORMAT, type Autorformat } from '@/domain/autor';
+import { autorSchluessel, autorText, autorVergleich, hatAutor, STANDARD_AUTORFORMAT, titelOderAutorPasst, type Autorformat } from '@/domain/autor';
 import type { Buch } from '@/domain/buch';
 import { istBandnummer } from '@/domain/buch';
 import type { Liste, Zugehoerigkeit } from '@/domain/listen';
@@ -75,8 +75,8 @@ const vergleich = new Intl.Collator('de', { sensitivity: 'base', numeric: true }
 /** Liste der Bücher für Pille, Suche, Schalter und Sortierung (REQ-137). */
 export function auswahlListe(e: AuswahlEingabe): AuswahlErgebnis {
   const q = e.suche.trim().toLowerCase();
-  // Suche in Titel und Autor; Autor mit Vorname, Nachname und beiden Reihenfolgen (REQ-156).
-  let bs = e.buecher.filter((b) => !q || b.titel.toLowerCase().includes(q) || autorPasst(b, q));
+  // Suche in Titel und Autor gemeinsam (wie bisher „<Titel> <Autor>“); Autor in beiden Reihenfolgen (REQ-156).
+  let bs = e.buecher.filter((b) => !q || titelOderAutorPasst(b.titel, b, q));
   if (e.ausblenden) bs = bs.filter((b) => !e.inListe.has(b.id));
   if (e.pille === 'nicht') bs = bs.filter((b) => e.inListe.has(b.id) && !e.ausgestellt.has(b.id));
   if (e.pille === 'sammlungen') {

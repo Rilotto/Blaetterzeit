@@ -108,7 +108,7 @@ async function startseite(repo: InMemoryEinstellungRepository) {
 
 describe('REQ-125 Profil › Regalbretter', () => {
   describe('AK-1 Zeile „Regalbretter“ zwischen „Hintergrundbild“ und „Logo“', () => {
-    it('[REQ-125/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Logo, Versionsinfo; „Regalbretter“ mit Pfeil, ohne Wert, gestaltet wie „Design“', async () => {
+    it('[REQ-125/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Logo, Autorennamen, Versionsinfo; „Regalbretter“ mit Pfeil, ohne Wert, gestaltet wie „Design“', async () => {
       await profil();
       const karte = q('[data-profil-karte]')!;
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm(q('[data-zeile-bezeichnung]', z)?.textContent ?? z.textContent).split(' ')[0]);

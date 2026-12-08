@@ -75,3 +75,27 @@ Lauf: `npx vitest run tests/acceptance/REQ-12[5]* tests/acceptance/REQ-13* tests
 1. „Hell“ (#FBF6EA) und „Dunkel“ (#FFFFFF, Rolle „Kopf Icon“) sind bei Lupe, Plus, Zauberstab und ✕ fast gleich. Nach REQ korrekt, sichtbar ändern sich nur Titel, Anzahl, Pfeilchen und „Fertig“. Der CEO sollte das im Prototyp prüfen.
 2. Die Rückfrage „Änderungen verwerfen?“ ist mittig fixiert mit `maxHeight: 90vh`. Bei voller Höhe lägen nur etwa 46 dp unter dem Fenster (weniger als 48). Beim kurzen Text tritt das praktisch nicht auf.
 3. AK-10 und AK-8 sind in jsdom nicht messbar (keine Insets, kein Layout). Lage über den Systemtasten und Höhe ≤ 229 dp sind in der APK zu prüfen.
+
+## Paket D – Autor als Vor- und Nachname (REQ-156)
+
+Tester, 2026-12-08. Neue Datei: `tests/acceptance/REQ-156-autor-vorname-nachname.test.tsx` (48 Tests, alle 11 AKs, mit Grenz- und Fehlerfällen; Migration SQLite 17→18 und IndexedDB 13→14 mit echtem SQL bzw. fake-indexeddb). Nach Hinweis des Scrum Masters nur Testnamen/Kommentare zur Profil-Reihenfolge angepasst: REQ-066, REQ-113, REQ-122, REQ-125, REQ-128 (AK-1, Tags unverändert).
+Lauf: `npx vitest run tests/acceptance/REQ-156* tests/unit/autor.test.ts tests/contract/migrationAutor.test.ts --reporter=dot` → **Test Files 3 passed (3), Tests 77 passed (77)**. Die angepassten AK-1-Tests der fünf Alt-REQs: 15 passed. `tsc -b` 0 Fehler, `oxlint` sauber. Volle Suite nur in der CI.
+
+| REQ/AK | Ergebnis |
+|---|---|
+| REQ-156 AK-1 bis AK-11 | bestanden |
+
+**Gegenprobe:** 5/5 erkannt (Komma-Teilung vertauscht → 7 rot; Datenschritt der SQLite-Migration fehlt → 5 rot; „Nach Autor“ sortiert nach Vorname → 3 rot; Duplikatvergleich „Nachname Vorname“ → 2 rot; IndexedDB-Migration 14 leer → 1 rot).
+
+**Fehler:** keine.
+
+**Code-Review:**
+- Alle bisherigen Anzeigeorte des Autors (Bücher, Buchdetails, Start, 3D, Bücherauswahl inkl. Gruppen, Barcode-Auswahlfenster, Online-Suchfenster) nutzen das Profilformat. Statistik und Duplikat-Rückfrage zeigen keinen Autor.
+- Die alte SQLite-Spalte `autor` wird nach Migration 18 nirgends mehr gelesen oder geschrieben (`SPALTEN`, `UPDATE`, `ausZeile` nur `vorname`/`nachname`, kein `SELECT *`). Sie veraltet still, ein Auseinanderlaufen ist ohne Leser folgenlos.
+- Alttests (Stichprobe REQ-008, 062, 094, 099, 117, 118, 126, 145, grob 008/038/094, unit duplikat): überwiegend reine Umstellung der Testdaten. Leicht abgeschwächt: REQ-008 prüft beim Entfernen bzw. „ohne Autor“ nur noch `not.toHaveProperty('nachname')`, nicht `vorname`. Treffer-Fixtures in REQ-062/117/118/126 sind jetzt vorab aufgeteilt, das Aufteilen der Quellen deckt REQ-156 AK-8 ab.
+
+**Risiken / Hinweise:**
+1. SQLite-Migration 18 läuft ohne Transaktion (wie alle bisherigen). Bricht die App zwischen `ALTER TABLE` und Eintrag der Schemaversion ab, scheitert der nächste Start an der schon vorhandenen Spalte. Das Zeitfenster ist durch die Zeilen-Updates jetzt länger.
+2. Bücherauswahl-Suche (REQ-137): Titel und Autor werden jetzt getrennt durchsucht. Eine kombinierte Eingabe wie „wing yarros“ findet nichts mehr (vorher ja). REQ-137 verlangt das nicht ausdrücklich.
+3. Bücher nur mit Vorname stehen bei „Nach Autor“ hinter allen mit Nachnamen, aber vor „ohne Autor“. Der REQ regelt das nicht.
+4. AK-4 „3D-Ansicht aus dem Regal“ ist über die Buchdetails (Doppeltipp aufs Cover) geprüft, die dieselbe Komponente nutzen. Den Weg direkt aus dem Regal prüft der CEO im Prototyp.

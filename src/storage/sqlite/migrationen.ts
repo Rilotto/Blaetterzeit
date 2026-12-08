@@ -264,14 +264,30 @@ export const MIGRATIONEN: readonly Migration[] = [
   {
     version: 18,
     beschreibung: 'Autor als Vor- und Nachname (REQ-156)',
-    anweisungen: ['ALTER TABLE buch ADD COLUMN vorname TEXT', 'ALTER TABLE buch ADD COLUMN nachname TEXT'],
+    // Wiederholbar (Migration läuft ohne Transaktion): Die Spalten werden im Datenschritt nur angelegt, wenn sie
+    // fehlen; aufgeteilt werden nur Bücher, die noch keinen Vor- oder Nachnamen haben. Bricht der Schritt ab,
+    // setzt der nächste Start ohne Fehler und ohne Doppelarbeit fort.
+    anweisungen: [],
     // Bisherigen Autor nach den Regeln aus REQ-156 aufteilen (unklarer Fall: ganzer Text in „nachname“). Die alte
     // Spalte autor wird danach weder gelesen noch geschrieben (bleibt als Altbestand erhalten, wie Migration 16).
     daten: async (db) => {
-      const zeilen = await db.abfragen<{ id: string; autor: string | null }>('SELECT id, autor FROM buch WHERE autor IS NOT NULL');
+      const spalten = new Set(
+        (await db.abfragen<{ name: string }>('PRAGMA table_info(buch)')).map((s) => String(s.name)),
+      );
+      for (const sp of ['vorname', 'nachname']) {
+        if (!spalten.has(sp)) await db.ausfuehren(`ALTER TABLE buch ADD COLUMN ${sp} TEXT`);
+      }
+      const zeilen = await db.abfragen<{ id: string; autor: string | null }>(
+        'SELECT id, autor FROM buch WHERE autor IS NOT NULL AND vorname IS NULL AND nachname IS NULL',
+      );
       for (const z of zeilen) {
         const { vorname, nachname } = autorAufteilen(z.autor ?? '');
-        await db.ausfuehren('UPDATE buch SET vorname = ?, nachname = ? WHERE id = ?', [vorname ?? null, nachname ?? null, z.id]);
+        if (!vorname && !nachname) continue;
+        await db.ausfuehren('UPDATE buch SET vorname = ?, nachname = ? WHERE id = ? AND vorname IS NULL AND nachname IS NULL', [
+          vorname ?? null,
+          nachname ?? null,
+          z.id,
+        ]);
       }
     },
   },

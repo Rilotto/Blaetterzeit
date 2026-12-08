@@ -69,7 +69,7 @@ const anzeigeLautReq = (v: string) => {
 describe('REQ-113 Profil › App › Versionsinfo', () => {
   describe('AK-1 Zeile „Versionsinfo“ als letzte Zeile', () => {
     // Fassung 2026-11-30 (S15): Reihenfolge Design, Hintergrundbild (REQ-128), Regalbretter (REQ-125), Logo, Versionsinfo als letzte.
-    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“ und als letzte „Versionsinfo“', async () => {
+    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“', async () => {
       const karte = await profil();
       const design = karte.querySelector<HTMLElement>('[data-profil-zeile="design"]')!;
       const zeile = versionsZeile(karte);

@@ -44,6 +44,43 @@ describe('Migration Autor (REQ-156)', () => {
     expect(await new SqliteBookRepository(db).get(id(0))).toMatchObject({ vorname: 'Anne', nachname: 'Yarros' });
   });
 
+  it('SQLite 18 wiederholbar: nach Abbruch mittendrin (Spalten schon da, Daten teils aufgeteilt) läuft der nächste Start fehlerfrei und verfälscht nichts', async () => {
+    const db = await nodeSqlite();
+    await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 17));
+    const t = '2026-01-01T00:00:00.000Z';
+    for (const [i, [autor]] of FAELLE.entries()) {
+      await db.ausfuehren('INSERT INTO buch (id, titel, status, geaendert, autor) VALUES (?, ?, ?, ?, ?)', [id(i), `T${i}`, 'ungelesen', t, autor]);
+    }
+    // Abbruch nach der ersten Spalte: nur „vorname“ angelegt, Version 18 nicht vermerkt.
+    await db.ausfuehren('ALTER TABLE buch ADD COLUMN vorname TEXT');
+    expect(await migrieren(db)).toBe(18);
+    const repo = new SqliteBookRepository(db);
+    for (const [i, [, vorname, nachname]] of FAELLE.entries()) {
+      expect([(await repo.get(id(i)))?.vorname, (await repo.get(id(i)))?.nachname], FAELLE[i][0] ?? 'ohne').toEqual([vorname, nachname]);
+    }
+
+    // Datenschritt mehrfach: bereits aufgeteilte (und danach geänderte) Autoren bleiben unverändert, Rest wird ergänzt.
+    const m18 = MIGRATIONEN.find((m) => m.version === 18)!;
+    await db.ausfuehren('UPDATE buch SET vorname = ?, nachname = ? WHERE id = ?', ['Anne', 'Yarros', id(0)]);
+    await db.ausfuehren('UPDATE buch SET vorname = NULL, nachname = NULL WHERE id = ?', [id(2)]);
+    await m18.daten!(db);
+    await m18.daten!(db);
+    expect(await repo.get(id(0))).toMatchObject({ vorname: 'Anne', nachname: 'Yarros' });
+    expect(await repo.get(id(2))).toMatchObject({ vorname: 'J. R. R.', nachname: 'Tolkien' });
+    expect(await repo.get(id(1))).toMatchObject({ vorname: 'Rebecca', nachname: 'Yarros' });
+    expect(await repo.get(id(4))).not.toHaveProperty('nachname');
+  });
+
+  it('SQLite 18 wiederholbar: beide Spalten schon vorhanden, Version nicht vermerkt → kein Fehler, Daten aufgeteilt', async () => {
+    const db = await nodeSqlite();
+    await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 17));
+    await db.ausfuehren('INSERT INTO buch (id, titel, status, geaendert, autor) VALUES (?, ?, ?, ?, ?)', [id(0), 'T', 'ungelesen', '2026-01-01T00:00:00.000Z', 'Yarros, Rebecca']);
+    await db.ausfuehren('ALTER TABLE buch ADD COLUMN vorname TEXT');
+    await db.ausfuehren('ALTER TABLE buch ADD COLUMN nachname TEXT');
+    expect(await migrieren(db)).toBe(18);
+    expect(await new SqliteBookRepository(db).get(id(0))).toMatchObject({ vorname: 'Rebecca', nachname: 'Yarros' });
+  });
+
   it('IndexedDB 13 → 14: Autoren aufgeteilt und dauerhaft umgestellt, Feld „autor“ entfällt', async () => {
     const fabrik = new IDBFactory();
     await new Promise<void>((resolve, reject) => {
