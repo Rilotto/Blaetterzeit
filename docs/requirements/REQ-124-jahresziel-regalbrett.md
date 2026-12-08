@@ -34,11 +34,12 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 - Das System muss das Brett als 2D-Darstellung in der Variante zeigen, die unter „Regalbretter“ → „Bücherziel“ gewählt ist (REQ-125); ohne Wahl „Schlicht“.
 - Das Brett ist so breit wie der Inhaltsbereich der Kachel (**Auslegung**).
 - Das Regal ist höchstens so breit wie die Kachel und diese höchstens so breit wie der Bildschirm; viele Bücher verbreitern weder Kachel noch Startseite, sondern scrollen innerhalb des Regals (CEO 2026-11-30, S15-3).
+- Das Brett selbst muss unabhängig von der Anzahl der Bücher höchstens so breit wie die Kachel sein. Bei Varianten mit Wandwinkeln (REQ-125) sind immer beide Winkel, links und rechts, vollständig sichtbar (Nacharbeit 0.16.1, Punkt 6).
 
 **Scrollen**
 - Passen nicht alle Bücher in die Breite, muss das System nur das Regal waagerecht scrollbar machen; die übrige Startseite scrollt dabei nicht waagerecht.
 - Am rechten Rand des Regals blendet das System die Bücher leicht aus, solange rechts weitere Bücher folgen (**Auslegung**).
-- Das Brett läuft beim Scrollen mit, sodass jedes Buch auf dem Brett steht (**Auslegung**).
+- Beim waagerechten Scrollen bewegen sich nur die Bücher. Brett und Wandwinkel bleiben stehen; jedes Buch steht weiterhin unten bündig auf dem Brett (Nacharbeit 0.16.1, Punkt 6; ersetzt die frühere Auslegung „Das Brett läuft beim Scrollen mit“).
 
 **Antippen**
 - Wenn der Nutzer ein Buch im Regal antippt, muss das System direkt die 3D-Ansicht dieses Buches (REQ-074, REQ-076) öffnen. Hintergrund ist die verschwommene Startseite (**Auslegung**). X bzw. Android-Zurück führt zur Startseite; „Bearbeiten“ öffnet die Buchdetails (Reiter „Details“), deren Zurück-Pfeil zur Startseite führt (**Auslegung**).
@@ -80,7 +81,7 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 ### AK-6 Nur das Regal scrollt waagerecht
 - **Gegeben** im Jahr sind 25 Bücher beendet, sie passen nicht in die Breite
 - **Wenn** der Nutzer im Regal waagerecht wischt
-- **Dann** verschieben sich die Bücher samt Brett, weitere Bücher werden sichtbar
+- **Dann** verschieben sich die Bücher, weitere Bücher werden sichtbar; Brett und Wandwinkel bleiben an ihrer Stelle
 - **Und** die übrige Startseite verschiebt sich nicht waagerecht
 - **Und** solange rechts weitere Bücher folgen, sind die Bücher am rechten Rand leicht ausgeblendet
 
@@ -113,6 +114,12 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 - **Dann** ist das Regal höchstens so breit wie die Kachel und die Kachel höchstens so breit wie der Bildschirm; die Startseite ist nicht breiter als der Bildschirm
 - **Und** die Bücher lassen sich im Regal waagerecht scrollen, rechts leicht ausgeblendet
 
+### AK-12 Brettbreite und beide Wandwinkel sichtbar
+- **Gegeben** im Jahr sind 25 Bücher beendet, Bildschirmbreite 360 px, Variante „Schlicht“, im zweiten Durchlauf „Filigran“
+- **Wenn** die Startseite angezeigt wird und der Nutzer das Regal bis ganz rechts scrollt
+- **Dann** ist die gemessene Breite des Bretts (nicht nur der Kachel) vor und nach dem Scrollen höchstens so breit wie der Inhaltsbereich der Kachel und liegt vollständig innerhalb der Kachel
+- **Und** der linke und der rechte Wandwinkel liegen vor und nach dem Scrollen vollständig innerhalb der Kachel und sind sichtbar
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Regal im Reiter „Bibliothek“ (später, To-do-Liste).
@@ -137,3 +144,4 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 |---|---|---|
 | 2026-11-30 | Erstellt (S14-5). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (kein Regal ohne Ziel und ohne Buch, Hinweis im leeren Jahr, Abstand, Brettbreite, Ausblenden rechts, Brett scrollt mit, Rückwege der 3D-Ansicht, Hörbuch öffnet Buchdetails, Antippen außerhalb der Bücher). Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Mini-Änderung S15-3 (Fehlerbehebung): Regal höchstens kachel-/bildschirmbreit, Bücher scrollen darin. Anforderung ergänzt, AK-11 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 6 (Fehler: Brett läuft mit den Büchern über den Rand, zweiter Winkel fehlt). Die Brettbreite war nicht eindeutig gefordert; die Auslegung „Brett läuft beim Scrollen mit“ widersprach der CEO-Vorgabe. Anforderung präzisiert (Brett höchstens kachelbreit, beide Winkel sichtbar, nur Bücher scrollen), AK-6 angepasst, AK-12 neu. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

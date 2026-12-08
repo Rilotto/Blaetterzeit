@@ -157,7 +157,7 @@ async function hinzufuegen() {
 async function eintragen(e: { titel: string; autor?: string; isbn?: string; cover?: boolean }) {
   await oeffneBlatt();
   fireEvent.change(feld('Titel'), { target: { value: e.titel } });
-  if (e.autor !== undefined) fireEvent.change(feld('Autor'), { target: { value: e.autor } });
+  if (e.autor !== undefined) fireEvent.change(feld('Nachname'), { target: { value: e.autor } });
   fireEvent.change(feld('Seiten'), { target: { value: '321' } });
   if (e.isbn) await isbnEintragen(e.isbn);
   if (e.cover) await coverVormerken();
@@ -185,30 +185,30 @@ describe('REQ-126 Duplikat-Regel (Fachlogik)', () => {
   });
 
   it('[REQ-126/AK-2] verschiedene ISBN bei gleichem Titel und Autor: kein Duplikat', () => {
-    const a = { titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: ISBN_A };
+    const a = { titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: ISBN_A };
     expect(istDuplikat({ ...a, isbn: ISBN_B }, a)).toBe(false);
   });
 
   it('[REQ-126/AK-3] eine Seite ohne ISBN: Titel und Autor angeglichen (Groß/klein, Leerzeichen, Satzzeichen)', () => {
-    const v = { titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: ISBN_A };
-    expect(istDuplikat({ titel: 'fourth-wing', autor: 'REBECCA  YARROS.' }, v)).toBe(true);
-    expect(istDuplikat({ titel: 'Fourth Wing', autor: 'Jennifer L. Armentrout' }, v)).toBe(false);
+    const v = { titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: ISBN_A };
+    expect(istDuplikat({ titel: 'fourth-wing', vorname: 'REBECCA', nachname: 'YARROS.' }, v)).toBe(true);
+    expect(istDuplikat({ titel: 'Fourth Wing', vorname: 'Jennifer L.', nachname: 'Armentrout' }, v)).toBe(false);
     // auch umgekehrt: das vorhandene Buch hat keine ISBN, das neue schon
-    expect(istDuplikat({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: ISBN_B }, { titel: 'FOURTH WING!', autor: 'rebecca yarros' })).toBe(true);
+    expect(istDuplikat({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: ISBN_B }, { titel: 'FOURTH WING!', vorname: 'rebecca', nachname: 'yarros' })).toBe(true);
     // leere ISBN zählt als keine ISBN
-    expect(istDuplikat({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: '' }, v)).toBe(true);
+    expect(istDuplikat({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: '' }, v)).toBe(true);
   });
 
   it('[REQ-126/AK-3] Umlaute und Akzente bleiben unterschieden', () => {
-    expect(istDuplikat({ titel: 'Die Bucher', autor: 'A' }, { titel: 'Die Bücher', autor: 'A' })).toBe(false);
-    expect(istDuplikat({ titel: 'Cafe', autor: 'A' }, { titel: 'Café', autor: 'A' })).toBe(false);
-    expect(istDuplikat({ titel: 'DIE BÜCHER', autor: 'a' }, { titel: 'die bücher', autor: 'A' })).toBe(true);
+    expect(istDuplikat({ titel: 'Die Bucher', nachname: 'A' }, { titel: 'Die Bücher', nachname: 'A' })).toBe(false);
+    expect(istDuplikat({ titel: 'Cafe', nachname: 'A' }, { titel: 'Café', nachname: 'A' })).toBe(false);
+    expect(istDuplikat({ titel: 'DIE BÜCHER', nachname: 'a' }, { titel: 'die bücher', nachname: 'A' })).toBe(true);
   });
 
   it('[REQ-126/AK-3] Autor fehlt bei beiden: Titel entscheidet; fehlt er nur bei einem: kein Duplikat', () => {
     expect(istDuplikat({ titel: 'Momo' }, { titel: 'momo' })).toBe(true);
-    expect(istDuplikat({ titel: 'Momo', autor: 'Michael Ende' }, { titel: 'Momo' })).toBe(false);
-    expect(istDuplikat({ titel: 'Momo' }, { titel: 'Momo', autor: 'Michael Ende' })).toBe(false);
+    expect(istDuplikat({ titel: 'Momo', vorname: 'Michael', nachname: 'Ende' }, { titel: 'Momo' })).toBe(false);
+    expect(istDuplikat({ titel: 'Momo' }, { titel: 'Momo', vorname: 'Michael', nachname: 'Ende' })).toBe(false);
     expect(istDuplikat({ titel: 'Momo II' }, { titel: 'Momo' })).toBe(false);
   });
 
@@ -233,7 +233,7 @@ describe('REQ-126 Duplikat-Regel (Fachlogik)', () => {
 
 // ============================================================================= UI
 const FW = buch('Fourth Wing', {
-  autor: 'Rebecca Yarros',
+  vorname: 'Rebecca', nachname: 'Yarros',
   isbn: ISBN_A,
   status: 'gelesen',
   format: 'print',
@@ -244,7 +244,7 @@ const FW = buch('Fourth Wing', {
 describe('REQ-126 Rückfrage im Manuellen Eintrag', () => {
   it('[REQ-126/AK-1] ISBN 9783551551672 bzw. ISBN-10 3-551-55167-7 zu vorhandenem 978-3-551-55167-2: jeweils Rückfrage, nichts angelegt', async () => {
     for (const isbn of ['9783551551672', ISBN10]) {
-      const hp = buch('Harry Potter', { autor: 'Rowling', isbn: ISBN13 });
+      const hp = buch('Harry Potter', { nachname: 'Rowling', isbn: ISBN13 });
       const w = await app([hp]);
       await eintragen({ titel: 'Ganz anderer Titel', autor: 'Wer anders', isbn });
       await vi.waitFor(() => expect(fenster()).not.toBeNull(), W);
@@ -294,7 +294,7 @@ describe('REQ-126 Rückfrage im Manuellen Eintrag', () => {
   });
 
   it('[REQ-126/AK-4] vorhandenes Buch ohne Cover und ohne Format: Cover-Platzhalter, keine Formatzeile', async () => {
-    const ohne = buch('Momo', { autor: 'Michael Ende' });
+    const ohne = buch('Momo', { vorname: 'Michael', nachname: 'Ende' });
     await app([ohne]);
     await eintragen({ titel: 'MOMO', autor: 'michael ende' });
     const f = await vi.waitFor(() => {
@@ -326,7 +326,7 @@ describe('REQ-126 Rückfrage im Manuellen Eintrag', () => {
     const n = neue(w);
     expect(n).toHaveLength(1);
     expect(n[0].titel).toBe('Fourth Wing (E-Book)');
-    expect(n[0].autor).toBe('Rebecca Yarros');
+    expect(n[0].nachname).toBe('Rebecca Yarros');
     expect(n[0].seitenanzahl).toBe(321);
     expect(n[0].isbn?.replace(/-/g, '')).toBe(ISBN_A);
     expect(w.bilder.daten.get(`${n[0].id}|cover`)).toBeTruthy();
@@ -371,7 +371,7 @@ describe('REQ-126 Rückfrage im Manuellen Eintrag', () => {
     expect(fenster()).toBeNull();
     expect(blatt()).not.toBeNull();
     expect(feld('Titel').value).toBe('Fourth Wing');
-    expect(feld('Autor').value).toBe('Rebecca Yarros');
+    expect(feld('Nachname').value).toBe('Rebecca Yarros');
     expect(feld('Seiten').value).toBe('321');
     expect(norm(blatt()!.querySelector('[data-ausgabe-zeile="isbn"]')?.textContent).replace(/-/g, '')).toContain(ISBN_A);
     expect(q('[data-cover-hinzufuegen] img')?.getAttribute('src')).toBe(coverVorher);
@@ -394,7 +394,7 @@ describe('REQ-126 Rückfrage im Manuellen Eintrag', () => {
 });
 
 describe('REQ-126 Alle Wege', () => {
-  const TREFFER: Treffer = { quelle: 'dnb', angaben: { titel: 'Fourth Wing (DE)', autor: 'Yarros, Rebecca', isbn: ISBN_A, seitenanzahl: 700 } };
+  const TREFFER: Treffer = { quelle: 'dnb', angaben: { titel: 'Fourth Wing (DE)', vorname: 'Rebecca', nachname: 'Yarros', isbn: ISBN_A, seitenanzahl: 700 } };
 
   it('[REQ-126/AK-8] Barcode-Scan mit vorhandener ISBN → „Hinzufügen“: Rückfrage, nichts angelegt', async () => {
     const w = await app([FW], { treffer: [TREFFER] });

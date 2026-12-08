@@ -23,7 +23,7 @@ async function tippe(el: Element) {
 const fenster = () => document.querySelector<HTMLElement>('[data-schreibfenster]');
 
 it('[REQ-047/GROB] leeres Schreibfeld zeigt „Wie fandest du es?“; gesicherter Text erscheint und wird gespeichert', async () => {
-  const b: Buch = { id: crypto.randomUUID(), titel: 'Testbuch', autor: 'Autorin X', status: 'ungelesen' };
+  const b: Buch = { id: crypto.randomUUID(), titel: 'Testbuch', vorname: 'Autorin', nachname: 'X', status: 'ungelesen' };
   const repo = new InMemoryBookRepository();
   await repo.save(b);
   render(<BuchDetails buchId={b.id} repository={repo} bildspeicher={bilder} bildquelle={{ scannen: async () => null, galerie: async () => null }} onZurueck={() => {}} />);

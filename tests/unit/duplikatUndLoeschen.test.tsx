@@ -36,7 +36,7 @@ async function eintragMitVorhandenem(vorhanden: Buch) {
   fireEvent.click(within(m).getByRole('menuitem', { name: /Von Hand eintragen/ }));
   const blatt = await screen.findByRole('dialog', { name: 'Manueller Eintrag' });
   fireEvent.change(within(blatt).getByLabelText('Titel'), { target: { value: 'fourth-wing' } });
-  fireEvent.change(within(blatt).getByLabelText('Autor'), { target: { value: 'REBECCA  YARROS.' } });
+  fireEvent.change(within(blatt).getByLabelText('Nachname'), { target: { value: 'REBECCA  YARROS.' } });
   fireEvent.change(within(blatt).getByLabelText('Seiten'), { target: { value: '500' } });
   await act(async () => {
     fireEvent.click(within(blatt).getByRole('button', { name: 'Hinzufügen' }));
@@ -48,7 +48,7 @@ async function eintragMitVorhandenem(vorhanden: Buch) {
 const FW: Buch = {
   id: crypto.randomUUID(),
   titel: 'Fourth Wing',
-  autor: 'Rebecca Yarros',
+  vorname: 'Rebecca', nachname: 'Yarros',
   isbn: '9781649374042',
   status: 'gelesen',
   format: 'print',

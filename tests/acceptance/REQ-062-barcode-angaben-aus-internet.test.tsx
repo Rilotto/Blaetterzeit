@@ -19,7 +19,7 @@ import type { BookRepository, ImageStore } from '@/storage';
 const W = { timeout: 4000 };
 const ISBN = '9783551551672';
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
-const GEHEIM: Buch = { id: '62000000-0000-4000-8000-000000000001', titel: 'Geheimes Tagebuch', autor: 'Privatperson', status: 'gelesen' };
+const GEHEIM: Buch = { id: '62000000-0000-4000-8000-000000000001', titel: 'Geheimes Tagebuch', nachname: 'Privatperson', status: 'gelesen' };
 
 function repoFake(start: Buch[] = [GEHEIM]) {
   const daten = new Map(start.map((b) => [b.id, { ...b }]));
@@ -54,8 +54,8 @@ function scannerFake() {
 }
 type Suche = { suchen: (isbn: string) => Promise<Treffer[]> };
 
-const DNB: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', autor: 'Rowling, J. K.', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN, cover: PNG } };
-const OL: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Harry Potter (OL)', autor: 'J. K. Rowling', isbn: ISBN } };
+const DNB: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', vorname: 'J. K.', nachname: 'Rowling', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN, cover: PNG } };
+const OL: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Harry Potter (OL)', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN } };
 
 async function tippe(el: Element) {
   await act(async () => {
@@ -201,7 +201,8 @@ describe('REQ-062 Treffer zur ISBN', () => {
     await vi.waitFor(() => expect(blatt()).not.toBeNull(), W);
     expect(auswahl()).toBeNull();
     expect(feld('Titel').value).toBe('Harry Potter und der Stein der Weisen');
-    expect(feld('Autor').value).toBe('Rowling, J. K.');
+    // Seit REQ-156: „Rowling, J. K.“ wird am Komma geteilt.
+    expect([feld('Vorname').value, feld('Nachname').value]).toEqual(['J. K.', 'Rowling']);
     expect(feld('Seiten').value).toBe('335');
     expect(norm(zeile('verlag').textContent)).toContain('Carlsen');
     expect(blatt()!.querySelector('[data-cover-hinzufuegen] img')).toHaveAttribute('src', PNG);
@@ -218,7 +219,7 @@ describe('REQ-062 Treffer zur ISBN', () => {
     await tippe(within(blatt()!).getByRole('button', { name: 'Hinzufügen' }));
     await screen.findByRole('region', { name: 'Buchdetails' }, W);
     const [b] = neue(repo);
-    expect(b).toMatchObject({ titel: DNB.angaben.titel, autor: 'Rowling, J. K.', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN, status: 'ungelesen' });
+    expect(b).toMatchObject({ titel: DNB.angaben.titel, vorname: 'J. K.', nachname: 'Rowling', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN, status: 'ungelesen' });
     await vi.waitFor(() => expect(bilder.daten.get(`${b.id}|cover`)).toBe(PNG), W);
   });
 
@@ -319,8 +320,8 @@ describe('REQ-062 Treffer zur ISBN', () => {
 
 // Sprint 06 Teil C: REQ-062 AK-9 (Fassung 2026-11-18) – Preis und Format aus dem Treffer werden übernommen.
 describe('REQ-062 AK-9 Preis und Format', () => {
-  const MIT: Treffer = { quelle: 'dnb', angaben: { titel: 'Mit Preis', autor: 'Rowling, J. K.', isbn: ISBN, seitenanzahl: 335, preisCent: 1299, format: 'print', unterformat: 'taschenbuch' } };
-  const OHNE: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Ohne Preis', autor: 'J. K. Rowling', isbn: ISBN, seitenanzahl: 335 } };
+  const MIT: Treffer = { quelle: 'dnb', angaben: { titel: 'Mit Preis', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN, seitenanzahl: 335, preisCent: 1299, format: 'print', unterformat: 'taschenbuch' } };
+  const OHNE: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Ohne Preis', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN, seitenanzahl: 335 } };
   const wertIn = (id: string) => norm(zeile(id)?.querySelector('[data-zeile-wert]')?.textContent ?? zeile(id)?.textContent);
 
   async function waehle(quelle: 'dnb' | 'openlibrary') {

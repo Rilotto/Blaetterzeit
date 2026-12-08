@@ -107,7 +107,8 @@ export function BandFeld({ wert, fehler, onWert }: { wert: string; fehler: boole
       Band
       <input
         type="text"
-        inputMode="numeric"
+        // Komma oder Punkt für Zwischenbände wie 3,5 (REQ-150).
+        inputMode="decimal"
         autoComplete="off"
         aria-label="Band"
         data-band-feld="buch"

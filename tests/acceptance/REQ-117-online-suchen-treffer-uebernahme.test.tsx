@@ -138,7 +138,7 @@ async function sucheIn(suche: OnlineSuche, text = 'Harry Potter') {
   await vi.waitFor(() => expect(fenster()!.querySelector('[data-online-suche-laeuft]')).toBeNull(), W);
   return { repo, bilder };
 }
-const tr = (quelle: Treffer['quelle'], t: string, extra: Treffer['angaben'] = {}): Treffer => ({ quelle, angaben: { titel: t, autor: `Autor ${t}`, ...extra } });
+const tr = (quelle: Treffer['quelle'], t: string, extra: Treffer['angaben'] = {}): Treffer => ({ quelle, angaben: { titel: t, vorname: 'Autor', nachname: t, ...extra } });
 
 // ---------------------------------------------------------------------------
 describe('REQ-117 Auswahl und Reihenfolge', () => {
@@ -280,7 +280,7 @@ describe('REQ-117 Darstellung', () => {
 
 describe('REQ-117 Übernahme', () => {
   const VOLL = tr('dnb', 'Harry Potter und der Stein der Weisen', {
-    autor: 'Rowling, J. K.',
+    vorname: 'J. K.', nachname: 'Rowling',
     seitenanzahl: 335,
     verlag: 'Carlsen',
     preisCent: 1299,
@@ -289,7 +289,7 @@ describe('REQ-117 Übernahme', () => {
     isbn: ISBN,
     cover: PNG,
   });
-  const OHNE_VERLAG = tr('openlibrary', 'Ohne Verlag', { autor: 'J. K. Rowling', seitenanzahl: 200 });
+  const OHNE_VERLAG = tr('openlibrary', 'Ohne Verlag', { vorname: 'J. K.', nachname: 'Rowling', seitenanzahl: 200 });
 
   async function waehle(liste: Treffer[], i = 0) {
     const w = await sucheIn({ suchen: vi.fn(async () => liste) });
@@ -303,7 +303,8 @@ describe('REQ-117 Übernahme', () => {
     const { repo, bilder } = await waehle([OHNE_VERLAG, VOLL], 1);
     expect(fenster()).toBeNull();
     expect(feld('Titel').value).toBe('Harry Potter und der Stein der Weisen');
-    expect(feld('Autor').value).toBe('Rowling, J. K.');
+    // Seit REQ-156: „Rowling, J. K.“ wird am Komma geteilt.
+    expect([feld('Vorname').value, feld('Nachname').value]).toEqual(['J. K.', 'Rowling']);
     expect(feld('Seiten').value).toBe('335');
     expect(norm(zeile('verlag').textContent)).toContain('Carlsen');
     await vi.waitFor(() => expect(wertIn('preis')).toContain('12,99 €'), W);
@@ -331,7 +332,7 @@ describe('REQ-117 Übernahme', () => {
     await vi.waitFor(() => expect(repo.daten.size).toBe(1), W);
     await vi.waitFor(() => expect(bilder.put).toHaveBeenCalled(), W);
     const buch = [...repo.daten.values()][0];
-    expect(buch).toMatchObject({ titel: 'Harry Potter und der Stein der Weisen', autor: 'Rowling, J. K.', seitenanzahl: 335, verlag: 'Carlsen', preisCent: 1299, format: 'print', unterformat: 'taschenbuch' });
+    expect(buch).toMatchObject({ titel: 'Harry Potter und der Stein der Weisen', vorname: 'J. K.', nachname: 'Rowling', seitenanzahl: 335, verlag: 'Carlsen', preisCent: 1299, format: 'print', unterformat: 'taschenbuch' });
     const cover = bilder.daten.get(`${buch.id}|cover`);
     expect(cover!.startsWith(PNG)).toBe(true);
     expect(schnitte(cover)).toHaveLength(1);
@@ -350,12 +351,12 @@ describe('REQ-117 Übernahme', () => {
   it('[REQ-117/AK-8] Treffer ohne Verlag: Verlag leer, Felder bearbeitbar (auch Verlag), danach mit Eingaben anlegbar', async () => {
     const { repo } = await waehle([VOLL, OHNE_VERLAG], 1);
     expect(norm(zeile('verlag').textContent).replace(/›/g, '').trim()).toBe('Verlag');
-    for (const n of ['Titel', 'Autor', 'Seiten']) {
+    for (const n of ['Titel', 'Vorname', 'Nachname', 'Seiten']) {
       expect(feld(n)).not.toHaveAttribute('readonly');
       expect(feld(n)).not.toBeDisabled();
     }
     fireEvent.change(feld('Titel'), { target: { value: 'Eigener Titel' } });
-    fireEvent.change(feld('Autor'), { target: { value: 'Eigene Autorin' } });
+    fireEvent.change(feld('Nachname'), { target: { value: 'Eigene Autorin' } });
     fireEvent.change(feld('Seiten'), { target: { value: '321' } });
     await tippe(zeile('verlag'));
     const f = await vi.waitFor(() => {
@@ -368,7 +369,7 @@ describe('REQ-117 Übernahme', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-blatt-feld="verlag"]')).toBeNull(), W);
     await tippe(within(blatt()!).getByRole('button', { name: 'Hinzufügen' }));
     await vi.waitFor(() => expect(repo.daten.size).toBe(1), W);
-    expect([...repo.daten.values()][0]).toMatchObject({ titel: 'Eigener Titel', autor: 'Eigene Autorin', seitenanzahl: 321, verlag: 'Mein Verlag' });
+    expect([...repo.daten.values()][0]).toMatchObject({ titel: 'Eigener Titel', nachname: 'Eigene Autorin', seitenanzahl: 321, verlag: 'Mein Verlag' });
   });
 
   it('[REQ-117/AK-8] Treffer ohne Preis, Format und Cover: diese bleiben leer, kein Zuschnitt', async () => {

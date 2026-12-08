@@ -29,6 +29,8 @@ Referenzbild: [referenzen/REF-rezension-01-bewertung.png](referenzen/REF-rezensi
 - Das System muss „Sterne“ immer an erster Stelle darstellen.
 - Das System muss je Bewertungskriterium dessen Namen und fünf Symbole des Kriteriums (REQ-046) darstellen.
 - Das System muss Überschrift, Filtersymbol, Karte, Trennlinien und Kriteriennamen wie im Referenzbild darstellen, mit Farben aus zentralen Farbrubriken.
+- Abstände (Nacharbeit 0.16.1, Punkt 4): Die Abstände zwischen den fünf Symbolen eines Kriteriums müssen 2/3 der Werte von Version 0.16.0 betragen; der Wert ist zentral definiert. Den gewonnenen Platz erhält der Kriterienname, sodass jeder Kriterienname ohne Textumbruch in einer Zeile steht.
+  - **Auslegung:** Passt ein Name trotzdem nicht in eine Zeile, wird er wie bisher getrennt (REQ-111). Der Stufentext (REQ-048) ist nicht betroffen.
 
 ## Akzeptanzkriterien
 
@@ -52,6 +54,12 @@ Referenzbild: [referenzen/REF-rezension-01-bewertung.png](referenzen/REF-rezensi
 - **Wenn** der Nutzer das Filtersymbol antippt
 - **Dann** bleiben Kriterien, Reihenfolge und Bewertungen unverändert
 - **Und** es öffnet sich kein Menü und kein Fenster
+
+### AK-5 Engere Symbole, Namen in einer Zeile
+- **Gegeben** der Bereich „Bewertung“ wird bei einer Bildschirmbreite von 360 px angezeigt
+- **Wenn** die Kriterienzeilen betrachtet werden
+- **Dann** beträgt der Abstand zwischen zwei benachbarten Symbolen 2/3 des Werts von Version 0.16.0 (zentral definierter Wert)
+- **Und** jeder der 14 Kriteriennamen, auch „Hauptfiguren“, „Nebenfiguren“ und „Plot Twist“, steht in genau einer Zeile ohne Trennung
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -77,3 +85,4 @@ Referenzbild: [referenzen/REF-rezension-01-bewertung.png](referenzen/REF-rezensi
 | 2026-11-13 | Erstellt (Entwurf aus CEO-Vorgabe „Pille Rezension“) | Anforderungsmanager |
 | 2026-11-15 | CEO-Antworten 3, 7, 8: Gestaltung wie Screenshot, Filtersymbol aus Material Symbols (REQ-046), Must | Anforderungsmanager |
 | 2026-11-15 | Status „Abgestimmt“ (CEO 2026-11-15, über den Scrum Master: „Der Rest ist in Ordnung.“) | Anforderungsmanager |
+| 2026-12-07 | Mini-Änderung Nacharbeit 0.16.1, Punkt 4: Symbolabstände auf 2/3, Kriteriennamen ohne Umbruch; Auslegung: passt ein Name trotzdem nicht, wird er wie bisher getrennt. Anforderung ergänzt, AK-5 neu. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

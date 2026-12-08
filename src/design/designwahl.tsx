@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { autorText, istAutorformat, STANDARD_AUTORFORMAT, type Autorformat, type Autorname } from '@/domain/autor';
 import type { EinstellungRepository } from '@/storage';
 import {
   farbVariablenAnwenden,
@@ -39,6 +40,10 @@ interface DesignKontext extends Designwahl {
   farbdesignWaehlen: (id: FarbdesignId) => void;
   schriftWaehlen: (id: SchriftId) => void;
   stilWaehlen: (id: StilId) => void;
+  /** Anzeigeformat aller Autoren, Profil › „Autorennamen“ (REQ-156). */
+  autorformat: Autorformat;
+  /** Übernimmt das Format sofort app-weit und speichert es dauerhaft (REQ-156). */
+  autorformatWaehlen: (f: Autorformat) => void;
 }
 
 const standardWahl: Designwahl = { farbdesign: standardFarbdesign, schrift: standardSchrift, stil: standardStil };
@@ -48,10 +53,21 @@ const Kontext = createContext<DesignKontext>({
   farbdesignWaehlen: () => {},
   schriftWaehlen: () => {},
   stilWaehlen: () => {},
+  autorformat: STANDARD_AUTORFORMAT,
+  autorformatWaehlen: () => {},
 });
 
 /** Zugriff auf die aktuelle Designwahl und die Wahlfunktionen. */
 export const useDesign = (): DesignKontext => useContext(Kontext);
+
+/** Autor eines Buches im gewählten Format „Autorennamen“ (REQ-156); ohne Autor undefined. */
+export function useAutorText(): (a: Autorname) => string | undefined {
+  const { autorformat } = useContext(Kontext);
+  return useCallback((a: Autorname) => autorText(a, autorformat), [autorformat]);
+}
+
+/** Schlüssel der Einstellung „Autorennamen“ (REQ-156). */
+export const AUTORFORMAT_SCHLUESSEL = 'autorennamen' as const;
 
 /**
  * Hält die Designwahl, lädt sie beim Start aus dem EinstellungRepository und speichert jede Änderung
@@ -61,6 +77,8 @@ export const useDesign = (): DesignKontext => useContext(Kontext);
  */
 export function DesignAnbieter({ repository, children }: { repository: EinstellungRepository; children: ReactNode }) {
   const [wahl, setWahl] = useState<Designwahl>(standardWahl);
+  const [autorformat, setAutorformat] = useState<Autorformat>(STANDARD_AUTORFORMAT);
+  const autorGewaehlt = useRef(false);
 
   useEffect(() => {
     let aktiv = true;
@@ -74,6 +92,10 @@ export function DesignAnbieter({ repository, children }: { repository: Einstellu
         }));
       })
       .catch((fehler: unknown) => console.warn('Designwahl nicht lesbar:', fehler));
+    void repository
+      .lesen(AUTORFORMAT_SCHLUESSEL)
+      .then((f) => aktiv && !autorGewaehlt.current && istAutorformat(f) && setAutorformat(f))
+      .catch((fehler: unknown) => console.warn('Autorennamen nicht lesbar:', fehler));
     return () => {
       aktiv = false;
     };
@@ -115,9 +137,18 @@ export function DesignAnbieter({ repository, children }: { repository: Einstellu
     [repository],
   );
 
+  const autorformatWaehlen = useCallback(
+    (f: Autorformat) => {
+      autorGewaehlt.current = true;
+      setAutorformat(f);
+      void repository.speichern(AUTORFORMAT_SCHLUESSEL, f).catch((x: unknown) => console.warn('Autorennamen nicht gespeichert:', x));
+    },
+    [repository],
+  );
+
   const wert = useMemo(
-    () => ({ ...wahl, einstellungRepository: repository, farbdesignWaehlen, schriftWaehlen, stilWaehlen }),
-    [wahl, repository, farbdesignWaehlen, schriftWaehlen, stilWaehlen],
+    () => ({ ...wahl, einstellungRepository: repository, farbdesignWaehlen, schriftWaehlen, stilWaehlen, autorformat, autorformatWaehlen }),
+    [wahl, repository, farbdesignWaehlen, schriftWaehlen, stilWaehlen, autorformat, autorformatWaehlen],
   );
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
 }

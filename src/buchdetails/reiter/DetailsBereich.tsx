@@ -11,7 +11,7 @@ import {
   preisText,
   sonderausgabeText,
 } from '@/domain/ausgabe';
-import type { Buch } from '@/domain/buch';
+import { bandText, type Buch } from '@/domain/buch';
 import { LISTENARTEN, listenDesBuches, listenNamenText, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
 import { detailsFarbe, textstufe, kartenSchatten, abstand, bildschirmrand, stilRolle } from '@/theme';
 import { RAND } from '../masse';
@@ -435,7 +435,7 @@ export function AusgabeKarte({ angaben, werte, onZeile = {}, ohneFotos = false, 
       />
       <Zeile id="exemplar" beschriftung="Exemplar" wert={exemplarText(angaben)} onAntippen={onZeile.exemplar} />
       {/* Zeile „Band“ direkt unter „Exemplar“ (REQ-112): Bandnummer des Buches, ohne Band leer. */}
-      <Zeile id="band" beschriftung="Band" wert={angaben.bandnummer !== undefined ? String(angaben.bandnummer) : ''} onAntippen={onZeile.band} />
+      <Zeile id="band" beschriftung="Band" wert={angaben.bandnummer !== undefined ? bandText(angaben.bandnummer) : ''} onAntippen={onZeile.band} />
       <Zeile id="sonderausgabe" beschriftung="Sonderausgabe" wert={sonderausgabeText(angaben)} onAntippen={onZeile.sonderausgabe} />
       {ohneFotos ? null : <Zeile id="fotos" beschriftung="Fotos" wert="Cover" />}
       <Zeile

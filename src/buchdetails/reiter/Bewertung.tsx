@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import Symbolbild from '@/components/Symbolbild';
 import { KRITERIEN, stufentext, type Bewertungen, type KriteriumId } from '@/domain/bewertung';
-import { kriteriumBlass, kriteriumVoll, rezensionFarbe, textstufe, pillenhoehe, abstand, tippflaeche, stilRolle } from '@/theme';
+import { kriteriumBlass, kriteriumVoll, rezensionFarbe, textstufe, pillenhoehe, abstand, stilRolle, bewertungSymbolPx, bewertungSymbolAbstandPx } from '@/theme';
 import { KRITERIUM_SYMBOL, STUFEN, abschnittKopfStil, abschnittSchaltflaecheStil, abschnittUeberschriftStil, karteStil } from './rezension';
 
 const zeileStil = (letzte: boolean): CSSProperties => ({
@@ -39,9 +39,9 @@ const symbolSchaltflaecheStil: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  // Breite = Mindest-Tippfläche (REQ-065 AK-9): Die 44-px-Flächen der Symbole liegen lückenlos nebeneinander,
-  // ohne sich zu überlappen (die Vergrößerung per ::before greift hier nicht über die Breite hinaus).
-  width: tippflaeche,
+  // Breite = Symbol + Abstand: zwischen zwei Symbolen liegt 2/3 des Abstands von 0.16.0 (REQ-044, AK-5); den
+  // gewonnenen Platz bekommen die Kriteriennamen. Die Tippfläche erweitert index.css per ::before auf 44 px (REQ-065).
+  width: `${bewertungSymbolPx + bewertungSymbolAbstandPx}px`,
   height: pillenhoehe,
   margin: 0,
   padding: 0,
@@ -100,7 +100,7 @@ export default function Bewertung({ bewertungen, onAntippen }: Props) {
                       onClick={() => onAntippen(k.id, n)}
                       style={symbolSchaltflaecheStil}
                     >
-                      <Symbolbild name={KRITERIUM_SYMBOL[k.id]} farbe={voll ? kriteriumVoll(k.id) : kriteriumBlass(k.id)} groesse={22} />
+                      <Symbolbild name={KRITERIUM_SYMBOL[k.id]} farbe={voll ? kriteriumVoll(k.id) : kriteriumBlass(k.id)} groesse={bewertungSymbolPx} />
                     </button>
                   );
                 })}

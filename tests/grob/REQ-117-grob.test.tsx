@@ -23,7 +23,7 @@ async function tippe(el: Element) {
 }
 
 it('[REQ-117/GROB] Treffer antippen → „Manueller Eintrag“ mit Titel und Autor des Treffers', async () => {
-  const t: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', autor: 'Rowling, J. K.' } };
+  const t: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', vorname: 'J. K.', nachname: 'Rowling' } };
   render(<BuecherAnsicht repository={leer} bildspeicher={bilder} onlineSuche={{ suchen: vi.fn(async () => [t]) }} />);
   await screen.findByRole('heading', { name: 'Deine Bücher' }, W);
   await tippe(screen.getByRole('button', { name: 'Buch hinzufügen' }));
@@ -39,5 +39,7 @@ it('[REQ-117/GROB] Treffer antippen → „Manueller Eintrag“ mit Titel und Au
   await tippe(f.querySelector('[data-online-treffer]')!);
   const b = await screen.findByRole('dialog', { name: 'Manueller Eintrag' }, W);
   expect((within(b).getByLabelText(/^\s*Titel\s*$/i) as HTMLInputElement).value).toBe('Harry Potter und der Stein der Weisen');
-  expect((within(b).getByLabelText(/^\s*Autor\s*$/i) as HTMLInputElement).value).toBe('Rowling, J. K.');
+  // Seit REQ-156: „Rowling, J. K.“ wird am Komma geteilt.
+  expect((within(b).getByLabelText(/^\s*Vorname\s*$/i) as HTMLInputElement).value).toBe('J. K.');
+  expect((within(b).getByLabelText(/^\s*Nachname\s*$/i) as HTMLInputElement).value).toBe('Rowling');
 });

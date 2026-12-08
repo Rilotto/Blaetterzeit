@@ -195,7 +195,7 @@ const LANG = 'Maximiliane Konstantina Friederike von Hohenlohe-Schillingsfürst-
 describe('REQ-028 Autor unter dem Buchtitel', () => {
   describe('AK-1 Autor unter dem Titel', () => {
     it.each([false, true])('[REQ-028/AK-1] „Michael Ende“ steht direkt unter dem Titel, darunter die Statuspille (Buch-Prop: %s)', async (mitBuch) => {
-      await details(await starte(), buchB({ titel: 'Momo', autor: 'Michael Ende' }), mitBuch);
+      await details(await starte(), buchB({ titel: 'Momo', vorname: 'Michael', nachname: 'Ende' }), mitBuch);
       expect(norm(autor()?.textContent)).toBe('Michael Ende');
       expect(vor(titel(), autor()!)).toBe(true);
       expect(vor(autor()!, pille())).toBe(true);
@@ -203,7 +203,7 @@ describe('REQ-028 Autor unter dem Buchtitel', () => {
       expect(textZwischen(autor()!, pille())).toEqual([]);
     });
     it('[REQ-028/AK-1] Reihenfolge wird nicht umgestellt („Vorname Nachname“ bleibt so)', async () => {
-      await details(await starte(), buchB({ autor: 'Cornelia Funke' }));
+      await details(await starte(), buchB({ vorname: 'Cornelia', nachname: 'Funke' }));
       expect(norm(autor()?.textContent)).toBe('Cornelia Funke');
       expect(autor()!.textContent).not.toMatch(/,/);
     });
@@ -211,14 +211,14 @@ describe('REQ-028 Autor unter dem Buchtitel', () => {
 
   describe('AK-2 Einzelner Name', () => {
     it.each(['Moebius', 'Banksy'])('[REQ-028/AK-2] „%s“ steht genau so unter dem Titel', async (name) => {
-      await details(await starte(), buchB({ autor: name }));
+      await details(await starte(), buchB({ nachname: name }));
       expect(norm(autor()?.textContent)).toBe(name);
     });
   });
 
   describe('AK-3 Eine Zeile', () => {
     it('[REQ-028/AK-3] langer Autor: eine Zeile, abgeschnitten mit „…“; Titel weiter höchstens zwei Zeilen', async () => {
-      await details(await starte(), buchB({ titel: 'Ein sehr langer Titel '.repeat(6), autor: LANG }));
+      await details(await starte(), buchB({ titel: 'Ein sehr langer Titel '.repeat(6), nachname: LANG }));
       const cs = getComputedStyle(autor()!);
       expect(cs.whiteSpace).toBe('nowrap');
       expect(cs.overflow === 'hidden' || cs.overflowX === 'hidden').toBe(true);
@@ -242,7 +242,7 @@ describe('REQ-028 Autor unter dem Buchtitel', () => {
       return parseFloat(getComputedStyle(el).fontSize);
     };
     it('[REQ-028/AK-4] Schriftgröße Autor < Schriftgröße Titel', async () => {
-      await details(await starte(), buchB({ autor: 'Michael Ende' }));
+      await details(await starte(), buchB({ vorname: 'Michael', nachname: 'Ende' }));
       // Angepasst Sprint 06 Teil C (REQ-065): Größen sind Stufen-Variablen; jsdom löst var() nicht auf.
       const a = schriftPx(autor()!);
       const t = schriftPx(titel());
@@ -253,11 +253,11 @@ describe('REQ-028 Autor unter dem Buchtitel', () => {
 
   describe('AK-5 Farbe Tertiär aus zentraler Farbrubrik', () => {
     it('[REQ-028/AK-5] Autor in „Tertiär“; nach Änderung von „Tertiär“ im neuen Wert', async () => {
-      const { wurzel } = await details(await starte(), buchB({ autor: 'Michael Ende' }));
+      const { wurzel } = await details(await starte(), buchB({ vorname: 'Michael', nachname: 'Ende' }));
       expect(ist(autor()!, 'text')).toContain(rubrik(wurzel, 'tertiaer'));
       cleanup();
       await mitRubrik('tertiaer', '#0A1B2C', async () => {
-        const { wurzel: w2 } = await details(await starte(), buchB({ autor: 'Michael Ende' }));
+        const { wurzel: w2 } = await details(await starte(), buchB({ vorname: 'Michael', nachname: 'Ende' }));
         expect(ist(autor()!, 'text')).toContain(farbeVon(w2, '#0A1B2C'));
       });
     });
@@ -272,7 +272,7 @@ describe('REQ-028 Autor unter dem Buchtitel', () => {
       expect(autor() === null || norm(autor()!.textContent) === 'unbekannter Autor').toBe(true);
     });
     it('[REQ-028/AK-6] Negativfall: mit Autor erscheint „unbekannter Autor“ nicht', async () => {
-      await details(await starte(), buchB({ titel: 'Momo', autor: 'Michael Ende' }));
+      await details(await starte(), buchB({ titel: 'Momo', vorname: 'Michael', nachname: 'Ende' }));
       expect(sek().textContent).not.toContain('unbekannter Autor');
       expect(norm(autor()?.textContent)).toBe('Michael Ende');
     });

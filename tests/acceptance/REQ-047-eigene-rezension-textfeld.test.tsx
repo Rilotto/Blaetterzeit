@@ -14,7 +14,7 @@ import BuchDetails from '@/views/BuchDetails';
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 afterEach(() => cleanup());
 
-const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Testbuch', autor: 'Autorin X', status: 'ungelesen', ...f });
+const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Testbuch', vorname: 'Autorin', nachname: 'X', status: 'ungelesen', ...f });
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 async function zeige(b: Buch = buch(), repo = new InMemoryBookRepository()) {
   await repo.save(b);

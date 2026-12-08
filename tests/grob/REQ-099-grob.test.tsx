@@ -24,7 +24,7 @@ function textEls(text: string, root: ParentNode = document.body) {
 const vor = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 it('[REQ-099/GROB] direkt unter dem Autor steht „Band 1 · The Empyrean“ (Sammlung erzeugt keine Zeile); Antippen öffnet die Saga', async () => {
-  const b: Buch = { id: crypto.randomUUID(), titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'ungelesen', seitenanzahl: 300, bandnummer: 1 };
+  const b: Buch = { id: crypto.randomUUID(), titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen', seitenanzahl: 300, bandnummer: 1 };
   const repo = new InMemoryBookRepository();
   const listen = new InMemoryListenRepository();
   await repo.save(b);

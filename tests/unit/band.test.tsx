@@ -74,7 +74,7 @@ describe('Bandnummer je Buch (REQ-112)', () => {
     expect(zeile().querySelector('[data-zeile-pfeil]')).not.toBeNull();
     // Ungültig: hervorgehoben, nichts gespeichert, Blatt bleibt offen.
     await tippe(zeile());
-    for (const falsch of ['0', '-1', '1,5', 'abc']) {
+    for (const falsch of ['0', '-1', '1,55', 'abc']) {
       gib(q('[data-blatt-feld="band"]'), falsch);
       await tippe(q('[data-blatt-sichern="band"]'));
       expect(q('[data-blatt-feld="band"]')).toHaveAttribute('data-fehler', 'true');
@@ -152,7 +152,7 @@ describe('Manueller Eintrag: Zeile „Band“ (REQ-112, AK-8/AK-9)', () => {
     const { blatt } = starte({ titel: 'T', bandnummer: 2 });
     expect(bandWert(blatt)).toBe('2');
     cleanup();
-    const zweiter = starte({ titel: 'T', bandnummer: 1.5 });
+    const zweiter = starte({ titel: 'T', bandnummer: 1.25 });
     expect(bandWert(zweiter.blatt)).toBe('');
   });
 });
@@ -191,7 +191,7 @@ describe('Format und Standardmaße nach dem Scan (REQ-062 AK-10, REQ-077 AK-8 bi
       },
     });
     const [t] = openLibraryTrefferLesen(json, '9781649374042');
-    expect(t.angaben).toMatchObject({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', format: 'print', unterformat: 'hardcover', seitenanzahl: 528, reihe: 'The Empyrean', bandnummer: 1 });
+    expect(t.angaben).toMatchObject({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', format: 'print', unterformat: 'hardcover', seitenanzahl: 528, reihe: 'The Empyrean', bandnummer: 1 });
     expect(t.angaben.hoeheMm).toBe(235);
     expect(t.coverUrl).toBe('https://covers.openlibrary.org/b/id/123-L.jpg');
   });

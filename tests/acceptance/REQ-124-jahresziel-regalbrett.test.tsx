@@ -45,7 +45,7 @@ async function tippe(el: Element | null | undefined) {
     await new Promise((r) => setTimeout(r, 30));
   });
 }
-const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, autor: 'Autorin', status: 'gelesen', ...f });
+const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, nachname: 'Autorin', status: 'gelesen', ...f });
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 async function start(o: { buecher?: Buch[]; ziel?: number; variante?: string; cover?: Record<string, string> } = {}) {
@@ -229,14 +229,19 @@ describe('REQ-124 Regalbrett auf der Jahresziel-Kachel', () => {
     }
     const viele = () => Array.from({ length: 25 }, (_, i) => buch(`Buch ${String(i + 1).padStart(2, '0')}`, { beendetAm: `2026-${String((i % 11) + 1).padStart(2, '0')}-15` }));
 
-    it('[REQ-124/AK-6] 25 Bücher: nur das Regal ist waagerecht scrollbar, Bücher und Brett im selben Scrollbereich; Startseite nicht', async () => {
+    it('[REQ-124/AK-6] 25 Bücher: nur die Bücher liegen im waagerechten Scrollbereich, Brett und Wandwinkel nicht; Startseite scrollt nicht', async () => {
       await start({ ziel: 20, buecher: viele() });
       expect(qa('[data-start-jahresziel] [data-regal-buch]')).toHaveLength(25);
       const s = q('[data-start-jahresziel] [data-regal-scroller]')!;
       expect(['auto', 'scroll']).toContain(s.style.overflowX);
-      // Bücher und Brett liegen im Scrollbereich (Brett läuft mit)
+      // Bücher im Scrollbereich; Brett und Winkel bleiben an ihrer Stelle (außerhalb des Scrollbereichs, Nacharbeit 0.16.1)
       for (const b of qa('[data-start-jahresziel] [data-regal-buch]')) expect(s.contains(b)).toBe(true);
-      expect(s.contains(q('[data-start-jahresziel] [data-regal-brett]'))).toBe(true);
+      const brett = q('[data-start-jahresziel] [data-regal-brett]')!;
+      expect(brett).not.toBeNull();
+      expect(s.contains(brett)).toBe(false);
+      const winkel = qa('[data-start-jahresziel] [data-regal-winkel]');
+      expect(winkel).toHaveLength(2);
+      for (const w of winkel) expect(s.contains(w)).toBe(false);
       // übrige Startseite: kein waagerechtes Scrollen
       for (let n = s.parentElement; n; n = n.parentElement) expect(['auto', 'scroll'], n.tagName).not.toContain(n.style.overflowX);
     });
@@ -269,6 +274,87 @@ describe('REQ-124 Regalbrett auf der Jahresziel-Kachel', () => {
       });
       await warte();
       expect(q('[data-start-jahresziel] [data-regal-ausblendung]')).toBeNull();
+    });
+  });
+
+  describe('AK-12 Brettbreite und beide Wandwinkel sichtbar', () => {
+    const viele = () => Array.from({ length: 25 }, (_, i) => buch(`Buch ${String(i + 1).padStart(2, '0')}`, { beendetAm: `2026-${String((i % 11) + 1).padStart(2, '0')}-15` }));
+    /** Breite 360 px: Kachel/Regal/Unterbau 328 px, Scrollbereich 328 px sichtbar, 2000 px Inhalt. */
+    function layout360() {
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-regal-scroller') ? 2000 : 0;
+      });
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-regal-scroller') ? 328 : 0;
+      });
+    }
+    /** Abschnitt Brett/Winkel: Lage im Baum und Stilangaben, die die Breite festlegen. */
+    function unterbauPruefen() {
+      const k = kachel();
+      const r = regal()!;
+      const s = q('[data-regal-scroller]', r)!;
+      const brett = q<SVGElement>('[data-regal-brett]', r)!;
+      expect(brett, 'Brett').not.toBeNull();
+      expect(k.contains(brett)).toBe(true);
+      expect(s.contains(brett), 'Brett nicht im Scrollbereich').toBe(false);
+      // Breite des Bretts: 100 % seines Behälters; der Behälter ist höchstens regalbreit und schneidet ab
+      expect(brett.getAttribute('width')).toBe('100%');
+      const unterbau = brett.closest<HTMLElement>('[data-regal-unterbau]');
+      expect(unterbau, 'Brett liegt im Unterbau').not.toBeNull();
+      expect(r.contains(unterbau)).toBe(true);
+      expect(s.contains(unterbau!)).toBe(false);
+      expect(unterbau!.contains(s)).toBe(false);
+      expect(['100%', '']).toContain(unterbau!.style.width);
+      expect(unterbau!.style.maxWidth).toBe('100%');
+      expect(unterbau!.style.width).not.toMatch(/max-content|px$/);
+      // keine Elternstufe zwischen Unterbau und Regal ist breiter gesetzt oder scrollbar
+      for (let n = unterbau!.parentElement; n && n !== r.parentElement; n = n.parentElement) {
+        expect(['auto', 'scroll']).not.toContain(n.style.overflowX);
+        expect(n.style.width).not.toBe('max-content');
+      }
+      const winkel = qa('[data-regal-winkel]', r);
+      expect(winkel).toHaveLength(2);
+      for (const w of winkel) {
+        expect(unterbau!.contains(w)).toBe(true);
+        expect(s.contains(w)).toBe(false);
+        expect(w.style.display).not.toBe('none');
+        expect(w.style.visibility).not.toBe('hidden');
+      }
+      // ein Winkel am linken, einer am rechten Rand, jeweils mit Abstand ≥ 0 innerhalb des Unterbaus
+      const links = winkel.find((w) => w.style.left !== '');
+      const rechts = winkel.find((w) => w.style.right !== '');
+      expect(links, 'linker Winkel').toBeDefined();
+      expect(rechts, 'rechter Winkel').toBeDefined();
+      expect(links).not.toBe(rechts);
+      for (const v of [links!.style.left, rechts!.style.right]) expect(v.startsWith('-')).toBe(false);
+      return { brett, unterbau: unterbau!, links: links!, rechts: rechts!, s };
+    }
+
+    it.each([
+      ['Schlicht', undefined, 'schlicht'],
+      ['Filigran', 'filigran', 'filigran'],
+    ])('[REQ-124/AK-12] 25 Bücher, 360 px, „%s“: Brett höchstens kachelbreit, beide Winkel in der Kachel – vor und nach dem Scrollen bis ganz rechts', async (_n, variante, erwartet) => {
+      layout360();
+      await start({ ziel: 20, buecher: viele(), variante });
+      expect(regal()!.getAttribute('data-variante')).toBe(erwartet);
+      const vor = unterbauPruefen();
+      const stile = { l: vor.links.style.left, r: vor.rechts.style.right, w: vor.unterbau.style.width };
+      Object.defineProperty(vor.s, 'scrollLeft', { configurable: true, value: 2000 - 328 });
+      await act(async () => {
+        fireEvent.scroll(vor.s);
+      });
+      await warte();
+      const nach = unterbauPruefen();
+      // dieselben Elemente an derselben Stelle: Brett und Winkel bewegen sich beim Scrollen nicht
+      expect(nach.brett).toBe(vor.brett);
+      expect(nach.links).toBe(vor.links);
+      expect(nach.rechts).toBe(vor.rechts);
+      expect({ l: nach.links.style.left, r: nach.rechts.style.right, w: nach.unterbau.style.width }).toEqual(stile);
+    });
+
+    it('[REQ-124/AK-12] Grenzfall wenige Bücher (passen in die Breite): Brett und beide Winkel ebenso außerhalb des Scrollbereichs', async () => {
+      await start({ ziel: 20, buecher: viele().slice(0, 2) });
+      unterbauPruefen();
     });
   });
 

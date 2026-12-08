@@ -7,6 +7,7 @@ import { RueckfallRegalRepository } from '@/storage/RueckfallRegalRepository';
 import { SqliteListenRepository } from '@/storage/SqliteListenRepository';
 import { SqliteRegalRepository } from '@/storage/SqliteRegalRepository';
 import { MIGRATIONEN, migrieren } from '@/storage/sqlite/migrationen';
+import { kopfschriftVon } from '@/domain/regal';
 import { runRegalRepositoryContract } from './regalRepository.contract';
 import { nodeSqlite } from './nodeSqlite';
 
@@ -52,9 +53,19 @@ describe('Migration Ausstellungsregal (REQ-132, Qualitätsanforderung)', () => {
     const db = await nodeSqlite();
     await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 14));
     await db.ausfuehren("INSERT INTO regal (liste_id, brettabstand_cm, wand, brett, geaendert) VALUES ('b1', 30, 'helles-holz', 'walnuss', 'x')");
-    expect(await migrieren(db)).toBe(15);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     const r = await new SqliteRegalRepository(db).regal('b1');
     expect(r?.einstellungen).toEqual({ brettabstandCm: 30, wand: 'helles-holz', brett: 'walnuss' });
+  });
+
+  it('SQLite v15 → v17: gespeicherte Regale bleiben, Kopfschrift ist „dunkel“; Bücherziel und Bretter unverändert (REQ-151, REQ-153)', async () => {
+    const db = await nodeSqlite();
+    await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 15));
+    await db.ausfuehren("INSERT INTO regal (liste_id, brettabstand_cm, wand, brett, wand_bild, geaendert) VALUES ('b1', 30, 'helles-holz', 'filigran', NULL, 'x')");
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
+    const r = await new SqliteRegalRepository(db).regal('b1');
+    expect(r?.einstellungen).toEqual({ brettabstandCm: 30, wand: 'helles-holz', brett: 'filigran' });
+    expect(kopfschriftVon(r?.einstellungen)).toBe('dunkel');
   });
 
   it('IndexedDB v11 → v12: Listen bleiben, Regal-Store ist nutzbar', async () => {

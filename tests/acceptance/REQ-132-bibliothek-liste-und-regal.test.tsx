@@ -292,7 +292,8 @@ describe('REQ-132 Bibliothek – Liste und Regal', () => {
         fireEvent.click(zeileA);
         await schlaf(20);
       });
-      await tippe(q('[data-buecherauswahl-alle-drin]'));
+      // Seit REQ-152: Alpha ist schon angehakt, also heißt der Umschalter „Alle raus“; es gibt nichts hinzuzufügen.
+      expect(norm(q('[data-buecherauswahl-alle-drin]')?.textContent)).toBe('Alle raus');
       expect(q('[data-buecherauswahl-hinzufuegen]')).toBeDisabled();
       await tippe(q('[data-buecherauswahl-schliessen]'));
       await tippe(q('[data-editor-fertig]'));

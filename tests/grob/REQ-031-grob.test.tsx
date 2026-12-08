@@ -64,10 +64,10 @@ it('[REQ-031/GROB] ohne Titel Hinweis und nichts gespeichert, ungültiges „Ers
   if (!document.querySelector('[data-blatt-feld="erschienen"]')) await tippe(d.querySelector('[data-ausgabe-zeile="erschienen"]')!);
   fireEvent.change(ef(), { target: { value: '1973' } });
   await tippe(document.querySelector('[data-blatt-sichern="erschienen"]')!);
-  fireEvent.change(feld(d, 'Autor'), { target: { value: 'Michael Ende' } });
+  fireEvent.change(feld(d, 'Nachname'), { target: { value: 'Michael Ende' } });
   fireEvent.change(feld(d, 'Seiten'), { target: { value: '300' } });
   await tippe(within(d).getByRole('button', { name: 'Hinzufügen' }));
   await screen.findByRole('region', { name: 'Buchdetails' });
   expect(repo.save).toHaveBeenCalledTimes(1);
-  expect(repo.save.mock.calls[0][0]).toMatchObject({ titel: 'Momo', autor: 'Michael Ende', erscheinungsjahr: 1973, seitenanzahl: 300, status: 'ungelesen' });
+  expect(repo.save.mock.calls[0][0]).toMatchObject({ titel: 'Momo', nachname: 'Michael Ende', erscheinungsjahr: 1973, seitenanzahl: 300, status: 'ungelesen' });
 });

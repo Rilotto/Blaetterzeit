@@ -15,6 +15,7 @@ import {
   type SonderausgabeId,
   type UnterformatId,
 } from './ausgabe';
+import { autorAufteilen, autorBereinigt } from './autor';
 import { bewertungenAusDaten, type Bewertungen } from './bewertung';
 
 /**
@@ -51,8 +52,12 @@ export interface Buch {
   /** Optionales Buchcover (Bild-URL bzw. Data-URL). */
   cover?: string;
   status: LesestatusId;
-  /** Optional genau ein Autor (REQ-008). */
-  autor?: string;
+  /**
+   * Optional genau ein Autor (REQ-008) aus Vor- und Nachname (REQ-156); jeder Teil optional, nie leer gespeichert.
+   * Ein Buch hat einen Autor, wenn mindestens ein Teil vorhanden ist. Anzeige über `autorText` (src/domain/autor.ts).
+   */
+  vorname?: string;
+  nachname?: string;
   /** Optionales Erscheinungsjahr, vierstellig (REQ-033). */
   erscheinungsjahr?: number;
   /** Optionales Erscheinungsdatum im Format TT.MM.JJJJ (REQ-033). */
@@ -154,7 +159,8 @@ export const istFortschrittsmodus = (wert: unknown): wert is Fortschrittsmodus =
 
 /** Die optionalen Angaben eines Buches (ohne Cover). */
 export const OPTIONALE_BUCHFELDER = [
-  'autor',
+  'vorname',
+  'nachname',
   'erscheinungsjahr',
   'erscheinungsdatum',
   'seitenanzahl',
@@ -186,7 +192,9 @@ export interface NeuesBuch {
   titel: string;
   status: LesestatusId;
   cover?: string;
-  autor?: string;
+  /** Autor (REQ-156): Vor- und Nachname, jeweils optional; leere Teile werden nicht gespeichert. */
+  vorname?: string;
+  nachname?: string;
   erscheinungsjahr?: number;
   erscheinungsdatum?: string;
   seitenanzahl?: number;
@@ -196,14 +204,24 @@ export interface NeuesBuch {
   bandnummer?: number;
 }
 
-/** Bandnummer: ganze Zahl ≥ 1 (REQ-096, REQ-099, REQ-112). */
-export const istBandnummer = (w: unknown): w is number => typeof w === 'number' && Number.isInteger(w) && w >= 1;
+/** Bandnummer: Zahl ≥ 1 mit höchstens einer Nachkommastelle, z. B. 3 oder 3,5 (REQ-112, REQ-150). */
+export const istBandnummer = (w: unknown): w is number =>
+  typeof w === 'number' && Number.isFinite(w) && w >= 1 && Math.abs(Math.round(w * 10) - w * 10) < 1e-6;
+
+/** Bandnummer auf genau eine Nachkommastelle gebracht (entfernt Rundungsreste wie 3.5000000001). */
+export const bandNormal = (w: number): number => Math.round(w * 10) / 10;
+
+/** Bandnummer in Zehnteln (3,5 → 35) für die exakte Speicherung (REQ-150, SQLite-Migration 16). */
+export const bandInZehnteln = (w: number): number => Math.round(w * 10);
+
+/** Anzeige mit Komma, ganze Zahlen ohne „,0“: 3,5 → „3,5“, 4 → „4“ (REQ-150). */
+export const bandText = (w: number): string => String(bandNormal(w)).replace('.', ',');
 
 /** Buch mit neuer Bandnummer (REQ-112); undefined bzw. ungültig entfernt sie. */
 export function bandnummerSetzen(buch: Buch, band: number | undefined): Buch {
   const { bandnummer: _alt, ...rest } = buch;
   void _alt;
-  return istBandnummer(band) ? { ...rest, bandnummer: band } : rest;
+  return istBandnummer(band) ? { ...rest, bandnummer: bandNormal(band) } : rest;
 }
 
 /** Prüft, ob ein Wert ein gültiger ISO-Zeitpunkt ist (Eintragungsdatum, REQ-041). */
@@ -214,7 +232,7 @@ export function neuesBuch(eingabe: NeuesBuch): Buch {
   if (!eingabe.titel.trim()) throw new Error('Buchtitel darf nicht leer sein');
   const buch: Buch = { id: crypto.randomUUID(), titel: eingabe.titel, status: eingabe.status };
   if (eingabe.cover !== undefined) buch.cover = eingabe.cover;
-  if (eingabe.autor !== undefined) buch.autor = eingabe.autor;
+  Object.assign(buch, autorBereinigt(eingabe));
   if (eingabe.erscheinungsjahr !== undefined) buch.erscheinungsjahr = eingabe.erscheinungsjahr;
   if (eingabe.erscheinungsdatum !== undefined) buch.erscheinungsdatum = eingabe.erscheinungsdatum;
   if (eingabe.seitenanzahl !== undefined) buch.seitenanzahl = eingabe.seitenanzahl;
@@ -244,7 +262,10 @@ export function buchAusDaten(daten: unknown): Buch {
   }
   const buch: Buch = { id: e.id, titel: e.titel, status: e.status };
   if (typeof e.cover === 'string') buch.cover = e.cover;
-  if (typeof e.autor === 'string') buch.autor = e.autor;
+  // Autor (REQ-156): Vor- und Nachname. Ältere Datensätze (Demodaten, Import, nicht migrierte Speicher) mit dem
+  // früheren einzelnen Feld „autor“ werden nach den Regeln der Migration aufgeteilt.
+  const autor = autorBereinigt(e);
+  Object.assign(buch, e.vorname === undefined && e.nachname === undefined && typeof e.autor === 'string' ? autorAufteilen(e.autor) : autor);
   if (typeof e.erscheinungsjahr === 'number' && Number.isInteger(e.erscheinungsjahr)) buch.erscheinungsjahr = e.erscheinungsjahr;
   if (typeof e.erscheinungsdatum === 'string') buch.erscheinungsdatum = e.erscheinungsdatum;
   if (typeof e.seitenanzahl === 'number' && Number.isInteger(e.seitenanzahl)) buch.seitenanzahl = e.seitenanzahl;
@@ -289,6 +310,6 @@ export function buchAusDaten(daten: unknown): Buch {
   if (istMassMm(e.hoeheMm)) buch.hoeheMm = e.hoeheMm;
   if (istMassMm(e.dickeMm)) buch.dickeMm = e.dickeMm;
   if (istKalendertag(e.beendetAm)) buch.beendetAm = e.beendetAm;
-  if (istBandnummer(e.bandnummer)) buch.bandnummer = e.bandnummer;
+  if (istBandnummer(e.bandnummer)) buch.bandnummer = bandNormal(e.bandnummer);
   return buch;
 }

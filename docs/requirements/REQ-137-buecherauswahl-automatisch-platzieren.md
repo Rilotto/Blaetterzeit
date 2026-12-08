@@ -31,12 +31,12 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Gruppierung der Liste (**Auslegung**, wie Prototyp):
   - „Bücher“: A–Z nach Titel bzw. bei „Genre“ nach Genre gruppiert, innerhalb A–Z.
   - „Sagas“: je Saga eine Gruppe (A–Z), darin nach Bandnummer (REQ-112); Bücher ohne Saga zuletzt unter „Einzelbände“.
-  - „Autoren“: je Autor eine Gruppe, nach Nachname (letztes Wort) A–Z.
+  - „Autoren“: je Autor eine Gruppe, nach Nachname A–Z. Seit REQ-156 zählt das Feld „Nachname“, dann „Vorname“. Die Gruppenüberschrift zeigt den Namen im Format aus Profil › „Autorennamen“.
   - „Sammlungen“: zuerst die Sammlungen mit Anzahl; Antippen zeigt deren Bücher, „‹ Sammlungen“ führt zurück.
   - „Nicht ausgestellt“: nur Bücher, die in der Liste, aber nicht im Regal stehen (REQ-132).
   - Gruppen zeigen eine Überschrift mit Anzahl. Findet die Suche nichts, steht „Keine Bücher gefunden“.
 - Kennzeichnung je Buch: „In dieser Bibliothek“, wenn es ausgestellt ist, „Nicht ausgestellt“, wenn es nur in der Liste steht, sonst keine.
-- Haken: Bücher der Liste haben beim Öffnen einen Haken. Antippen eines Buches oder seines Hakens schaltet den Haken um. „Alle drin“ setzt bei allen gerade angezeigten Büchern den Haken (**Auslegung**).
+- Haken: Bücher der Liste haben beim Öffnen einen Haken. Antippen eines Buches oder seines Hakens schaltet den Haken um. „Alle drin“ setzt bei allen gerade angezeigten Büchern den Haken (**Auslegung**). „Alle drin“ ist ein Umschalter „Alle drin“ / „Alle raus“ (REQ-152).
 - „✕“, Antippen außerhalb des Fensters oder die Android-Zurück-Taste schließen das Fenster und verwerfen die Haken-Änderungen dieses Fensters (**Auslegung**).
 
 **„Hinzufügen“**
@@ -157,3 +157,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B1-1, B4-1 geändert 2026-12-01, B4-8, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Untertitel, Suche, Start-Pille, Sortierknopf, Texte der Fußzeile, Gruppierung, „Alle drin“, Verwerfen beim Schließen, rechtester freier Platz, Reihenfolge, Hinweis einmal, kein Leuchtrahmen beim Ziehen, Fenster erscheint wieder). Konzept-Auslegungen „neues Brett“ und „zu hoch → nicht ausgestellt“ übernommen. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): „unterstes Brett“ → „unterstes nicht gesperrtes Brett“ (REQ-144), Teil-A-Klammer und Abgrenzung angepasst. AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkte 10 und 12: „Alle drin“ wird Umschalter „Alle drin“/„Alle raus“ (REQ-152); Gruppierung „Autoren“ nach dem Feld „Nachname“ (REQ-156). AKs unverändert. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

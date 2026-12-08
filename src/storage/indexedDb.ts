@@ -3,6 +3,7 @@
  * liegen in derselben Datenbank; Schemaänderungen nur als versionierte Migration.
  * Regeln: Einträge werden nur angehängt, nie geändert oder entfernt.
  */
+import { autorAufteilen } from '../domain/autor';
 import { bandnummernAusAltenZugehoerigkeiten } from '../domain/listen';
 
 export const DB_NAME = 'blaetterzeit';
@@ -110,6 +111,26 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
   // und Objekten. Neuer Store; bestehende Bibliotheken bleiben, ihre Bücher sind „nicht ausgestellt“ (abgeleitet).
   (db) => {
     db.createObjectStore(STORE_REGALE, { keyPath: 'listeId' });
+  },
+  // Version 13: Bandnummer mit einer Nachkommastelle (REQ-150). Bücher liegen als ganzes Objekt im Store, die Zahl
+  // 3,5 bleibt als 3.5 exakt erhalten; vorhandene ganzzahlige Bandnummern bleiben unverändert. Kein Umbau nötig,
+  // die Version markiert den Schemastand.
+  () => {},
+  // Version 14: Autor als Vor- und Nachname (REQ-156). Das bisherige Feld `autor` wird nach den Regeln des REQ
+  // aufgeteilt (unklarer Fall: ganzer Text in `nachname`) und entfällt; Bücher ohne Autor bleiben unverändert.
+  (_db, tx) => {
+    const req = tx.objectStore(STORE_BUECHER).openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (!cursor) return;
+      const satz = cursor.value as { buch: Record<string, unknown> };
+      if ('autor' in satz.buch) {
+        const { autor, ...buch } = satz.buch;
+        const neu = buch.vorname === undefined && buch.nachname === undefined && typeof autor === 'string' ? autorAufteilen(autor) : {};
+        cursor.update({ ...satz, buch: { ...buch, ...neu } });
+      }
+      cursor.continue();
+    };
   },
 ];
 

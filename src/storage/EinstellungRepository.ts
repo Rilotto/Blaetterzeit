@@ -2,13 +2,15 @@
  * Schlüssel der App-Einstellungen (REQ-068: Farbdesign, REQ-069: Schrift, REQ-071: Stil,
  * REQ-079: gemerkte Zeitraum-Pille der Statistik, REQ-106: gemerkte Wahl des Zitats des Tages als JSON,
  * REQ-114: in „Für dich“ ausgeblendete Abschnitte der Seite „Bücher“ als JSON-Liste der Abschnitts-IDs,
+ * REQ-155: Reihenfolge der Abschnitte in „Für dich“ als JSON-Liste der Abschnitts-IDs, z. B. ["sagas","noch-zu-lesen"],
  * REQ-119: Sprachauswahl der Online-Suchen als JSON-Liste der Sprachcodes, z. B. ["ger","eng"],
  * REQ-122: gewähltes Logo (App-Symbol) als Logo-ID, z. B. "winter",
  * REQ-125: gewählte Variante des Regalbretts „Bücherziel“, z. B. "filigran",
  * REQ-128: Hintergrundbild – hochgeladene Bilder als JSON-Liste ihrer UUIDs (zuletzt hochgeladenes zuerst),
  *          aktives Bild als UUID ("" = „Kein Bild“) und Stärke der Abdeckung in Prozent 0–100, z. B. "60"),
  * REQ-131: zuletzt gewählte Bibliothek im Reiter „Bibliothek“ als Listen-UUID,
- * REQ-148: Standard-Aussehen neuer Bibliotheken als Katalog-IDs von Wand und Regalbrett, z. B. "helles-holz", "filigran".
+ * REQ-148: Standard-Aussehen neuer Bibliotheken als Katalog-IDs von Wand und Regalbrett, z. B. "helles-holz", "filigran",
+ * REQ-156: Anzeigeformat „Autorennamen“, "vorname-nachname" (Standard) oder "nachname-vorname".
  */
 export type EinstellungSchluessel =
   | 'farbdesign'
@@ -17,6 +19,7 @@ export type EinstellungSchluessel =
   | 'statistikZeitraum'
   | 'zitatDesTages'
   | 'fuerDichAusgeblendet'
+  | 'fuerDichReihenfolge'
   | 'onlineSucheSprachen'
   | 'logo'
   | 'regalBuecherziel'
@@ -25,7 +28,8 @@ export type EinstellungSchluessel =
   | 'hintergrundAbdeckung'
   | 'bibliothekZuletzt'
   | 'bibliothekStandardWand'
-  | 'bibliothekStandardBrett';
+  | 'bibliothekStandardBrett'
+  | 'autorennamen';
 
 /**
  * Speicher-Schnittstelle für App-Einstellungen (ADR-0002). Werte sind Zeichenketten (z. B. die ID des

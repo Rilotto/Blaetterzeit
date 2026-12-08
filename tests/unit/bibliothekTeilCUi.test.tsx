@@ -189,7 +189,7 @@ describe('Werkzeug „Palette“ (REQ-147)', () => {
     await editor('palette');
     expect(q('[data-aussehen]')).not.toBeNull();
     expect(alle('[data-wand-option]').map((e) => e.textContent)).toEqual(['Helles Holz', 'Eigenes Bild']);
-    expect(alle('[data-brett-option]').map((e) => e.textContent)).toEqual(['Schlicht', 'Filigran']);
+    expect(alle('[data-brett-option]').map((e) => e.textContent)).toEqual(['Schlicht', 'Filigran', 'Ohne Halterung']);
     expect(q('[data-wand-option="helles-holz"]')).toHaveAttribute('data-aktiv', 'true');
     expect(q('[data-brett-option="schlicht"]')).toHaveAttribute('data-aktiv', 'true');
     await tippe(q('[data-brett-option="filigran"]'));

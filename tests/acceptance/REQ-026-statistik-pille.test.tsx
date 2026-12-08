@@ -311,7 +311,7 @@ describe('REQ-026 Statistik-Pille', () => {
 
   describe('AK-7 Kein Zitat', () => {
     it('[REQ-026/AK-7] unter der Statistik-Pille steht kein Text (kein Zitat)', async () => {
-      await details(await starte(), buchB({ autor: 'Michael Ende', seitenanzahl: 400, aktuelleSeite: 42 }));
+      await details(await starte(), buchB({ vorname: 'Michael', nachname: 'Ende', seitenanzahl: 400, aktuelleSeite: 42 }));
       const s = statistik()!;
       // Seit REQ-043 (bestätigt) folgen unter der Pille die Reiterleiste und der Reiterbereich mit eigenem Inhalt;
       // geprüft wird freier Text unter der Pille außerhalb dieser Bereiche (dort stand im Referenzbild das Zitat).

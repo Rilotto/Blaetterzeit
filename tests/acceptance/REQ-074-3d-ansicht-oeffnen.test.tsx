@@ -30,7 +30,7 @@ const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' '
 async function zeige(m: Partial<Buch> = {}) {
   const repo = new InMemoryBookRepository();
   const id = crypto.randomUUID();
-  await repo.save({ id, titel: 'Der Hobbit', autor: 'J. R. R. Tolkien', status: 'ungelesen', format: 'print', unterformat: 'taschenbuch', ...m } as Buch);
+  await repo.save({ id, titel: 'Der Hobbit', vorname: 'J. R. R.', nachname: 'Tolkien', status: 'ungelesen', format: 'print', unterformat: 'taschenbuch', ...m } as Buch);
   const onZurueck = vi.fn();
   render(<BuchDetails buchId={id} repository={repo} bildspeicher={leer} bildquelle={{ scannen: async () => PNG, galerie: async () => PNG }} onZurueck={onZurueck} />);
   const d = await screen.findByRole('region', { name: 'Buchdetails' }, W);
@@ -95,7 +95,7 @@ describe('REQ-074 3D-Ansicht öffnen', () => {
     });
 
     it('[REQ-074/AK-1] zeigt das Modell dieses Buches (Titel in der Ansicht = Titel des Buches)', async () => {
-      const { a } = await oeffne3d({ titel: 'Momo', autor: 'Michael Ende' });
+      const { a } = await oeffne3d({ titel: 'Momo', vorname: 'Michael', nachname: 'Ende' });
       expect(norm(a.querySelector('[data-ansicht3d-titel]')?.textContent)).toBe('Momo');
     });
   });
@@ -194,8 +194,8 @@ describe('REQ-074 3D-Ansicht öffnen', () => {
 
   describe('AK-5 Ohne Autor', () => {
     it.each([
-      ['ohne Feld', { autor: undefined }],
-      ['leerer Text', { autor: '' }],
+      ['ohne Feld', { vorname: undefined, nachname: undefined }],
+      ['leerer Text', { vorname: '', nachname: '' }],
     ] as [string, Partial<Buch>][])('[REQ-074/AK-5] %s: unter dem Titel direkt „Bearbeiten“, keine leere Autorzeile', async (_n, m) => {
       const { a } = await oeffne3d(m);
       expect(a.querySelector('[data-ansicht3d-autor]')).toBeNull();

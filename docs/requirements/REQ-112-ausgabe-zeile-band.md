@@ -23,7 +23,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 ## Anforderung (Satzschablone)
 
 **Daten**
-- Das System muss je Buch höchstens eine optionale Bandnummer dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern. Gültig ist eine ganze Zahl ≥ 1 (**Auslegung**, wie bisher REQ-096).
+- Das System muss je Buch höchstens eine optionale Bandnummer dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern. Gültig ist eine Zahl ≥ 1 mit höchstens einer Nachkommastelle, z. B. „3,5“ (REQ-150; bis 0.16.0 nur ganze Zahlen).
 - Die Bandnummer gehört zum Buch, nicht zur Zugehörigkeit zu einer Saga. Die bisherige Bandnummer je Zugehörigkeit (je Saga) entfällt. Ist ein Buch in mehreren Sagas, hat es dort überall denselben Band (**Auslegung**).
 - **Übernahme vorhandener Daten (Auslegung):** Beim ersten Start nach dem Update übernimmt das System vorhandene Werte ohne Datenverlust: Hat das Buch bereits eine eigene Bandnummer (aus dem Barcode-Scan), bleibt sie. Sonst erhält es die Bandnummer aus seiner Saga-Zugehörigkeit. Gibt es dort mehrere verschiedene, gilt die kleinste.
 
@@ -42,7 +42,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 **Barcode-Scan**
 - Liefert der übernommene Treffer des Barcode-Scans (REQ-062) eine Bandnummer, muss das System sie in die Zeile „Band“ des vorbefüllten Manuellen Eintrags übernehmen. Mit „Hinzufügen“ wird sie zur Bandnummer des Buches (**Auslegung**: wie bisher Buch.bandnummer).
-- Ist die gelieferte Angabe keine ganze Zahl ≥ 1, übernimmt das System sie nicht (wie REQ-099).
+- Ist die gelieferte Angabe keine gültige Bandnummer nach REQ-150, übernimmt das System sie nicht.
 - Eine gelieferte Reihe ordnet das Buch weiterhin keiner Saga zu (REQ-099).
 
 ## Akzeptanzkriterien
@@ -63,7 +63,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Wenn** der Nutzer im Blatt „Band“ das Feld leert und „Sichern“ antippt
 - **Dann** hat das Buch keine Bandnummer mehr, die Zeile ist rechts leer
 - **Gegeben** das Blatt „Band“ ist geöffnet
-- **Wenn** der Nutzer 0, -1, 1,5 bzw. „abc“ einträgt und „Sichern“ antippt
+- **Wenn** der Nutzer 0, -1, 1,55 bzw. „abc“ einträgt und „Sichern“ antippt
 - **Dann** wird das Feld hervorgehoben, nichts wird gespeichert, das Blatt bleibt offen
 
 ### AK-4 Schließen ohne Sichern
@@ -109,7 +109,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 - Unterschiedliche Bandnummern desselben Buches in verschiedenen Sagas (CEO-Entscheidung „a“: eine Bandnummer je Buch).
 - Automatische Saga-Zuordnung aus einer gelieferten Reihe (REQ-099: „nein, das ordne ich selbst immer zu“).
-- Bandangaben, die keine ganze Zahl sind (z. B. „1.5“, „II“).
+- Bandangaben, die keine gültige Bandnummer nach REQ-150 sind (z. B. „1.55“, „II“). Zwischenbände mit einer Nachkommastelle regelt REQ-150.
 
 ## Qualitätsanforderungen
 
@@ -132,3 +132,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-25 | Erstellt aus den gesammelten Punkten für Sprint 11. CEO (wörtlich): „Der Band soll aus dem ISBN Code auch ausgelesen werden, sofern er hinterlegt ist“, Entscheidung „a“ (eine Bandnummer je Buch). Auslegungen (Blatt wie „Verlag“, Manueller Eintrag, Scan wie bisher Buch.bandnummer, ganze Zahl ab 1, überall derselbe Band) vom CEO ohne Gegenrede. Eigene Auslegungen: leere Zeile ohne Band, Übernahme vorhandener Daten (AK-10). Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 5: Bandnummer mit einer Nachkommastelle (REQ-150). Gültige Werte, Scan-Regel und Abgrenzung auf REQ-150 verwiesen; AK-3: ungültiges Beispiel „1,5“ durch „1,55“ ersetzt. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

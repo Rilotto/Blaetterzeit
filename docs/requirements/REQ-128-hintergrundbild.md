@@ -19,7 +19,7 @@ CEO (2026-11-30, im Chat festgelegt): Profil, Abschnitt „App“, Zeile „Hint
 ## Anforderung (Satzschablone)
 
 **Zeile**
-- Das System muss in der Karte „App“ (REQ-066) die Zeile „Hintergrundbild“ direkt unter „Design“ anzeigen (Reihenfolge Design, Hintergrundbild, Regalbretter, Logo, Versionsinfo), mit Pfeil und rechts dem Wert „Kein Bild“ bzw. „Eigenes Bild“ (**Auslegung**: Wert).
+- Das System muss in der Karte „App“ (REQ-066) die Zeile „Hintergrundbild“ direkt unter „Design“ anzeigen (Reihenfolge Design, Hintergrundbild, Regalbretter, Logo, Autorennamen, Versionsinfo; **Auslegung**: „Autorennamen“ an REQ-156 angeglichen), mit Pfeil und rechts dem Wert „Kein Bild“ bzw. „Eigenes Bild“ (**Auslegung**: Wert).
 - Antippen öffnet das Fenster „Hintergrundbild“ als Blatt im Stil der Fenster „Design“/„Logo“ (REQ-067, REQ-122) (**Auslegung**).
 
 **Fenster „Hintergrundbild“**
@@ -42,7 +42,7 @@ CEO (2026-11-30, im Chat festgelegt): Profil, Abschnitt „App“, Zeile „Hint
 ### AK-1 Zeile und Reihenfolge
 - **Gegeben** die Seite „Profil“
 - **Wenn** der Nutzer die Karte „App“ betrachtet
-- **Dann** stehen dort „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Versionsinfo“ in dieser Reihenfolge; „Hintergrundbild“ zeigt „Kein Bild ›“
+- **Dann** stehen dort „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge; „Hintergrundbild“ zeigt „Kein Bild ›“
 
 ### AK-2 Hochladen und Zuschnitt
 - **Gegeben** das Fenster „Hintergrundbild“, ein Galeriebild im Querformat
@@ -94,3 +94,4 @@ CEO (2026-11-30, im Chat festgelegt): Profil, Abschnitt „App“, Zeile „Hint
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-30 | Erstellt (S15-4). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Zeilenwert, Fensteraufbau, Zuschnitt-Bedienung, neues Bild aktiv, Löschen mit Rückfrage, Regler „Abdeckung“ 0–100 % Voreinstellung 60 %, Bild feststehend, Menüs/Fenster einfarbig, 3D-Ansicht unverändert). Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-08 | Mini-Änderung (0.16.1): Reihenfolge an REQ-156 angeglichen, „Autorennamen“ zwischen „Logo“ und „Versionsinfo“ (**Auslegung**, abgeleitet aus REQ-156). Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |

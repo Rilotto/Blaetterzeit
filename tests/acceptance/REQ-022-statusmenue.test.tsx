@@ -335,7 +335,7 @@ describe('REQ-022 Statusmenü', () => {
     });
     it('[REQ-022/AK-6] Speichern des Status verliert keine anderen Buchdaten', async () => {
       const w = await starte();
-      const b = buchB({ autor: 'Michael Ende', erscheinungsjahr: 1973, seitenanzahl: 300, aktuelleSeite: 20, fortschrittsmodus: 'seite', sitzungen: [{ zeitpunkt: new Date(2026, 10, 11, 9).toISOString() }] });
+      const b = buchB({ vorname: 'Michael', nachname: 'Ende', erscheinungsjahr: 1973, seitenanzahl: 300, aktuelleSeite: 20, fortschrittsmodus: 'seite', sitzungen: [{ zeitpunkt: new Date(2026, 10, 11, 9).toISOString() }] });
       await details(w, b);
       await waehle('abgebrochen');
       expect(await gespeichert(b.id)).toEqual({ ...b, status: 'abgebrochen' });

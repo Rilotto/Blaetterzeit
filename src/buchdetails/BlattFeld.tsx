@@ -10,6 +10,7 @@ import {
   isbnFiltern,
   isbnGueltig,
 } from '@/domain/ausgabe';
+import { bandText } from '@/domain/buch';
 import { bandPruefen } from '@/domain/listen';
 import { fortschrittFarbe, abstand } from '@/theme';
 import BlattUnten, { blattEingabeStil, sichernStil } from './BlattUnten';
@@ -29,7 +30,7 @@ export interface BlattFeldProps {
   /** Prüfung beim Sichern; ohne Angabe ist jede Eingabe gültig. */
   pruefen?: FeldPruefung;
   platzhalter?: string;
-  inputMode?: 'text' | 'numeric';
+  inputMode?: 'text' | 'numeric' | 'decimal';
   /** Großschreibung der Bildschirmtastatur, z. B. „characters“ für das „X“ der ISBN-10. */
   autoCapitalize?: 'off' | 'characters';
   maxLength?: number;
@@ -127,8 +128,8 @@ export function BlattVerlag({ verlag, ...rest }: EinfachProps & { verlag?: strin
 }
 
 /**
- * Blatt „Band“ (REQ-112) nach Muster „Verlag“: Zahlenfeld mit der Bandnummer des Buches. Gültig ist eine ganze Zahl
- * ≥ 1; leer entfernt die Bandnummer (REQ-093). Ungültige Eingaben (0, -1, 1,5, Buchstaben) werden nicht gefiltert,
+ * Blatt „Band“ (REQ-112) nach Muster „Verlag“: Zahlenfeld mit der Bandnummer des Buches. Gültig ist eine Zahl
+ * ≥ 1 mit höchstens einer Nachkommastelle (REQ-150); leer entfernt die Bandnummer (REQ-093). Ungültige Eingaben (0, -1, 3,55, Buchstaben) werden nicht gefiltert,
  * sondern beim Sichern hervorgehoben wie im Blatt „ISBN“ (REQ-063); es wird nichts gespeichert.
  */
 export function BlattBand({ band, onSichern, onSchliessen }: { band?: number; onSichern: (band: number | undefined) => void; onSchliessen: () => void }) {
@@ -136,9 +137,10 @@ export function BlattBand({ band, onSichern, onSchliessen }: { band?: number; on
     <BlattFeld
       titel="Band"
       kennung="band"
-      startWert={band !== undefined ? String(band) : ''}
+      startWert={band !== undefined ? bandText(band) : ''}
       platzhalter="1"
-      inputMode="numeric"
+      // Komma oder Punkt für Zwischenbände wie 3,5 (REQ-150).
+      inputMode="decimal"
       maxLength={10}
       pruefen={(w) => {
         const p = bandPruefen(w);
@@ -262,7 +264,49 @@ export function BlattTitel({ titel, ...rest }: EinfachProps & { titel: string })
   );
 }
 
-/** Blatt „Autor“ in den Buchdetails (REQ-094): Muster „Verlag“; leer entfernt den Autor (REQ-093). */
-export function BlattAutor({ autor, ...rest }: EinfachProps & { autor?: string }) {
-  return <BlattFeld titel="Autor" kennung="autor" startWert={autor ?? ''} platzhalter="Autor" maxLength={300} pruefen={(w) => w.trim()} {...rest} />;
+/**
+ * Blatt „Autor“ in den Buchdetails (REQ-094, REQ-156): Felder „Vorname“ und „Nachname“ (in dieser Reihenfolge),
+ * vorbefüllt; „Sichern“ speichert beide. Sind beide leer, entfernt der Aufrufer den Autor (REQ-093).
+ */
+export function BlattAutor({
+  vorname,
+  nachname,
+  onSichern,
+  onSchliessen,
+}: {
+  vorname?: string;
+  nachname?: string;
+  onSichern: (autor: { vorname: string; nachname: string }) => void;
+  onSchliessen: () => void;
+}) {
+  const [werte, setWerte] = useState({ vorname: vorname ?? '', nachname: nachname ?? '' });
+  const sichern = () => onSichern({ vorname: werte.vorname.trim(), nachname: werte.nachname.trim() });
+  const feld = (kennung: 'vorname' | 'nachname', name: string, oben: boolean) => (
+    <input
+      type="text"
+      autoComplete="off"
+      aria-label={name}
+      data-blatt-feld={kennung}
+      maxLength={300}
+      placeholder={name}
+      value={werte[kennung]}
+      onChange={(e) => {
+        const w = e.target.value;
+        setWerte((x) => ({ ...x, [kennung]: w }));
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') sichern();
+      }}
+      style={{ ...blattEingabeStil, marginTop: abstand(oben ? 'm' : 's') }}
+    />
+  );
+  return (
+    <BlattUnten titel="Autor" onSchliessen={onSchliessen}>
+      {feld('vorname', 'Vorname', true)}
+      {feld('nachname', 'Nachname', false)}
+      <button type="button" data-blatt-sichern="autor" onClick={sichern} style={sichernStil}>
+        Sichern
+      </button>
+    </BlattUnten>
+  );
 }

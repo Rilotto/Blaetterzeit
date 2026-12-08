@@ -36,7 +36,7 @@ const HEUTE = new Date(2026, 10, 25, 15, 0, 0);
 const jetzt = () => HEUTE;
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 const quelle = { scannen: async () => null, galerie: async () => null };
-const buch = (titel = 'Fourth Wing', f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, autor: 'Rebecca Yarros', status: 'ungelesen', seitenanzahl: 500, ...f });
+const buch = (titel = 'Fourth Wing', f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen', seitenanzahl: 500, ...f });
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
 
 async function starte(): Promise<Welt> {
@@ -250,7 +250,7 @@ describe('REQ-112 Zeile „Band“', () => {
       expect(bandWert(d2)).toBe('');
     });
 
-    it.each(['0', '-1', '1,5', 'abc', '1.5'])('[REQ-112/AK-3] Eingabe „%s“ + „Sichern“ → Feld hervorgehoben, nichts gespeichert, Blatt bleibt offen', async (ein) => {
+    it.each(['0', '-1', '1,55', 'abc', '1.55', '0,5'])('[REQ-112/AK-3] Eingabe „%s“ + „Sichern“ → Feld hervorgehoben, nichts gespeichert, Blatt bleibt offen', async (ein) => {
       const w = await starte();
       const b = buch('Onyx Storm', { bandnummer: 3 });
       await w.repo.save(b);
@@ -266,7 +266,8 @@ describe('REQ-112 Zeile „Band“', () => {
         expect(bl.isConnected && sichtbar(bl), 'Blatt bleibt offen').toBe(true);
         expect(markiert(bandEingabe())).toBe(true);
       } else {
-        expect(Number.isInteger(Number(wert)) && Number(wert) >= 1 && String(Number(wert)) === wert).toBe(false);
+        // REQ-150: gültig ist eine Zahl ≥ 1 mit höchstens einer Nachkommastelle.
+        expect(/^\d+([.,]\d)?$/.test(wert) && Number(wert.replace(',', '.')) >= 1).toBe(false);
       }
       expect(bandWert(d)).toBe('3');
     });
@@ -518,8 +519,8 @@ describe('REQ-112 Zeile „Band“', () => {
       return screen.findByRole('dialog', { name: 'Manueller Eintrag' }, W);
     }
     const ZWEI: Treffer[] = [
-      { quelle: 'dnb', angaben: { titel: 'Mit Band', autor: 'Rebecca Yarros', isbn: ISBN, seitenanzahl: 500, reihe: 'The Empyrean', bandnummer: 2 } },
-      { quelle: 'openlibrary', angaben: { titel: 'Ohne Band', autor: 'Rebecca Yarros', isbn: ISBN, seitenanzahl: 500 } },
+      { quelle: 'dnb', angaben: { titel: 'Mit Band', vorname: 'Rebecca', nachname: 'Yarros', isbn: ISBN, seitenanzahl: 500, reihe: 'The Empyrean', bandnummer: 2 } },
+      { quelle: 'openlibrary', angaben: { titel: 'Ohne Band', vorname: 'Rebecca', nachname: 'Yarros', isbn: ISBN, seitenanzahl: 500 } },
     ];
 
     it('[REQ-112/AK-9] Treffer mit Band 2 antippen → Zeile „Band“ im Manuellen Eintrag „2“; nach „Hinzufügen“ Zeile „Band“ der Buchdetails „2“', async () => {
@@ -567,7 +568,7 @@ describe('REQ-112 Zeile „Band“', () => {
       expect(await w.listen.zugehoerigkeiten()).toEqual([]);
     });
 
-    it.each([0, -1, 1.5])('[REQ-112/AK-9] Negativfall: gelieferte Bandangabe %s ist keine ganze Zahl ≥ 1 → Zeile „Band“ leer', async (band) => {
+    it.each([0, -1, 0.5, 1.55])('[REQ-112/AK-9] Negativfall: gelieferte Bandangabe %s ist keine Zahl ≥ 1 mit höchstens einer Nachkommastelle (REQ-150) → Zeile „Band“ leer', async (band) => {
       const w = await starte();
       const t: Treffer[] = [{ quelle: 'dnb', angaben: { titel: 'Schief', isbn: ISBN, seitenanzahl: 100, bandnummer: band } }];
       const m = await scanneUndWaehle(w, { suchen: async () => t }, 'Schief');

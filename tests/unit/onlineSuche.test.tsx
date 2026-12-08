@@ -93,7 +93,7 @@ describe('Parser', () => {
     expect(l).toHaveLength(2);
     expect(l[0]).toEqual({
       quelle: 'openlibrary',
-      angaben: { titel: 'Harry Potter', autor: 'J. K. Rowling', verlag: 'Carlsen', erscheinungsjahr: 1998, seitenanzahl: 335, isbn: '9783551551672' },
+      angaben: { titel: 'Harry Potter', vorname: 'J. K.', nachname: 'Rowling', verlag: 'Carlsen', erscheinungsjahr: 1998, seitenanzahl: 335, isbn: '9783551551672' },
       coverUrl: 'https://covers.openlibrary.org/b/id/42-L.jpg',
     });
     expect(l[1].angaben.isbn).toBeUndefined();
@@ -150,7 +150,7 @@ describe('Suchfenster', () => {
   };
 
   it('Fokus beim Öffnen, Suche erst mit Enter, Raster mit Platzhalter, Antippen übergibt die Angaben', async () => {
-    const treffer = [t('dnb', 'D1', { cover: 'data:image/png;base64,AA', autor: 'A' }), t('openlibrary', 'O1')];
+    const treffer = [t('dnb', 'D1', { cover: 'data:image/png;base64,AA', nachname: 'A' }), t('openlibrary', 'O1')];
     const suche = { suchen: vi.fn(async () => treffer) };
     const { feld, onWahl } = zeige(suche);
     expect(document.activeElement).toBe(feld);
@@ -200,7 +200,7 @@ describe('Suchfenster', () => {
 describe('Einbindung in die Seite „Bücher“', () => {
   it('Menü → Suchfenster → Zurück ins Menü; Treffer öffnet „Manueller Eintrag“ vorbelegt, ohne Buch anzulegen', async () => {
     const repo = new InMemoryBookRepository();
-    const suche = { suchen: vi.fn(async () => [t('dnb', 'Harry Potter', { autor: 'Rowling', verlag: 'Carlsen' })]) };
+    const suche = { suchen: vi.fn(async () => [t('dnb', 'Harry Potter', { nachname: 'Rowling', verlag: 'Carlsen' })]) };
     render(<BuecherAnsicht repository={repo} bildspeicher={new InMemoryImageStore()} onlineSuche={suche} />);
     fireEvent.click(screen.getByRole('button', { name: 'Buch hinzufügen' }));
     const items = within(screen.getByRole('menu', { name: 'Buch hinzufügen' })).getAllByRole('menuitem');

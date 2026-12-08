@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Buch } from '@/domain/buch';
 import type { ImageStore } from '@/storage';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
-import { farbVariablen } from '@/theme';
+import { bewertungSymbolAbstand0160Px, bewertungSymbolAbstandPx, bewertungSymbolPx, farbVariablen } from '@/theme';
 import BuchDetails from '@/views/BuchDetails';
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
@@ -94,5 +94,35 @@ describe('REQ-044 Bereich „Bewertung“', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  // Mini-Änderung 2026-12-07 (Nacharbeit 0.16.1, Punkt 4). jsdom berechnet kein Layout: geprüft werden die zentral
+  // definierten Werte und die Stilangaben der Symbole und Namen.
+  it('[REQ-044/AK-5] Abstand zwischen zwei Symbolen ist 2/3 des Werts von 0.16.0 (zentral definiert)', async () => {
+    const { d } = await zeige();
+    expect(bewertungSymbolAbstand0160Px).toBe(22);
+    expect(bewertungSymbolAbstandPx).toBeCloseTo((22 * 2) / 3, 5);
+    for (const z of zeilen(d)) {
+      const symbole = [...z.querySelectorAll<HTMLElement>('[data-symbol-nr]')];
+      expect(symbole).toHaveLength(5);
+      for (const s of symbole) {
+        // Symbol mittig in der Schaltfläche: Abstand zum Nachbarsymbol = Breite der Schaltfläche − Symbolgröße.
+        expect(parseFloat(s.style.width) - bewertungSymbolPx).toBeCloseTo(bewertungSymbolAbstandPx, 3);
+        expect(s.style.paddingLeft === '' || parseFloat(s.style.paddingLeft) === 0).toBe(true);
+        expect(s.style.marginLeft === '' || parseFloat(s.style.marginLeft) === 0).toBe(true);
+      }
+      expect(z.querySelector<HTMLElement>('[data-symbol-nr]')!.parentElement!.style.gap).toBe('');
+    }
+  });
+
+  it('[REQ-044/AK-5] Kriteriennamen ohne erzwungenen Umbruch; Trennung nur, wenn ein Name nicht passt (nicht „anywhere“)', async () => {
+    const { d } = await zeige();
+    expect(namen(d)).toEqual(NAMEN);
+    for (const z of zeilen(d)) {
+      const name = z.querySelector<HTMLElement>('[data-kriterium-name]')!;
+      expect(name.textContent).not.toMatch(/[\u00ad\n]/);
+      expect(name.style.overflowWrap).not.toBe('anywhere');
+      expect(name.style.wordBreak).not.toBe('break-all');
+    }
   });
 });

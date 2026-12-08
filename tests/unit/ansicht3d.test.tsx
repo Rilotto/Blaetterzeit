@@ -174,7 +174,7 @@ describe('Buchdetails mit 3D-Ansicht (REQ-074, REQ-078)', () => {
   const basis: Buch = {
     id: '0b0b0b0b-1111-4222-8333-444444444444',
     titel: 'Der Hobbit',
-    autor: 'J. R. R. Tolkien',
+    vorname: 'J. R. R.', nachname: 'Tolkien',
     status: 'ungelesen',
   } as Buch;
 

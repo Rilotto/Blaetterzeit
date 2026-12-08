@@ -23,10 +23,11 @@ it('[REQ-008/GROB] Buch mit/ohne Cover, eindeutige UUIDs, nur die fünf Lesestat
 
 it('[REQ-008/GROB] optionaler Autor: genau ein Autor wird gespeichert, ohne Autor fehlt das Feld', async () => {
   const repo = createBookRepository();
-  const mit = neuesBuch({ titel: 'Momo', status: 'ungelesen', autor: 'Michael Ende' });
+  const mit = neuesBuch({ titel: 'Momo', status: 'ungelesen', vorname: 'Michael', nachname: 'Ende' });
   const ohne = neuesBuch({ titel: 'Krabat', status: 'ungelesen' });
   await repo.save(mit);
   await repo.save(ohne);
-  expect((await repo.get(mit.id))?.autor).toBe('Michael Ende');
-  expect('autor' in ((await repo.get(ohne.id)) ?? {})).toBe(false);
+  expect((await repo.get(mit.id))?.nachname).toBe('Ende');
+  expect((await repo.get(mit.id))?.vorname).toBe('Michael');
+  expect('nachname' in ((await repo.get(ohne.id)) ?? {})).toBe(false);
 });

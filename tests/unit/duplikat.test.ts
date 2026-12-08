@@ -19,14 +19,14 @@ describe('Duplikatsprüfung (REQ-126)', () => {
 
   it('beide mit ISBN: nur gleiche ISBN zählt, Titel egal', () => {
     expect(istDuplikat(b({ isbn: '9783551551672' }), b({ isbn: '3551551677', titel: 'Anders' }))).toBe(true);
-    expect(istDuplikat(b({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: '9781649374042' }), b({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: '9783551551672' }))).toBe(false);
+    expect(istDuplikat(b({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: '9781649374042' }), b({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: '9783551551672' }))).toBe(false);
   });
 
   it('ohne ISBN (bei einem): Titel und Autor angeglichen', () => {
-    const vorhanden = b({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: '9781649374042' });
-    expect(istDuplikat(b({ titel: 'fourth-wing', autor: 'REBECCA  YARROS.' }), vorhanden)).toBe(true);
-    expect(istDuplikat(b({ titel: 'Fourth Wing', autor: 'Jennifer L. Armentrout' }), vorhanden)).toBe(false);
-    expect(istDuplikat(b({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', isbn: '9783551551672' }), b({ titel: 'Fourth Wing', autor: 'Rebecca Yarros' }))).toBe(true);
+    const vorhanden = b({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: '9781649374042' });
+    expect(istDuplikat(b({ titel: 'fourth-wing', vorname: 'REBECCA', nachname: 'YARROS.' }), vorhanden)).toBe(true);
+    expect(istDuplikat(b({ titel: 'Fourth Wing', vorname: 'Jennifer L.', nachname: 'Armentrout' }), vorhanden)).toBe(false);
+    expect(istDuplikat(b({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', isbn: '9783551551672' }), b({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros' }))).toBe(true);
   });
 
   it('Umlaute und Akzente bleiben unterschieden', () => {
@@ -37,8 +37,8 @@ describe('Duplikatsprüfung (REQ-126)', () => {
 
   it('Autor fehlt: bei beiden entscheidet der Titel, bei einem kein Duplikat', () => {
     expect(istDuplikat(b({ titel: 'Momo' }), b({ titel: 'momo!' }))).toBe(true);
-    expect(istDuplikat(b({ titel: 'Momo', autor: 'Michael Ende' }), b({ titel: 'Momo' }))).toBe(false);
-    expect(istDuplikat(b({ titel: 'Momo' }), b({ titel: 'Momo', autor: 'Michael Ende' }))).toBe(false);
+    expect(istDuplikat(b({ titel: 'Momo', vorname: 'Michael', nachname: 'Ende' }), b({ titel: 'Momo' }))).toBe(false);
+    expect(istDuplikat(b({ titel: 'Momo' }), b({ titel: 'Momo', vorname: 'Michael', nachname: 'Ende' }))).toBe(false);
   });
 
   it('Format und Status spielen keine Rolle', () => {

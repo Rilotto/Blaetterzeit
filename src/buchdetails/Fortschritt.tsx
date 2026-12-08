@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react';
 import iconHerz from '@/assets/icons/icon-herz.png';
 import Icon from '@/components/Icon';
 import type { Buch } from '@/domain/buch';
-import { fortschrittExakt, fortschrittText, hatSeitenanzahl } from '@/domain/fortschritt';
-import { fortschrittFarbe, textstufe, pillenhoehe, abstand, bildschirmrand, stilRolle, tippflaecheAttr } from '@/theme';
+import { fortschrittExakt, fortschrittText, hatSeitenanzahl, startFortschritt } from '@/domain/fortschritt';
+import { fortschrittFarbe, textstufe, pillenhoehe, abstand, bildschirmrand, serifSchrift, stilRolle, tippflaecheAttr } from '@/theme';
 
 interface Props {
   buch: Buch;
@@ -74,6 +74,40 @@ const textStil: CSSProperties = {
   WebkitTapHighlightColor: 'transparent',
 };
 
+// Startseite, Variante B (REQ-102, AK-2): rechts groß „72 %“ in „Primär“ (Serife), darunter „Seite x von y“ in „Tertiär“.
+const startAngabeStil: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  flex: '0 0 auto',
+  margin: 0,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  fontFamily: 'inherit',
+  textAlign: 'right',
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+};
+
+const startProzentStil: CSSProperties = {
+  fontFamily: serifSchrift,
+  ...textstufe('abschnitt'),
+  fontWeight: 600,
+  lineHeight: 1.1,
+  whiteSpace: 'nowrap',
+  color: fortschrittFarbe('startProzent'),
+};
+
+const startSeitenStil: CSSProperties = {
+  ...textstufe('label'),
+  textTransform: 'none',
+  letterSpacing: 0,
+  lineHeight: 1.3,
+  whiteSpace: 'nowrap',
+  color: fortschrittFarbe('startSeiten'),
+};
+
 const herzStil: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -118,14 +152,20 @@ export default function Fortschritt({ buch, onAktuelleSeite, onBuchlaenge, anord
       >
         <span data-fortschritt-fuellung="" {...stilRolle('balkenfuellung')} style={fuellungStil(prozent)} />
       </div>
-      <button
-        type="button"
-        data-fortschritt-text=""
-        onClick={onAktuelleSeite}
-        style={zeile ? { ...textStil, margin: 0, paddingRight: 0, flex: '0 0 auto', whiteSpace: 'nowrap' } : textStil}
-      >
-        {fortschrittText(buch)}
-      </button>
+      {zeile ? (
+        <button type="button" data-fortschritt-text="" onClick={onAktuelleSeite} style={startAngabeStil}>
+          <span data-fortschritt-prozent="" style={startProzentStil}>
+            {startFortschritt(buch).prozent}
+          </span>
+          <span data-fortschritt-seiten="" style={startSeitenStil}>
+            {startFortschritt(buch).seiten}
+          </span>
+        </button>
+      ) : (
+        <button type="button" data-fortschritt-text="" onClick={onAktuelleSeite} style={textStil}>
+          {fortschrittText(buch)}
+        </button>
+      )}
     </div>
   );
 }

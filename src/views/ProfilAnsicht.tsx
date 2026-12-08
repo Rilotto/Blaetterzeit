@@ -14,6 +14,9 @@ import FensterDesign from '@/profil/FensterDesign';
 import FensterHintergrundbild from '@/profil/FensterHintergrundbild';
 import { bildschirmVerhaeltnis, hintergrundWert, useHintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import FensterLogo from '@/profil/FensterLogo';
+import FensterAutorennamen from '@/profil/FensterAutorennamen';
+import { AUTORFORMAT_SCHLUESSEL } from '@/design/designwahl';
+import { autorformatName, istAutorformat, type Autorformat } from '@/domain/autor';
 import FensterRegalbretter from '@/profil/FensterRegalbretter';
 import { STANDARD_AUSSEHEN, standardAussehenLaden, standardAussehenSpeichern, type Aussehen } from '@/bibliothek/aussehen';
 import { regalVarianteLaden, regalVarianteSpeichern, STANDARD_REGAL_VARIANTE, type RegalVariante } from '@/regal/regal';
@@ -62,7 +65,7 @@ interface Props {
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
  * Zeilen „Aktueller Wert“ und „Jahresziel <Jahr>“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066),
- * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122) und „Versionsinfo“ (REQ-113).
+ * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
  */
 export default function ProfilAnsicht({
   profilRepository,
@@ -76,7 +79,7 @@ export default function ProfilAnsicht({
 }: Props = {}) {
   const kontextUhr = useUhr();
   const jahr = (jetzt ?? kontextUhr)().getFullYear();
-  const { farbdesign, schrift, stil, einstellungRepository: designEinstellungen } = useDesign();
+  const { farbdesign, schrift, stil, einstellungRepository: designEinstellungen, autorformat: kontextAutorformat, autorformatWaehlen } = useDesign();
   // Logo-Wahl (REQ-122) über die Repository-Schnittstelle (ADR-0002); ohne Anbieter (Tests) im Arbeitsspeicher.
   const einstellungen = useMemo(
     () => einstellungRepository ?? designEinstellungen ?? new InMemoryEinstellungRepository(),
@@ -102,6 +105,32 @@ export default function ProfilAnsicht({
     logoGewaehlt.current = true;
     setLogo(id);
     void logoUebernehmen(id, vorher, einstellungen, wechsler).catch((f: unknown) => console.warn('Logo nicht umgestellt:', f));
+  };
+  // Anzeigeformat „Autorennamen“ (REQ-156): app-weit über den DesignAnbieter; ohne Anbieter (Tests) bzw. mit eigenem
+  // Speicher zusätzlich hier gelesen und gespeichert.
+  const [autorformat, setAutorformat] = useState<Autorformat>(kontextAutorformat);
+  const [autorennamenOffen, setAutorennamenOffen] = useState(false);
+  const autorformatGewaehlt = useRef(false);
+  useEffect(() => {
+    if (!autorformatGewaehlt.current) setAutorformat(kontextAutorformat);
+  }, [kontextAutorformat]);
+  useEffect(() => {
+    let aktiv = true;
+    void einstellungen
+      .lesen(AUTORFORMAT_SCHLUESSEL)
+      .then((f) => aktiv && !autorformatGewaehlt.current && istAutorformat(f) && setAutorformat(f))
+      .catch((f: unknown) => console.warn('Autorennamen nicht lesbar:', f));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
+  const autorformatSetzen = (f: Autorformat) => {
+    autorformatGewaehlt.current = true;
+    setAutorformat(f);
+    autorformatWaehlen(f);
+    if (einstellungen !== designEinstellungen) {
+      void einstellungen.speichern(AUTORFORMAT_SCHLUESSEL, f).catch((x: unknown) => console.warn('Autorennamen nicht gespeichert:', x));
+    }
   };
   // Variante des Regalbretts „Bücherziel“ (REQ-125) über die Repository-Schnittstelle (ADR-0002).
   const [regal, setRegal] = useState<RegalVariante>(STANDARD_REGAL_VARIANTE);
@@ -275,6 +304,15 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setLogoOffen(true)}
           />
+          {/* Autorennamen (REQ-156): direkt unter „Logo“, aktuelle Wahl mit Pfeil, öffnet das Blatt „Autorennamen“. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'autorennamen' }}
+            anzeigeAttribute={{ 'data-autorennamen-anzeige': '' }}
+            beschriftung="Autorennamen"
+            wert={`${autorformatName(autorformat)} `}
+            pfeil
+            onAntippen={() => setAutorennamenOffen(true)}
+          />
           {/* Versionsinfo (REQ-113): nur Anzeige, ohne Pfeil und ohne Funktion beim Antippen. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'versionsinfo' }}
@@ -289,6 +327,9 @@ export default function ProfilAnsicht({
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
       {logoOffen ? (
         <FensterLogo aktiv={logo} onWaehlen={logoWaehlen} android={wechsler.android} onSchliessen={() => setLogoOffen(false)} />
+      ) : null}
+      {autorennamenOffen ? (
+        <FensterAutorennamen aktiv={autorformat} onWaehlen={autorformatSetzen} onSchliessen={() => setAutorennamenOffen(false)} />
       ) : null}
       {hintergrundOffen ? (
         <FensterHintergrundbild

@@ -149,7 +149,7 @@ describe('REQ-060 Manueller Eintrag mit Angaben der Karte „Ausgabe“', () => 
     expect(d().querySelector('[data-ausgabe-zeile="fotos"]')).toBeNull();
     expect(d().textContent).not.toMatch(/Fotos/);
     // bisheriger Inhalt bleibt
-    for (const n of ['Titel', 'Autor']) expect(feld(n)).toBeInTheDocument();
+    for (const n of ['Titel', 'Vorname', 'Nachname']) expect(feld(n)).toBeInTheDocument();
     expect(d().querySelector('[data-cover-hinzufuegen]')).not.toBeNull();
     expect(within(d()).getByRole('button', { name: 'Hinzufügen' })).toBeInTheDocument();
   });
@@ -277,7 +277,7 @@ describe('REQ-060 Manueller Eintrag mit Angaben der Karte „Ausgabe“', () => 
     await zeige(w);
     await oeffneBlatt();
     gib('Titel', 'Ohne Seiten');
-    gib('Autor', 'Jemand');
+    gib('Nachname', 'Jemand');
     gib('Seiten', seiten);
     await blattFeldSichern('verlag', 'Carlsen');
     expect(seitenMarkiert(), 'vor „Hinzufügen“ nicht markiert').toBe(false);
@@ -292,7 +292,7 @@ describe('REQ-060 Manueller Eintrag mit Angaben der Karte „Ausgabe“', () => 
     expect(seitenInPrimaer()).toBe(true);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(d().textContent, 'kein Hinweistext').toBe(textVorher);
-    expect([feld('Titel').value, feld('Autor').value, feld('Seiten').value]).toEqual(['Ohne Seiten', 'Jemand', '']);
+    expect([feld('Titel').value, feld('Nachname').value, feld('Seiten').value]).toEqual(['Ohne Seiten', 'Jemand', '']);
     expect(norm(zeile('verlag')!.textContent)).toContain('Carlsen');
   });
 

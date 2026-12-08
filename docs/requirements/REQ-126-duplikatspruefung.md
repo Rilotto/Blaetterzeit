@@ -24,7 +24,7 @@ CEO (2026-11-30, im Chat festgelegt): Prüfung beim Speichern eines neuen Buches
 
 **Duplikat-Regel**
 - Haben beide Bücher eine ISBN, ist das vorhandene Buch genau dann ein Duplikat, wenn die ISBNs gleich sind. ISBN-10 und die zugehörige ISBN-13 gelten als gleich; Bindestriche, Leerzeichen und Groß-/Kleinschreibung von „X“ werden ignoriert (**Auslegung**). Gleiche Titel bei verschiedenen ISBNs sind kein Duplikat (**Auslegung**).
-- Hat eines der beiden Bücher keine ISBN, ist es ein Duplikat, wenn Titel und Autor nach Angleichung übereinstimmen. Angleichung: Groß-/Kleinschreibung, Leerzeichen und Satzzeichen werden ignoriert; Umlaute und Akzente bleiben unterschieden (**Auslegung**). Fehlt bei beiden der Autor, entscheidet der Titel allein; fehlt er nur bei einem, ist es kein Duplikat (**Auslegung**).
+- Hat eines der beiden Bücher keine ISBN, ist es ein Duplikat, wenn Titel und Autor nach Angleichung übereinstimmen. Angleichung: Groß-/Kleinschreibung, Leerzeichen und Satzzeichen werden ignoriert; Umlaute und Akzente bleiben unterschieden (**Auslegung**). Fehlt bei beiden der Autor, entscheidet der Titel allein; fehlt er nur bei einem, ist es kein Duplikat (**Auslegung**). Seit 0.16.1 (REQ-156) ist „Autor“ der aus Vorname und Nachname zusammengesetzte Name „Vorname Nachname“, unabhängig von der Aufteilung auf die Felder.
 - Format, Lesestatus und alle übrigen Angaben spielen keine Rolle.
 
 **Rückfrage**
@@ -49,9 +49,9 @@ CEO (2026-11-30, im Chat festgelegt): Prüfung beim Speichern eines neuen Buches
 
 ### AK-3 Ohne ISBN: Titel und Autor angeglichen
 - **Gegeben** vorhanden ist „Fourth Wing“ von „Rebecca Yarros“ mit ISBN A
-- **Wenn** der Nutzer ohne ISBN „fourth-wing“ von „REBECCA  YARROS.“ hinzufügen will
+- **Wenn** der Nutzer ohne ISBN „fourth-wing“ mit Vorname „REBECCA “ und Nachname „ YARROS.“ hinzufügen will
 - **Dann** erscheint die Rückfrage
-- **Und** bei Titel „Fourth Wing“ mit Autor „Jennifer L. Armentrout“ erscheint keine Rückfrage
+- **Und** bei Titel „Fourth Wing“ mit Vorname „Jennifer L.“ und Nachname „Armentrout“ erscheint keine Rückfrage
 
 ### AK-4 Anderes Format zählt als Duplikat
 - **Gegeben** vorhanden ist ein Buch mit ISBN X, Format „Print · Hardcover“, mit Cover
@@ -100,3 +100,4 @@ CEO (2026-11-30, im Chat festgelegt): Prüfung beim Speichern eines neuen Buches
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-30 | Erstellt (S15-1). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Prüfung bei „Hinzufügen“, ISBN-Normalisierung, Angleichung ohne Umlaut-Gleichsetzung, Autor fehlt, Wortlaut, mehrere Duplikate, Rückwege). Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 12: Autor besteht aus Vorname und Nachname (REQ-156); Vergleich über „Vorname Nachname“. Anforderung ergänzt, AK-3 auf zwei Felder umgestellt. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

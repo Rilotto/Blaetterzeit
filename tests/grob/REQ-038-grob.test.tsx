@@ -8,6 +8,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+import { autorAufteilen } from '@/domain/autor';
 import type { Buch, LesestatusId } from '@/domain/buch';
 import { InMemoryAnsichtRepository } from '@/storage';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
@@ -17,7 +18,7 @@ import BuecherAnsicht from '@/views/BuecherAnsicht';
 let nr = 0;
 function buch(titel: string, status: LesestatusId = 'ungelesen', autor?: string): Buch {
   nr += 1;
-  return { id: `38380000-0000-4000-8000-${String(nr).padStart(12, '0')}`, titel, status, ...(autor ? { autor } : {}), eingetragenAm: new Date(Date.UTC(2026, 0, 1) + nr * 60_000).toISOString() };
+  return { id: `38380000-0000-4000-8000-${String(nr).padStart(12, '0')}`, titel, status, ...autorAufteilen(autor), eingetragenAm: new Date(Date.UTC(2026, 0, 1) + nr * 60_000).toISOString() };
 }
 
 afterEach(() => cleanup());

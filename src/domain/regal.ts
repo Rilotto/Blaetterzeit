@@ -47,7 +47,19 @@ export interface RegalEinstellungen {
    * ist („Eigenes Bild“ wählt es dann wieder). Fehlend = noch kein eigenes Bild.
    */
   wandBild?: string;
+  /**
+   * Kopfschrift der Bibliothek (REQ-151): „hell“ oder „dunkel“. Fehlend = „dunkel“ (Standard, auch für bestehende
+   * Bibliotheken). Gespeichert wird nur „hell“.
+   */
+  kopfschrift?: Kopfschrift;
 }
+
+/** Kopfschrift im Kopf des Reiters „Bibliothek“ (REQ-151). */
+export type Kopfschrift = 'dunkel' | 'hell';
+export const KOPFSCHRIFTEN: readonly Kopfschrift[] = ['dunkel', 'hell'];
+export const STANDARD_KOPFSCHRIFT: Kopfschrift = 'dunkel';
+/** Gespeicherten Wert prüfen: nur „hell“ ist hell, alles andere „dunkel“. */
+export const kopfschriftVon = (e: { kopfschrift?: unknown } | undefined): Kopfschrift => (e?.kopfschrift === 'hell' ? 'hell' : STANDARD_KOPFSCHRIFT);
 
 /** Das Regal einer Bibliothek (Liste der Art „Bibliothek“, REQ-132). */
 export interface Regal {
@@ -121,6 +133,7 @@ export function regalAusDaten(daten: unknown): Regal | undefined {
     wand: istText(ein.wand) ? ein.wand : STANDARD_WAND,
     brett: istText(ein.brett) ? ein.brett : STANDARD_BRETT_ART,
     ...(istText(ein.wandBild) ? { wandBild: ein.wandBild } : {}),
+    ...(kopfschriftVon(ein) === 'hell' ? { kopfschrift: 'hell' as const } : {}),
   };
   const bretter = (Array.isArray(e.bretter) ? e.bretter : []).map(brettAusDaten).filter((b): b is RegalBrett => b !== undefined);
   const brettIds = new Set(bretter.map((b) => b.id));

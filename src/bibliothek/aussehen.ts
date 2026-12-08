@@ -14,7 +14,7 @@ export type WandEintrag =
   | { id: string; name: string; art: 'textur'; bild: string }
   | { id: string; name: string; art: 'eigenesBild' };
 
-/** Ein Regalbrett: Walnussbrett mit den Winkeln einer Variante aus REQ-125. */
+/** Ein Regalbrett: Walnussbrett mit den Winkeln einer Variante aus REQ-125 („ohne“: ohne Winkel, REQ-153). */
 export interface BrettEintrag {
   id: string;
   name: string;
@@ -33,6 +33,8 @@ export const WAENDE: readonly WandEintrag[] = [
 export const BRETTER: readonly BrettEintrag[] = [
   { id: STANDARD_BRETT_ART, name: 'Schlicht', winkel: 'schlicht' },
   { id: 'filigran', name: 'Filigran', winkel: 'filigran' },
+  // Walnussbrett ohne Wandwinkel (REQ-153).
+  { id: 'ohne', name: 'Ohne Halterung', winkel: 'ohne' },
 ];
 
 /** Frühere Werte, die auf einen Katalogeintrag zeigen (Teil A/B speicherten „walnuss“). */

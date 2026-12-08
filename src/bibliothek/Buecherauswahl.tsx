@@ -1,13 +1,18 @@
+import { useAutorText, useDesign } from '@/design/designwahl';
 import { useMemo, useRef, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import type { Buch } from '@/domain/buch';
 import type { Liste, Zugehoerigkeit } from '@/domain/listen';
-import { abdunklung, bibliothekFarbe, textstufe, schrift, schriftgroesse } from '@/theme';
+import { Marke } from '@/profil/FensterDesign';
+import { abdunklung, abstand, bibliothekFarbe, textstufe } from '@/theme';
 import {
   AUSBLENDEN_TEXT,
   AUSWAHL_PILLEN,
   KEINE_BUECHER,
   aenderungenText,
+  alleAngehakt,
   alleDrin,
+  alleRaus,
+  alleUmschaltenText,
   auswahlListe,
   hakenGesetzt,
   kennzeichnung,
@@ -16,8 +21,9 @@ import {
   type AuswahlPille,
   type AuswahlSortierung,
 } from './auswahl';
+import { SchliessenIcon, blattStil, ghostKnopfStil, griffStil, gruppenTitelStil, pilleStil, primaerPilleStil, schliessenKnopfStil, suchfeldStil } from './bausteine';
 import { HALTEDAUER_MS, TIPP_TOLERANZ_PX, buecherAnzahlText } from './konstanten';
-import { Ceo, Linie } from './Symbole';
+import { Ceo } from './Symbole';
 
 /** Zustand des Fensters; bleibt beim Ziehen aus dem Fenster erhalten (REQ-137). */
 export interface AuswahlZustand {
@@ -49,7 +55,11 @@ interface Props {
   onSchon: () => void;
 }
 
+// Blatt von unten im klassischen Stil (REQ-154): Fläche, Rundung und Ziehgriff wie das Fenster „Design“. Die
+// Fußzeile mit „Hinzufügen“ liegt über dem sicheren Bereich unten (REQ-131, AK-10): Das Blatt deckt die
+// Hauptnavigation ab und reicht bis an den Bildschirmrand.
 const fensterStil: CSSProperties = {
+  ...blattStil,
   position: 'absolute',
   left: 0,
   right: 0,
@@ -57,28 +67,14 @@ const fensterStil: CSSProperties = {
   height: '88%',
   display: 'flex',
   flexDirection: 'column',
-  padding: '10px 16px 0',
-  boxSizing: 'border-box',
-  borderRadius: '26px 26px 0 0',
-  backgroundColor: bibliothekFarbe('leisteFlaeche'),
-  color: bibliothekFarbe('leisteText'),
 };
-const serif: CSSProperties = { fontFamily: schrift };
-const pille = (an: boolean): CSSProperties => ({
-  flex: 'none',
-  border: `1px solid ${an ? bibliothekFarbe('pilleAktivFlaeche') : bibliothekFarbe('pilleRahmen')}`,
-  background: an ? bibliothekFarbe('pilleAktivFlaeche') : 'transparent',
-  color: an ? bibliothekFarbe('pilleAktivSchrift') : bibliothekFarbe('leisteText'),
-  borderRadius: 18,
-  padding: '7px 13px',
-  font: 'inherit',
-  fontSize: schriftgroesse('meta'),
-  whiteSpace: 'nowrap',
-  cursor: 'pointer',
-});
+const meta: CSSProperties = { ...textstufe('meta'), color: bibliothekFarbe('leisteTextSchwach') };
+const pille = (an: boolean): CSSProperties => ({ ...pilleStil(an), flex: 'none' });
 
 export default function Buecherauswahl(p: Props) {
   const { zustand: z } = p;
+  const { autorformat } = useDesign();
+  const autorText = useAutorText();
   const umgeschaltet = useMemo(() => new Set(z.umgeschaltet), [z.umgeschaltet]);
   const ergebnis = useMemo(
     () =>
@@ -93,8 +89,9 @@ export default function Buecherauswahl(p: Props) {
         ausblenden: z.ausblenden,
         sortierung: z.sortierung,
         sammlungId: z.sammlungId,
+        autorformat,
       }),
-    [p.buecher, p.listen, p.zug, p.inListe, p.ausgestellt, z.pille, z.suche, z.ausblenden, z.sortierung, z.sammlungId],
+    [p.buecher, p.listen, p.zug, p.inListe, p.ausgestellt, z.pille, z.suche, z.ausblenden, z.sortierung, z.sammlungId, autorformat],
   );
   const setze = (teil: Partial<AuswahlZustand>) => p.onZustand({ ...z, ...teil });
   const umschalten = (id: string) =>
@@ -133,39 +130,54 @@ export default function Buecherauswahl(p: Props) {
   };
 
   const angezeigt = ergebnis.gruppen.flatMap((g) => g.buecher.map((b) => b.id));
+  // Umschalter „Alle drin“ / „Alle raus“ (REQ-152): wirkt nur auf die angezeigten Bücher.
+  const alleAn = alleAngehakt(angezeigt, p.inListe, umgeschaltet);
+  const alleBedienbar = angezeigt.length > 0;
+  const alleUmschalten = () => {
+    if (!alleBedienbar) return;
+    setze({ umgeschaltet: [...(alleAn ? alleRaus : alleDrin)(angezeigt, p.inListe, umgeschaltet)] });
+  };
+  const alleKnopf = (
+    <button
+      type="button"
+      data-buecherauswahl-alle-drin=""
+      data-alle-umschalten={alleAn ? 'raus' : 'drin'}
+      aria-pressed={alleAn}
+      disabled={!alleBedienbar}
+      onClick={alleUmschalten}
+      style={{ ...pille(false), opacity: alleBedienbar ? 1 : 0.45, cursor: alleBedienbar ? 'pointer' : 'default' }}
+    >
+      {alleUmschaltenText(alleAn)}
+    </button>
+  );
 
   return (
     <div data-buecherauswahl="" style={{ position: 'fixed', inset: 0, zIndex: 50 }}>
       <div data-buecherauswahl-aussen="" onClick={p.onSchliessen} style={{ position: 'absolute', inset: 0, backgroundColor: abdunklung }} />
       <div role="dialog" aria-label={`Hinzufügen zu „${p.name}“`} data-buecherauswahl-fenster="" style={fensterStil}>
-        <div style={{ width: 44, height: 5, borderRadius: 3, background: bibliothekFarbe('leisteTextSchwach'), opacity: 0.6, margin: '0 auto 10px' }} />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+        <div style={griffStil} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: abstand('s') }}>
           <div style={{ minWidth: 0 }}>
-            <div data-buecherauswahl-titel="" style={{ ...serif, fontSize: schriftgroesse('abschnitt'), lineHeight: 1.2 }}>{`Hinzufügen zu „${p.name}“`}</div>
-            <div data-buecherauswahl-anzahl-bibliothek="" style={{ ...serif, fontStyle: 'italic', color: bibliothekFarbe('leisteTextSchwach') }}>
+            <div data-buecherauswahl-titel="" style={{ ...textstufe('abschnitt'), fontWeight: 700, lineHeight: 1.2 }}>{`Hinzufügen zu „${p.name}“`}</div>
+            <div data-buecherauswahl-anzahl-bibliothek="" style={meta}>
               {`${p.inListe.size} in dieser Bibliothek`}
             </div>
           </div>
-          <button
-            type="button"
-            data-buecherauswahl-schliessen=""
-            aria-label="Schließen"
-            onClick={p.onSchliessen}
-            style={{ width: 40, height: 40, borderRadius: '50%', border: `1.5px solid ${bibliothekFarbe('pilleRahmen')}`, background: 'transparent', display: 'grid', placeItems: 'center', flex: 'none', cursor: 'pointer' }}
-          >
-            <Ceo name="x" farbe={bibliothekFarbe('leisteText')} groesse={18} />
+          <button type="button" data-buecherauswahl-schliessen="" aria-label="Schließen" onClick={p.onSchliessen} style={schliessenKnopfStil}>
+            <SchliessenIcon />
           </button>
         </div>
         <input
           type="search"
           data-buecherauswahl-suche=""
+          data-bz-eingabe=""
           placeholder="Suchen"
           aria-label="Suchen"
           value={z.suche}
           onChange={(e) => setze({ suche: e.target.value })}
-          style={{ width: '100%', boxSizing: 'border-box', border: `1.5px solid ${bibliothekFarbe('pilleRahmen')}`, borderRadius: 22, padding: '10px 16px', margin: '10px 0', font: 'inherit', fontSize: schriftgroesse('text'), background: 'transparent', color: 'inherit' }}
+          style={suchfeldStil}
         />
-        <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2, flex: 'none' }}>
+        <div style={{ display: 'flex', gap: abstand('s'), overflowX: 'auto', paddingBottom: 2, flex: 'none', scrollbarWidth: 'none' }}>
           {AUSWAHL_PILLEN.map((pl) => (
             <button
               key={pl.id}
@@ -179,28 +191,32 @@ export default function Buecherauswahl(p: Props) {
             </button>
           ))}
         </div>
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', margin: '0 -16px', padding: '0 16px' }} data-buecherauswahl-liste="">
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', margin: '0 -4px', padding: '0 4px' }} data-buecherauswahl-liste="">
           {ergebnis.sammlungen ? (
             <div>
+              {/* In der Übersicht der Sammlungen ist der Umschalter nicht bedienbar (REQ-152, Auslegung). */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', margin: `${abstand('s')} 0` }}>{alleKnopf}</div>
               {ergebnis.sammlungen.map(({ liste, anzahl }) => (
                 <button
                   key={liste.id}
                   type="button"
                   data-buecherauswahl-sammlung={liste.id}
                   onClick={() => setze({ sammlungId: liste.id })}
-                  style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, background: 'transparent', padding: '12px 6px', ...serif, fontSize: schriftgroesse('text'), color: 'inherit', cursor: 'pointer' }}
+                  style={{ display: 'block', width: '100%', minHeight: 44, textAlign: 'left', border: 0, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, background: 'transparent', padding: `${abstand('s')} ${abstand('xs')}`, fontFamily: 'inherit', ...textstufe('text'), color: 'inherit', cursor: 'pointer' }}
                 >
-                  {liste.name} <span style={{ fontSize: schriftgroesse('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>{`· ${buecherAnzahlText(anzahl)} ›`}</span>
+                  {liste.name} <span style={meta}>{`· ${buecherAnzahlText(anzahl)} ›`}</span>
                 </button>
               ))}
             </div>
-          ) : (
+          ) : null}
+          {/* Zeile mit Anzahl, „Sammlungen“, Sortierung und „Alle drin“/„Alle raus“ (REQ-152). */}
+          {!ergebnis.sammlungen ? (
             <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '8px 0', gap: 8, flexWrap: 'wrap' }}>
-                <span data-buecherauswahl-anzahl="" style={{ ...serif, fontStyle: 'italic', color: bibliothekFarbe('leisteTextSchwach') }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: `${abstand('s')} 0`, gap: abstand('s'), flexWrap: 'wrap' }}>
+                <span data-buecherauswahl-anzahl="" style={meta}>
                   {buecherAnzahlText(ergebnis.anzahl)}
                 </span>
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: abstand('xs'), flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                   {z.pille === 'sammlungen' ? (
                     <button type="button" data-buecherauswahl-zurueck-sammlungen="" onClick={() => setze({ sammlungId: undefined })} style={{ ...pille(false), display: 'flex', alignItems: 'center', gap: 4 }}>
                       <Ceo name="zurueck" farbe={bibliothekFarbe('leisteText')} groesse={14} /> Sammlungen
@@ -211,14 +227,7 @@ export default function Buecherauswahl(p: Props) {
                       {sortierknopfText(z.sortierung)}
                     </button>
                   ) : null}
-                  <button
-                    type="button"
-                    data-buecherauswahl-alle-drin=""
-                    onClick={() => setze({ umgeschaltet: [...alleDrin(angezeigt, p.inListe, umgeschaltet)] })}
-                    style={pille(false)}
-                  >
-                    Alle drin
-                  </button>
+                  {alleKnopf}
                 </div>
               </div>
               <button
@@ -227,19 +236,20 @@ export default function Buecherauswahl(p: Props) {
                 aria-checked={z.ausblenden}
                 data-buecherauswahl-ausblenden={z.ausblenden ? 'an' : 'aus'}
                 onClick={() => setze({ ausblenden: !z.ausblenden })}
-                style={{ ...pille(z.ausblenden), width: '100%', whiteSpace: 'normal', marginBottom: 4 }}
+                style={{ ...ghostKnopfStil(), width: '100%', justifyContent: 'space-between', textAlign: 'left', marginBottom: abstand('xs'), padding: `${abstand('xs')} ${abstand('m')}` }}
               >
-                {AUSBLENDEN_TEXT}
+                <span>{AUSBLENDEN_TEXT}</span>
+                <Marke aktiv={z.ausblenden} />
               </button>
               {ergebnis.gruppen.length === 0 ? (
-                <div data-buecherauswahl-leer="" style={{ textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach'), padding: 24 }}>
+                <div data-buecherauswahl-leer="" style={{ ...textstufe('text'), textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach'), padding: abstand('xl') }}>
                   {KEINE_BUECHER}
                 </div>
               ) : (
                 ergebnis.gruppen.map((g) => (
                   <div key={g.titel || '-'} data-buecherauswahl-gruppe={g.titel}>
                     {g.titel ? (
-                      <div style={{ fontSize: schriftgroesse('label'), letterSpacing: '.05em', color: bibliothekFarbe('leisteTextSchwach'), margin: '14px 0 2px', display: 'flex', justifyContent: 'space-between' }}>
+                      <div style={{ ...gruppenTitelStil, marginTop: abstand('m'), display: 'flex', justifyContent: 'space-between' }}>
                         <span data-buecherauswahl-gruppe-titel="">{g.titel.toUpperCase()}</span>
                         <span data-buecherauswahl-gruppe-anzahl="">{g.buecher.length}</span>
                       </div>
@@ -258,18 +268,18 @@ export default function Buecherauswahl(p: Props) {
                           onPointerUp={druckEnde}
                           onPointerCancel={druckEnde}
                           onContextMenu={(e) => e.preventDefault()}
-                          style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 0', borderBottom: `1px solid ${bibliothekFarbe('knopfFlaeche')}`, touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none', cursor: 'pointer' }}
+                          style={{ display: 'flex', gap: abstand('m'), alignItems: 'center', padding: `${abstand('s')} 0`, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none', cursor: 'pointer' }}
                         >
                           <div style={{ width: 38, height: 56, flex: 'none', borderRadius: 2, overflow: 'hidden', backgroundColor: bibliothekFarbe('knopfFlaeche') }}>
                             {p.cover[b.id] ? <img src={p.cover[b.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : null}
                           </div>
                           <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ ...serif, fontSize: schriftgroesse('text'), lineHeight: 1.2 }}>{b.titel}</div>
-                            {b.autor ? <div style={{ fontSize: schriftgroesse('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>{b.autor}</div> : null}
+                            <div style={{ ...textstufe('text'), fontWeight: 600, lineHeight: 1.25 }}>{b.titel}</div>
+                            {autorText(b) ? <div style={meta}>{autorText(b)}</div> : null}
                             {k ? (
                               <span
                                 data-buecherauswahl-kennzeichnung={k}
-                                style={{ display: 'inline-block', fontSize: schriftgroesse('label'), letterSpacing: '.05em', borderRadius: 6, padding: '2px 7px', marginTop: 3, background: bibliothekFarbe('kennzeichenFlaeche'), color: bibliothekFarbe('kennzeichenSchrift') }}
+                                style={{ display: 'inline-block', ...textstufe('label'), borderRadius: 999, padding: '2px 8px', marginTop: 3, background: bibliothekFarbe('kennzeichenFlaeche'), color: bibliothekFarbe('kennzeichenSchrift') }}
                               >
                                 {k}
                               </span>
@@ -285,9 +295,10 @@ export default function Buecherauswahl(p: Props) {
                               e.stopPropagation();
                               umschalten(b.id);
                             }}
-                            style={{ width: 30, height: 30, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, border: `2px solid ${an ? bibliothekFarbe('hakenFlaeche') : bibliothekFarbe('hakenRahmen')}`, background: an ? bibliothekFarbe('hakenFlaeche') : 'transparent', color: bibliothekFarbe('hakenIcon') }}
+                            // Haken wie im Blatt „„Für dich“ anpassen“ (REQ-114), mit Tippfläche 44 px.
+                            style={{ width: 44, height: 44, flex: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, border: 0, background: 'transparent' }}
                           >
-                            {an ? <Linie name="haken" groesse={18} /> : null}
+                            <Marke aktiv={an} />
                           </button>
                         </div>
                       );
@@ -296,19 +307,13 @@ export default function Buecherauswahl(p: Props) {
                 ))
               )}
             </>
-          )}
+          ) : null}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderTop: `1px solid ${bibliothekFarbe('trennlinie')}` }}>
-          <span data-buecherauswahl-aenderungen="" style={{ ...serif, fontStyle: 'italic', color: bibliothekFarbe('leisteTextSchwach') }}>
+        <div data-buecherauswahl-fuss="" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: abstand('s'), padding: `${abstand('m')} 0`, borderTop: `1px solid ${bibliothekFarbe('trennlinie')}` }}>
+          <span data-buecherauswahl-aenderungen="" style={meta}>
             {aenderungenText(n)}
           </span>
-          <button
-            type="button"
-            data-buecherauswahl-hinzufuegen=""
-            disabled={n === 0}
-            onClick={p.onHinzufuegen}
-            style={{ border: 0, borderRadius: 22, padding: '10px 18px', ...serif, ...textstufe('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), opacity: n === 0 ? 0.45 : 1, cursor: n === 0 ? 'default' : 'pointer' }}
-          >
+          <button type="button" data-buecherauswahl-hinzufuegen="" disabled={n === 0} onClick={p.onHinzufuegen} style={primaerPilleStil(n > 0)}>
             Hinzufügen
           </button>
         </div>

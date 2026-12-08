@@ -5,9 +5,10 @@ import type { Buch } from '@/domain/buch';
 import type { EinstellungRepository } from '@/storage';
 
 /** Varianten des Regalbretts „Bücherziel“ in der Reihenfolge des Fensters (REQ-125). */
-export type RegalVariante = 'schlicht' | 'filigran';
-export const REGAL_VARIANTEN: readonly RegalVariante[] = ['schlicht', 'filigran'];
-export const REGAL_VARIANTEN_NAMEN: Readonly<Record<RegalVariante, string>> = { schlicht: 'Schlicht', filigran: 'Filigran' };
+/** „ohne“: Brett ohne Wandwinkel (REQ-153). */
+export type RegalVariante = 'schlicht' | 'filigran' | 'ohne';
+export const REGAL_VARIANTEN: readonly RegalVariante[] = ['schlicht', 'filigran', 'ohne'];
+export const REGAL_VARIANTEN_NAMEN: Readonly<Record<RegalVariante, string>> = { schlicht: 'Schlicht', filigran: 'Filigran', ohne: 'Ohne Halterung' };
 /** Ohne gespeicherte Wahl (REQ-125). */
 export const STANDARD_REGAL_VARIANTE: RegalVariante = 'schlicht';
 /** Schlüssel im Einstellungsspeicher. */

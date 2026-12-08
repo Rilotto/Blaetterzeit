@@ -28,6 +28,7 @@ Mit „Bereich Buchübersicht … unterhalb des Covers“ sind die Buchdetails g
 
 **Blatt (Muster „Verlag“, REQ-063)**
 - Wenn der Nutzer in den Buchdetails den Autor unter dem Titel antippt, muss das System ein Blatt nach dem Muster des Blatts „Verlag“ (REQ-063) anzeigen. Es hat ein Textfeld, vorbefüllt mit dem gespeicherten Autor (ohne Autor leer), und die Pille „Sichern“.
+- Seit 0.16.1 (REQ-156) hat das Blatt zum Autor statt eines Textfelds die zwei Felder „Vorname“ und „Nachname“. „Leeren“ heißt: beide Felder leer. Alle übrigen Regeln dieses REQ gelten für die beiden Felder gemeinsam.
 - Wenn der Nutzer in den Buchdetails den Buchtitel unter der Buchdarstellung antippt, muss das System ein gleich aufgebautes Blatt mit dem gespeicherten Titel im Feld anzeigen.
 - Wenn der Nutzer ein Blatt auf anderem Weg als „Sichern“ schließt, auch mit der Android-Zurück-Taste, muss das System die Eingabe verwerfen (wie REQ-063).
 
@@ -44,21 +45,21 @@ Mit „Bereich Buchübersicht … unterhalb des Covers“ sind die Buchdetails g
 ## Akzeptanzkriterien
 
 ### AK-1 Autor ändern
-- **Gegeben** ein Buch mit Autor „Ann Leckie“
+- **Gegeben** ein Buch mit Autor „Ann Leckie“ (Vorname „Ann“, Nachname „Leckie“)
 - **Wenn** der Nutzer in den Buchdetails den Autor antippt
-- **Dann** ist ein Blatt mit „Ann Leckie“ im Feld und der Pille „Sichern“ geöffnet
-- **Und wenn** er „Anne Leckie“ einträgt und „Sichern“ antippt, ist das Blatt geschlossen, und die Autorzeile zeigt „Anne Leckie“, auch nach einem Neustart
+- **Dann** ist ein Blatt mit „Ann“ im Feld „Vorname“, „Leckie“ im Feld „Nachname“ und der Pille „Sichern“ geöffnet
+- **Und wenn** er den Vornamen in „Anne“ ändert und „Sichern“ antippt, ist das Blatt geschlossen, und die Autorzeile zeigt „Anne Leckie“, auch nach einem Neustart
 
 ### AK-2 Autor leeren zeigt den Platzhalter
-- **Gegeben** ein Buch mit Autor „Ann Leckie“
-- **Wenn** der Nutzer den Autor antippt, das Feld mit der Löschtaste leert und „Sichern“ antippt
+- **Gegeben** ein Buch mit Autor „Ann Leckie“ (Vorname „Ann“, Nachname „Leckie“)
+- **Wenn** der Nutzer den Autor antippt, beide Felder mit der Löschtaste leert und „Sichern“ antippt
 - **Dann** hat das Buch keinen Autor, und unter dem Titel steht „unbekannter Autor“, auch nach einem Neustart
 
 ### AK-3 Autor nachtragen über den Platzhalter
 - **Gegeben** ein Buch ohne Autor, unter dem Titel steht „unbekannter Autor“
 - **Wenn** der Nutzer „unbekannter Autor“ antippt
-- **Dann** öffnet sich das Blatt mit leerem Feld
-- **Und wenn** er „Ann Leckie“ einträgt und „Sichern“ antippt, zeigt die Autorzeile „Ann Leckie“
+- **Dann** öffnet sich das Blatt mit leeren Feldern „Vorname“ und „Nachname“
+- **Und wenn** er „Ann“ und „Leckie“ einträgt und „Sichern“ antippt, zeigt die Autorzeile „Ann Leckie“
 
 ### AK-4 Titel ändern
 - **Gegeben** ein Buch mit Titel „Der Testroman“
@@ -103,3 +104,4 @@ Mit „Bereich Buchübersicht … unterhalb des Covers“ sind die Buchdetails g
 | 2026-11-23 | Erstellt aus CEO-Antwort vom 2026-11-23, Entwurf | Anforderungsmanager |
 | 2026-11-23 | CEO-Antworten eingearbeitet: Blatt wie bei „Verlag“; ohne Autor steht der Platzhalter „unbekannter Autor“, antippbar zum Nachtragen. Ein leerer Titel wird wie eine ungültige ISBN hervorgehoben (Ableitung aus dem Blatt-Muster). AK-1 bis AK-6 neu gefasst. Keine offenen Fragen. Status Entwurf | Anforderungsmanager |
 | 2026-11-23 | Vom CEO bestätigt (wörtlich): „okay, freigegeben. Starte mit dem nächsten Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 12: Blatt zum Autor mit den Feldern „Vorname“ und „Nachname“ (REQ-156). Anforderung ergänzt, AK-1 bis AK-3 angepasst. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

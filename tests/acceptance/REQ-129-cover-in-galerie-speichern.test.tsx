@@ -33,7 +33,7 @@ function masse(dataUrl: string) {
 
 const COVER = png(600, 950, 1);
 const RUECKEN = png(60, 950, 2);
-const A: Buch = { id: '12900000-0000-4000-8000-00000000000a', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'ungelesen' };
+const A: Buch = { id: '12900000-0000-4000-8000-00000000000a', titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen' };
 const B: Buch = { id: '12900000-0000-4000-8000-00000000000b', titel: 'Ohne Cover', status: 'ungelesen' };
 
 function repoFake(start: Buch[]) {

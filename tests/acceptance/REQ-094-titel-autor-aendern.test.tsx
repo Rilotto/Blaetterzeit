@@ -88,6 +88,13 @@ const blatt = () => {
 };
 const feld = () => blatt()!.querySelector<HTMLInputElement>('input:not([type="hidden"]), textarea')!;
 const gib = (t: string) => fireEvent.change(feld(), { target: { value: t } });
+// Seit REQ-156: Blatt „Autor“ mit den Feldern „Vorname“ und „Nachname“.
+const autorFeld = (n: 'Vorname' | 'Nachname') => within(blatt()!).getByLabelText(n) as HTMLInputElement;
+const gibAutor = (v: string, n: string) => {
+  fireEvent.change(autorFeld('Vorname'), { target: { value: v } });
+  fireEvent.change(autorFeld('Nachname'), { target: { value: n } });
+};
+const autorVon = (b: Buch | undefined) => [b?.vorname, b?.nachname];
 async function oeffne(el: HTMLElement) {
   await tippe(el);
   await vi.waitFor(() => expect(blatt()).not.toBeNull(), W);
@@ -118,57 +125,57 @@ async function zurueckTaste() {
 
 describe('REQ-094 Titel und Autor ändern', () => {
   it('[REQ-094/AK-1] Autor „Ann Leckie“ antippen: Blatt mit „Ann Leckie“ und „Sichern“; „Anne Leckie“ sichern → Blatt zu, Autorzeile neu, auch nach Neustart', async () => {
-    const { d, id } = await mitBuch(buch({ autor: 'Ann Leckie' }));
+    const { d, id } = await mitBuch(buch({ vorname: 'Ann', nachname: 'Leckie' }));
     expect(autorText(d)).toBe('Ann Leckie');
     await oeffne(autorEl(d)!);
-    expect(feld().value).toBe('Ann Leckie');
-    gib('Anne Leckie');
+    expect([autorFeld('Vorname').value, autorFeld('Nachname').value]).toEqual(['Ann', 'Leckie']);
+    gibAutor('Anne', 'Leckie');
     await sichern();
     await waitFor(() => expect(blatt()).toBeNull(), W);
     await waitFor(() => expect(autorText(d)).toBe('Anne Leckie'), W);
-    expect((await gespeichert(id))?.autor).toBe('Anne Leckie');
+    expect(autorVon(await gespeichert(id))).toEqual(['Anne', 'Leckie']);
     expect(autorText(await neustartAnzeige(id))).toBe('Anne Leckie');
   });
 
   it('[REQ-094/AK-2] Autor leeren und sichern: kein Autor, „unbekannter Autor“ unter dem Titel, auch nach Neustart', async () => {
-    const { d, id } = await mitBuch(buch({ autor: 'Ann Leckie' }));
+    const { d, id } = await mitBuch(buch({ vorname: 'Ann', nachname: 'Leckie' }));
     await oeffne(autorEl(d)!);
-    gib('');
+    gibAutor('', '');
     await sichern();
     await waitFor(() => expect(blatt()).toBeNull(), W);
     await waitFor(() => expect(autorText(d)).toBe('unbekannter Autor'), W);
     expect(vor(titelEl(d), autorEl(d)!)).toBe(true);
-    expect((await gespeichert(id))?.autor).toBeUndefined();
+    expect(autorVon(await gespeichert(id))).toEqual([undefined, undefined]);
     const d2 = await neustartAnzeige(id);
     expect(autorText(d2)).toBe('unbekannter Autor');
   });
 
   it('[REQ-094/AK-2] Grenzfall: nur Leerzeichen als Autor → kein gespeicherter Autor aus Leerzeichen', async () => {
-    const { d, id } = await mitBuch(buch({ autor: 'Ann Leckie' }));
+    const { d, id } = await mitBuch(buch({ vorname: 'Ann', nachname: 'Leckie' }));
     await oeffne(autorEl(d)!);
-    gib('   ');
+    gibAutor('   ', '   ');
     await sichern();
     const b = await gespeichert(id);
-    expect(b?.autor === undefined || b?.autor === 'Ann Leckie').toBe(true);
+    expect(autorVon(b)).toEqual([undefined, undefined]);
   });
 
   it('[REQ-094/AK-3] Buch ohne Autor: „unbekannter Autor“ antippen öffnet das Blatt mit leerem Feld; „Ann Leckie“ sichern → Autorzeile zeigt „Ann Leckie“', async () => {
     const { d, id } = await mitBuch(buch());
     expect(autorText(d)).toBe('unbekannter Autor');
     await oeffne(autorEl(d)!);
-    expect(feld().value, 'der Platzhalter ist kein gespeicherter Autor').toBe('');
-    gib('Ann Leckie');
+    expect([autorFeld('Vorname').value, autorFeld('Nachname').value], 'der Platzhalter ist kein gespeicherter Autor').toEqual(['', '']);
+    gibAutor('Ann', 'Leckie');
     await sichern();
     await waitFor(() => expect(autorText(d)).toBe('Ann Leckie'), W);
     expect(d.textContent).not.toContain('unbekannter Autor');
-    expect((await gespeichert(id))?.autor).toBe('Ann Leckie');
+    expect(autorVon(await gespeichert(id))).toEqual(['Ann', 'Leckie']);
   });
 
   it('[REQ-094/AK-3] Negativfall: der Platzhalter wird nicht als Autor gespeichert (Blatt ohne Änderung gesichert)', async () => {
     const { d, id } = await mitBuch(buch());
     await oeffne(autorEl(d)!);
     await sichern();
-    expect((await gespeichert(id))?.autor).toBeUndefined();
+    expect(autorVon(await gespeichert(id))).toEqual([undefined, undefined]);
   });
 
   it('[REQ-094/AK-4] Titel antippen, „Der Testroman, Band 2“ sichern: Buchdetails und Seite „Bücher“ zeigen ihn, auch nach Neustart', async () => {
@@ -227,7 +234,7 @@ describe('REQ-094 Titel und Autor ändern', () => {
 
   describe('AK-6 Schließen ohne Sichern verwirft', () => {
     it.each(['X', 'Außen', 'Zurück-Taste'])('[REQ-094/AK-6] Titel geändert, Schließen über %s: Titel und Autor unverändert', async (weg) => {
-      const { d, id } = await mitBuch(buch({ autor: 'Ann Leckie' }));
+      const { d, id } = await mitBuch(buch({ vorname: 'Ann', nachname: 'Leckie' }));
       await oeffne(titelEl(d));
       gib('Anders');
       if (weg === 'X') await tippe(blatt()!.querySelector('[aria-label="Schließen"]')!);
@@ -237,19 +244,19 @@ describe('REQ-094 Titel und Autor ändern', () => {
       expect(screen.getByRole('region', { name: 'Buchdetails' })).toBeInTheDocument();
       expect(norm(titelEl(d).textContent)).toBe('Der Testroman');
       const b = await gespeichert(id);
-      expect([b?.titel, b?.autor]).toEqual(['Der Testroman', 'Ann Leckie']);
+      expect([b?.titel, ...autorVon(b)]).toEqual(['Der Testroman', 'Ann', 'Leckie']);
     });
 
     it.each(['X', 'Außen', 'Zurück-Taste'])('[REQ-094/AK-6] Autor geleert, Schließen über %s: Autor bleibt „Ann Leckie“', async (weg) => {
-      const { d, id } = await mitBuch(buch({ autor: 'Ann Leckie' }));
+      const { d, id } = await mitBuch(buch({ vorname: 'Ann', nachname: 'Leckie' }));
       await oeffne(autorEl(d)!);
-      gib('');
+      gibAutor('', '');
       if (weg === 'X') await tippe(blatt()!.querySelector('[aria-label="Schließen"]')!);
       else if (weg === 'Außen') await tippe(document.querySelector('[data-blatt-hintergrund]')!);
       else await zurueckTaste();
       await waitFor(() => expect(blatt()).toBeNull(), W);
       expect(autorText(d)).toBe('Ann Leckie');
-      expect((await gespeichert(id))?.autor).toBe('Ann Leckie');
+      expect(autorVon(await gespeichert(id))).toEqual(['Ann', 'Leckie']);
     });
   });
 });

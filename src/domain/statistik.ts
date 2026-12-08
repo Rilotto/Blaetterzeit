@@ -5,7 +5,7 @@
  */
 import type { EinstellungRepository } from '../storage';
 import { kalendertag, type Buch } from './buch';
-import { flammenZustand, hatSeitenanzahl, streak, type FlammenZustand } from './fortschritt';
+import { flammenZustand, hatSeitenanzahl, sitzungenZeitlich, streak, type FlammenZustand } from './fortschritt';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Zeiträume (REQ-079, REQ-080)
@@ -125,13 +125,11 @@ export interface TagesSeiten {
 /** Ein Buch gilt als beendet, wenn sein Status *gelesen* ist und es ein „Beendet am“ hat (REQ-081). */
 export const istBeendet = (buch: Buch): boolean => buch.status === 'gelesen' && buch.beendetAm !== undefined;
 
-/** Gültige Sitzungen eines Buches, zeitlich aufsteigend, mit Zeitpunkt in ms. */
-function sitzungenSortiert(buch: Buch): { ms: number; seite?: number }[] {
-  return (buch.sitzungen ?? [])
-    .map((s) => ({ ms: Date.parse(s.zeitpunkt), seite: s.seite }))
-    .filter((s) => !Number.isNaN(s.ms))
-    .sort((a, b) => a.ms - b.ms);
-}
+/**
+ * Gültige Sitzungen eines Buches, zeitlich aufsteigend (nicht in der Reihenfolge des Anlegens), mit Zeitpunkt in ms.
+ * Nachgetragene Sitzungen (REQ-149) ordnen sich so an ihrem Tag ein.
+ */
+const sitzungenSortiert = sitzungenZeitlich;
 
 /**
  * Seiten je Kalendertag über alle Bücher (REQ-084). Je Buch und Tag: Seite der letzten Sitzung des Tages minus

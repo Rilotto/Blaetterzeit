@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { neueBibliothekAusstatten } from '@/bibliothek/aussehen';
 import { regalRepositoryFuer, standardEinstellungRepository } from '@/buecher/buchQuelle';
 import BlattUnten, { blattEingabeStil, sichernStil } from '@/buchdetails/BlattUnten';
-import type { Buch } from '@/domain/buch';
+import { bandText, type Buch } from '@/domain/buch';
 import {
   bandPruefen,
   type BandPruefung,
@@ -109,7 +109,7 @@ export default function BlattZuListe({ art, buch, listen, zug, repository, onBan
   const eigene = zug.filter((z) => z.buchId === buch.id);
   const [neue, setNeue] = useState<Liste[]>([]);
   const [haken, setHaken] = useState<Set<string>>(() => new Set(eigene.map((z) => z.listeId)));
-  const startBand = buch.bandnummer !== undefined ? String(buch.bandnummer) : '';
+  const startBand = buch.bandnummer !== undefined ? bandText(buch.bandnummer) : '';
   const [band, setBand] = useState(startBand);
   const [fehler, setFehler] = useState(false);
   const [eingabe, setEingabe] = useState(false);

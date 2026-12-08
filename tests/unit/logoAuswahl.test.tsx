@@ -166,7 +166,7 @@ describe('Profil: Zeile und Fenster „Logo“', () => {
       />,
     );
     const zeilen = [...document.querySelectorAll('[data-profil-karte] [data-profil-zeile]')].map((z) => z.getAttribute('data-profil-zeile'));
-    expect(zeilen).toEqual(['design', 'hintergrundbild', 'regalbretter', 'logo', 'versionsinfo']);
+    expect(zeilen).toEqual(['design', 'hintergrundbild', 'regalbretter', 'logo', 'autorennamen', 'versionsinfo']);
     await vi.waitFor(() => expect(text('[data-logo-anzeige]')).toBe('Herbst ›'));
 
     await tippe(document.querySelector('[data-profil-zeile="logo"]'));

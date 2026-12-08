@@ -23,7 +23,8 @@ const fensterStil: CSSProperties = {
   boxSizing: 'border-box',
   width: `calc(100% - 2 * ${bildschirmrand})`,
   maxWidth: '420px',
-  maxHeight: '90vh',
+  // Mittig mit Abstand oben und unten von mindestens sicherem Bereich + Rand (REQ-131, AK-10).
+  maxHeight: `calc(100vh - 2 * (var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + ${abstand('l')}))`,
   overflowY: 'auto',
   padding: abstand('l'),
   borderRadius: '22px',

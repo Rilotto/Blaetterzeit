@@ -86,7 +86,7 @@ describe('Startseite (REQ-101 bis REQ-104, REQ-106)', () => {
   });
 
   it('Fortschritt direkt eintragen: Startseite bleibt, Karte zeigt 60 / 400, Sitzung kommt hinzu', async () => {
-    const fw = buch({ titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 });
+    const fw = buch({ titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 });
     const { repo } = await zeige({ buecher: [fw, buch({ titel: 'Iron Flame', status: 'am_lesen' })] });
     const karten = [...document.querySelectorAll('[data-start-lesekarte]')];
     expect(karten.map((k) => k.querySelector('[data-buchtitel]')!.textContent)).toEqual(['Fourth Wing', 'Iron Flame']);
@@ -98,7 +98,8 @@ describe('Startseite (REQ-101 bis REQ-104, REQ-106)', () => {
     await warte();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(q('[data-startseite]')).not.toBeNull();
-    expect(karten[0].querySelector('[data-fortschritt-text]')!.textContent).toBe('60 / 400');
+    expect(karten[0].querySelector('[data-fortschritt-seiten]')!.textContent).toBe('Seite 60 von 400');
+    expect(karten[0].querySelector('[data-fortschritt-prozent]')!.textContent).toBe('15 %');
     const gespeichert = await repo.get(fw.id);
     expect(gespeichert?.aktuelleSeite).toBe(60);
     expect(gespeichert?.sitzungen).toHaveLength(1);
@@ -205,7 +206,7 @@ describe('Profil › App › Versionsinfo (REQ-113)', () => {
     await warte();
     const zeilen = [...document.querySelectorAll('[data-profil-karte] [data-profil-zeile]')].map((z) => z.getAttribute('data-profil-zeile'));
     expect(zeilen[0]).toBe('design');
-    expect(zeilen.slice(-2)).toEqual(['logo', 'versionsinfo']);
+    expect(zeilen.slice(-2)).toEqual(['autorennamen', 'versionsinfo']);
     const zeile = q('[data-profil-zeile="versionsinfo"]')!;
     expect(zeile.tagName).not.toBe('BUTTON');
     expect(zeile.querySelector('[data-zeile-pfeil]')).toBeNull();

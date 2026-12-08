@@ -3,6 +3,7 @@
 // testbar; der Netzzugriff läuft über ./http (in ./suche).
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
 import { cmZuMm, type Masse } from '@/domain/ausgabe';
+import { autorAufteilen } from '@/domain/autor';
 import { coverFormatAus, formatAus } from './formatzuordnung';
 import { isbnNormalisieren } from './isbn';
 import { sprachcodes, textBereinigen, type Treffer } from './treffer';
@@ -163,7 +164,8 @@ export function googleVolumeLesen(v: GoogleVolume, gesuchteIsbn?: string | null)
     quelle: 'google',
     angaben: ohneLeere({
       titel,
-      autor: autoren.length ? autoren.join('; ') : undefined,
+      // Nur der erste Autor, aufgeteilt nach den Regeln der Migration (REQ-156).
+      ...autorAufteilen(autoren[0]),
       verlag: textBereinigen(zeichen(info.publisher)),
       erscheinungsjahr: jahrAus(info.publishedDate),
       seitenanzahl: ganzeZahl(info.pageCount),

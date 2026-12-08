@@ -28,9 +28,9 @@ afterEach(() => {
 
 const W = { timeout: 4000 };
 const ISBN = '9783551551672';
-const GEHEIM: Buch = { id: '11000000-0000-4000-8000-000000000110', titel: 'Geheimes Tagebuch', autor: 'Privatperson Xaver', verlag: 'Hausverlag Zett', status: 'gelesen' };
-const T1: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', autor: 'Rowling, J. K.' } };
-const T2: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Der Herr der Ringe', autor: 'J. R. R. Tolkien' } };
+const GEHEIM: Buch = { id: '11000000-0000-4000-8000-000000000110', titel: 'Geheimes Tagebuch', vorname: 'Privatperson', nachname: 'Xaver', verlag: 'Hausverlag Zett', status: 'gelesen' };
+const T1: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', vorname: 'J. K.', nachname: 'Rowling' } };
+const T2: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Der Herr der Ringe', vorname: 'J. R. R.', nachname: 'Tolkien' } };
 
 function repoFake(start: Buch[] = [GEHEIM]) {
   const daten = new Map(start.map((b) => [b.id, { ...b }]));

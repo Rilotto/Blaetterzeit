@@ -54,6 +54,10 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 
 - Ist für die sichtbare Fläche ein Foto hinterlegt (Buchrücken, Frontcover bzw. Schnitt, REQ-019/REQ-020), muss das System das Foto zeigen. Sonst muss es die Fläche so darstellen wie im 3D-Modell (REQ-076).
 
+**Sicherer Bereich am unteren Rand** (Nacharbeit 0.16.1, Punkt 8)
+- Das System muss alle Fenster und Leisten am unteren Rand des Reiters „Bibliothek“ vollständig oberhalb der System-Navigationsleiste des Geräts (sicherer Bereich, z. B. Android-/Samsung-Systemtasten) darstellen, so wie die übrigen Fenster der App. Das gilt für: Bücherauswahl (REQ-137), Bearbeitungsleiste (REQ-138), Werkzeugleiste mit Hinweis (REQ-134), Aussehen (REQ-147), Einräumen (REQ-145), Bretter (REQ-139, REQ-144), Bibliotheksmenü (REQ-133) und die Rückfrage „Änderungen verwerfen?“ (REQ-134).
+- Kein bedienbares Element (z. B. „Hinzufügen“, „Sichern“, „✕“) darf von der System-Navigationsleiste verdeckt sein.
+
 ## Akzeptanzkriterien
 
 ### AK-1 Menüpunkt „Bibliothek“ zeigt das Regal
@@ -109,6 +113,12 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Wenn** das Regal angezeigt wird
 - **Dann** hat das Hardcover die Standardmaße für Hardcover und das Hörbuch die Standardmaße für Taschenbücher nach REQ-077 (mit den aktuellen Standardwerten), im Maßstab 5,9 dp/cm
 
+### AK-10 Sicherer Bereich am unteren Rand
+- **Gegeben** das Gerät meldet am unteren Rand eine System-Navigationsleiste von 48 dp Höhe (sicherer Bereich unten = 48 dp)
+- **Wenn** nacheinander Bücherauswahl, Bearbeitungsleiste, Werkzeugleiste mit Hinweis, Aussehen, Einräumen, Bretter, Bibliotheksmenü und die Rückfrage „Änderungen verwerfen?“ geöffnet sind
+- **Dann** liegt die Unterkante jedes dieser Elemente und jedes ihrer bedienbaren Elemente (z. B. „Hinzufügen“) mindestens 48 dp über dem unteren Bildschirmrand
+- **Und** ohne gemeldete Navigationsleiste (0 dp) stehen sie wie bisher am unteren Rand
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Bibliothek wechseln, neu anlegen, umbenennen und Antippen eines Buches (REQ-133).
@@ -140,3 +150,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B1-3, B1-4, B2-3, B2-4, B4-11, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (zuletzt gewählte Bibliothek, erste Bibliothek „Meine Bibliothek“, Rand 16 dp, Definition Brettabstand, keine Bücher auf dem Header-Brett, Wand ersetzt Hintergrundbild, liegend = Rücken gedreht, E-Book/Hörbuch im Taschenbuchformat). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Bücher können auf anderen Büchern aufliegen (REQ-140), Brettname sichtbar (REQ-144); Abgrenzung „Teil B“ ersetzt. AKs unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-02 | Anpassung für Teil C (CEO: „starte bitte mit Teil C“): Wand pro Bibliothek wählbar, „Helles Holz“ ist Standard (REQ-147, REQ-148); Abgrenzung angepasst. AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 8 (Fehler: „Hinzufügen“ unter den Systemtasten). Der sichere Bereich war in keinem Bibliothek-REQ ausdrücklich gefordert. Anforderung „Sicherer Bereich am unteren Rand“ und AK-10 ergänzt. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

@@ -193,7 +193,7 @@ async function uebernimm(angaben: Treffer['angaben']) {
     lichtSetzen: vi.fn(async () => {}),
     beenden: vi.fn(async () => {}),
   };
-  const treffer: Treffer = { quelle: 'dnb', angaben: { titel: 'Online-Buch', autor: 'Autorin', seitenanzahl: 300, isbn: ISBN, cover: PNG, ...angaben } };
+  const treffer: Treffer = { quelle: 'dnb', angaben: { titel: 'Online-Buch', nachname: 'Autorin', seitenanzahl: 300, isbn: ISBN, cover: PNG, ...angaben } };
   render(<BuecherAnsicht repository={repo} bildspeicher={bilder} barcodeScanner={scanner} isbnSuche={{ suchen: async () => [treffer] }} />);
   await screen.findByRole('heading', { name: 'Deine Bücher' }, W);
   await tippe(screen.getByRole('button', { name: 'Buch hinzufügen' }));

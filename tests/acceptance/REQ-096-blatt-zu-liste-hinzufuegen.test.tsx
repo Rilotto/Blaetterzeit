@@ -415,7 +415,7 @@ describe('REQ-096 Blatt „Zu einer … hinzufügen“', () => {
       expect(await bandVon(w, b)).toBeUndefined();
     });
 
-    it.each(['-1', '1,5', 'zwei'])('[REQ-096/AK-4] Negativfall: Eingabe „%s“ wird nie als Bandnummer gespeichert', async (ein) => {
+    it.each(['-1', '1,55', '0,5', 'zwei'])('[REQ-096/AK-4] Negativfall: Eingabe „%s“ wird nie als Bandnummer gespeichert', async (ein) => {
       const w = await starte();
       await liste(w, 'saga', 'The Empyrean');
       const { bl, b } = await oeffneBlatt(w, 'saga', buch('Iron Flame', { bandnummer: 1 }));
@@ -445,7 +445,7 @@ describe('REQ-096 Blatt „Zu einer … hinzufügen“', () => {
       const w = await starte();
       const e = await liste(w, 'saga', 'The Empyrean');
       const c = await liste(w, 'saga', 'Crescent City');
-      const { d, bl, b } = await oeffneBlatt(w, 'saga', buch('Crossover', { autor: 'Rebecca Yarros', bandnummer: 3 }));
+      const { d, bl, b } = await oeffneBlatt(w, 'saga', buch('Crossover', { vorname: 'Rebecca', nachname: 'Yarros', bandnummer: 3 }));
       await tippe(haken(bl, 'The Empyrean'));
       await tippe(haken(blatt(), 'Crescent City'));
       expect(bandFelder(blatt())).toHaveLength(1);
@@ -462,7 +462,7 @@ describe('REQ-096 Blatt „Zu einer … hinzufügen“', () => {
       const w = await starte();
       await liste(w, 'saga', 'The Empyrean');
       await liste(w, 'saga', 'Crescent City');
-      const { d, bl, b } = await oeffneBlatt(w, 'saga', buch('Crossover', { autor: 'Rebecca Yarros', bandnummer: 3 }));
+      const { d, bl, b } = await oeffneBlatt(w, 'saga', buch('Crossover', { vorname: 'Rebecca', nachname: 'Yarros', bandnummer: 3 }));
       await tippe(haken(bl, 'The Empyrean'));
       await tippe(haken(blatt(), 'Crescent City'));
       fireEvent.change(bandFelder(blatt())[0], { target: { value: '5' } });

@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 const W = { timeout: 4000 };
-const FW: Buch = { id: '11900000-0000-4000-8000-000000000001', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'ungelesen' };
+const FW: Buch = { id: '11900000-0000-4000-8000-000000000001', titel: 'Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'ungelesen' };
 const bildUrl = (n: string) => `data:image/png;base64,${n}`;
 
 // --------------------------------------------------------------------------- Test-Doubles

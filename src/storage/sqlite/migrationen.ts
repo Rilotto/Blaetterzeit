@@ -1,3 +1,4 @@
+import { autorAufteilen } from '../../domain/autor';
 import type { SqlVerbindung } from './SqlVerbindung';
 
 /**
@@ -8,6 +9,8 @@ export interface Migration {
   version: number;
   beschreibung: string;
   anweisungen: string[];
+  /** Optionaler Datenschritt nach den Anweisungen, wenn sich Daten nicht in reinem SQL umbauen lassen (z. B. REQ-156). */
+  daten?: (db: SqlVerbindung) => Promise<void>;
 }
 
 export const MIGRATIONEN: readonly Migration[] = [
@@ -239,6 +242,55 @@ export const MIGRATIONEN: readonly Migration[] = [
       'ALTER TABLE regal ADD COLUMN wand_bild TEXT',
     ],
   },
+  {
+    version: 16,
+    beschreibung: 'Bandnummer mit einer Nachkommastelle, exakt in Zehnteln (REQ-150)',
+    anweisungen: [
+      // Die Spalte bandnummer ist ganzzahlig angelegt. Neu: band_zehntel (3 → 30, 3,5 → 35) als ganze Zahl, damit die
+      // Nachkommastelle exakt bleibt. Vorhandene ganzzahlige Bandnummern werden übernommen; die alte Spalte wird
+      // danach weder gelesen noch geschrieben (bleibt als Altbestand erhalten).
+      'ALTER TABLE buch ADD COLUMN band_zehntel INTEGER',
+      'UPDATE buch SET band_zehntel = CAST(ROUND(bandnummer * 10) AS INTEGER) WHERE bandnummer IS NOT NULL AND bandnummer >= 1',
+    ],
+  },
+  {
+    version: 17,
+    beschreibung: 'Kopfschrift „hell“/„dunkel“ je Bibliothek (REQ-151)',
+    anweisungen: [
+      // NULL = „dunkel“ (Standard, auch für bestehende Bibliotheken); gespeichert wird nur „hell“.
+      'ALTER TABLE regal ADD COLUMN kopfschrift TEXT',
+    ],
+  },
+  {
+    version: 18,
+    beschreibung: 'Autor als Vor- und Nachname (REQ-156)',
+    // Wiederholbar (Migration läuft ohne Transaktion): Die Spalten werden im Datenschritt nur angelegt, wenn sie
+    // fehlen; aufgeteilt werden nur Bücher, die noch keinen Vor- oder Nachnamen haben. Bricht der Schritt ab,
+    // setzt der nächste Start ohne Fehler und ohne Doppelarbeit fort.
+    anweisungen: [],
+    // Bisherigen Autor nach den Regeln aus REQ-156 aufteilen (unklarer Fall: ganzer Text in „nachname“). Die alte
+    // Spalte autor wird danach weder gelesen noch geschrieben (bleibt als Altbestand erhalten, wie Migration 16).
+    daten: async (db) => {
+      const spalten = new Set(
+        (await db.abfragen<{ name: string }>('PRAGMA table_info(buch)')).map((s) => String(s.name)),
+      );
+      for (const sp of ['vorname', 'nachname']) {
+        if (!spalten.has(sp)) await db.ausfuehren(`ALTER TABLE buch ADD COLUMN ${sp} TEXT`);
+      }
+      const zeilen = await db.abfragen<{ id: string; autor: string | null }>(
+        'SELECT id, autor FROM buch WHERE autor IS NOT NULL AND vorname IS NULL AND nachname IS NULL',
+      );
+      for (const z of zeilen) {
+        const { vorname, nachname } = autorAufteilen(z.autor ?? '');
+        if (!vorname && !nachname) continue;
+        await db.ausfuehren('UPDATE buch SET vorname = ?, nachname = ? WHERE id = ? AND vorname IS NULL AND nachname IS NULL', [
+          vorname ?? null,
+          nachname ?? null,
+          z.id,
+        ]);
+      }
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */
@@ -257,6 +309,7 @@ export async function migrieren(
   const offen = [...migrationen].filter((m) => m.version > aktuell).sort((a, b) => a.version - b.version);
   for (const m of offen) {
     for (const sql of m.anweisungen) await db.ausfuehren(sql);
+    if (m.daten) await m.daten(db);
     await db.ausfuehren('INSERT INTO schema_version (version) VALUES (?)', [m.version]);
     aktuell = m.version;
   }

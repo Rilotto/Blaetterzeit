@@ -1,6 +1,8 @@
 // Treffer der ISBN-Suche (REQ-062) und Parser der beiden Quellen. Ohne Netz, damit einzeln testbar.
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
+import { autorAufteilen } from '@/domain/autor';
 import { cmZuMm, type Masse } from '@/domain/ausgabe';
+import { bandNormal, istBandnummer } from '@/domain/buch';
 import { coverFormatAus, formatAus, type QuellUnterformat } from './formatzuordnung';
 import { isbnNormalisieren } from './isbn';
 
@@ -61,14 +63,17 @@ const jahrAus = (wert: string | undefined): number | undefined => {
 
 /**
  * Bandnummer aus einer Bandangabe der Reihe, z. B. DNB 490/830 $v „2“, „Bd. 2“, „Band 2“, „Vol. 2“ oder
- * Open Library „The Empyrean ; 2“, „#2“ (REQ-099). Nur ganze Zahl ≥ 1, sonst undefined.
+ * Open Library „The Empyrean ; 2“, „#2“ (REQ-099). Zahl ≥ 1 mit höchstens einer Nachkommastelle, z. B. „3.5“
+ * (REQ-150); „3.25“ oder römische Ziffern → undefined.
  */
 export function bandAus(angabe: string | undefined): number | undefined {
   if (!angabe) return undefined;
   const t = angabe.trim();
-  const m = /^(\d{1,4})\b/.exec(t) ?? /(?:Bd\.?|Band|Vol\.?|Volume|Teil|Book|Buch|#|;)\s*(\d{1,4})\b/i.exec(t);
-  const n = m ? Number(m[1]) : NaN;
-  return Number.isInteger(n) && n >= 1 ? n : undefined;
+  const zahl = '(\\d{1,4}(?:[.,]\\d+)?)(?!\\w)';
+  const m = new RegExp(`^${zahl}`).exec(t) ?? new RegExp(`(?:Bd\\.?|Band|Vol\\.?|Volume|Teil|Book|Buch|#|;)\\s*${zahl}`, 'i').exec(t);
+  if (!m || /[.,]\d{2,}$/.test(m[1])) return undefined;
+  const n = Number(m[1].replace(',', '.'));
+  return istBandnummer(n) ? bandNormal(n) : undefined;
 }
 
 /** Seitenzahl aus einer Umfangsangabe wie „XII, 345 Seiten“, „345 S.“ oder „345 p.“. */
@@ -201,7 +206,8 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const titel = textBereinigen(unterfeld(erstes('245'), 'a'));
     const autorFeld =
       erstes('100') ?? erstes('700', (x) => x.unterfelder.some(([c, w]) => (c === '4' && w.includes('aut')) || (c === 'e' && /verfasser/i.test(w))));
-    const autor = textBereinigen(unterfeld(autorFeld, 'a'));
+    // Nur der erste Autor, aufgeteilt nach den Regeln der Migration (REQ-156); DNB liefert „Nachname, Vorname“.
+    const autor = autorAufteilen(textBereinigen(unterfeld(autorFeld, 'a')));
     const veroeff = erstes('264', (x) => x.ind2 === '1') ?? erstes('264') ?? erstes('260');
     const verlag = textBereinigen(unterfeld(veroeff, 'b'))?.replace(/^\[|\]$/g, '');
     const kontroll = Array.from(rec.getElementsByTagNameNS(MARC_NS, 'controlfield')).find((c) => c.getAttribute('tag') === '008');
@@ -232,7 +238,7 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const t: Treffer = {
       quelle: 'dnb',
       // Maße (REQ-072, AK-8): Höhe aus 300 $c.
-      angaben: ohneLeere({ titel, autor, verlag, erscheinungsjahr: jahr, seitenanzahl: seiten, isbn, ...fmt, preisCent, ...masse, reihe, bandnummer }),
+      angaben: ohneLeere({ titel, ...autor, verlag, erscheinungsjahr: jahr, seitenanzahl: seiten, isbn, ...fmt, preisCent, ...masse, reihe, bandnummer }),
       ...(coverIsbn ? { coverUrl: dnbCoverUrl(coverIsbn) } : {}),
       ...(sprachen.length ? { sprachen } : {}),
       ...(idn ? { ausgabe: idn } : {}),
@@ -306,8 +312,9 @@ const zeichen = (w: unknown): string | undefined => (typeof w === 'string' ? w :
 function reiheAusOl(series: unknown): { reihe?: string; bandnummer?: number } {
   const erste = Array.isArray(series) ? series.find((x) => typeof x === 'string') : series;
   if (typeof erste !== 'string') return {};
-  const [name, ...rest] = erste.split(/\s*[;,#]\s*/);
-  const bandnummer = bandAus(rest.join(' ')) ?? bandAus(/#\s*\d+/.exec(erste)?.[0]);
+  // Ein Komma zwischen zwei Ziffern ist Dezimaltrenner („3,5“, REQ-150), kein Trenner der Reihenangabe.
+  const [name, ...rest] = erste.split(/\s*(?:[;#]|(?<!\d),|,(?!\d))\s*/);
+  const bandnummer = bandAus(rest.join(' ')) ?? bandAus(/#\s*\d+(?:[.,]\d+)?/.exec(erste)?.[0]);
   return { reihe: textBereinigen(name), ...(bandnummer !== undefined ? { bandnummer } : {}) };
 }
 
@@ -345,7 +352,8 @@ export function openLibraryTrefferLesen(json: string, gesuchteIsbn: string): Tre
       quelle: 'openlibrary',
       angaben: ohneLeere({
         titel: textBereinigen(zeichen(eintrag.title)),
-        autor: autoren.length ? autoren.join('; ') : verfasser,
+        // Nur der erste Autor (REQ-156); ohne Autorennamen die Verfasserangabe.
+        ...autorAufteilen(autoren[0] ?? verfasser),
         verlag: verlage[0],
         erscheinungsjahr: jahrAus(zeichen(eintrag.publish_date)),
         seitenanzahl: seiten,
@@ -467,7 +475,7 @@ export function openLibrarySucheLesen(json: string, gesuchteIsbn?: string | null
       quelle: 'openlibrary',
       angaben: ohneLeere({
         titel: textBereinigen(zeichen(d.title)),
-        autor: autoren.length ? autoren.join('; ') : undefined,
+        ...autorAufteilen(autoren[0]),
         verlag: namen(d.publisher)[0],
         erscheinungsjahr: ganzeZahl(d.first_publish_year),
         seitenanzahl: ganzeZahl(d.number_of_pages_median),

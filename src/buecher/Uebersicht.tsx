@@ -1,3 +1,4 @@
+import { useAutorText } from '@/design/designwahl';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import iconLupe from '@/assets/icons/icon-lupe.png';
 import iconBuch from '@/assets/icons/icon-offenes-buch.png';
@@ -274,8 +275,9 @@ function ListenSymbol() {
   );
 }
 
-/** Autorzeile: Icon und Autor als gespeicherter Text; ohne Autor nur das Icon (REQ-037). */
-function Autorzeile({ autor }: { autor?: string }) {
+/** Autorzeile: Icon und Autor im gewählten Format (REQ-156); ohne Autor nur das Icon (REQ-037). */
+function Autorzeile({ buch }: { buch: Buch }) {
+  const autor = useAutorText()(buch);
   return (
     <div data-autorzeile="" style={autorZeileStil}>
       <Icon datei="icon-offenes-buch.png" url={iconBuch} farbe={uebersichtFarbe('autorIcon')} groesse={14} />
@@ -295,7 +297,7 @@ function Rastereintrag({ buch, cover, onAntippen, datum }: { buch: Buch; cover?:
       <p data-buchtitel="" {...stilRolle('buchtitel')} style={{ ...titelStil, marginTop: abstand('s') }}>
         {buch.titel}
       </p>
-      <Autorzeile autor={buch.autor} />
+      <Autorzeile buch={buch} />
       {datum !== undefined ? <Datumszeile text={datum} /> : null}
     </li>
   );
@@ -314,7 +316,7 @@ function Listenkarte({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: s
         <p data-buchtitel="" {...stilRolle('buchtitel')} style={titelStil}>
           {buch.titel}
         </p>
-        <Autorzeile autor={buch.autor} />
+        <Autorzeile buch={buch} />
         {datum !== undefined ? (
           <Datumszeile text={datum} />
         ) : zusatz.art === 'fortschritt' ? (

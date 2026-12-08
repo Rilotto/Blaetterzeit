@@ -77,7 +77,10 @@ it(`Update-Test: ${modus ?? '(kein Modus)'}`, async () => {
       await buecher.save({
         id: BUCH_ID,
         titel: 'Updatetest Fourth Wing',
+        // Basis vor REQ-156 speichert „autor“; ab REQ-156 gelten Vor- und Nachname (das jeweils andere wird ignoriert).
         autor: 'Rebecca Yarros',
+        vorname: 'Rebecca',
+        nachname: 'Yarros',
         status: 'am_lesen',
         seitenanzahl: 400,
         aktuelleSeite: 42,
@@ -103,7 +106,8 @@ it(`Update-Test: ${modus ?? '(kein Modus)'}`, async () => {
 
       const buch = await buecher.get(BUCH_ID);
       expect(buch, 'Buch nach dem Update vorhanden').toBeDefined();
-      expect(buch).toMatchObject({ titel: 'Updatetest Fourth Wing', autor: 'Rebecca Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 });
+      // REQ-156: der bisherige Autor „Rebecca Yarros“ ist in Vor- und Nachname aufgeteilt (Migration 18).
+      expect(buch).toMatchObject({ titel: 'Updatetest Fourth Wing', vorname: 'Rebecca', nachname: 'Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 });
       expect(buch!.sitzungen?.map((s) => s.zeitpunkt), 'Sitzung nach dem Update vorhanden').toEqual([SITZUNG]);
 
       expect(await listen.listen()).toContainEqual(expect.objectContaining({ id: LISTE_ID, art: 'saga', name: 'Updatetest Empyrean' }));

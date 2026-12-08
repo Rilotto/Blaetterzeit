@@ -195,7 +195,7 @@ const LANG = 'Maximiliane Konstantina Friederike von Hohenlohe-Schillingsfürst-
 void [titel, textZwischen, LANG]; // gemeinsamer Kopf aus dem feinen Test, hier nicht genutzt
 
 it('[REQ-028/GROB] Reihenfolge wird nicht umgestellt („Vorname Nachname“ bleibt so)', async () => {
-  await details(await starte(), buchB({ autor: 'Cornelia Funke' }));
+  await details(await starte(), buchB({ vorname: 'Cornelia', nachname: 'Funke' }));
   expect(norm(autor()?.textContent)).toBe('Cornelia Funke');
   expect(autor()!.textContent).not.toMatch(/,/);
 });

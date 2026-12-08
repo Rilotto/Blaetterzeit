@@ -278,8 +278,8 @@ describe('REQ-145 Automatisch einräumen', () => {
   describe('AK-3 Sortierschlüssel Autor, Vorname, Genre', () => {
     it('[REQ-145/AK-3] Oberfläche: Autor → Zwei, Eins, Drei; Vorname → Eins, Zwei, Drei; Genre → Eins, Zwei, Drei', async () => {
       const w = await welt();
-      const eins = buch('Eins', [15, 20, 2], { autor: 'Anna Zeller', genres: ['Fantasy'] });
-      const zwei = buch('Zwei', [15, 20, 2], { autor: 'Bernd Adler', genres: ['Krimi'] });
+      const eins = buch('Eins', [15, 20, 2], { vorname: 'Anna', nachname: 'Zeller', genres: ['Fantasy'] });
+      const zwei = buch('Zwei', [15, 20, 2], { vorname: 'Bernd', nachname: 'Adler', genres: ['Krimi'] });
       const drei = buch('Drei', [15, 20, 2]);
       const alleB = [eins, zwei, drei];
       await bibliothek(w, { plaetze: [[drei, 1, 0], [eins, 1, 10], [zwei, 1, 20]] });
@@ -295,10 +295,10 @@ describe('REQ-145 Automatisch einräumen', () => {
 
     it('[REQ-145/AK-3] Grenzfälle: Nachname = letztes Wort, Groß-/Kleinschreibung egal, leerer Autor zählt als fehlend, erstes Genre zählt', () => {
       const q2 = daten({
-        a: { autor: 'Zora van der berg' }, // Nachname „berg“
-        b: { autor: 'Anton Brandt' }, // „Brandt“
-        c: { autor: '   ' }, // leer → zuletzt
-        d: { autor: 'Xaver Adam' }, // „Adam“
+        a: { vorname: 'Zora van der', nachname: 'berg' }, // Nachname „berg“
+        b: { vorname: 'Anton', nachname: 'Brandt' }, // „Brandt“
+        c: { vorname: '', nachname: ' ' }, // leer → zuletzt
+        d: { vorname: 'Xaver', nachname: 'Adam' }, // „Adam“
       });
       expect(sortieren(['c', 'a', 'b', 'd'], 'autor', 'titel', q2)).toEqual(['d', 'a', 'b', 'c']);
       expect(sortieren(['c', 'a', 'b', 'd'], 'vorname', 'titel', q2)).toEqual(['b', 'd', 'a', 'c']);

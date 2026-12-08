@@ -12,7 +12,8 @@ import type { RegalBuch, RegalVariante } from './regal';
 const OBERKANTE_PX = 3;
 const BRETT_PX = 9;
 /** Winkelgröße in px bei Skala 1. */
-const WINKEL = { schlicht: { b: 22, h: 24 }, filigran: { b: 26, h: 30 } } as const;
+/** „Ohne Halterung“ (REQ-153): keine Winkel, kein Platz darunter. */
+const WINKEL = { schlicht: { b: 22, h: 24 }, filigran: { b: 26, h: 30 }, ohne: { b: 0, h: 0 } } as const;
 /** Abstand zwischen den Büchern und zum Brettende in px bei Skala 1. */
 const BUCH_ABSTAND = 4;
 const RAND = 10;
@@ -49,6 +50,8 @@ export function Brett({ hoehe }: { hoehe: number }) {
  * kräftigen Ranken und Zierkugel am Fuß. Der rechte Winkel ist gespiegelt, die Wandseite liegt außen.
  */
 export function Winkel({ variante, skala = 1, gespiegelt = false, stil }: { variante: RegalVariante; skala?: number; gespiegelt?: boolean; stil?: CSSProperties }) {
+  // „Ohne Halterung“ (REQ-153): das Brett ohne Wandwinkel.
+  if (variante === 'ohne') return null;
   const m = WINKEL[variante];
   const eisen = holzFarbe('eisen');
   return (
@@ -162,8 +165,8 @@ export default function Regal({ buecher, variante, onBuch, leerHinweis, skala = 
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        {/* Inhalt mindestens so breit wie die Kachel; das Brett läuft beim Scrollen mit (REQ-124). */}
-        <div data-regal-inhalt="" style={{ position: 'relative', width: 'max-content', minWidth: '100%', paddingBottom: `${winkel.h * skala}px` }}>
+        {/* Nur die Bücher scrollen; Brett und Winkel stehen fest darunter (REQ-124, AK-6/AK-12). */}
+        <div data-regal-inhalt="" style={{ position: 'relative', width: 'max-content', minWidth: '100%' }}>
           <div
             data-regal-reihe=""
             style={{
@@ -222,10 +225,13 @@ export default function Regal({ buecher, variante, onBuch, leerHinweis, skala = 
               );
             })}
           </div>
-          <Brett hoehe={brettHoehe} />
-          <Winkel variante={variante} skala={skala} stil={{ position: 'absolute', left: winkelAbstand, top: `calc(100% - ${winkel.h * skala}px)` }} />
-          <Winkel variante={variante} skala={skala} gespiegelt stil={{ position: 'absolute', right: winkelAbstand, top: `calc(100% - ${winkel.h * skala}px)` }} />
         </div>
+      </div>
+      {/* Brett höchstens so breit wie die Kachel, beide Winkel immer sichtbar; scrollt nicht mit (REQ-124, AK-12). */}
+      <div data-regal-unterbau="" style={{ position: 'relative', width: '100%', maxWidth: '100%', overflow: 'hidden', paddingBottom: `${winkel.h * skala}px` }}>
+        <Brett hoehe={brettHoehe} />
+        <Winkel variante={variante} skala={skala} stil={{ position: 'absolute', left: winkelAbstand, top: `${brettHoehe}px` }} />
+        <Winkel variante={variante} skala={skala} gespiegelt stil={{ position: 'absolute', right: winkelAbstand, top: `${brettHoehe}px` }} />
       </div>
       {/* Leichtes Ausblenden der Bücher am rechten Rand, solange rechts weitere folgen (REQ-124, AK-6). */}
       {mehrRechts ? (

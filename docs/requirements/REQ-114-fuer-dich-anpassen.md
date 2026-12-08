@@ -22,7 +22,7 @@ CEO (2026-11-25, sinngemäß im Chat festgelegt): Die Filter-/Einstellungen-Scha
 - Wenn der Nutzer auf der Seite „Bücher“ die Filter-/Einstellungen-Schaltfläche (REQ-005) antippt, muss das System von unten ein Blatt im Stil der übrigen Blätter der App öffnen (**Auslegung**: Ziehgriff und X wie Fenster „Design“, REQ-067).
 - Das System muss als Titel genau „„Für dich“ anpassen“ anzeigen (deutsche Anführungszeichen um „Für dich“).
 - Das System muss je Abschnitt der Seite „Bücher“ eine Zeile mit dem Abschnittsnamen und einem Haken (an/aus) anzeigen. Heutige Abschnitte: „Noch zu lesen“, „Sagas“, „Sammlungen“, „Alle Bücher“.
-- Das System muss die Zeilen in der Reihenfolge der Abschnitte auf der Seite „Bücher“ anzeigen (**Auslegung**).
+- Das System muss die Zeilen in der Reihenfolge der Abschnitte auf der Seite „Bücher“ anzeigen (**Auslegung**). Diese Reihenfolge lässt sich seit 0.16.1 per Griff „≡“ ändern (REQ-155).
 - Das System muss die Liste aus den vorhandenen Abschnitten der Seite „Bücher“ erzeugen, sodass ein künftig angelegter Abschnitt ohne weitere Änderung im Blatt erscheint.
 - Das System muss einen Abschnitt, für den noch keine gespeicherte Auswahl besteht, als sichtbar (Haken gesetzt) behandeln. Ohne gespeicherte Auswahl sind damit alle Abschnitte sichtbar (**Auslegung**: Standard).
 - Das System muss die Schaltfläche „Speichern“ anzeigen.
@@ -32,7 +32,7 @@ CEO (2026-11-25, sinngemäß im Chat festgelegt): Die Filter-/Einstellungen-Scha
 - Wenn nur noch ein Haken gesetzt ist und der Nutzer ihn antippt, muss das System ihn gesetzt lassen und kurz den Hinweis „Mindestens ein Abschnitt muss sichtbar sein“ anzeigen.
 
 **Speichern und Schließen**
-- Wenn der Nutzer „Speichern“ antippt, muss das System die Auswahl dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern, das Blatt schließen und die Seite „Bücher“ beim Filter „Für dich“ nur mit den angehakten Abschnitten in unveränderter Reihenfolge anzeigen.
+- Wenn der Nutzer „Speichern“ antippt, muss das System die Auswahl dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern, das Blatt schließen und die Seite „Bücher“ beim Filter „Für dich“ nur mit den angehakten Abschnitten in der gespeicherten Reihenfolge (REQ-155) anzeigen.
 - Das System muss die gespeicherte Auswahl nach einem Neustart der App wieder anwenden.
 - Wenn der Nutzer das Blatt ohne „Speichern“ schließt (**Auslegung**: X, Android-Zurück-Taste oder Herunterziehen am Ziehgriff wie bei den übrigen Blättern), muss das System die Änderungen im Blatt verwerfen; die gespeicherte Auswahl und die Seite „Bücher“ bleiben unverändert. Beim nächsten Öffnen zeigt das Blatt die gespeicherte Auswahl.
 - Das System darf das Blatt nicht durch bloßes Antippen des Ziehgriffs schließen (**Auslegung**, wie REQ-030).
@@ -88,7 +88,7 @@ CEO (2026-11-25, sinngemäß im Chat festgelegt): Die Filter-/Einstellungen-Scha
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Reihenfolge der Abschnitte ändern (bleibt unverändert).
+- Reihenfolge der Abschnitte ändern (REQ-155).
 - Andere Filterpillen und ihre Übersichten (REQ-036 bis REQ-042); die Auswahl wirkt nur bei „Für dich“.
 - Bearbeiten der Filterkonfiguration (bleibt nach REQ-007 AK-9 ausgeschlossen).
 - Gestaltung über die genannten Inhalte hinaus; Optik und Wortlaut außer Titel und Hinweis prüft der CEO im Prototyp.
@@ -110,3 +110,4 @@ CEO (2026-11-25, sinngemäß im Chat festgelegt): Die Filter-/Einstellungen-Scha
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-07 | Nacharbeit 0.16.1, Punkt 2: Reihenfolge per Griff „≡“ änderbar (REQ-155). Anforderung und Abgrenzung angepasst, AKs unverändert. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |

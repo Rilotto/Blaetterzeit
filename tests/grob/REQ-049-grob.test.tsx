@@ -45,7 +45,7 @@ async function tippe(el: Element) {
 const fenster = () => document.querySelector<HTMLElement>('[data-schreibfenster]');
 
 it('[REQ-049/GROB] Schreibfenster zeigt Titel und Autor; gesicherte Rezension bleibt nach Neustart erhalten', async () => {
-  const b: Buch = { id: crypto.randomUUID(), titel: 'Der Testroman', autor: 'Erika Muster', status: 'ungelesen' };
+  const b: Buch = { id: crypto.randomUUID(), titel: 'Der Testroman', vorname: 'Erika', nachname: 'Muster', status: 'ungelesen' };
   const w = await starte();
   await w.repo.save(b);
   const d = await zeige(w, b.id);

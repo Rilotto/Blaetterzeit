@@ -36,14 +36,14 @@ describe('Eingaberegeln Manueller Eintrag', () => {
   });
 
   it('baut ein Buch ohne Platzhalterwerte; „Erschienen“ als Jahr oder Datum (REQ-092)', () => {
-    const b = buchAusEingaben({ titel: ' Testbuch ', autor: '', seiten: '12' }, new Date('2026-11-12T10:00:00.000Z'));
+    const b = buchAusEingaben({ titel: ' Testbuch ', vorname: '', nachname: '', seiten: '12' }, new Date('2026-11-12T10:00:00.000Z'));
     expect(Object.keys(b).sort()).toEqual(['eingetragenAm', 'id', 'seitenanzahl', 'status', 'titel']);
     expect(b.eingetragenAm).toBe('2026-11-12T10:00:00.000Z');
     expect(b).toMatchObject({ titel: 'Testbuch', status: 'ungelesen' });
-    const v = buchAusEingaben({ titel: 'T', autor: 'A B', seiten: '350', erschienen: '2019' });
-    expect(v).toMatchObject({ autor: 'A B', erscheinungsjahr: 2019, seitenanzahl: 350 });
+    const v = buchAusEingaben({ titel: 'T', vorname: 'A', nachname: 'B', seiten: '350', erschienen: '2019' });
+    expect(v).toMatchObject({ vorname: 'A', nachname: 'B', erscheinungsjahr: 2019, seitenanzahl: 350 });
     expect(v.erscheinungsdatum).toBeUndefined();
-    const d = buchAusEingaben({ titel: 'T', autor: '', seiten: '350', erschienen: '15.03.2021' });
+    const d = buchAusEingaben({ titel: 'T', vorname: '', nachname: '', seiten: '350', erschienen: '15.03.2021' });
     expect(d.erscheinungsdatum).toBe('15.03.2021');
     expect(d.erscheinungsjahr).toBeUndefined();
     expect(() => buchAusEingaben({ ...LEERE_EINGABEN, titel: 'T', seiten: '1', erschienen: '19' })).toThrow();
@@ -131,7 +131,7 @@ describe('Buch anlegen über das Plus-Menü', () => {
   it('ohne Titel: Hinweis, nichts gespeichert; kein Feld „Jahr“, ungültiges „Erschienen“ bleibt im Blatt markiert', async () => {
     const { repo } = starte();
     const b = oeffneBlatt();
-    fireEvent.change(within(b).getByLabelText('Autor'), { target: { value: 'A' } });
+    fireEvent.change(within(b).getByLabelText('Nachname'), { target: { value: 'A' } });
     fireEvent.click(within(b).getByRole('button', { name: 'Hinzufügen' }));
     expect(within(b).getByRole('alert')).toHaveTextContent('Bitte gib einen Titel ein');
     fireEvent.change(within(b).getByLabelText('Titel'), { target: { value: 'T' } });
@@ -157,7 +157,7 @@ describe('Buch anlegen über das Plus-Menü', () => {
     const { repo, speicher } = starte(undefined, quelle);
     const b = oeffneBlatt();
     fireEvent.change(within(b).getByLabelText('Titel'), { target: { value: 'Testbuch' } });
-    fireEvent.change(within(b).getByLabelText('Autor'), { target: { value: 'Vorname Nachname' } });
+    fireEvent.change(within(b).getByLabelText('Nachname'), { target: { value: 'Vorname Nachname' } });
     fireEvent.click(b.querySelector('[data-ausgabe-zeile="erschienen"]')!);
     fireEvent.change(document.querySelector('[data-blatt-feld="erschienen"]')!, { target: { value: '2019' } });
     fireEvent.click(document.querySelector('[data-blatt-sichern="erschienen"]')!);
@@ -174,7 +174,7 @@ describe('Buch anlegen über das Plus-Menü', () => {
     const details = await screen.findByRole('region', { name: 'Buchdetails' });
     expect(details.querySelector('[data-buchdetails-titel]')).toHaveTextContent('Testbuch');
     const [buch] = await repo.list();
-    expect(buch).toMatchObject({ titel: 'Testbuch', autor: 'Vorname Nachname', erscheinungsjahr: 2019, seitenanzahl: 350, status: 'ungelesen' });
+    expect(buch).toMatchObject({ titel: 'Testbuch', nachname: 'Vorname Nachname', erscheinungsjahr: 2019, seitenanzahl: 350, status: 'ungelesen' });
     expect(await speicher.get(buch.id, 'cover')).toBe(PNG);
   });
 

@@ -295,7 +295,7 @@ describe('REQ-133 Reiter „Bibliothek“ – normale Ansicht', () => {
   describe('AK-6 Tipp auf ein Buch öffnet die 3D-Ansicht', () => {
     it('[REQ-133/AK-6] Taschenbuch „Alpha“ antippen: 3D-Ansicht mit Titel, Autor, „Bearbeiten“; ✕ zurück, Regal unverändert', async () => {
       const w = await welt();
-      const alpha = buch('Alpha', [12, 19, 2.5], { autor: 'Anna Autor', format: 'print', unterformat: 'taschenbuch' } as Partial<Buch>);
+      const alpha = buch('Alpha', [12, 19, 2.5], { vorname: 'Anna', nachname: 'Autor', format: 'print', unterformat: 'taschenbuch' } as Partial<Buch>);
       const beta = buch('Beta');
       await bibliothek(w, 'Zuhause', { plaetze: [[alpha, 1, 4], [beta, 2, 20]], zuletzt: true });
       await zeige(w);
@@ -333,7 +333,7 @@ describe('REQ-133 Reiter „Bibliothek“ – normale Ansicht', () => {
   describe('AK-7 „Bearbeiten“ führt zu den Buchdetails', () => {
     it('[REQ-133/AK-7] „Bearbeiten“: Buchdetails von „Alpha“ mit Reiter „Details“; Zurück-Pfeil führt zum Regal', async () => {
       const w = await welt();
-      const alpha = buch('Alpha', [12, 19, 2.5], { autor: 'Anna Autor' });
+      const alpha = buch('Alpha', [12, 19, 2.5], { vorname: 'Anna', nachname: 'Autor' });
       await bibliothek(w, 'Zuhause', { plaetze: [[alpha, 1, 4]], zuletzt: true });
       await zeige(w, { bildquelle: quelle });
       await tippe(buchEl(alpha));

@@ -36,7 +36,7 @@ describe('Fachlogik Übersichten', () => {
 
   it('alphabetisch, suchen, anzahlText', () => {
     expect(alphabetisch([b('zorn'), b('Anfang'), b('Mitte')]).map((z) => z.titel)).toEqual(['Anfang', 'Mitte', 'zorn']);
-    const liste = [b('Dire bound', 'am_lesen', { autor: 'Sable Sorensen' }), b('Threshing day')];
+    const liste = [b('Dire bound', 'am_lesen', { vorname: 'Sable', nachname: 'Sorensen' }), b('Threshing day')];
     expect(suchen(liste, 'BOU').map((z) => z.titel)).toEqual(['Dire bound']);
     expect(suchen(liste, 'soren').map((z) => z.titel)).toEqual(['Dire bound']);
     expect(suchen(liste, '  ')).toHaveLength(2);
@@ -106,7 +106,7 @@ describe('Seite „Bücher“: Abschnitt „Alle Bücher“', () => {
 
 describe('Übersichten', () => {
   it('Pille „Alle“ öffnet die Übersicht, Suche zählt Treffer, Pillenwechsel und „Für dich“', async () => {
-    const s = starte([b('Alpha'), b('Alphabet', 'gelesen'), b('Lesend', 'am_lesen', { autor: 'Sable Sorensen' })]);
+    const s = starte([b('Alpha'), b('Alphabet', 'gelesen'), b('Lesend', 'am_lesen', { vorname: 'Sable', nachname: 'Sorensen' })]);
     await s.zeige();
     fireEvent.click(pille('Alle'));
     await waitFor(() => expect(uebersicht()?.getAttribute('data-uebersicht')).toBe('alle'));
@@ -141,7 +141,7 @@ describe('Übersichten', () => {
 
   it('Ansicht je Liste gemerkt (über Neustart), Listenkarte mit Fortschritt bzw. Statuschip; „Zuletzt“ ohne Wirkung', async () => {
     const s = starte([
-      b('Dire bound', 'am_lesen', { seitenanzahl: 608, aktuelleSeite: 200, autor: 'Sorensen, Sable' }),
+      b('Dire bound', 'am_lesen', { seitenanzahl: 608, aktuelleSeite: 200, vorname: 'Sable', nachname: 'Sorensen' }),
       b('Threshing day'),
     ]);
     await s.zeige();

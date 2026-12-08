@@ -82,7 +82,7 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
       const voll = neuesBuch({
         titel: 'Testbuch',
         status: 'ungelesen',
-        autor: 'Vorname Nachname',
+        vorname: 'Vorname', nachname: 'Nachname',
         erscheinungsjahr: 2019,
         erscheinungsdatum: '03.09.2019',
         seitenanzahl: 350,
@@ -215,7 +215,7 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
     });
 
     it('entfernt beim Überschreiben weggefallene optionale Angaben', async () => {
-      const buch = neuesBuch({ titel: 'X', status: 'ungelesen', autor: 'Y', seitenanzahl: 10 });
+      const buch = neuesBuch({ titel: 'X', status: 'ungelesen', nachname: 'Y', seitenanzahl: 10 });
       await repo.save(buch);
       await repo.save({ id: buch.id, titel: 'X', status: 'gelesen' });
       expect(await repo.get(buch.id)).toEqual({ id: buch.id, titel: 'X', status: 'gelesen' });
@@ -223,7 +223,7 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
 
     it('nach einem Neustart: Bücher mit allen Angaben, Änderungen und Löschungen bleiben erhalten (falls dauerhaft)', async () => {
       if (!neustart) return;
-      const a = neuesBuch({ titel: 'A', status: 'ungelesen', autor: 'Autorin', erscheinungsjahr: 2024, seitenanzahl: 496 });
+      const a = neuesBuch({ titel: 'A', status: 'ungelesen', nachname: 'Autorin', erscheinungsjahr: 2024, seitenanzahl: 496 });
       const b = neuesBuch({ titel: 'B', status: 'ungelesen', erscheinungsdatum: '01.02.2003' });
       const c = neuesBuch({ titel: 'C', status: 'ungelesen' });
       for (const x of [a, b, c]) await repo.save(x);

@@ -7,7 +7,7 @@ import { MATERIAL_PFADE, type MaterialSymbol } from '@/assets/material-symbols/p
  */
 const strich = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-const EIGENE: Record<'chili' | 'geist' | 'personKrone' | 'buchPrint' | 'tablet' | 'kopfhoerer' | 'haken', ReactNode> = {
+const EIGENE: Record<'chili' | 'geist' | 'personKrone' | 'buchPrint' | 'tablet' | 'kopfhoerer' | 'haken' | 'griff', ReactNode> = {
   // Fenster „Format“ (REQ-058), selbst nachgebildet: Buch mit Lesezeichen, Tablet, Kopfhörer, Häkchen.
   buchPrint: (
     <path
@@ -29,6 +29,8 @@ const EIGENE: Record<'chili' | 'geist' | 'personKrone' | 'buchPrint' | 'tablet' 
     </>
   ),
   haken: <path {...strich} strokeWidth={100} d="M230-470l160 160 340-340" />,
+  // Griff „≡“ zum Verschieben (REQ-155): drei abgerundete Striche.
+  griff: <path {...strich} strokeWidth={70} d="M200-660h560M200-480h560M200-300h560" />,
   chili: (
     <>
       <path d="M566-628q-62 62-124 160T318-302q-70 78-160 116-22 9-19 32t26 27q190 28 362-92t200-306q8-56-23-94t-80-32q-36 4-58 43Z" />

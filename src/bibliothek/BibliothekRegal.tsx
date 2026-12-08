@@ -8,18 +8,20 @@ import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardEinste
 import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
 import type { Buch } from '@/domain/buch';
 import { listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
-import { aufListeBeschraenken, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
+import { aufListeBeschraenken, kopfschriftVon, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
 import type { MenuePunktId } from '@/navigation/menu';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { Brett, Winkel } from '@/regal/Regal';
 import HintergrundZuschnitt from '@/profil/HintergrundZuschnitt';
 import { bildschirmVerhaeltnis } from '@/profil/hintergrundbild';
 import { type BookRepository, type EinstellungRepository, type ImageStore, type ListenRepository, type RegalRepository, type ZitatRepository } from '@/storage';
-import { ansicht3dFarbe, bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, schrift, schriftgroesse } from '@/theme';
+import { abstand, ansicht3dFarbe, bibliothekFarbe, bibliothekFesteFarbe, regalSchatten, schrift, schriftgroesse, textstufe } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import AussehenAnsicht, { type AussehenEntwurf } from './AussehenAnsicht';
 import { WAND_EIGENES_BILD, brettEintrag, neueBibliothekAusstatten, regalFuerNeueBibliothek, wandEintrag } from './aussehen';
 import Bearbeitungsleiste, { panelStil, pille, type LeistenReiter } from './Bearbeitungsleiste';
+import { ghostKarteStil, ghostKnopfStil, gruppenTitelStil, karteStil, navBeschriftungStil, navKnopfStil, primaerPilleStil, sekundaerMarkeStil, suchfeldStil } from './bausteine';
+import { Marke } from '@/profil/FensterDesign';
 import {
   EINRAEUMEN_TIPP,
   SORTIERUNGEN,
@@ -621,7 +623,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     setEd((e) => {
       const ein = e.regal.einstellungen;
       // Palette (REQ-147): Ansicht „Aussehen“ mit der aktuellen Wahl der Bibliothek.
-      const aussehen = w === 'palette' ? { wand: wandEintrag(ein.wand).id, brett: brettEintrag(ein.brett).id, wandBild: ein.wandBild } : null;
+      const aussehen = w === 'palette' ? { wand: wandEintrag(ein.wand).id, brett: brettEintrag(ein.brett).id, wandBild: ein.wandBild, kopfschrift: kopfschriftVon(ein) } : null;
       return { ...auswahlSichern(e), werkzeug: w, benennen: null, aussehen };
     });
   };
@@ -695,10 +697,13 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const aussehenSichern = () =>
     setEd((e) => {
       if (!e.aussehen) return e;
-      const { wand, brett, wandBild } = e.aussehen;
+      const { wand, brett, wandBild, kopfschrift } = e.aussehen;
       const einstellungen = { ...e.regal.einstellungen, wand, brett };
       if (wandBild) einstellungen.wandBild = wandBild;
       else delete einstellungen.wandBild;
+      // Kopfschrift (REQ-151): nur „hell“ wird vermerkt, „dunkel“ ist der Standard.
+      if (kopfschrift === 'hell') einstellungen.kopfschrift = 'hell';
+      else delete einstellungen.kopfschrift;
       return { ...e, regal: { ...e.regal, einstellungen }, aussehen: null, werkzeug: 'hand' };
     });
   /** „Eigenes Bild“ ohne Bild bzw. „Anderes Bild“: Galerie (REQ-016), dann Zuschnitt wie S15-4 (REQ-128). */
@@ -1048,8 +1053,17 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const winkelSkala = BRETT_DICKE_DP / 12;
   const funkeln = ed?.werkzeug === 'funkeln' && !ziehen;
 
+  // Kopfschrift der Bibliothek (REQ-151): „dunkel“ = bisherige Darstellung, „hell“ = Farbrolle „Kopfschrift hell“.
+  const kopfschrift = kopfschriftVon(einAnzeige);
+  const kopfFarbe = (dunkel: string): string => (kopfschrift === 'hell' ? bibliothekFesteFarbe('kopfschriftHell') : dunkel);
+  const kopfIcon = kopfFarbe(bibliothekFesteFarbe('kopfIcon'));
+  // Hintergrund hinter den Kopfknöpfen passend zur Kopfschrift, damit der Kontrast in beiden Fällen stimmt.
+  const hellerKopf = kopfschrift === 'hell';
+  const kopfPilleFlaeche = bibliothekFesteFarbe(hellerKopf ? 'kopfPilleHell' : 'kopfPille');
+  const kopfPilleRahmen = bibliothekFesteFarbe(hellerKopf ? 'kopfPilleRahmenHell' : 'kopfPilleRahmen');
+
   const kopf = (
-    <div data-regal-kopf="" style={{ position: 'relative', zIndex: 3, padding: '14px 16px 0' }}>
+    <div data-regal-kopf="" data-kopfschrift={kopfschrift} style={{ position: 'relative', zIndex: 3, padding: '14px 16px 0' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           {umbenennen !== null ? (
@@ -1064,7 +1078,9 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
               onKeyDown={(ev) => {
                 if (ev.key === 'Enter') ev.currentTarget.blur();
               }}
-              style={{ fontFamily: schrift, fontSize: schriftgroesse('abschnitt'), width: '100%', boxSizing: 'border-box', border: 0, borderBottom: `2px solid ${bibliothekFesteFarbe('auswahl')}`, background: bibliothekFesteFarbe('eingabeFlaeche'), color: bibliothekFesteFarbe('wandTitel'), padding: '2px 4px', borderRadius: 4 }}
+              data-bz-eingabe=""
+              // Eingabefeld wie das Suchfeld bei „Online suchen“ (REQ-154, AK-7).
+              style={{ ...suchfeldStil, margin: 0, height: 44 }}
             />
           ) : (
             <button
@@ -1072,29 +1088,33 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
               data-regal-titel=""
               disabled={!!ed}
               onClick={() => setMenuOffen(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, maxWidth: '100%', border: 0, background: 'transparent', padding: 0, cursor: ed ? 'default' : 'pointer', fontFamily: schrift, fontSize: schriftgroesse('seite'), lineHeight: 1.1, color: bibliothekFesteFarbe('wandTitel'), textAlign: 'left' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, maxWidth: '100%', border: 0, background: 'transparent', padding: 0, cursor: ed ? 'default' : 'pointer', fontFamily: schrift, fontSize: schriftgroesse('seite'), lineHeight: 1.1, color: kopfFarbe(bibliothekFesteFarbe('wandTitel')), textAlign: 'left' }}
             >
-              <span data-regal-name="" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span data-regal-name="" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: kopfFarbe(bibliothekFesteFarbe('wandTitel')) }}>
                 {titel}
               </span>
-              {ed ? null : <Linie name="chev" groesse={18} stil={{ opacity: 0.7 }} />}
+              {ed ? null : (
+                <span data-regal-pfeil="" style={{ display: 'flex', color: kopfFarbe(bibliothekFesteFarbe('wandTitel')) }}>
+                  <Linie name="chev" groesse={18} stil={{ opacity: 0.7 }} />
+                </span>
+              )}
             </button>
           )}
-          <div data-regal-anzahl="" style={{ fontSize: schriftgroesse('meta'), color: bibliothekFesteFarbe('wandText'), marginTop: 2 }}>
+          <div data-regal-anzahl="" style={{ fontSize: schriftgroesse('meta'), color: kopfFarbe(bibliothekFesteFarbe('wandText')), marginTop: 2 }}>
             {buecherAnzahlText(anzahl)}
           </div>
         </div>
         {ed ? (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flex: 'none' }}>
-            <button type="button" data-editor-abbrechen="" aria-label="Abbrechen" onClick={abbrechen} style={{ ...rundKnopf, background: bibliothekFesteFarbe('abbrechenFlaeche') }}>
-              <Ceo name="x" farbe={bibliothekFesteFarbe('kopfIcon')} groesse={18} />
+            <button type="button" data-editor-abbrechen="" aria-label="Abbrechen" onClick={abbrechen} style={{ ...rundKnopf, background: bibliothekFesteFarbe(hellerKopf ? 'abbrechenFlaecheHell' : 'abbrechenFlaeche'), border: `1px solid ${kopfPilleRahmen}`, color: kopfIcon }}>
+              <Ceo name="x" farbe={kopfIcon} groesse={18} />
             </button>
             <button
               type="button"
               data-editor-fertig=""
               disabled={sichernGesperrt}
               onClick={() => void fertig()}
-              style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: sichernGesperrt ? 'default' : 'pointer', opacity: sichernGesperrt ? 0.45 : 1 }}
+              style={{ ...primaerPilleStil(!sichernGesperrt), color: kopfFarbe(bibliothekFarbe('hauptSchrift')) }}
             >
               Fertig
             </button>
@@ -1102,20 +1122,21 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
         ) : (
           <div
             data-kopf-pille=""
-            style={{ display: 'flex', gap: 2, background: bibliothekFesteFarbe('kopfPille'), border: `1px solid ${bibliothekFesteFarbe('kopfPilleRahmen')}`, borderRadius: 24, padding: 3, flex: 'none' }}
+            style={{ display: 'flex', gap: 2, background: kopfPilleFlaeche, border: `1px solid ${kopfPilleRahmen}`, borderRadius: 24, padding: 3, flex: 'none' }}
           >
-            <button type="button" data-kopf-lupe="" aria-label="Suchen" onClick={() => hinweisZeigen('nichtUmgesetzt')} style={rundKnopf}>
-              <Ceo name="lupe" farbe={bibliothekFesteFarbe('kopfIcon')} groesse={20} />
+            <button type="button" data-kopf-lupe="" aria-label="Suchen" onClick={() => hinweisZeigen('nichtUmgesetzt')} style={{ ...rundKnopf, color: kopfIcon }}>
+              <Ceo name="lupe" farbe={kopfIcon} groesse={20} />
             </button>
-            <button type="button" data-kopf-plus="" aria-label="Bücher hinzufügen" onClick={() => editorOeffnen(true)} style={rundKnopf}>
-              <Ceo name="plus" farbe={bibliothekFesteFarbe('kopfIcon')} groesse={20} />
+            <button type="button" data-kopf-plus="" aria-label="Bücher hinzufügen" onClick={() => editorOeffnen(true)} style={{ ...rundKnopf, color: kopfIcon }}>
+              <Ceo name="plus" farbe={kopfIcon} groesse={20} />
             </button>
             <button
               type="button"
               data-kopf-zauberstab=""
               aria-label="Bearbeiten"
               onClick={() => editorOeffnen(false)}
-              style={{ ...rundKnopf, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFesteFarbe('kopfIcon') }}
+              // Hervorgehoben: bei „Hell“ Primär, bei „Dunkel“ Sekundär (dunkles Icon auf Primär wäre zu kontrastarm).
+              style={{ ...rundKnopf, background: hellerKopf ? bibliothekFarbe('hauptFlaeche') : bibliothekFarbe('werkzeugAktiv'), color: kopfIcon }}
             >
               <Linie name="wand" groesse={20} />
             </button>
@@ -1371,21 +1392,26 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       ))
     : null;
 
-  const leistenKnopf = (bedienbar: boolean): CSSProperties => ({
-    flex: 1,
+  // Knöpfe der Leisten als Ghost-Knöpfe wie in den übrigen Reitern (REQ-154).
+  const leistenKnopf = (bedienbar: boolean): CSSProperties => ({ ...ghostKnopfStil(bedienbar), flex: 1 });
+  const buecherHinzufuegen = () => setEd((e) => ({ ...auswahlSichern(e), blatt: neuerAuswahlZustand(), blattVersteckt: false }));
+
+  /** Eintrag des Bibliotheksmenüs wie die Zeilen der Listen (Schrift „Text“, Trennlinie GhostFrame). */
+  const menueEintragStil = (trenner: boolean): CSSProperties => ({
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    border: `1px solid ${bibliothekFarbe('pilleRahmen')}`,
-    borderRadius: 18,
-    padding: '9px 8px',
-    background: bibliothekFarbe('knopfFlaeche'),
-    color: bibliothekFarbe('knopfSchrift'),
-    fontFamily: schrift,
-    fontSize: schriftgroesse('meta'),
-    cursor: bedienbar ? 'pointer' : 'default',
-    opacity: bedienbar ? 1 : 0.45,
+    gap: abstand('s'),
+    width: '100%',
+    minHeight: 44,
+    textAlign: 'left',
+    border: 0,
+    borderBottom: trenner ? `1px solid ${bibliothekFarbe('trennlinie')}` : 0,
+    background: 'transparent',
+    padding: `${abstand('s')} ${abstand('xs')}`,
+    fontFamily: 'inherit',
+    ...textstufe('text'),
+    color: bibliothekFarbe('leisteText'),
+    cursor: 'pointer',
   });
 
   // Untere Leisten im Editor.
@@ -1423,27 +1449,16 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           />
         );
       } else {
+        // „+ Bücher hinzufügen“ steht seit REQ-154 immer oben in der Werkzeugleiste.
         tipp = EDITOR_TIPP;
-        panel = (
-          <div style={panelStil}>
-            <button
-              type="button"
-              data-buecher-hinzufuegen=""
-              onClick={() => setEd((e) => ({ ...auswahlSichern(e), blatt: neuerAuswahlZustand(), blattVersteckt: false }))}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: 'pointer' }}
-            >
-              <Ceo name="plus" farbe={bibliothekFarbe('hauptSchrift')} groesse={18} /> Bücher hinzufügen
-            </button>
-          </div>
-        );
       }
     } else if (ed.werkzeug === 'bretter') {
       const min = mindestBrettabstand(ed.regal, masse);
       panel = (
         <div style={panelStil} data-bretter-werkzeug="">
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-            <span style={{ fontSize: schriftgroesse('meta') }}>Brettabstand</span>
-            <b data-brettabstand-wert="" style={{ fontFamily: schrift }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: abstand('xs') }}>
+            <span style={{ ...textstufe('meta'), fontWeight: 600 }}>Brettabstand</span>
+            <b data-brettabstand-wert="" style={{ ...textstufe('text') }}>
               {cmText(ed.regal.einstellungen.brettabstandCm)}
             </b>
           </div>
@@ -1464,10 +1479,10 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
             }}
             style={{ width: '100%', accentColor: bibliothekFarbe('hauptFlaeche') }}
           />
-          <div data-brettabstand-minimum={min} style={{ fontSize: schriftgroesse('label'), color: bibliothekFarbe('leisteTextSchwach') }}>
+          <div data-brettabstand-minimum={min} style={{ ...textstufe('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>
             {`Minimum mit diesen Büchern: ${cmText(min)} · Luftspalt ${cmText(luftspaltCm(ed.regal.einstellungen.brettabstandCm))}`}
           </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <div style={{ display: 'flex', gap: abstand('s'), marginTop: abstand('s') }}>
             <button type="button" data-bretter-hinzufuegen="" onClick={() => setEd((e) => ({ ...e, regal: brettHinzufuegen(e.regal) }))} style={leistenKnopf(true)}>
               <Ceo name="plus" farbe={bibliothekFarbe('knopfSchrift')} groesse={16} /> Brett hinzufügen
             </button>
@@ -1484,7 +1499,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       const einSetzen = (teil: Partial<Editor['einraeumen']>) => setEd((e) => ({ ...e, einraeumen: { ...e.einraeumen, ...teil } }));
       panel = (
         <div style={panelStil} data-einraeumen="">
-          <div role="group" aria-label="Bereich" style={{ display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 8 }}>
+          <div role="group" aria-label="Bereich" style={{ display: 'flex', gap: abstand('s'), justifyContent: 'center', marginBottom: abstand('s') }}>
             <button type="button" data-einraeumen-bereich="alle" aria-pressed={ein.bereich === 'alle'} onClick={() => einSetzen({ bereich: 'alle', brettId: null })} style={pille(ein.bereich === 'alle')}>
               Ganze Bibliothek
             </button>
@@ -1492,7 +1507,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
               Ein Brett
             </button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: abstand('s') }}>
             {SORTIERUNGEN.map((so) => (
               <button
                 key={so.id}
@@ -1500,14 +1515,14 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                 data-einraeumen-sortierung={so.id}
                 disabled={!bedienbar}
                 onClick={() => void sortierungAnwenden(so.id)}
-                style={{ ...leistenKnopf(bedienbar), padding: '9px 6px' }}
+                style={leistenKnopf(bedienbar)}
               >
                 {so.text}
               </button>
             ))}
           </div>
-          <div role="group" aria-label="Dann nach" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 }}>
-            <span style={{ fontSize: schriftgroesse('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>Dann nach …</span>
+          <div role="group" aria-label="Dann nach" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: abstand('s'), marginTop: abstand('s') }}>
+            <span style={{ ...textstufe('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>Dann nach …</span>
             {ZWEITE_KRITERIEN.map((z) => (
               <button key={z.id} type="button" data-einraeumen-zweites={z.id} aria-pressed={ein.zweites === z.id} onClick={() => einSetzen({ zweites: z.id })} style={pille(ein.zweites === z.id)}>
                 {z.text}
@@ -1520,39 +1535,41 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       panel = null;
     } else {
       panel = (
-        <div data-platzhalter="werkzeug" data-platzhalter-werkzeug={ed.werkzeug} style={{ ...panelStil, textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach') }}>
+        <div data-platzhalter="werkzeug" data-platzhalter-werkzeug={ed.werkzeug} style={{ ...panelStil, ...textstufe('text'), textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach') }}>
           {HINWEISE.nichtUmgesetzt}
         </div>
       );
     }
     unten = (
-      <div data-editor-unten="" style={{ position: 'relative', zIndex: 3, padding: '0 10px 10px' }}>
+      // Unten im Tab, also über der Hauptnavigation; diese hält den sicheren Bereich frei (REQ-131, AK-10).
+      <div data-editor-unten="" style={{ position: 'relative', zIndex: 3, padding: `0 ${abstand('s')} ${abstand('s')}` }}>
         {tipp ? (
-          <div data-editor-tipp="" style={{ margin: '0 auto 8px', maxWidth: 330, background: bibliothekFesteFarbe('tippFlaeche'), borderRadius: 22, padding: '8px 16px', textAlign: 'center', fontFamily: schrift, fontStyle: 'italic', fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText') }}>
+          // Hinweis in einer Ghost-Karte (REQ-154, AK-4).
+          <div data-editor-tipp="" data-ghost-karte="" style={ghostKarteStil}>
             {tipp}
           </div>
         ) : null}
         {panel}
-        <div
-          role="toolbar"
-          aria-label="Werkzeuge"
-          data-werkzeugleiste=""
-          style={{ display: 'flex', justifyContent: 'space-around', background: bibliothekFarbe('leisteFlaeche'), borderRadius: 30, padding: 6, maxWidth: 340, margin: '0 auto', boxShadow: kartenSchatten }}
-        >
-          {WERKZEUGE.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              data-werkzeug={w.id}
-              aria-label={w.text}
-              aria-pressed={ed.werkzeug === w.id}
-              title={w.text}
-              onClick={() => werkzeugWaehlen(w.id)}
-              style={{ width: 52, height: 46, borderRadius: 23, border: 0, display: 'grid', placeItems: 'center', background: ed.werkzeug === w.id ? bibliothekFarbe('werkzeugAktiv') : 'transparent', color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
-            >
-              <Linie name={w.icon} groesse={22} />
-            </button>
-          ))}
+        {/* Werkzeugleiste als Karte (REQ-154): oben „+ Bücher hinzufügen“, darunter die beschrifteten Werkzeuge. */}
+        <div role="toolbar" aria-label="Werkzeuge" data-werkzeugleiste="" style={{ ...karteStil, padding: `${abstand('s')} ${abstand('s')} ${abstand('xs')}` }}>
+          <button type="button" data-buecher-hinzufuegen="" onClick={buecherHinzufuegen} style={{ ...primaerPilleStil(), width: '100%' }}>
+            + Bücher hinzufügen
+          </button>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${WERKZEUGE.length}, minmax(0, 1fr))`, marginTop: abstand('xs') }}>
+            {WERKZEUGE.map((w) => {
+              const an = ed.werkzeug === w.id;
+              return (
+                <button key={w.id} type="button" data-werkzeug={w.id} aria-label={w.text} aria-pressed={an} onClick={() => werkzeugWaehlen(w.id)} style={navKnopfStil}>
+                  <span data-sekundaer-pille={an ? 'aktiv' : 'inaktiv'} style={sekundaerMarkeStil(an)}>
+                    <Linie name={w.icon} groesse={20} />
+                  </span>
+                  <span data-werkzeug-beschriftung="" style={navBeschriftungStil(an)}>
+                    {w.text}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
@@ -1620,6 +1637,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
             bildUrl={wandUrl(ed.aussehen.wandBild)}
             onWand={(id) => aussehenAendern({ wand: id })}
             onBrett={(id) => aussehenAendern({ brett: id })}
+            onKopfschrift={(k) => aussehenAendern({ kopfschrift: k })}
             onBildWaehlen={() => void wandBildWaehlen()}
             onSichern={aussehenSichern}
             onVerwerfen={aussehenSchliessen}
@@ -1641,9 +1659,10 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
               data-bibliotheksmenue=""
               role="menu"
               onClick={(ev) => ev.stopPropagation()}
-              style={{ ...panelStil, margin: '120px 16px 0', width: '78%', boxSizing: 'border-box' }}
+              // Karte wie auf der Startseite; höchstens bis über den unteren Rand des Reiters, dann scrollbar (REQ-131, AK-10).
+              style={{ ...karteStil, margin: '120px 16px 0', width: '78%', maxHeight: `calc(100% - 120px - ${abstand('l')})`, overflowY: 'auto' }}
             >
-              <div style={{ fontSize: schriftgroesse('label'), letterSpacing: '.05em', color: bibliothekFarbe('leisteTextSchwach') }}>DEINE BIBLIOTHEKEN</div>
+              <div style={{ ...gruppenTitelStil, marginTop: 0 }}>DEINE BIBLIOTHEKEN</div>
               {bibliotheken.map((b) => {
                 const n = (daten?.zug ?? []).filter((z) => z.listeId === b.id && buchNachId.has(z.buchId)).length;
                 const an = b.id === daten?.aktuelleId;
@@ -1656,12 +1675,12 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                     data-bibliothek-eintrag={b.id}
                     {...(an ? { 'data-aktiv': '' } : {})}
                     onClick={() => void bibliothekWaehlen(b.id)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', textAlign: 'left', border: 0, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, background: 'transparent', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+                    style={menueEintragStil(true)}
                   >
-                    <span>
-                      {b.name} <span style={{ fontSize: schriftgroesse('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>{`· ${buecherAnzahlText(n)}`}</span>
+                    <span style={{ flex: '1 1 auto', minWidth: 0 }}>
+                      {b.name} <span style={{ ...textstufe('meta'), color: bibliothekFarbe('leisteTextSchwach') }}>{`· ${buecherAnzahlText(n)}`}</span>
                     </span>
-                    {an ? <Linie name="haken" groesse={18} stil={{ marginLeft: 'auto' }} /> : null}
+                    <Marke aktiv={an} />
                   </button>
                 );
               })}
@@ -1670,7 +1689,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                 role="menuitem"
                 data-bibliothek-neu=""
                 onClick={() => void neueBibliothek()}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, background: 'transparent', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+                style={menueEintragStil(true)}
               >
                 <Ceo name="plus" farbe={bibliothekFarbe('leisteText')} groesse={18} /> {NEUE_BIBLIOTHEK}
               </button>
@@ -1682,7 +1701,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                   setMenuOffen(false);
                   if (aktuelle) setUmbenennen({ id: aktuelle.id, name: aktuelle.name });
                 }}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, background: 'transparent', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+                style={menueEintragStil(false)}
               >
                 <Linie name="stift" groesse={18} /> Umbenennen
               </button>

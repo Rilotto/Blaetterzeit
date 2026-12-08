@@ -18,8 +18,8 @@ afterEach(() => {
 
 const W = { timeout: 4000 };
 const ISBN = '9783551551672';
-const DNB: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', autor: 'Rowling, J. K.', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN } };
-const OL: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Harry Potter (OL)', autor: 'J. K. Rowling', isbn: ISBN } };
+const DNB: Treffer = { quelle: 'dnb', angaben: { titel: 'Harry Potter und der Stein der Weisen', vorname: 'J. K.', nachname: 'Rowling', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN } };
+const OL: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Harry Potter (OL)', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN } };
 type Optionen = { video: HTMLVideoElement | null; beiIsbn: (isbn: string) => void };
 async function tippe(el: Element) {
   await act(async () => {
@@ -55,5 +55,5 @@ it('[REQ-062/GROB] beide Treffer zur Auswahl; DNB-Treffer übernehmen und hinzuf
   await tippe(within(blatt).getByRole('button', { name: 'Hinzufügen' }));
   await screen.findByRole('region', { name: 'Buchdetails' }, W);
   const [b] = await repo.list();
-  expect(b).toMatchObject({ titel: DNB.angaben.titel, autor: 'Rowling, J. K.', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN });
+  expect(b).toMatchObject({ titel: DNB.angaben.titel, vorname: 'J. K.', nachname: 'Rowling', seitenanzahl: 335, verlag: 'Carlsen', isbn: ISBN });
 });

@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 type Welt = { repo: BookRepository; BD: ComponentType<Record<string, unknown>> };
-const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Der Testroman', autor: 'Erika Muster', status: 'ungelesen', ...f });
+const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Der Testroman', vorname: 'Erika', nachname: 'Muster', status: 'ungelesen', ...f });
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 async function starte(): Promise<Welt> {
   vi.resetModules();
@@ -116,7 +116,7 @@ describe('REQ-049 Schreibfenster', () => {
   });
 
   it('[REQ-049/AK-1] Grenzfall: ohne Autor entfällt die Autorzeile', async () => {
-    const { d } = await mitBuch(buch({ autor: undefined }));
+    const { d } = await mitBuch(buch({ vorname: undefined, nachname: undefined }));
     await oeffne(d);
     expect(f('[data-schreibfenster-titel]')!.textContent?.trim()).toBe('Der Testroman');
     expect(f('[data-schreibfenster-autor]')).toBeNull();

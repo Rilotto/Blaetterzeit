@@ -12,11 +12,14 @@ import {
   type SonderausgabeId,
   type UnterformatId,
 } from '@/domain/ausgabe';
+import { autorBereinigt } from '@/domain/autor';
 import { istBandnummer, neuesBuch, STANDARD_LESESTATUS, type Buch } from '@/domain/buch';
 
 export interface Eingaben {
   titel: string;
-  autor: string;
+  /** Autor als Vor- und Nachname (REQ-156). */
+  vorname: string;
+  nachname: string;
   seiten: string;
   /** Angaben der Karte „Ausgabe“ (REQ-060); fehlend = nicht eingegeben. */
   format?: FormatId;
@@ -38,7 +41,7 @@ export interface Eingaben {
   hinzugefuegt?: string;
 }
 
-export const LEERE_EINGABEN: Eingaben = { titel: '', autor: '', seiten: '' };
+export const LEERE_EINGABEN: Eingaben = { titel: '', vorname: '', nachname: '', seiten: '' };
 
 /**
  * Vorbelegung des Blatts „Manueller Eintrag“, z. B. aus einem Barcode-Treffer (REQ-062, Teil B).
@@ -46,7 +49,12 @@ export const LEERE_EINGABEN: Eingaben = { titel: '', autor: '', seiten: '' };
  */
 export interface Vorbelegung {
   titel?: string;
-  autor?: string;
+  /**
+   * Autor (REQ-156): nur der erste Autor der Quelle, aufgeteilt nach den Regeln der Migration (`autorAufteilen`) bzw.
+   * direkt übernommen, wenn die Quelle Vor- und Nachname getrennt liefert.
+   */
+  vorname?: string;
+  nachname?: string;
   erscheinungsjahr?: number;
   seitenanzahl?: number;
   /** TT.MM.JJJJ */
@@ -89,7 +97,9 @@ export function eingabenAusVorbelegung(v: Vorbelegung | undefined): Eingaben {
   const e: Eingaben = { ...LEERE_EINGABEN };
   if (!v) return e;
   if (v.titel) e.titel = v.titel;
-  if (v.autor) e.autor = v.autor;
+  const autor = autorBereinigt(v);
+  if (autor.vorname) e.vorname = autor.vorname;
+  if (autor.nachname) e.nachname = autor.nachname;
   if (v.seitenanzahl !== undefined && Number.isInteger(v.seitenanzahl) && v.seitenanzahl > 0) e.seiten = seitenFiltern(String(v.seitenanzahl));
   // „Erschienen“ (REQ-092): vollständiges Datum als TT.MM.JJJJ, sonst nur das Jahr als JJJJ.
   if (v.erscheinungsdatum && erschienenErgebnis(v.erscheinungsdatum)) e.erschienen = v.erscheinungsdatum;
@@ -117,11 +127,10 @@ export function buchAusEingaben(e: Eingaben, jetzt: Date = new Date()): Buch {
   if (titelFehlt(e)) throw new Error('Titel fehlt');
   if (seitenFehlen(e)) throw new Error('Seitenzahl fehlt');
   if (erschienenUngueltig(e, jetzt)) throw new Error('Erschienen ungültig');
-  const autor = e.autor.trim();
   const buch = neuesBuch({
     titel: e.titel.trim(),
     status: STANDARD_LESESTATUS,
-    ...(autor ? { autor } : {}),
+    ...autorBereinigt(e),
     ...erscheinungAusText(e.erschienen ? erschienenErgebnis(e.erschienen, jetzt) ?? '' : ''),
     ...(istBandnummer(e.bandnummer) ? { bandnummer: e.bandnummer } : {}),
     seitenanzahl: Number(e.seiten),

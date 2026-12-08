@@ -39,7 +39,7 @@ async function tippe(el: Element | null | undefined) {
     await new Promise((r) => setTimeout(r, 20));
   });
 }
-const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, autor: 'Autorin', status: 'gelesen', ...f });
+const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel, nachname: 'Autorin', status: 'gelesen', ...f });
 
 async function start(o: { buecher?: Buch[]; ziel?: number; ansicht?: InMemoryAnsichtRepository } = {}) {
   const repo = new InMemoryBookRepository();
@@ -252,7 +252,7 @@ describe('REQ-123 Übersicht „Gelesen <Jahr>“', () => {
     });
 
     it('[REQ-123/AK-5] Datum steht unter dem Titel (zusätzlich zu Titel und Autor)', async () => {
-      const b = buch('Mit Autor', { beendetAm: '2026-11-10', autor: 'Anna Autorin' });
+      const b = buch('Mit Autor', { beendetAm: '2026-11-10', vorname: 'Anna', nachname: 'Autorin' });
       await start({ ziel: 20, buecher: [b] });
       await kachelAntippen();
       for (const art of ['raster', 'liste'] as const) {

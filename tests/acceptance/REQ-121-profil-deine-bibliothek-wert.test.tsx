@@ -34,7 +34,7 @@ type Eintrag = { titel: string; status: Status; preisCent?: number; exemplar?: s
 const W = { timeout: 3000 };
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
 const buch = (e: Eintrag): Buch => {
-  const b: Record<string, unknown> = { id: crypto.randomUUID(), titel: e.titel, autor: 'Testautor', status: e.status };
+  const b: Record<string, unknown> = { id: crypto.randomUUID(), titel: e.titel, nachname: 'Testautor', status: e.status };
   if (e.preisCent !== undefined) b.preisCent = e.preisCent;
   if (e.exemplar !== undefined) b.exemplar = e.exemplar;
   return b as unknown as Buch;

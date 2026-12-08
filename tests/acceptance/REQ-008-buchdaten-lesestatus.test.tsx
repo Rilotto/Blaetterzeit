@@ -196,7 +196,7 @@ describe('REQ-008 Buchdaten und Lesestatus', () => {
   // ---------------------------------------------------------------- AK-6
   describe('AK-6 Optionaler Autor', () => {
     afterEach(() => vi.unstubAllGlobals());
-    const MIT: Buch = { id: '08000000-0000-4000-8000-000000000061', titel: 'Mit Autor', status: 'ungelesen', autor: 'Vorname Nachname' };
+    const MIT: Buch = { id: '08000000-0000-4000-8000-000000000061', titel: 'Mit Autor', status: 'ungelesen', vorname: 'Vorname', nachname: 'Nachname' };
     const OHNE: Buch = { id: '08000000-0000-4000-8000-000000000062', titel: 'Ohne Autor', status: 'gelesen', cover: COVER };
     async function dauerhaft() {
       vi.stubGlobal('indexedDB', new IDBFactory());
@@ -219,7 +219,8 @@ describe('REQ-008 Buchdaten und Lesestatus', () => {
       expect(await repo.get(MIT.id)).toEqual(MIT);
       const o = await repo.get(OHNE.id);
       expect(o).toEqual(OHNE);
-      expect(o).not.toHaveProperty('autor');
+      expect(o).not.toHaveProperty('vorname');
+      expect(o).not.toHaveProperty('nachname');
     });
 
     it('[REQ-008/AK-6] dauerhafte Web-Variante: Autor und fehlender Autor bleiben nach neuer Instanz erhalten', async () => {
@@ -229,26 +230,30 @@ describe('REQ-008 Buchdaten und Lesestatus', () => {
       const b = await neu();
       expect(await b.get(MIT.id)).toEqual(MIT);
       expect(await b.get(OHNE.id)).toEqual(OHNE);
-      expect(await b.get(OHNE.id)).not.toHaveProperty('autor');
+      expect(await b.get(OHNE.id)).not.toHaveProperty('vorname');
+      expect(await b.get(OHNE.id)).not.toHaveProperty('nachname');
     });
 
     it.each(['Alchemised', 'SenLinYu', 'Ödön von Horváth', 'J. R. R. Tolkien', 'A'.repeat(300)])(
       '[REQ-008/AK-6] genau ein Autor, auch nur ein Name oder Sonderzeichen, bleibt unverändert: %s',
       async (autor) => {
+        // Seit REQ-156: ein Autor aus Vor- und Nachname; jeder Teil bleibt unverändert.
         const { a, neu } = await dauerhaft();
-        const b: Buch = { id: uuid(), titel: 'T', status: 'ungelesen', autor };
+        const b: Buch = { id: uuid(), titel: 'T', status: 'ungelesen', vorname: autor, nachname: autor };
         await a.save(b);
-        expect((await (await neu()).get(b.id))?.autor).toBe(autor);
-        expect(typeof (await a.get(b.id))?.autor, 'genau ein Autor als Text, keine Liste').toBe('string');
+        expect((await (await neu()).get(b.id))?.nachname).toBe(autor);
+        expect(typeof (await a.get(b.id))?.vorname, 'genau ein Autor als Text, keine Liste').toBe('string');
       },
     );
 
     it('[REQ-008/AK-6] Autor entfernen (Überschreiben ohne Autor) liefert danach ein Buch ohne Autor', async () => {
       const repo = createBookRepository();
       await repo.save(MIT);
-      const { autor: _weg, ...ohne } = MIT;
+      const { vorname: _v, nachname: _weg, ...ohne } = MIT;
+      void _v;
       await repo.save(ohne);
-      expect(await repo.get(MIT.id)).not.toHaveProperty('autor');
+      expect(await repo.get(MIT.id)).not.toHaveProperty('vorname');
+      expect(await repo.get(MIT.id)).not.toHaveProperty('nachname');
     });
   });
 });
