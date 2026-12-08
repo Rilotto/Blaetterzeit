@@ -43,7 +43,7 @@ import { useListen } from '@/listen/gemeinsam';
 import ListenNavigation, { type ListenZiel } from '@/listen/ListenNavigation';
 import { bewertungAntippen, rezensionSichern, type KriteriumId } from '@/domain/bewertung';
 import { bandnummerSetzen, statusSetzen, type Buch, type Fortschrittsmodus, type LesestatusId } from '@/domain/buch';
-import { fortschrittEntfernen, fortschrittSichern, gespeicherteEingabe, hatSeitenanzahl, modusVon } from '@/domain/fortschritt';
+import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
 import {
   BILDBEREICHE,
   type BookRepository,
@@ -395,10 +395,14 @@ export default function BuchDetails({
     setBlatt('aktuelleSeite');
   };
 
-  const fortschrittSpeichern = (modus: Fortschrittsmodus, wert: number) => {
-    if (!buch) return;
-    speichern(fortschrittSichern(buch, modus, wert, jetzt()));
+  // „Gelesen am“ (REQ-149): heute wie bisher, früherer Tag mit 12:00 Uhr bzw. als Nachtrag zwischen Sitzungen.
+  const fortschrittSpeichern = (modus: Fortschrittsmodus, wert: number, tag: string): boolean => {
+    if (!buch) return true;
+    const ergebnis = fortschrittSichernAm(buch, modus, wert, tag, jetzt());
+    if (!ergebnis.ok) return false;
+    speichern(ergebnis.buch);
     setBlatt(null);
+    return true;
   };
 
   // Bewertung setzen bzw. zurücksetzen und sofort speichern (REQ-045).
@@ -408,9 +412,10 @@ export default function BuchDetails({
   };
 
   // Feld im Menü „Aktuelle Seite“ geleert: Fortschritt entfernen, keine Sitzung (REQ-024 AK-8, REQ-093 AK-7).
-  const fortschrittLeeren = () => {
+  // Bei einem Nachtrag zwischen Sitzungen speichert ein leeres Feld nichts (REQ-149, Auslegung).
+  const fortschrittLeeren = (tag: string) => {
     if (!buch) return;
-    speichern(fortschrittEntfernen(buch));
+    if (!istNachtrag(buch, tag, jetzt())) speichern(fortschrittEntfernen(buch));
     setBlatt(null);
   };
 
@@ -754,6 +759,8 @@ export default function BuchDetails({
           startWert={gespeicherteEingabe(buch)}
           onSichern={fortschrittSpeichern}
           onLeeren={fortschrittLeeren}
+          heute={jetzt()}
+          sitzungstage={sitzungstage(buch)}
           onSchliessen={() => setBlatt(null)}
         />
       ) : null}

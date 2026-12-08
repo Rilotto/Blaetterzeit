@@ -44,3 +44,6 @@ export const schrift = `var(${schriftVariable})`;
 export function schriftVariablen(id: SchriftId = standardSchrift): Record<string, string> {
   return { [schriftVariable]: schriften[id].folge };
 }
+
+/** Serifenschrift für hervorgehobene Zahlen, z. B. „72 %“ auf der Startseite (REQ-102), unabhängig von der App-Schrift. */
+export const serifSchrift = schriften.fraunces.folge;

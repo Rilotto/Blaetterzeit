@@ -1,6 +1,7 @@
 /**
  * Akzeptanztests REQ-102 – Startseite: „Gerade am Lesen“ mit Fortschritt, Fortschritt direkt eintragen.
- * Abgeleitet aus dem REQ-Text (Sprint 10, Teil C; Mini-Änderung 2026-11-25: Anordnung der Karte, AK-2). Schwarzkasten über die App (Rollen und Texte):
+ * Abgeleitet aus dem REQ-Text (Sprint 10, Teil C; Mini-Änderung 2026-11-25: Anordnung der Karte, AK-2; Mini-Änderung
+ * 2026-12-07, Nacharbeit 0.16.1 Punkt 7: Variante B „x %“ groß, darunter „Seite x von y“). Schwarzkasten über die App (Rollen und Texte):
  *  - Fortschritt wie in den Buchdetails (REQ-023): role="progressbar" „Lesefortschritt“ bzw. Herz-Schaltfläche
  *    „Buchlänge festlegen“; Angabe „Seite / Gesamt“ bzw. „x %“.
  *  - Karte = nächster Vorfahr des Titels, der genau einen Fortschritt enthält.
@@ -150,30 +151,58 @@ describe('REQ-102 Bücher „am lesen“', () => {
     await starte([buch('Namenlos', { seitenanzahl: 200, aktuelleSeite: 10 })]);
     const k = await karteDa('Namenlos');
     expect(k.textContent).not.toMatch(/undefined|null|Unbekannt/);
-    expect(norm(k.textContent).replace(/\s/g, '')).toBe('Namenlos10/200');
+    expect(norm(k.textContent).replace(/\s/g, '')).toBe('Namenlos5%Seite10von200');
     expect(k.querySelector('[data-cover-platzhalter]')).not.toBeNull();
   });
 });
 
 describe('REQ-102 Fortschritt wie in den Buchdetails', () => {
-  it('[REQ-102/AK-2] 400 Seiten, Seite 42: Balken und „42 / 400“', async () => {
+  it('[REQ-102/AK-2] 400 Seiten, Seite 42: Balken, groß „11 %“ (10,5 kaufmännisch) und darunter „Seite 42 von 400“', async () => {
     await starte([buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 })]);
     const k = await karteDa('Fourth Wing');
     const balken = within(k).getByRole('progressbar', { name: 'Lesefortschritt' });
     expect(Number(balken.getAttribute('aria-valuenow'))).toBeCloseTo(10.5, 0);
-    expect(norm(k.textContent)).toContain('42 / 400');
+    const prozent = textEls('11 %', k)[0];
+    const seiten = textEls('Seite 42 von 400', k)[0];
+    expect(prozent).toBeDefined();
+    expect(seiten).toBeDefined();
+    expect(prozent.compareDocumentPosition(seiten) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(norm(k.textContent)).not.toContain('42 / 400');
   });
 
-  it('[REQ-102/AK-2] Modus „%“ mit 5 %: Balken und „5 %“, keine Seitenangabe', async () => {
+  it('[REQ-102/AK-2] Prozent groß in „Primär“ mit Serifenschrift, Seitenzeile kleiner in „Tertiär“', async () => {
+    await starte([buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 })]);
+    const k = await karteDa('Fourth Wing');
+    const prozent = k.querySelector<HTMLElement>('[data-fortschritt-prozent]')!;
+    const seiten = k.querySelector<HTMLElement>('[data-fortschritt-seiten]')!;
+    expect(norm(prozent.textContent)).toBe('11 %');
+    expect(norm(seiten.textContent)).toBe('Seite 42 von 400');
+    expect(prozent.style.color).toContain('primaer');
+    expect(prozent.style.fontFamily).toMatch(/serif/i);
+    expect(prozent.style.fontFamily).not.toMatch(/sans-serif/i);
+    expect(seiten.style.color).toContain('tertiaer');
+    const px = (el: HTMLElement) => el.style.fontSize;
+    expect(px(prozent)).not.toBe(px(seiten));
+  });
+
+  it('[REQ-102/AK-2] Modus „%“ mit 5 %: groß „5 %“ und darunter „Seite 20 von 400“', async () => {
     await starte([buch('Fourth Wing', { seitenanzahl: 400, fortschrittsmodus: 'prozent', fortschrittProzent: 5 })]);
     const k = await karteDa('Fourth Wing');
     expect(Number(within(k).getByRole('progressbar', { name: 'Lesefortschritt' }).getAttribute('aria-valuenow'))).toBeCloseTo(5, 0);
-    expect(norm(k.textContent)).toContain('5 %');
+    expect(textEls('5 %', k)).toHaveLength(1);
+    expect(textEls('Seite 20 von 400', k)).toHaveLength(1);
     expect(norm(k.textContent)).not.toContain('/ 400');
   });
 
+  it('[REQ-102/AK-2] ganze Prozent kaufmännisch: 864 Seiten, Seite 618 → „72 %“ (71,5)', async () => {
+    await starte([buch('Lang', { seitenanzahl: 864, aktuelleSeite: 618 })]);
+    const k = await karteDa('Lang');
+    expect(textEls('72 %', k)).toHaveLength(1);
+    expect(textEls('Seite 618 von 864', k)).toHaveLength(1);
+  });
+
   it.each([
-    ['Seite / Gesamt', { seitenanzahl: 400, aktuelleSeite: 42 }, '42 / 400'],
+    ['Seite / Gesamt', { seitenanzahl: 400, aktuelleSeite: 42 }, 'Seite 42 von 400'],
     ['Modus „%“', { seitenanzahl: 400, fortschrittsmodus: 'prozent', fortschrittProzent: 5 }, '5 %'],
   ] as const)('[REQ-102/AK-2] Anordnung (%s): Balken unter Titel/Autor linksbündig über die Restbreite, „%s“ rechts daneben', async (_n, f, wert) => {
     // Mini-Änderung 2026-11-25. jsdom berechnet kein Layout, geprüft werden Reihenfolge und Stilangaben.
@@ -208,10 +237,13 @@ describe('REQ-102 Fortschritt wie in den Buchdetails', () => {
     expect(spalte(zeile)).toBe(spalte(titel));
   });
 
-  it('[REQ-102/AK-2] Grenzen: noch nichts gelesen „0 / 400“, fertig „400 / 400“', async () => {
+  it('[REQ-102/AK-2] Grenzen: noch nichts gelesen „0 %“/„Seite 0 von 400“, fertig „100 %“/„Seite 400 von 400“', async () => {
     await starte([buch('Anfang', { seitenanzahl: 400 }), buch('Ende', { seitenanzahl: 400, aktuelleSeite: 400 })]);
-    expect(norm((await karteDa('Anfang')).textContent)).toContain('0 / 400');
-    expect(norm(karte('Ende').textContent)).toContain('400 / 400');
+    const a = await karteDa('Anfang');
+    expect(textEls('0 %', a)).toHaveLength(1);
+    expect(textEls('Seite 0 von 400', a)).toHaveLength(1);
+    expect(textEls('100 %', karte('Ende'))).toHaveLength(1);
+    expect(textEls('Seite 400 von 400', karte('Ende'))).toHaveLength(1);
     expect(Number(within(karte('Ende')).getByRole('progressbar').getAttribute('aria-valuenow'))).toBe(100);
   });
 
@@ -263,7 +295,7 @@ describe('REQ-102 Fortschritt direkt eintragen', () => {
     return d;
   }
 
-  it('[REQ-102/AK-4] Balken antippen, 60 eintragen, „Sichern“: Menü zu, Startseite bleibt, „60 / 400“, eine Sitzung mehr', async () => {
+  it('[REQ-102/AK-4] Balken antippen, 60 eintragen, „Sichern“: Menü zu, Startseite bleibt, „15 %“ und „Seite 60 von 400“, eine Sitzung mehr', async () => {
     const fw = buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42, sitzungen: [{ zeitpunkt: new Date(2026, 10, 20, 10).toISOString(), seite: 42 }] });
     const w = await starte([fw]);
     const d = await aktuelleSeite(await karteDa('Fourth Wing'), '60');
@@ -271,37 +303,38 @@ describe('REQ-102 Fortschritt direkt eintragen', () => {
     await warte(100);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Buchdetails' })).toBeNull();
-    await vi.waitFor(() => expect(norm(karte('Fourth Wing').textContent)).toContain('60 / 400'), W);
+    await vi.waitFor(() => expect(textEls('Seite 60 von 400', karte('Fourth Wing'))).toHaveLength(1), W);
+    expect(textEls('15 %', karte('Fourth Wing'))).toHaveLength(1);
     const gespeichert = await w.repo.get(fw.id);
     expect(gespeichert?.aktuelleSeite).toBe(60);
     expect(gespeichert?.sitzungen).toHaveLength(2);
     expect(new Date(gespeichert!.sitzungen![1].zeitpunkt).getDate()).toBe(24);
   });
 
-  it('[REQ-102/AK-4] auch die Angabe „42 / 400“ öffnet das Menü; nur das betroffene Buch ändert sich', async () => {
+  it('[REQ-102/AK-4] auch die Angabe „Seite 42 von 400“ öffnet das Menü; nur das betroffene Buch ändert sich', async () => {
     const fw = buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 });
     const ifl = buch('Iron Flame', { seitenanzahl: 600, aktuelleSeite: 100 });
     const w = await starte([fw, ifl]);
     const k = await karteDa('Fourth Wing');
-    await tippe(textEls('42 / 400', k)[0]);
+    await tippe(textEls('Seite 42 von 400', k)[0]);
     const d = await screen.findByRole('dialog', { name: 'Aktuelle Seite' }, W);
     expect((within(d).getByLabelText('Aktuelle Seite') as HTMLInputElement).value).toBe('42');
     await eingeben(within(d).getByLabelText('Aktuelle Seite'), '43');
     await tippe(within(d).getByRole('button', { name: 'Sichern' }));
     await warte(100);
-    await vi.waitFor(() => expect(norm(karte('Fourth Wing').textContent)).toContain('43 / 400'), W);
-    expect(norm(karte('Iron Flame').textContent)).toContain('100 / 600');
+    await vi.waitFor(() => expect(textEls('Seite 43 von 400', karte('Fourth Wing'))).toHaveLength(1), W);
+    expect(textEls('Seite 100 von 600', karte('Iron Flame'))).toHaveLength(1);
     expect((await w.repo.get(ifl.id))?.aktuelleSeite).toBe(100);
   });
 
-  it('[REQ-102/AK-4] Schließen ohne „Sichern“ verwirft: weiter „42 / 400“, keine Sitzung', async () => {
+  it('[REQ-102/AK-4] Schließen ohne „Sichern“ verwirft: weiter „Seite 42 von 400“, keine Sitzung', async () => {
     const fw = buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 });
     const w = await starte([fw]);
     const d = await aktuelleSeite(await karteDa('Fourth Wing'), '99');
     await tippe(within(d).getByRole('button', { name: 'Schließen' }));
     await warte(80);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(norm(karte('Fourth Wing').textContent)).toContain('42 / 400');
+    expect(textEls('Seite 42 von 400', karte('Fourth Wing'))).toHaveLength(1);
     const g = await w.repo.get(fw.id);
     expect(g?.aktuelleSeite).toBe(42);
     expect(g?.sitzungen ?? []).toHaveLength(0);
@@ -315,7 +348,7 @@ describe('REQ-102 Fortschritt direkt eintragen', () => {
     await warte(100);
     cleanup();
     await starte();
-    expect(norm((await karteDa('Fourth Wing')).textContent)).toContain('120 / 400');
+    expect(textEls('Seite 120 von 400', await karteDa('Fourth Wing'))).toHaveLength(1);
   });
 });
 
@@ -327,6 +360,14 @@ describe('REQ-102 Ohne Seitenanzahl', () => {
     expect(await screen.findByRole('dialog', { name: 'Buchlänge' }, W)).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Aktuelle Seite' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Buchdetails' })).toBeNull();
+  });
+
+  it('[REQ-102/AK-5] vor dem Antippen weder Prozentangabe noch Zeile „Seite … von …“', async () => {
+    await starte([buch('Ohne Länge')]);
+    const k = await karteDa('Ohne Länge');
+    expect(norm(k.textContent)).not.toMatch(/\d+ %/);
+    expect(norm(k.textContent)).not.toMatch(/Seite \d+ von/);
+    expect(k.querySelector('[data-fortschritt-prozent], [data-fortschritt-seiten]')).toBeNull();
   });
 });
 

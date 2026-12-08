@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Lage } from '@/domain/regal';
-import { bibliothekFarbe, bibliothekFesteFarbe, kartenSchatten, regalSchatten, seitenmusterFarbe, schrift, schriftgroesse } from '@/theme';
+import { abstand, bibliothekFarbe, bibliothekFesteFarbe, seitenmusterFarbe, schrift, schriftgroesse, textstufe } from '@/theme';
+import { SchliessenIcon, karteStil, navBeschriftungStil, navKnopfStil, pilleStil, primaerPilleStil, schliessenKnopfStil, sekundaerMarkeStil } from './bausteine';
 import Lineal from './Lineal';
 import type { LinealAchse, MassFeld, StapelModus } from './logik';
 import { Ceo, Linie } from './Symbole';
@@ -45,36 +46,27 @@ interface Props {
   onMass?: (cm: number) => void;
 }
 
+/** Leisten und Fenster des Editors als Karte wie auf der Startseite (REQ-154). */
 export const panelStil: CSSProperties = {
-  backgroundColor: bibliothekFarbe('leisteFlaeche'),
-  color: bibliothekFarbe('leisteText'),
-  borderRadius: 26,
-  padding: 12,
-  marginBottom: 8,
-  boxShadow: kartenSchatten,
+  ...karteStil,
+  marginBottom: abstand('s'),
 };
 
+/** Auswahl-Kachel (Lage): aktiv in der Sekundär-Fläche wie das aktive Werkzeug (REQ-154). */
 const knopf = (an: boolean): CSSProperties => ({
   border: 0,
   borderRadius: 14,
-  padding: '8px 2px',
+  padding: `${abstand('s')} 2px`,
   background: an ? bibliothekFarbe('werkzeugAktiv') : 'transparent',
   color: bibliothekFarbe('leisteText'),
   font: 'inherit',
-  fontSize: schriftgroesse('label'),
+  ...textstufe('meta'),
+  lineHeight: 1.2,
   cursor: 'pointer',
 });
 
-export const pille = (an: boolean): CSSProperties => ({
-  border: `1px solid ${an ? bibliothekFarbe('pilleAktivFlaeche') : bibliothekFarbe('pilleRahmen')}`,
-  background: an ? bibliothekFarbe('pilleAktivFlaeche') : 'transparent',
-  color: an ? bibliothekFarbe('pilleAktivSchrift') : bibliothekFarbe('leisteText'),
-  borderRadius: 18,
-  padding: '7px 13px',
-  fontFamily: 'inherit',
-  fontSize: schriftgroesse('meta'),
-  cursor: 'pointer',
-});
+/** Pillen wie die Filterpillen der Seite „Bücher“ (REQ-154, AK-5). */
+export const pille = pilleStil;
 
 const pfeil = (bedienbar: boolean): CSSProperties => ({
   width: 36,
@@ -82,7 +74,7 @@ const pfeil = (bedienbar: boolean): CSSProperties => ({
   borderRadius: '50%',
   display: 'grid',
   placeItems: 'center',
-  border: `1px solid ${bibliothekFarbe('pilleRahmen')}`,
+  border: `1.5px solid ${bibliothekFarbe('pilleRahmen')}`,
   background: bibliothekFarbe('knopfFlaeche'),
   color: bibliothekFarbe('knopfSchrift'),
   opacity: bedienbar ? 1 : 0.35,
@@ -121,7 +113,7 @@ export default function Bearbeitungsleiste(p: Props) {
       </div>
     );
   } else if (p.reiter === 'mehr') {
-    const eintrag: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, background: 'transparent', textAlign: 'left', padding: '12px 6px', fontFamily: schrift, fontSize: schriftgroesse('text'), cursor: 'pointer' };
+    const eintrag: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 0, background: 'transparent', textAlign: 'left', padding: `${abstand('m')} ${abstand('xs')}`, fontFamily: 'inherit', ...textstufe('text'), cursor: 'pointer' };
     inhalt = (
       <div role="menu">
         <button
@@ -143,15 +135,15 @@ export default function Bearbeitungsleiste(p: Props) {
     inhalt = <Lineal {...p.lineal} onAchse={p.onAchse} onWert={p.onMass} />;
   } else {
     inhalt = (
-      <div data-platzhalter={p.reiter} style={{ textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach'), padding: '14px 0' }}>
+      <div data-platzhalter={p.reiter} style={{ textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach'), padding: `${abstand('m')} 0` }}>
         {PLATZHALTER_SPAETER}
       </div>
     );
   }
   const st = p.stapel;
   const stapelZeile = st ? (
-    <div data-stapel-zeile="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-      <div role="group" aria-label="Buch oder Stapel" style={{ display: 'flex', gap: 4 }}>
+    <div data-stapel-zeile="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: abstand('s'), marginBottom: abstand('s') }}>
+      <div role="group" aria-label="Buch oder Stapel" style={{ display: 'flex', gap: abstand('xs') }}>
         <button type="button" data-stapel-modus="buch" aria-pressed={st.modus === 'buch'} onClick={() => p.onStapelModus?.('buch')} style={pille(st.modus === 'buch')}>
           Buch
         </button>
@@ -173,19 +165,13 @@ export default function Bearbeitungsleiste(p: Props) {
   ) : null;
   return (
     <div data-bearbeitungsleiste="">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
-        <button
-          type="button"
-          data-auswahl-verwerfen=""
-          aria-label="Verwerfen"
-          onClick={p.onVerwerfen}
-          style={{ width: 40, height: 40, borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', background: bibliothekFarbe('leisteFlaeche'), boxShadow: kartenSchatten, cursor: 'pointer' }}
-        >
-          <Ceo name="x" farbe={bibliothekFarbe('leisteText')} groesse={18} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: abstand('s'), gap: abstand('s') }}>
+        <button type="button" data-auswahl-verwerfen="" aria-label="Verwerfen" onClick={p.onVerwerfen} style={schliessenKnopfStil}>
+          <SchliessenIcon />
         </button>
         <span
           data-auswahl-titel-buch=""
-          style={{ fontFamily: schrift, color: bibliothekFesteFarbe('kopfIcon'), textShadow: regalSchatten.text, fontSize: schriftgroesse('meta'), maxWidth: '50%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}
+          style={{ fontFamily: schrift, color: bibliothekFesteFarbe('wandTitel'), fontSize: schriftgroesse('meta'), maxWidth: '50%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}
         >
           {p.titel}
         </span>
@@ -194,7 +180,7 @@ export default function Bearbeitungsleiste(p: Props) {
           data-auswahl-sichern=""
           disabled={!!p.sichernGesperrt}
           onClick={p.onSichern}
-          style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: p.sichernGesperrt ? 'default' : 'pointer', opacity: p.sichernGesperrt ? 0.45 : 1 }}
+          style={primaerPilleStil(!p.sichernGesperrt)}
         >
           Sichern
         </button>
@@ -202,21 +188,18 @@ export default function Bearbeitungsleiste(p: Props) {
       <div style={panelStil}>
         {stapelZeile}
         {inhalt}
-        <div role="tablist" style={{ display: 'flex', justifyContent: 'space-around', marginTop: 8, borderTop: `1px solid ${bibliothekFarbe('trennlinie')}`, paddingTop: 6 }}>
-          {REITER.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              role="tab"
-              aria-selected={p.reiter === r.id}
-              data-leiste-reiter={r.id}
-              onClick={() => p.onReiter(r.id)}
-              style={{ ...knopf(p.reiter === r.id), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, fontSize: schriftgroesse('label'), padding: '6px 8px', color: p.reiter === r.id ? bibliothekFarbe('leisteText') : bibliothekFarbe('leisteTextSchwach') }}
-            >
-              {r.icon}
-              {r.text}
-            </button>
-          ))}
+        <div role="tablist" style={{ display: 'grid', gridTemplateColumns: `repeat(${REITER.length}, minmax(0, 1fr))`, marginTop: abstand('s'), borderTop: `1px solid ${bibliothekFarbe('trennlinie')}`, paddingTop: abstand('xs') }}>
+          {REITER.map((r) => {
+            const an = p.reiter === r.id;
+            return (
+              <button key={r.id} type="button" role="tab" aria-selected={an} data-leiste-reiter={r.id} onClick={() => p.onReiter(r.id)} style={navKnopfStil}>
+                <span data-sekundaer-pille={an ? 'aktiv' : 'inaktiv'} style={sekundaerMarkeStil(an)}>
+                  {r.icon}
+                </span>
+                <span style={navBeschriftungStil(an)}>{r.text}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 // Treffer der ISBN-Suche (REQ-062) und Parser der beiden Quellen. Ohne Netz, damit einzeln testbar.
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
 import { cmZuMm, type Masse } from '@/domain/ausgabe';
+import { bandNormal, istBandnummer } from '@/domain/buch';
 import { coverFormatAus, formatAus, type QuellUnterformat } from './formatzuordnung';
 import { isbnNormalisieren } from './isbn';
 
@@ -61,14 +62,17 @@ const jahrAus = (wert: string | undefined): number | undefined => {
 
 /**
  * Bandnummer aus einer Bandangabe der Reihe, z. B. DNB 490/830 $v „2“, „Bd. 2“, „Band 2“, „Vol. 2“ oder
- * Open Library „The Empyrean ; 2“, „#2“ (REQ-099). Nur ganze Zahl ≥ 1, sonst undefined.
+ * Open Library „The Empyrean ; 2“, „#2“ (REQ-099). Zahl ≥ 1 mit höchstens einer Nachkommastelle, z. B. „3.5“
+ * (REQ-150); „3.25“ oder römische Ziffern → undefined.
  */
 export function bandAus(angabe: string | undefined): number | undefined {
   if (!angabe) return undefined;
   const t = angabe.trim();
-  const m = /^(\d{1,4})\b/.exec(t) ?? /(?:Bd\.?|Band|Vol\.?|Volume|Teil|Book|Buch|#|;)\s*(\d{1,4})\b/i.exec(t);
-  const n = m ? Number(m[1]) : NaN;
-  return Number.isInteger(n) && n >= 1 ? n : undefined;
+  const zahl = '(\\d{1,4}(?:[.,]\\d+)?)(?!\\w)';
+  const m = new RegExp(`^${zahl}`).exec(t) ?? new RegExp(`(?:Bd\\.?|Band|Vol\\.?|Volume|Teil|Book|Buch|#|;)\\s*${zahl}`, 'i').exec(t);
+  if (!m || /[.,]\d{2,}$/.test(m[1])) return undefined;
+  const n = Number(m[1].replace(',', '.'));
+  return istBandnummer(n) ? bandNormal(n) : undefined;
 }
 
 /** Seitenzahl aus einer Umfangsangabe wie „XII, 345 Seiten“, „345 S.“ oder „345 p.“. */
@@ -306,8 +310,9 @@ const zeichen = (w: unknown): string | undefined => (typeof w === 'string' ? w :
 function reiheAusOl(series: unknown): { reihe?: string; bandnummer?: number } {
   const erste = Array.isArray(series) ? series.find((x) => typeof x === 'string') : series;
   if (typeof erste !== 'string') return {};
-  const [name, ...rest] = erste.split(/\s*[;,#]\s*/);
-  const bandnummer = bandAus(rest.join(' ')) ?? bandAus(/#\s*\d+/.exec(erste)?.[0]);
+  // Ein Komma zwischen zwei Ziffern ist Dezimaltrenner („3,5“, REQ-150), kein Trenner der Reihenangabe.
+  const [name, ...rest] = erste.split(/\s*(?:[;#]|(?<!\d),|,(?!\d))\s*/);
+  const bandnummer = bandAus(rest.join(' ')) ?? bandAus(/#\s*\d+(?:[.,]\d+)?/.exec(erste)?.[0]);
   return { reihe: textBereinigen(name), ...(bandnummer !== undefined ? { bandnummer } : {}) };
 }
 

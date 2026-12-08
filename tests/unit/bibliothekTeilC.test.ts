@@ -254,7 +254,8 @@ describe('Farbe (REQ-145)', () => {
 describe('Aussehen-Katalog (REQ-147, REQ-148)', () => {
   it('Wände und Regalbretter in Reihenfolge; „walnuss“ und Unbekanntes gelten als Standard', () => {
     expect(WAENDE.map((w) => w.name)).toEqual(['Helles Holz', 'Eigenes Bild']);
-    expect(BRETTER.map((b) => b.name)).toEqual(['Schlicht', 'Filigran']);
+    expect(BRETTER.map((b) => b.name)).toEqual(['Schlicht', 'Filigran', 'Ohne Halterung']);
+    expect(brettEintrag('ohne').winkel).toBe('ohne');
     expect(STANDARD_WAENDE.map((w) => w.id)).toEqual(['helles-holz']);
     expect(brettEintrag('walnuss').id).toBe('schlicht');
     expect(brettEintrag('filigran').winkel).toBe('filigran');

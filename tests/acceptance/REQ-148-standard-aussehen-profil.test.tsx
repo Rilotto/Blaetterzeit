@@ -164,7 +164,7 @@ describe('REQ-148 Standard-Aussehen im Profil', () => {
   });
 
   describe('AK-2 Fenster „Bibliothek“', () => {
-    it('[REQ-148/AK-2] kein Hinweis, Fenster mit Titel, X, Zurück; Gruppe Wand (Helles Holz ✓) über Gruppe Regalbrett (Schlicht ✓, Filigran), Vorschau links, Name rechts; kein „Eigenes Bild“', async () => {
+    it('[REQ-148/AK-2] kein Hinweis, Fenster mit Titel, X, Zurück; Gruppe Wand (Helles Holz ✓) über Gruppe Regalbrett (Schlicht ✓, Filigran, Ohne Halterung), Vorschau links, Name rechts; kein „Eigenes Bild“', async () => {
       await profil();
       await oeffneBibliothek();
       expect(screen.queryByText('Diese Funktion ist noch nicht umgesetzt')).toBeNull();
@@ -175,12 +175,13 @@ describe('REQ-148 Standard-Aussehen im Profil', () => {
       expect(gruppen.map((g) => g.getAttribute('aria-label'))).toEqual(['Wand', 'Regalbrett']);
       expect(norm(gruppen[0].textContent)).toContain('Wand');
       expect(qa('[data-standard-wand]', fenster()!).map((e) => e.getAttribute('data-standard-wand'))).toEqual(['helles-holz']);
-      expect(qa('[data-standard-brett]', fenster()!).map((e) => e.getAttribute('data-standard-brett'))).toEqual(['schlicht', 'filigran']);
+      expect(qa('[data-standard-brett]', fenster()!).map((e) => e.getAttribute('data-standard-brett'))).toEqual(['schlicht', 'filigran', 'ohne']);
       expect(gruppen[0].compareDocumentPosition(gruppen[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       for (const [el, name] of [
         [wandEintrag('helles-holz')!, 'Helles Holz'],
         [brettEintragEl('schlicht')!, 'Schlicht'],
         [brettEintragEl('filigran')!, 'Filigran'],
+        [brettEintragEl('ohne')!, 'Ohne Halterung'],
       ] as const) {
         expect(gruppen.some((g) => g.contains(el))).toBe(true);
         const n = within(el).getByText(name);
@@ -192,6 +193,9 @@ describe('REQ-148 Standard-Aussehen im Profil', () => {
       expect(haken(wandEintrag('helles-holz'))).toBe(true);
       expect(haken(brettEintragEl('schlicht'))).toBe(true);
       expect(haken(brettEintragEl('filigran'))).toBe(false);
+      expect(haken(brettEintragEl('ohne'))).toBe(false);
+      // Kopfschrift (REQ-151) gehört nicht zum Standard-Aussehen
+      expect(within(fenster()!).queryByText('Kopfschrift')).toBeNull();
       expect(q<HTMLElement>('[data-haken]', brettEintragEl('schlicht')!)!.style.backgroundColor).toBe(rubrikFarbe('primaer'));
       expect(within(fenster()!).queryByText('Eigenes Bild')).toBeNull();
       expect(q('[data-standard-wand="eigenes-bild"]')).toBeNull();

@@ -3,7 +3,7 @@ import { neueBibliothekAusstatten } from '@/bibliothek/aussehen';
 import { regalRepositoryFuer, standardEinstellungRepository } from '@/buecher/buchQuelle';
 import BlattUnten from '@/buchdetails/BlattUnten';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
-import type { Buch } from '@/domain/buch';
+import { bandText as bandAnzeige, type Buch } from '@/domain/buch';
 import { anzahlJeListe, bandPruefen, listenArt, listenDerArt, neueListe, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
 import { anzahlText } from '@/domain/uebersicht';
 import type { ListenRepository } from '@/storage';
@@ -98,7 +98,7 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
   const anzahl = useMemo(() => anzahlJeListe(zug, buecher ? new Set(buecher.map((b) => b.id)) : undefined), [zug, buecher]);
   const eigene = buch ? zug.filter((z) => z.buchId === buch.id) : [];
 
-  const bandText = bandEingabe ?? (buch?.bandnummer !== undefined ? String(buch.bandnummer) : '');
+  const bandText = bandEingabe ?? (buch?.bandnummer !== undefined ? bandAnzeige(buch.bandnummer) : '');
   const mitBandFeld = Boolean(buch && onBandnummer && art === 'saga' && alle?.some((l) => eigene.some((z) => z.listeId === l.id)));
 
   const speichern = async (aktion: () => Promise<void>) => {
@@ -128,6 +128,11 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
   const bandAendern = (wert: string) => {
     if (!buch || !onBandnummer) return;
     setBandEingabe(wert);
+    // „3,“ ist eine angefangene Eingabe von „3,5“ (REQ-150): weder Fehler noch Speichern.
+    if (/^\s*\d+[.,]\s*$/.test(wert)) {
+      setFehler(false);
+      return;
+    }
     const p = bandPruefen(wert);
     setFehler(!p.ok);
     if (!p.ok) return;

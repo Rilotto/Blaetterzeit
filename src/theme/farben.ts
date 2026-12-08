@@ -483,7 +483,24 @@ export type FortschrittFarbrolle =
   | "hinweis"
   | "eingabeFehler"
   | "flammeAusgegraut"
-  | "flammeZahlAusgegraut";
+  | "flammeZahlAusgegraut"
+  // Zeile „Gelesen am“ und Monatsansicht im Menü „Aktuelle Seite“ (REQ-149).
+  | "gelesenAmBeschriftung"
+  | "gelesenAmWert"
+  | "kalenderFlaeche"
+  | "kalenderRahmen"
+  | "kalenderTitel"
+  | "kalenderPfeil"
+  | "kalenderWochentag"
+  | "kalenderTag"
+  | "kalenderGesperrt"
+  | "kalenderHeute"
+  | "kalenderGewaehltFlaeche"
+  | "kalenderGewaehltSchrift"
+  | "kalenderPunkt"
+  // Startseite „Gerade am Lesen“, Variante B (REQ-102): groß „72 %“, darunter „Seite x von y“.
+  | "startProzent"
+  | "startSeiten";
 
 /** Aus welcher Farbrubrik jede Farbrolle „Lesestatus und Fortschritt“ ihre Farbe bezieht (Farbangaben der REQs 021–028). */
 export const fortschrittFarbrollen: Record<FortschrittFarbrolle, FarbrubrikId> =
@@ -532,6 +549,22 @@ export const fortschrittFarbrollen: Record<FortschrittFarbrolle, FarbrubrikId> =
     hinweis: "primaer",
     // Hervorhebung eines ungültigen Feldes wie „JAHR“ (REQ-031; REQ-063, REQ-064).
     eingabeFehler: "primaer",
+    // „Gelesen am“ (REQ-149): heute umrandet, gewählter Tag als gefüllter Kreis in „Primär“, Punkt je Sitzungstag.
+    gelesenAmBeschriftung: "dunkelbraun",
+    gelesenAmWert: "primaer",
+    kalenderFlaeche: "ghost",
+    kalenderRahmen: "ghostframe",
+    kalenderTitel: "dunkelbraun",
+    kalenderPfeil: "dunkelbraun",
+    kalenderWochentag: "tertiaer",
+    kalenderTag: "dunkelbraun",
+    kalenderGesperrt: "ghostframe",
+    kalenderHeute: "primaer",
+    kalenderGewaehltFlaeche: "primaer",
+    kalenderGewaehltSchrift: "hintergrund",
+    kalenderPunkt: "primaer",
+    startProzent: "primaer",
+    startSeiten: "tertiaer",
   };
 
 /** Farbrollen „Buch anlegen“: Menü „Buch hinzufügen“ (REQ-029) und Blatt „Manueller Eintrag“ (REQ-030 bis REQ-032). */
@@ -1362,13 +1395,19 @@ export type BibliothekFarbrolle =
   | "hakenRahmen"
   | "hakenIcon"
   | "kennzeichenFlaeche"
-  | "kennzeichenSchrift";
+  | "kennzeichenSchrift"
+  // REQ-154: Karten wie auf der Startseite, Hinweis in einer Ghost-Karte.
+  | "karteFlaeche"
+  | "hinweisFlaeche"
+  | "hinweisRahmen"
+  | "hinweisSchrift";
 
 export const bibliothekFarbrollen: Record<BibliothekFarbrolle, FarbrubrikId> = {
   leisteFlaeche: "hintergrund",
   leisteText: "dunkelbraun",
   leisteTextSchwach: "tertiaer",
-  werkzeugAktiv: "ghostframe",
+  // Aktive Auswahl-Kachel in der Sekundär-Fläche wie die Hervorhebung der Hauptnavigation (REQ-154).
+  werkzeugAktiv: "sekundaer",
   pilleRahmen: "ghostframe",
   pilleAktivFlaeche: "primaer",
   pilleAktivSchrift: "hintergrund",
@@ -1384,6 +1423,12 @@ export const bibliothekFarbrollen: Record<BibliothekFarbrolle, FarbrubrikId> = {
   hakenIcon: "hintergrund",
   kennzeichenFlaeche: "ghost",
   kennzeichenSchrift: "tertiaer",
+  // Werkzeugleiste, Leisten und Menüs als Karte wie „Gerade am Lesen“ (REQ-154).
+  karteFlaeche: "kartenflaeche",
+  // Hinweis der Werkzeugleiste in einer Ghost-Karte (REQ-154, AK-4).
+  hinweisFlaeche: "ghost",
+  hinweisRahmen: "ghostframe",
+  hinweisSchrift: "dunkelbraun",
 };
 
 /** CSS-Ausdruck einer Farbrolle des Reiters „Bibliothek“. */
@@ -1397,6 +1442,10 @@ export type BibliothekFesteFarbrolle =
   | "kopfPille"
   | "kopfPilleRahmen"
   | "kopfIcon"
+  // REQ-151: Hintergründe der Kopfknöpfe bei Kopfschrift „Hell“ (dunkle Pille, helle Icons).
+  | "kopfPilleHell"
+  | "kopfPilleRahmenHell"
+  | "abbrechenFlaecheHell"
   | "auswahl"
   | "zielrahmen"
   | "leuchtrahmen"
@@ -1418,14 +1467,20 @@ export type BibliothekFesteFarbrolle =
   | "menueAbdunklung"
   | "brettSteuerSchrift"
   | "brettName"
-  | "pin";
+  | "pin"
+  // REQ-151: Kopfschrift „Hell“ (Titel, Bücheranzahl, Pfeilchen, Kopfknöpfe), in allen Farbdesigns gleich.
+  | "kopfschriftHell";
 
 export const bibliothekFesteFarben: Record<BibliothekFesteFarbrolle, Farbrubrik> = {
   wandTitel: { name: "Wand Titel", wert: "#2F2219" },
   wandText: { name: "Wand Text", wert: "#5B4533" },
-  kopfPille: { name: "Kopf Pille", wert: "rgba(30, 20, 20, 0.35)" },
-  kopfPilleRahmen: { name: "Kopf Pille Rahmen", wert: "rgba(255, 255, 255, 0.18)" },
-  kopfIcon: { name: "Kopf Icon", wert: "#FFFFFF" },
+  // Kopfschrift „Dunkel“ (REQ-151): dunkle Icons auf heller Pille; „Hell“: helle Icons auf dunkler Pille.
+  kopfPille: { name: "Kopf Pille", wert: "rgba(250, 246, 235, 0.72)" },
+  kopfPilleRahmen: { name: "Kopf Pille Rahmen", wert: "rgba(47, 34, 25, 0.18)" },
+  kopfIcon: { name: "Kopf Icon", wert: "#2F2219" },
+  kopfPilleHell: { name: "Kopf Pille (Kopfschrift hell)", wert: "rgba(30, 20, 20, 0.45)" },
+  kopfPilleRahmenHell: { name: "Kopf Pille Rahmen (Kopfschrift hell)", wert: "rgba(255, 255, 255, 0.18)" },
+  abbrechenFlaecheHell: { name: "Abbrechen Fläche (Kopfschrift hell)", wert: "rgba(30, 20, 20, 0.45)" },
   auswahl: { name: "Auswahl", wert: "#E9C46A" },
   zielrahmen: { name: "Zielrahmen", wert: "#FFFFFF" },
   // Goldener, pulsierender Leuchtrahmen neu platzierter Bücher (REQ-137, auf Zuruf änderbar).
@@ -1439,7 +1494,7 @@ export const bibliothekFesteFarben: Record<BibliothekFesteFarbrolle, Farbrubrik>
   plusKreis: { name: "Plus-Kreis", wert: "rgba(255, 255, 255, 0.85)" },
   plusIcon: { name: "Plus-Icon", wert: "#333333" },
   eingabeFlaeche: { name: "Titel-Eingabe Fläche", wert: "rgba(255, 255, 255, 0.25)" },
-  abbrechenFlaeche: { name: "Abbrechen Fläche", wert: "rgba(30, 20, 20, 0.45)" },
+  abbrechenFlaeche: { name: "Abbrechen Fläche", wert: "rgba(250, 246, 235, 0.72)" },
   zielrahmenFlaeche: { name: "Zielrahmen Fläche", wert: "rgba(255, 255, 255, 0.12)" },
   brettKnopfFlaeche: { name: "Brett-Knopf Fläche", wert: "rgba(20, 14, 14, 0.8)" },
   brettKnopfRahmen: { name: "Brett-Knopf Rahmen", wert: "rgba(255, 255, 255, 0.35)" },
@@ -1450,6 +1505,8 @@ export const bibliothekFesteFarben: Record<BibliothekFesteFarbrolle, Farbrubrik>
   brettSteuerSchrift: { name: "Brett-Steuerung Schrift", wert: "#FFFFFF" },
   brettName: { name: "Brettname", wert: "#F3EAD8" },
   pin: { name: "Pin", wert: "#FFFFFF" },
+  // Helles, fast weißes Creme (REQ-151, Standardwert auf Zuruf änderbar, kein Akzeptanzkriterium).
+  kopfschriftHell: { name: "Kopfschrift hell", wert: "#FBF6EA" },
 };
 
 /** Schatten und Verläufe im Regal (feste Werte, auf Zuruf änderbar). */

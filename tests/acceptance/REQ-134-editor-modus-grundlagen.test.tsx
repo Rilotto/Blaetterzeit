@@ -197,7 +197,7 @@ async function alphaAufBrett2(alpha: Buch) {
 
 describe('REQ-134 Editor-Modus – Grundlagen', () => {
   describe('AK-1 Editor-Modus betreten', () => {
-    it('[REQ-134/AK-1] Zauberstab: Kopf „Zuhause“, Anzahl, „✕“ und „Fertig“, keine Lupe/Plus/Zauberstab; Werkzeugleiste Hand, Funkeln, Blatt, Palette, Bretter, Hand aktiv', async () => {
+    it('[REQ-134/AK-1] Zauberstab: Kopf „Zuhause“, Anzahl, „✕“ und „Fertig“, keine Lupe/Plus/Zauberstab; Werkzeugleiste „Verschieben“, „Einräumen“, „Deko“, „Aussehen“, „Bretter“, „Verschieben“ aktiv', async () => {
       const { w } = await grundstand();
       await zeige(w);
       await editor();
@@ -211,6 +211,9 @@ describe('REQ-134 Editor-Modus – Grundlagen', () => {
       expect(alle('[data-werkzeug]').map((e) => e.dataset.werkzeug)).toEqual(['hand', 'funkeln', 'blatt', 'palette', 'bretter']);
       expect(q('[data-werkzeug="hand"]')).toHaveAttribute('aria-pressed', 'true');
       for (const x of ['funkeln', 'blatt', 'palette', 'bretter']) expect(q(`[data-werkzeug="${x}"]`)).toHaveAttribute('aria-pressed', 'false');
+      // Beschriftungen seit 0.16.1 (REQ-154): Hand = „Verschieben“, Funkeln = „Einräumen“, Blatt = „Deko“, Palette = „Aussehen“
+      expect(alle('[data-werkzeug]').map((e) => norm(q('[data-werkzeug-beschriftung]', e)?.textContent))).toEqual(['Verschieben', 'Einräumen', 'Deko', 'Aussehen', 'Bretter']);
+      expect(q('[data-werkzeug="hand"] [data-sekundaer-pille]')).toHaveAttribute('data-sekundaer-pille', 'aktiv');
       // Werkzeugleiste steht unten (nach dem Regal)
       const leiste = q('[data-werkzeug="hand"]')!;
       expect(regalEl()!.compareDocumentPosition(leiste) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -230,11 +233,13 @@ describe('REQ-134 Editor-Modus – Grundlagen', () => {
   });
 
   describe('AK-3 Platzhalter-Werkzeug „Blatt“', () => {
-    it('[REQ-134/AK-3] Blatt zeigt „Diese Funktion ist noch nicht umgesetzt“, Regal unverändert, „✕“ ohne Rückfrage', async () => {
+    it('[REQ-134/AK-3] „Deko“ (Blatt) zeigt „Diese Funktion ist noch nicht umgesetzt“, Regal unverändert, „✕“ ohne Rückfrage', async () => {
       const { w, alpha } = await grundstand();
       await zeige(w);
       await editor();
       const vorher = regalEl()!.innerHTML;
+      // „Deko“ (Blatt), Name seit REQ-154
+      expect(norm(q('[data-werkzeug="blatt"] [data-werkzeug-beschriftung]')?.textContent)).toBe('Deko');
       await tippe(q('[data-werkzeug="blatt"]'));
       expect(norm(q('[data-platzhalter="werkzeug"]')?.textContent)).toBe('Diese Funktion ist noch nicht umgesetzt');
       expect(q('[data-werkzeug="blatt"]')).toHaveAttribute('aria-pressed', 'true');

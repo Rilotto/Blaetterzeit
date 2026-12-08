@@ -1,9 +1,9 @@
-import { buchAusDaten, type Buch } from '../domain/buch';
+import { bandInZehnteln, buchAusDaten, type Buch } from '../domain/buch';
 import type { BookRepository } from './BookRepository';
 import type { SqlVerbindung, SqlWert } from './sqlite/SqlVerbindung';
 
 const SPALTEN =
-  'id, titel, status, autor, erscheinungsjahr, erscheinungsdatum, seitenanzahl, cover, aktuelle_seite, fortschritt_prozent, fortschrittsmodus, sitzungen, eingetragen_am, bewertungen, rezension, genres, tropes, inhaltswarnungen, format, unterformat, sonderausgabe, exemplar, preis_cent, verlag, isbn, breite_mm, hoehe_mm, dicke_mm, beendet_am, bandnummer';
+  'id, titel, status, autor, erscheinungsjahr, erscheinungsdatum, seitenanzahl, cover, aktuelle_seite, fortschritt_prozent, fortschrittsmodus, sitzungen, eingetragen_am, bewertungen, rezension, genres, tropes, inhaltswarnungen, format, unterformat, sonderausgabe, exemplar, preis_cent, verlag, isbn, breite_mm, hoehe_mm, dicke_mm, beendet_am, band_zehntel';
 
 /** Spaltenwerte eines Buches; fehlende optionale Angaben werden als NULL gespeichert. */
 function werte(b: Buch): SqlWert[] {
@@ -36,7 +36,8 @@ function werte(b: Buch): SqlWert[] {
     b.hoeheMm ?? null,
     b.dickeMm ?? null,
     b.beendetAm ?? null,
-    b.bandnummer ?? null,
+    // Bandnummer exakt in Zehnteln (REQ-150, Migration 16).
+    b.bandnummer !== undefined ? bandInZehnteln(b.bandnummer) : null,
   ];
 }
 
@@ -81,7 +82,7 @@ function ausZeile(z: Record<string, unknown>): Buch {
     hoeheMm: zahl(z.hoehe_mm),
     dickeMm: zahl(z.dicke_mm),
     beendetAm: z.beendet_am ?? undefined,
-    bandnummer: zahl(z.bandnummer),
+    bandnummer: z.band_zehntel === null || z.band_zehntel === undefined ? undefined : Number(z.band_zehntel) / 10,
   });
 }
 
@@ -115,7 +116,7 @@ export class SqliteBookRepository implements BookRepository {
          seitenanzahl = ?, cover = ?, aktuelle_seite = ?, fortschritt_prozent = ?, fortschrittsmodus = ?,
          sitzungen = ?, eingetragen_am = ?, bewertungen = ?, rezension = ?, genres = ?, tropes = ?,
          inhaltswarnungen = ?, format = ?, unterformat = ?, sonderausgabe = ?, exemplar = ?, preis_cent = ?,
-         verlag = ?, isbn = ?, breite_mm = ?, hoehe_mm = ?, dicke_mm = ?, beendet_am = ?, bandnummer = ?,
+         verlag = ?, isbn = ?, breite_mm = ?, hoehe_mm = ?, dicke_mm = ?, beendet_am = ?, band_zehntel = ?,
          geaendert = ? WHERE id = ?`,
         [...werte(b), new Date().toISOString(), b.id],
       );

@@ -46,7 +46,7 @@ describe('Fachlogik Listen (REQ-095 bis REQ-099)', () => {
     expect(() => neueListe('saga', '')).toThrow();
     expect(bandPruefen('')).toEqual({ ok: true });
     expect(bandPruefen(' 2 ')).toEqual({ ok: true, band: 2 });
-    for (const x of ['0', '-1', '1,5', 'a']) expect(bandPruefen(x).ok).toBe(false);
+    for (const x of ['0', '-1', '1,55', '0,5', 'a']) expect(bandPruefen(x).ok).toBe(false);
   });
 
   it('Sortierung nach Bänden, ohne Band danach A–Z; A–Z nach Titel', () => {
@@ -206,7 +206,7 @@ describe('Buchdetails: Abschnitt, Blatt und Listenübersicht', () => {
     await details(b('Fourth Wing'), listen);
     await tippe(q('[data-listen-pille="saga"]'));
     await tippe(q(`[data-haekchen="${s.id}"]`));
-    for (const falsch of ['abc', '-1', '1,5', '0']) {
+    for (const falsch of ['abc', '-1', '1,55', '0']) {
       gib(q('[data-band-feld]'), falsch);
       expect(q<HTMLInputElement>('[data-band-feld]')!.value).toBe(falsch);
       await tippe(q('[data-blatt-sichern="liste"]'));

@@ -86,6 +86,23 @@ export const navIconPx = 20;
 /** CSS-Ausdruck der Größe der Navigations-Icons. */
 export const navIconGroesse = 'var(--bz-nav-icon)';
 
+/** Bewertungssymbole im Bereich „Bewertung“ (REQ-044): Symbolgröße in px. */
+export const bewertungSymbolPx = 22;
+/** Abstand zwischen zwei benachbarten Bewertungssymbolen in Version 0.16.0 (Tippfläche − Symbol = 22 px). */
+export const bewertungSymbolAbstand0160Px = tippflaechePx - bewertungSymbolPx;
+/** Abstand zwischen zwei benachbarten Bewertungssymbolen: 2/3 des Werts von 0.16.0 (REQ-044, AK-5). */
+export const bewertungSymbolAbstandPx = (bewertungSymbolAbstand0160Px * 2) / 3;
+
+/**
+ * Monatsansicht „Gelesen am“ (REQ-149): Durchmesser der Tageskreise (heute umrandet, gewählter Tag gefüllt) und des
+ * Sitzungspunkts in px. Breite und Höhe sind immer gleich, damit alle Markierungen exakt kreisrund sind.
+ */
+export const kalenderKreisPx = 28;
+export const kalenderPunktPx = 4;
+/** Breite der Monatsansicht als Anteil der Inhaltsbreite des Menüs (höchstens 85 %, rechtsbündig) und Obergrenze in px. */
+export const kalenderBreiteProzent = 80;
+export const kalenderMaxBreitePx = 300;
+
 /**
  * Mindest-Tippfläche (REQ-065 AK-9): index.css legt über jedes <button> und jedes Element mit
  * `data-tippflaeche` ein unsichtbares ::before, das die antippbare Fläche auf mindestens 44 × 44 px

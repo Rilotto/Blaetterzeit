@@ -10,6 +10,9 @@ import {
   ausgeblendeteLesen,
   ausgeblendeteSpeichern,
   buecherAbschnitte,
+  geordneteAbschnitte,
+  reihenfolgeLesen,
+  reihenfolgeSpeichern,
   sichtbareAbschnitte,
   type AbschnittDefinition,
   type AbschnittKontext,
@@ -90,6 +93,26 @@ function useAusgeblendet(repo: EinstellungRepository): [string[], boolean, (neu:
     void ausgeblendeteSpeichern(repo, neu).catch((fehler: unknown) => console.warn('Abschnittsauswahl nicht gespeichert:', fehler));
   };
   return [geladen ? stand.ausgeblendet : [], geladen, speichern];
+}
+
+/** Reihenfolge der Abschnitte in „Für dich“ (REQ-155), geladen über das EinstellungRepository; Änderungen gelten sofort. */
+function useReihenfolge(repo: EinstellungRepository): [string[], boolean, (neu: string[]) => void] {
+  const [stand, setStand] = useState<{ repo: EinstellungRepository; reihenfolge: string[] } | undefined>(undefined);
+  useEffect(() => {
+    let aktiv = true;
+    void reihenfolgeLesen(repo).then((r) => {
+      if (aktiv) setStand({ repo, reihenfolge: r });
+    });
+    return () => {
+      aktiv = false;
+    };
+  }, [repo]);
+  const geladen = stand?.repo === repo;
+  const speichern = (neu: string[]) => {
+    setStand({ repo, reihenfolge: neu });
+    void reihenfolgeSpeichern(repo, neu).catch((fehler: unknown) => console.warn('Abschnittsreihenfolge nicht gespeichert:', fehler));
+  };
+  return [geladen ? stand.reihenfolge : [], geladen, speichern];
 }
 
 const seiteStil: CSSProperties = {
@@ -187,6 +210,7 @@ export default function BuecherAnsicht({
   const [ersatz] = useState(fluechtig);
   const einstellungen = einstellungRepository ?? design.einstellungRepository ?? ersatz;
   const [ausgeblendet, auswahlGeladen, ausgeblendetSpeichern] = useAusgeblendet(einstellungen);
+  const [reihenfolge, reihenfolgeGeladen, reihenfolgeAendern] = useReihenfolge(einstellungen);
   const [blattOffen, setBlattOffen] = useState(false);
   const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
   const { listen, neuLaden: listenNeuLaden } = useListen(listenRepo);
@@ -368,7 +392,9 @@ export default function BuecherAnsicht({
         <BlattFuerDich
           abschnitte={abschnitte}
           ausgeblendet={ausgeblendet}
-          geladen={auswahlGeladen}
+          reihenfolge={reihenfolge}
+          onReihenfolge={reihenfolgeAendern}
+          geladen={auswahlGeladen && reihenfolgeGeladen}
           onSchliessen={() => setBlattOffen(false)}
           onSpeichern={(neu) => {
             ausgeblendetSpeichern(neu);
@@ -422,8 +448,11 @@ export default function BuecherAnsicht({
     <div data-seite="buecher" style={seiteStil}>
       {kopf}
       <Filterleiste filter={filterliste} buecher={alle ?? []} aktivId={seitenFilterId} onAntippen={seitenFilterAntippen} />
-      {/* Abschnitte aus der zentralen Liste; bei „Für dich“ nur die angehakten (REQ-114), Reihenfolge unverändert. */}
-      {(seitenFilterId === PERSONALISIERBARER_FILTER_ID ? sichtbareAbschnitte(abschnitte, ausgeblendet) : abschnitte).map((a) => (
+      {/* Abschnitte aus der zentralen Liste; bei „Für dich“ nur die angehakten (REQ-114) in der gewählten Reihenfolge (REQ-155). */}
+      {(seitenFilterId === PERSONALISIERBARER_FILTER_ID
+        ? sichtbareAbschnitte(geordneteAbschnitte(abschnitte, reihenfolge), ausgeblendet)
+        : abschnitte
+      ).map((a) => (
         <Fragment key={a.id}>{a.darstellen(abschnittKontext)}</Fragment>
       ))}
     </div>

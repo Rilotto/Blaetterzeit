@@ -160,8 +160,11 @@ describe('Profil: Jahresziel und Regalbretter (REQ-121, REQ-125)', () => {
     expect(q('[data-regalbretter-zeile="bibliothek"]')!.textContent).toBe('BibliothekHelles Holz · Filigran ›');
     expect(q('[data-regalbretter-zeile="buecherziel"]')!.textContent).toBe('BücherzielSchlicht ›');
     await tippe(q('[data-regalbretter-zeile="buecherziel"]')!);
-    expect(qa('[data-regal-variante]').map((z) => z.getAttribute('data-regal-variante'))).toEqual(['schlicht', 'filigran']);
-    expect(qa('[data-regal-vorschau]')).toHaveLength(2);
+    expect(qa('[data-regal-variante]').map((z) => z.getAttribute('data-regal-variante'))).toEqual(['schlicht', 'filigran', 'ohne']);
+    expect(qa('[data-regal-vorschau]')).toHaveLength(3);
+    // „Ohne Halterung“ (REQ-153): Vorschau ohne Winkel.
+    expect(q('[data-regal-vorschau="ohne"] [data-regal-winkel]')).toBeNull();
+    expect(q('[data-regal-vorschau="schlicht"] [data-regal-winkel]')).not.toBeNull();
     expect(q('[data-regal-variante="schlicht"]')!.getAttribute('data-aktiv')).toBe('true');
     await tippe(q('[data-regal-variante="filigran"]')!);
     expect(q('[data-regal-variante="filigran"]')!.getAttribute('data-aktiv')).toBe('true');

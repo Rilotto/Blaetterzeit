@@ -414,12 +414,23 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
       expect(sagaZeilen(d)).toEqual([]);
     });
 
-    it.each([0, -1, 1.5])('[REQ-099/AK-6] Auslegung: Bandangabe %s aus dem Scan ist keine ganze Zahl ≥ 1 und wird nicht übernommen', async (band) => {
+    it.each([0, -1, 0.5, 1.55])('[REQ-099/AK-6] Auslegung: Bandangabe %s aus dem Scan ist keine Zahl ≥ 1 mit höchstens einer Nachkommastelle (REQ-150) und wird nicht übernommen', async (band) => {
       const w = await starte();
       await scanneUndLege(w, { bandnummer: band });
       await warte(60);
       const [b] = (await w.repo.list()).filter((x) => x.titel === 'Gescannt');
       expect((b as Buch & { bandnummer?: number }).bandnummer).toBeUndefined();
+    });
+
+    it('[REQ-099/AK-6] REQ-150: Bandangabe 1.5 aus dem Scan wird als 1,5 übernommen', async () => {
+      const w = await starte();
+      await scanneUndLege(w, { bandnummer: 1.5 });
+      await warte(60);
+      const [b] = (await w.repo.list()).filter((x) => x.titel === 'Gescannt');
+      expect(b.bandnummer).toBe(1.5);
+      cleanup();
+      const d = await details(w, b.id);
+      await vi.waitFor(() => expect(ausgabeBand(d)).toBe('1,5'), W);
     });
   });
 

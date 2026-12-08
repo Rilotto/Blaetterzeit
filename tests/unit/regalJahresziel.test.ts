@@ -133,7 +133,8 @@ describe('Proportionen auf dem Brett (REQ-124 AK-3)', () => {
 
 describe('Variante „Bücherziel“ (REQ-125)', () => {
   it('Reihenfolge Schlicht, Filigran; ohne bzw. ungültige Wahl Schlicht', () => {
-    expect(REGAL_VARIANTEN).toEqual(['schlicht', 'filigran']);
+    expect(REGAL_VARIANTEN).toEqual(['schlicht', 'filigran', 'ohne']);
+    expect(gueltigeRegalVariante('ohne')).toBe('ohne');
     expect(STANDARD_REGAL_VARIANTE).toBe('schlicht');
     expect(gueltigeRegalVariante(undefined)).toBe('schlicht');
     expect(gueltigeRegalVariante('quatsch')).toBe('schlicht');

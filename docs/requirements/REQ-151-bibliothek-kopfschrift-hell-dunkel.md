@@ -24,7 +24,7 @@ Quelle: Nacharbeit 0.16.1, Punkt 1 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 - Die Vorschau im Fenster „Aussehen“ muss die Kopfschrift nicht zeigen (**Auslegung**). Sichtbar wird die Wahl im Kopf nach „Sichern“.
 
 **Wirkung**
-- Das System muss die gewählte Kopfschrift auf alle Elemente im Kopf des Reiters „Bibliothek“ anwenden: Titel (Name der Bibliothek), Bücheranzahl, das Pfeilchen am Titel, die Knöpfe Lupe, Plus und Zauberstab der normalen Ansicht (REQ-133) sowie „✕“ und „Fertig“ im Editor-Modus (REQ-134).
+- Das System muss die gewählte Kopfschrift auf alle Elemente im Kopf des Reiters „Bibliothek“ anwenden: Titel (Name der Bibliothek), Bücheranzahl, das Pfeilchen am Titel (nur dort, wo es angezeigt wird, also in der normalen Ansicht; im Editor-Kopf gibt es wie bisher kein Pfeilchen, **Auslegung**), die Knöpfe Lupe, Plus und Zauberstab der normalen Ansicht (REQ-133) sowie „✕“ und „Fertig“ im Editor-Modus (REQ-134).
 - „Dunkel“ entspricht der Darstellung bis Version 0.16.0 (**Auslegung**).
 - „Hell“ färbt diese Elemente in der zentralen Farbrolle „Kopfschrift hell“. Sie ist in allen Farbdesigns gleich (wie die Holzfarben, REQ-124). Der Standardwert ist ein helles, fast weißes Creme. Er ist auf Zuruf änderbar und kein Akzeptanzkriterium (**Auslegung**).
 - Fenster, Leisten, Bibliotheksmenü und Eingabefeld beim Umbenennen behalten ihre Farben (**Auslegung**: nur die Schrift und Knöpfe im Kopf).
@@ -44,7 +44,8 @@ Quelle: Nacharbeit 0.16.1, Punkt 1 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 ### AK-2 „Hell“ wählen, sichern, speichern
 - **Gegeben** das Fenster „Aussehen“ von „Zuhause“ ist offen
 - **Wenn** der Nutzer „Hell“ wählt und „Sichern“ antippt
-- **Dann** sind „✕“, „Fertig“, Titel, Bücheranzahl und Pfeilchen im Kopf in der Farbrolle „Kopfschrift hell“
+- **Dann** sind „✕“, „Fertig“, Titel und Bücheranzahl im Kopf in der Farbrolle „Kopfschrift hell“
+- **Und** im Editor-Kopf wird wie bisher kein Pfeilchen angezeigt (**Auslegung**)
 - **Und** nach „Fertig“ sind in der normalen Ansicht Titel, Bücheranzahl, Pfeilchen, Lupe, Plus und Zauberstab in „Kopfschrift hell“, auch nach einem Neustart
 
 ### AK-3 Verwerfen
@@ -92,3 +93,4 @@ Quelle: Nacharbeit 0.16.1, Punkt 1 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-07 | Erstellt aus Nacharbeit 0.16.1, Punkt 1. CEO (2026-12-07): Kopfschrift hell oder dunkel pro Bibliothek im Fenster „Aussehen“, Standard immer dunkel. Auslegungen aus der Nacharbeit (nicht im Profil-Standard, Bestand dunkel, Teil des Entwurfs) und eigene (Bereichs- und Eintragsnamen, keine Vorschau der Kopfschrift, „Dunkel“ = bisherige Darstellung, Farbrolle „Kopfschrift hell“ unabhängig vom Farbdesign, Fenster und Leisten unverändert). Beauftragt (wörtlich): „starte komplett mit der Umsetzung“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-08 | Mini-Änderung AK-2 (Entscheidung Scrum Master, als Auslegung markiert): Im Editor-Kopf wird wie bisher kein Pfeilchen angezeigt; das Pfeilchen folgt der Kopfschrift nur in der normalen Ansicht. Anforderungstext entsprechend präzisiert. | Anforderungsmanager |

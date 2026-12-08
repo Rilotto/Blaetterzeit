@@ -1,5 +1,6 @@
 // Zentrale Liste der Abschnitte der Seite „Bücher“ (REQ-009, REQ-012, REQ-035, REQ-114).
-// Einzige Stelle, an der Abschnitte festgelegt werden: Reihenfolge der Liste = Reihenfolge auf der Seite.
+// Einzige Stelle, an der Abschnitte festgelegt werden: Reihenfolge der Liste = Standardreihenfolge auf der Seite
+// (bei „Für dich“ per Griff änderbar, REQ-155).
 // Das Blatt „„Für dich“ anpassen“ erzeugt seine Zeilen aus dieser Liste; ein hier ergänzter Abschnitt
 // erscheint dort automatisch und ist sichtbar, solange er nicht ausdrücklich ausgeblendet wurde.
 import type { ReactNode } from 'react';
@@ -102,4 +103,66 @@ export async function ausgeblendeteLesen(repo: EinstellungRepository): Promise<s
 /** Speichert die ausgeblendeten Abschnitts-IDs dauerhaft (JSON-Liste, ADR-0002). */
 export function ausgeblendeteSpeichern(repo: EinstellungRepository, ausgeblendet: readonly string[]): Promise<void> {
   return repo.speichern(SCHLUESSEL, JSON.stringify([...ausgeblendet]));
+}
+
+/**
+ * Abschnitte in der gespeicherten Reihenfolge (REQ-155). Ausgeblendete behalten ihren Platz, unbekannte
+ * gespeicherte IDs fallen weg, Abschnitte ohne gespeicherten Platz (z. B. neu ergänzte) kommen in
+ * Listenreihenfolge ans Ende. Ohne gespeicherte Reihenfolge gilt die der zentralen Liste.
+ */
+export function geordneteAbschnitte(abschnitte: readonly AbschnittDefinition[], reihenfolge: readonly string[]): AbschnittDefinition[] {
+  const nachId = new Map(abschnitte.map((a) => [a.id, a]));
+  const ergebnis: AbschnittDefinition[] = [];
+  for (const id of reihenfolge) {
+    const a = nachId.get(id);
+    if (a && !ergebnis.includes(a)) ergebnis.push(a);
+  }
+  for (const a of abschnitte) if (!ergebnis.includes(a)) ergebnis.push(a);
+  return ergebnis;
+}
+
+/** Verschiebt das Element an `von` an die Stelle `nach` (beide Indizes in der Ausgangsliste). */
+export function verschieben<T>(liste: readonly T[], von: number, nach: number): T[] {
+  const neu = [...liste];
+  if (von < 0 || von >= neu.length || nach < 0 || nach >= neu.length) return neu;
+  const [element] = neu.splice(von, 1);
+  neu.splice(nach, 0, element);
+  return neu;
+}
+
+/** Zielplatz der gezogenen Zeile: sie überholt eine Nachbarzeile, sobald sie deren halben Platz überstrichen hat. */
+export function zielIndex(raster: readonly number[], von: number, versatz: number): number {
+  let ziel = von;
+  let strecke = 0;
+  if (versatz > 0) {
+    for (let i = von + 1; i < raster.length && versatz > strecke + raster[i] / 2; i++) {
+      ziel = i;
+      strecke += raster[i];
+    }
+  } else if (versatz < 0) {
+    for (let i = von - 1; i >= 0 && -versatz > strecke + raster[i] / 2; i--) {
+      ziel = i;
+      strecke += raster[i];
+    }
+  }
+  return ziel;
+}
+
+const SCHLUESSEL_REIHENFOLGE = 'fuerDichReihenfolge';
+
+/** Gespeicherte Reihenfolge der Abschnitts-IDs (REQ-155); ohne oder mit beschädigtem Wert: keine. */
+export async function reihenfolgeLesen(repo: EinstellungRepository): Promise<string[]> {
+  try {
+    const wert = await repo.lesen(SCHLUESSEL_REIHENFOLGE);
+    if (wert === undefined) return [];
+    const daten: unknown = JSON.parse(wert);
+    return Array.isArray(daten) ? daten.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Speichert die Reihenfolge der Abschnitts-IDs dauerhaft (JSON-Liste, ADR-0002). */
+export function reihenfolgeSpeichern(repo: EinstellungRepository, reihenfolge: readonly string[]): Promise<void> {
+  return repo.speichern(SCHLUESSEL_REIHENFOLGE, JSON.stringify([...reihenfolge]));
 }

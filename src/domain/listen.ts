@@ -2,7 +2,7 @@
  * Listen: Sagas, Sammlungen und Bibliotheken (REQ-095 bis REQ-099). Reine Fachlogik ohne UI und Speicher.
  * Begriffe siehe docs/glossary.md („Liste“, „Saga“, „Sammlung“, „Bibliothek“, „Bandnummer“).
  */
-import { istBandnummer, type Buch } from './buch';
+import { bandNormal, bandText, istBandnummer, type Buch } from './buch';
 import { alphabetisch } from './uebersicht';
 
 /** Die drei Arten von Listen in fester Reihenfolge (REQ-095: Saga, Sammlung, Bibliothek) mit ihren Texten. */
@@ -85,10 +85,10 @@ export function zugehoerigkeitAusDaten(daten: unknown): Zugehoerigkeit | undefin
   return { listeId: e.listeId, buchId: e.buchId };
 }
 
-/** Bandangabe aus gespeicherten Daten (Zahl oder Text) → ganze Zahl ≥ 1, sonst undefined. */
+/** Alte Bandangabe je Zugehörigkeit (Zahl oder Text, vor REQ-112 nur ganzzahlig) → ganze Zahl ≥ 1, sonst undefined. */
 const bandAusDaten = (w: unknown): number | undefined => {
   const n = typeof w === 'number' ? w : typeof w === 'string' && w.trim() !== '' ? Number(w) : undefined;
-  return istBandnummer(n) ? n : undefined;
+  return istBandnummer(n) && Number.isInteger(n) ? n : undefined;
 };
 
 /**
@@ -121,12 +121,15 @@ export function bandnummernAusAltenZugehoerigkeiten(
 
 export type BandPruefung = { ok: true; band?: number } | { ok: false };
 
-/** Feld „Band“ (REQ-096): leer oder ganze Zahl ≥ 1 (Leerzeichen am Rand werden ignoriert). */
+/**
+ * Feld „Band“ (REQ-096, REQ-112, REQ-150): leer oder Zahl ≥ 1 mit höchstens einer Nachkommastelle; Komma und Punkt
+ * gelten gleich („3,5“ = „3.5“), „3,0“ wird 3 (Leerzeichen am Rand werden ignoriert).
+ */
 export function bandPruefen(eingabe: string): BandPruefung {
   const text = eingabe.trim();
   if (text === '') return { ok: true };
-  if (!/^\d{1,6}$/.test(text)) return { ok: false };
-  const band = Number(text);
+  if (!/^\d{1,6}(?:[.,]\d)?$/.test(text)) return { ok: false };
+  const band = bandNormal(Number(text.replace(',', '.')));
   return band >= 1 ? { ok: true, band } : { ok: false };
 }
 
@@ -161,7 +164,7 @@ export function anzahlJeListe(zug: readonly Zugehoerigkeit[], buchIds?: Readonly
 }
 
 /** Zeile unter dem Autor (REQ-099): „Band 1 · The Empyrean“, ohne Band nur der Name. */
-export const sagaZeileText = (name: string, band?: number): string => (band === undefined ? name : `Band ${band} · ${name}`);
+export const sagaZeileText = (name: string, band?: number): string => (band === undefined ? name : `Band ${bandText(band)} · ${name}`);
 
 /** Sagas eines Buches mit der Bandnummer des Buches (in allen Sagas dieselbe, REQ-112), A–Z nach Saga-Name (REQ-099). */
 export function sagenDesBuches(

@@ -239,6 +239,25 @@ export const MIGRATIONEN: readonly Migration[] = [
       'ALTER TABLE regal ADD COLUMN wand_bild TEXT',
     ],
   },
+  {
+    version: 16,
+    beschreibung: 'Bandnummer mit einer Nachkommastelle, exakt in Zehnteln (REQ-150)',
+    anweisungen: [
+      // Die Spalte bandnummer ist ganzzahlig angelegt. Neu: band_zehntel (3 → 30, 3,5 → 35) als ganze Zahl, damit die
+      // Nachkommastelle exakt bleibt. Vorhandene ganzzahlige Bandnummern werden übernommen; die alte Spalte wird
+      // danach weder gelesen noch geschrieben (bleibt als Altbestand erhalten).
+      'ALTER TABLE buch ADD COLUMN band_zehntel INTEGER',
+      'UPDATE buch SET band_zehntel = CAST(ROUND(bandnummer * 10) AS INTEGER) WHERE bandnummer IS NOT NULL AND bandnummer >= 1',
+    ],
+  },
+  {
+    version: 17,
+    beschreibung: 'Kopfschrift „hell“/„dunkel“ je Bibliothek (REQ-151)',
+    anweisungen: [
+      // NULL = „dunkel“ (Standard, auch für bestehende Bibliotheken); gespeichert wird nur „hell“.
+      'ALTER TABLE regal ADD COLUMN kopfschrift TEXT',
+    ],
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */

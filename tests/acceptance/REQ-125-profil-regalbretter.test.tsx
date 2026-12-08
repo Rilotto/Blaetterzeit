@@ -160,16 +160,17 @@ describe('REQ-125 Profil › Regalbretter', () => {
   });
 
   describe('AK-4 Fenster „Bücherziel“ mit Varianten', () => {
-    it('[REQ-125/AK-4] Schlicht, Filigran untereinander, je Vorschau links und Name rechts; Haken in „Primär“ an „Schlicht“', async () => {
+    it('[REQ-125/AK-4] Schlicht, Filigran, Ohne Halterung untereinander, je Vorschau links und Name rechts; Haken in „Primär“ an „Schlicht“', async () => {
       await profil();
       await oeffneBuecherziel();
       expect(titel()).toBe('Bücherziel');
       expect(within(fenster()!).getByRole('button', { name: 'Schließen' })).toBeInTheDocument();
       expect(q('[data-buecherziel-zurueck]', fenster()!)).not.toBeNull();
-      expect(varianten().map((v) => v.getAttribute('data-regal-variante'))).toEqual(['schlicht', 'filigran']);
+      expect(varianten().map((v) => v.getAttribute('data-regal-variante'))).toEqual(['schlicht', 'filigran', 'ohne']);
       for (const [id, name] of [
         ['schlicht', 'Schlicht'],
         ['filigran', 'Filigran'],
+        ['ohne', 'Ohne Halterung'],
       ]) {
         const v = variante(id);
         const vorschau = q('[data-regal-vorschau]', v)!;
@@ -181,6 +182,7 @@ describe('REQ-125 Profil › Regalbretter', () => {
       }
       expect(hatHaken('schlicht')).toBe(true);
       expect(hatHaken('filigran')).toBe(false);
+      expect(hatHaken('ohne')).toBe(false);
       expect(q<HTMLElement>('[data-haken]', variante('schlicht'))!.style.backgroundColor).toBe(rubrikFarbe('primaer'));
     });
   });
@@ -316,6 +318,15 @@ describe('REQ-125 Profil › Regalbretter', () => {
       }
       // unterschiedlich dargestellt
       expect(q('[data-regal-winkel]', s)!.innerHTML).not.toBe(q('[data-regal-winkel]', f)!.innerHTML);
+      // „Ohne Halterung“ (REQ-153): Brett ohne Winkel, Streben, Ranken, Zierkugel
+      const o = q('[data-regal-vorschau="ohne"]', fenster()!)!;
+      expect(o).not.toBeNull();
+      expect(q('[data-regal-brett]', o)).not.toBeNull();
+      expect(qa('[data-regal-winkel], [data-regal-strebe], [data-regal-ranke], [data-regal-zierkugel]', o)).toHaveLength(0);
+      const fo = farben(o);
+      expect(fo.length).toBeGreaterThan(0);
+      for (const c of fo) expect(erlaubt).toContain(c);
+      expect(fo).toContain(holzFarben.brett.wert.toLowerCase());
     });
 
     it('[REQ-125/AK-7] auch auf der Kachel: „Schlicht“ mit Strebe, „Filigran“ mit Zierkugel', async () => {

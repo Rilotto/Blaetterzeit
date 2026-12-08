@@ -1,7 +1,7 @@
 /**
  * Lesefortschritt, Sitzungen und Streak eines Buches (REQ-023 bis REQ-027). Reine Fachlogik ohne UI und Speicher.
  */
-import type { Buch, Fortschrittsmodus, Sitzung } from './buch';
+import { kalendertag, type Buch, type Fortschrittsmodus, type Sitzung } from './buch';
 
 /** Gespeicherter Fortschrittsmodus; ohne Angabe „seite“ (REQ-024, AK-3). */
 export const modusVon = (buch: Buch): Fortschrittsmodus => buch.fortschrittsmodus ?? 'seite';
@@ -41,6 +41,15 @@ export const fortschrittGerundet = (buch: Buch): number => kaufmaennisch(fortsch
 export function fortschrittText(buch: Buch): string {
   if (modusVon(buch) === 'prozent' && buch.fortschrittProzent !== undefined) return `${buch.fortschrittProzent} %`;
   return `${buch.aktuelleSeite ?? 0} / ${buch.seitenanzahl ?? 0}`;
+}
+
+/**
+ * Startseite „Gerade am Lesen“, Variante B (REQ-102, AK-2): groß „11 %“ (ganze Prozent, kaufmännisch) und darunter
+ * „Seite 42 von 400“; im Modus „%“ ist die Seite Prozent × Seitenanzahl / 100, kaufmännisch. Ohne Fortschrittswert
+ * „0 %“ und „Seite 0 von <Seitenanzahl>“.
+ */
+export function startFortschritt(buch: Buch): { prozent: string; seiten: string } {
+  return { prozent: `${fortschrittGerundet(buch)} %`, seiten: `Seite ${seiteVon(buch)} von ${buch.seitenanzahl ?? 0}` };
 }
 
 /** Gespeicherter Eingabewert für das Menü „Aktuelle Seite“ im gespeicherten Modus; sonst leer (REQ-024). */
@@ -92,6 +101,77 @@ export function fortschrittSichern(buch: Buch, modus: Fortschrittsmodus, wert: n
   if (nachher > vorher) sitzungen.push({ zeitpunkt: jetzt.toISOString(), seite: seiteVon(neu) });
   if (sitzungen.length > 0) neu.sitzungen = sitzungen;
   return neu;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// „Gelesen am“: Fortschritt für einen früheren Tag nachtragen (REQ-149)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Uhrzeit einer nachgetragenen Sitzung an einem früheren Tag (REQ-149, Auslegung). */
+export const NACHTRAG_STUNDE = 12;
+
+/** Lokaler Kalendertag „JJJJ-MM-TT“ → Date um 12:00 Uhr lokal; ungültig → undefined. */
+export function tagAlsDatum(tag: string): Date | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tag);
+  if (!m) return undefined;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), NACHTRAG_STUNDE);
+  return kalendertag(d) === tag ? d : undefined;
+}
+
+/** Gültige Sitzungen eines Buches zeitlich aufsteigend; gleicher Zeitpunkt in der Reihenfolge des Anlegens (REQ-149). */
+export function sitzungenZeitlich(buch: Pick<Buch, 'sitzungen'>): { ms: number; seite?: number }[] {
+  return (buch.sitzungen ?? [])
+    .map((s) => ({ ms: Date.parse(s.zeitpunkt), seite: s.seite }))
+    .filter((s) => !Number.isNaN(s.ms))
+    .sort((a, b) => a.ms - b.ms);
+}
+
+/** Kalendertage „JJJJ-MM-TT“, an denen das Buch mindestens eine Sitzung hat (Punkte der Monatsansicht, REQ-149). */
+export function sitzungstage(buch: Pick<Buch, 'sitzungen'>): Set<string> {
+  return new Set(sitzungenZeitlich(buch).map((s) => kalendertag(new Date(s.ms))));
+}
+
+/**
+ * Fall B (REQ-149): Das Buch hat eine Sitzung an einem Tag nach `tag`. Dann bleibt der Fortschritt des Buches
+ * unverändert und es wird nur eine Sitzung nachgetragen. Für heute (oder später) immer false.
+ */
+export function istNachtrag(buch: Pick<Buch, 'sitzungen'>, tag: string, jetzt: Date): boolean {
+  if (tag >= kalendertag(jetzt)) return false;
+  return sitzungenZeitlich(buch).some((s) => kalendertag(new Date(s.ms)) > tag);
+}
+
+export type SichernAmErgebnis = { ok: true; buch: Buch } | { ok: false };
+
+/**
+ * „Sichern“ im Menü „Aktuelle Seite“ mit gewähltem Tag „Gelesen am“ (REQ-149). `wert` ist eine bereits geprüfte
+ * Eingabe (`fortschrittPruefen`).
+ * - Heute: wie REQ-024, Sitzung mit dem Zeitpunkt `jetzt`.
+ * - Früherer Tag ohne spätere Sitzung (Fall A): wie REQ-024, die Sitzung erhält den Tag um 12:00 Uhr lokal.
+ * - Früherer Tag mit späterer Sitzung (Fall B): Fortschritt des Buches bleibt, nur eine Sitzung am Tag um 12:00 Uhr
+ *   kommt hinzu. Der Anteil muss größer als der der zeitlich vorherigen Sitzung (ohne: größer als 0) und höchstens so
+ *   groß wie der der nächsten späteren Sitzung sein, sonst `{ ok: false }` (nichts speichern).
+ * Sitzungen ohne Seitenangabe (vor REQ-084) begrenzen den Nachtrag nicht.
+ */
+export function fortschrittSichernAm(buch: Buch, modus: Fortschrittsmodus, wert: number, tag: string, jetzt: Date): SichernAmErgebnis {
+  if (tag >= kalendertag(jetzt)) return { ok: true, buch: fortschrittSichern(buch, modus, wert, jetzt) };
+  const zeitpunkt = tagAlsDatum(tag);
+  if (!zeitpunkt) return { ok: false };
+  if (!istNachtrag(buch, tag, jetzt)) return { ok: true, buch: fortschrittSichern(buch, modus, wert, zeitpunkt) };
+
+  const seiten = buch.seitenanzahl ?? 0;
+  if (!(seiten > 0)) return { ok: false };
+  const anteil = modus === 'prozent' ? wert / 100 : wert / seiten;
+  const ms = zeitpunkt.getTime();
+  const mitSeite = sitzungenZeitlich(buch).filter((s) => s.seite !== undefined);
+  const vorher = mitSeite.filter((s) => s.ms <= ms).at(-1);
+  const nachher = mitSeite.find((s) => s.ms > ms);
+  const untergrenze = vorher ? vorher.seite! / seiten : 0;
+  if (!(anteil > untergrenze)) return { ok: false };
+  if (nachher && anteil > nachher.seite! / seiten) return { ok: false };
+
+  const seite = modus === 'prozent' ? kaufmaennisch((wert * seiten) / 100) : wert;
+  const sitzungen: Sitzung[] = [...(buch.sitzungen ?? []), { zeitpunkt: zeitpunkt.toISOString(), seite }];
+  return { ok: true, buch: { ...buch, sitzungen } };
 }
 
 /**

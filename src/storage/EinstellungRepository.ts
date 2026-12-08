@@ -2,6 +2,7 @@
  * Schlüssel der App-Einstellungen (REQ-068: Farbdesign, REQ-069: Schrift, REQ-071: Stil,
  * REQ-079: gemerkte Zeitraum-Pille der Statistik, REQ-106: gemerkte Wahl des Zitats des Tages als JSON,
  * REQ-114: in „Für dich“ ausgeblendete Abschnitte der Seite „Bücher“ als JSON-Liste der Abschnitts-IDs,
+ * REQ-155: Reihenfolge der Abschnitte in „Für dich“ als JSON-Liste der Abschnitts-IDs, z. B. ["sagas","noch-zu-lesen"],
  * REQ-119: Sprachauswahl der Online-Suchen als JSON-Liste der Sprachcodes, z. B. ["ger","eng"],
  * REQ-122: gewähltes Logo (App-Symbol) als Logo-ID, z. B. "winter",
  * REQ-125: gewählte Variante des Regalbretts „Bücherziel“, z. B. "filigran",
@@ -17,6 +18,7 @@ export type EinstellungSchluessel =
   | 'statistikZeitraum'
   | 'zitatDesTages'
   | 'fuerDichAusgeblendet'
+  | 'fuerDichReihenfolge'
   | 'onlineSucheSprachen'
   | 'logo'
   | 'regalBuecherziel'

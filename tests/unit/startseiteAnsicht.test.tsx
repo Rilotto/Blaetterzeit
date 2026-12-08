@@ -98,7 +98,8 @@ describe('Startseite (REQ-101 bis REQ-104, REQ-106)', () => {
     await warte();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(q('[data-startseite]')).not.toBeNull();
-    expect(karten[0].querySelector('[data-fortschritt-text]')!.textContent).toBe('60 / 400');
+    expect(karten[0].querySelector('[data-fortschritt-seiten]')!.textContent).toBe('Seite 60 von 400');
+    expect(karten[0].querySelector('[data-fortschritt-prozent]')!.textContent).toBe('15 %');
     const gespeichert = await repo.get(fw.id);
     expect(gespeichert?.aktuelleSeite).toBe(60);
     expect(gespeichert?.sitzungen).toHaveLength(1);

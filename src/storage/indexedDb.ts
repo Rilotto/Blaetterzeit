@@ -111,6 +111,10 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
   (db) => {
     db.createObjectStore(STORE_REGALE, { keyPath: 'listeId' });
   },
+  // Version 13: Bandnummer mit einer Nachkommastelle (REQ-150). Bücher liegen als ganzes Objekt im Store, die Zahl
+  // 3,5 bleibt als 3.5 exakt erhalten; vorhandene ganzzahlige Bandnummern bleiben unverändert. Kein Umbau nötig,
+  // die Version markiert den Schemastand.
+  () => {},
 ];
 
 export const SCHEMA_VERSION = MIGRATIONEN.length;

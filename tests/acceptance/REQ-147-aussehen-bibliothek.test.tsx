@@ -196,7 +196,7 @@ async function bildUebernehmen(knopf: string) {
 
 describe('REQ-147 Aussehen der Bibliothek', () => {
   describe('AK-1 Ansicht „Aussehen“', () => {
-    it('[REQ-147/AK-1] Vorschau, „Sichern“, „✕“, Bereiche Wand (Helles Holz, Eigenes Bild) und Regalbrett (Schlicht, Filigran); aktuelle Wahl markiert, keine Themes', async () => {
+    it('[REQ-147/AK-1] Vorschau, „Sichern“, „✕“, Bereiche Wand (Helles Holz, Eigenes Bild) und Regalbrett (Schlicht, Filigran, Ohne Halterung), Kopfschrift; aktuelle Wahl markiert, keine Themes', async () => {
       const w = await welt();
       await bibliothek(w, { plaetze: [[buch('A'), 1, 0]] });
       await zeige(w);
@@ -205,14 +205,15 @@ describe('REQ-147 Aussehen der Bibliothek', () => {
       expect(q('[data-aussehen-vorschau]', a)).not.toBeNull();
       expect(norm(q('[data-aussehen-sichern]', a)?.textContent)).toBe('Sichern');
       expect(q('[data-aussehen-verwerfen]', a)).not.toBeNull();
-      expect(alle('[data-aussehen-reiter]', a).map((r) => r.getAttribute('data-aussehen-reiter'))).toEqual(['wand', 'brett']);
-      expect(alle('[data-aussehen-reiter]', a).map((r) => r.getAttribute('aria-label'))).toEqual(['Wand', 'Regalbrett']);
+      expect(alle('[data-aussehen-reiter]', a).map((r) => r.getAttribute('data-aussehen-reiter'))).toEqual(['wand', 'brett', 'kopfschrift']);
+      expect(alle('[data-aussehen-reiter]', a).map((r) => r.getAttribute('aria-label'))).toEqual(['Wand', 'Regalbrett', 'Kopfschrift']);
       expect(alle('[data-wand-option]', a).map((e) => norm(e.textContent))).toEqual(['Helles Holz', 'Eigenes Bild']);
-      expect(alle('[data-brett-option]', a).map((e) => norm(e.textContent))).toEqual(['Schlicht', 'Filigran']);
+      expect(alle('[data-brett-option]', a).map((e) => norm(e.textContent))).toEqual(['Schlicht', 'Filigran', 'Ohne Halterung']);
       expect(aktiv('[data-wand-option="helles-holz"]')).toBe('true');
       expect(aktiv('[data-wand-option="eigenes-bild"]')).toBe('false');
       expect(aktiv('[data-brett-option="schlicht"]')).toBe('true');
       expect(aktiv('[data-brett-option="filigran"]')).toBe('false');
+      expect(aktiv('[data-brett-option="ohne"]')).toBe('false');
       expect(norm(a.textContent).toLowerCase()).not.toContain('theme');
       expect(q('[data-wand-anderes-bild]')).toBeNull();
     });

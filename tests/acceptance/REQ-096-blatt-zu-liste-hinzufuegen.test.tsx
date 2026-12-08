@@ -415,7 +415,7 @@ describe('REQ-096 Blatt „Zu einer … hinzufügen“', () => {
       expect(await bandVon(w, b)).toBeUndefined();
     });
 
-    it.each(['-1', '1,5', 'zwei'])('[REQ-096/AK-4] Negativfall: Eingabe „%s“ wird nie als Bandnummer gespeichert', async (ein) => {
+    it.each(['-1', '1,55', '0,5', 'zwei'])('[REQ-096/AK-4] Negativfall: Eingabe „%s“ wird nie als Bandnummer gespeichert', async (ein) => {
       const w = await starte();
       await liste(w, 'saga', 'The Empyrean');
       const { bl, b } = await oeffneBlatt(w, 'saga', buch('Iron Flame', { bandnummer: 1 }));

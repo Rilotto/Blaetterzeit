@@ -1,13 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { KOPFSCHRIFTEN, type Kopfschrift } from '@/domain/regal';
 import { Brett, Winkel } from '@/regal/Regal';
-import { bibliothekFarbe, kartenSchatten, regalSchatten, schrift, schriftgroesse } from '@/theme';
+import { abstand, bibliothekFarbe, detailsFarbe, regalSchatten, textstufe } from '@/theme';
 import { BRETTER, WAENDE, brettEintrag, type WandEintrag } from './aussehen';
 import { panelStil } from './Bearbeitungsleiste';
+import { SchliessenIcon, gruppenTitelStil, pilleStil, primaerPilleStil, schliessenKnopfStil } from './bausteine';
 import { Ceo } from './Symbole';
 
 // Ansicht „Aussehen“ (Werkzeug „Palette“, REQ-147): Vorschau, „Sichern“ und „✕“, darunter die Bereiche „Wand“ und
-// „Regalbrett“ mit allen Einträgen des Katalogs (src/bibliothek/aussehen.ts). Die Wahl wirkt sofort in der Vorschau;
-// das Regal ändert sich erst mit „Sichern“ (und gespeichert wird erst mit „Fertig“, REQ-134).
+// „Regalbrett“ mit allen Einträgen des Katalogs (src/bibliothek/aussehen.ts) und „Kopfschrift“ (REQ-151). Die Wahl
+// wirkt sofort in der Vorschau (die Kopfschrift nicht, Auslegung); das Regal ändert sich erst mit „Sichern“ (und
+// gespeichert wird erst mit „Fertig“, REQ-134). Darstellung im klassischen Stil (REQ-154).
 
 /** Gerade gewählte, noch nicht gesicherte Wahl. */
 export interface AussehenEntwurf {
@@ -15,7 +18,12 @@ export interface AussehenEntwurf {
   brett: string;
   /** Eigenes Bild der Bibliothek (UUID); bleibt, auch wenn eine andere Wand gewählt ist. */
   wandBild?: string;
+  /** Kopfschrift (REQ-151). */
+  kopfschrift: Kopfschrift;
 }
+
+/** Namen der Kopfschriften in der Reihenfolge der Auswahl (REQ-151). */
+export const KOPFSCHRIFT_NAMEN: Readonly<Record<Kopfschrift, string>> = { dunkel: 'Dunkel', hell: 'Hell' };
 
 /** Hintergrund einer Wand als CSS (Textur, eigenes Bild oder leer). */
 export function wandHintergrund(w: WandEintrag, bildUrl: string | undefined): CSSProperties {
@@ -35,23 +43,26 @@ function MiniBrett({ brettId, skala }: { brettId: string; skala: number }) {
   );
 }
 
+/** Auswahl-Kachel wie die Zeilen im Fenster „Design“ (REQ-067): Rahmen und Fläche der gewählten bzw. übrigen Kacheln. */
 const kachel = (an: boolean): CSSProperties => ({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: 4,
+  gap: abstand('xs'),
   width: 96,
-  padding: 4,
-  border: `2px solid ${an ? bibliothekFarbe('pilleAktivFlaeche') : 'transparent'}`,
-  borderRadius: 12,
-  background: 'transparent',
-  color: bibliothekFarbe('leisteText'),
-  fontFamily: schrift,
-  fontSize: schriftgroesse('meta'),
+  padding: abstand('xs'),
+  boxSizing: 'border-box',
+  border: `2px solid ${detailsFarbe(an ? 'kachelGewaehltRahmen' : 'kachelRahmen')}`,
+  borderRadius: 14,
+  backgroundColor: detailsFarbe(an ? 'kachelGewaehltFlaeche' : 'kachelFlaeche'),
+  color: detailsFarbe('zeileBezeichnung'),
+  fontFamily: 'inherit',
+  ...textstufe('meta'),
+  fontWeight: 600,
+  lineHeight: 1.2,
   cursor: 'pointer',
 });
-const kachelBild: CSSProperties = { position: 'relative', width: 84, height: 56, borderRadius: 8, overflow: 'hidden', display: 'grid', placeItems: 'center' };
-const gruppenTitel: CSSProperties = { fontSize: schriftgroesse('label'), letterSpacing: '.05em', color: bibliothekFarbe('leisteTextSchwach'), margin: '10px 0 6px' };
+const kachelBild: CSSProperties = { position: 'relative', width: 84, height: 52, borderRadius: 8, overflow: 'hidden', display: 'grid', placeItems: 'center' };
 
 interface Props {
   entwurf: AussehenEntwurf;
@@ -59,51 +70,41 @@ interface Props {
   bildUrl?: string;
   onWand: (id: string) => void;
   onBrett: (id: string) => void;
+  onKopfschrift: (k: Kopfschrift) => void;
   /** „Eigenes Bild“ ohne Bild bzw. „Anderes Bild“: Galerie und Zuschnitt. */
   onBildWaehlen: () => void;
   onSichern: () => void;
   onVerwerfen: () => void;
 }
 
-export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onBildWaehlen, onSichern, onVerwerfen }: Props) {
+export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onKopfschrift, onBildWaehlen, onSichern, onVerwerfen }: Props) {
   const wand = WAENDE.find((w) => w.id === entwurf.wand) ?? WAENDE[0];
   const brett = brettEintrag(entwurf.brett);
   const hatBild = !!entwurf.wandBild;
-  const gruppe = (id: 'wand' | 'brett', titel: string, inhalt: ReactNode) => (
+  const gruppe = (id: 'wand' | 'brett' | 'kopfschrift', titel: string, inhalt: ReactNode) => (
     <section data-aussehen-reiter={id} aria-label={titel}>
-      <div style={gruppenTitel}>{titel.toUpperCase()}</div>
-      <div role="radiogroup" aria-label={titel} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div style={gruppenTitelStil}>{titel.toUpperCase()}</div>
+      <div role="radiogroup" aria-label={titel} style={{ display: 'flex', flexWrap: 'wrap', gap: abstand('s') }}>
         {inhalt}
       </div>
     </section>
   );
   return (
-    <div data-aussehen="" role="dialog" aria-label="Aussehen" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 6, padding: '0 10px 10px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <button
-          type="button"
-          data-aussehen-verwerfen=""
-          aria-label="Verwerfen"
-          onClick={onVerwerfen}
-          style={{ width: 40, height: 40, borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', background: bibliothekFarbe('leisteFlaeche'), boxShadow: kartenSchatten, cursor: 'pointer' }}
-        >
-          <Ceo name="x" farbe={bibliothekFarbe('leisteText')} groesse={18} />
+    <div data-aussehen="" role="dialog" aria-label="Aussehen" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 6, padding: `0 ${abstand('s')} ${abstand('s')}` }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: abstand('s') }}>
+        <button type="button" data-aussehen-verwerfen="" aria-label="Verwerfen" onClick={onVerwerfen} style={schliessenKnopfStil}>
+          <SchliessenIcon />
         </button>
-        <button
-          type="button"
-          data-aussehen-sichern=""
-          onClick={onSichern}
-          style={{ border: 0, borderRadius: 22, padding: '10px 18px', fontFamily: schrift, fontSize: schriftgroesse('text'), fontWeight: 500, background: bibliothekFarbe('hauptFlaeche'), color: bibliothekFarbe('hauptSchrift'), cursor: 'pointer' }}
-        >
+        <button type="button" data-aussehen-sichern="" onClick={onSichern} style={primaerPilleStil()}>
           Sichern
         </button>
       </div>
-      <div style={{ ...panelStil, maxHeight: '60vh', overflowY: 'auto' }}>
+      <div style={{ ...panelStil, marginBottom: 0, maxHeight: '60vh', overflowY: 'auto' }}>
         <div
           data-aussehen-vorschau=""
           data-wand={wand.id}
           data-brett-variante={brett.id}
-          style={{ ...wandHintergrund(wand, bildUrl), position: 'relative', height: 120, borderRadius: 14, overflow: 'hidden', padding: '30px 14% 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 36 }}
+          style={{ ...wandHintergrund(wand, bildUrl), position: 'relative', height: 108, borderRadius: 14, overflow: 'hidden', padding: '26px 14% 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 32 }}
         >
           <MiniBrett brettId={brett.id} skala={0.8} />
           <MiniBrett brettId={brett.id} skala={0.8} />
@@ -153,6 +154,18 @@ export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onB
                   <MiniBrett brettId={b.id} skala={0.6} />
                 </span>
                 {b.name}
+              </button>
+            );
+          }),
+        )}
+        {gruppe(
+          'kopfschrift',
+          'Kopfschrift',
+          KOPFSCHRIFTEN.map((k) => {
+            const an = k === entwurf.kopfschrift;
+            return (
+              <button key={k} type="button" role="radio" aria-checked={an} aria-pressed={an} data-kopfschrift-option={k} data-aktiv={an ? 'true' : 'false'} onClick={() => onKopfschrift(k)} style={pilleStil(an)}>
+                {KOPFSCHRIFT_NAMEN[k]}
               </button>
             );
           }),

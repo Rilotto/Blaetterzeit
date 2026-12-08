@@ -21,7 +21,7 @@ import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { coverFlaecheStil } from '@/components/coverFlaeche';
 import { useDesign } from '@/design/designwahl';
 import type { Buch, Fortschrittsmodus } from '@/domain/buch';
-import { fortschrittEntfernen, fortschrittSichern, gespeicherteEingabe, hatSeitenanzahl, modusVon } from '@/domain/fortschritt';
+import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
 import {
   beendeteBuecherImJahr,
   beendeteImJahr,
@@ -601,12 +601,18 @@ export default function StartAnsicht({
           seitenanzahl={blattBuch.seitenanzahl!}
           startModus={modusVon(blattBuch)}
           startWert={gespeicherteEingabe(blattBuch)}
-          onSichern={(modus: Fortschrittsmodus, wert: number) => {
-            buchSpeichern(fortschrittSichern(blattBuch, modus, wert, uhr()));
+          heute={uhr()}
+          sitzungstage={sitzungstage(blattBuch)}
+          onSichern={(modus: Fortschrittsmodus, wert: number, tag: string) => {
+            // „Gelesen am“ (REQ-149): Nachtrag außerhalb der Grenzen → nichts speichern, Menü bleibt offen.
+            const ergebnis = fortschrittSichernAm(blattBuch, modus, wert, tag, uhr());
+            if (!ergebnis.ok) return false;
+            buchSpeichern(ergebnis.buch);
             setBlatt(null);
+            return true;
           }}
-          onLeeren={() => {
-            buchSpeichern(fortschrittEntfernen(blattBuch));
+          onLeeren={(tag: string) => {
+            if (!istNachtrag(blattBuch, tag, uhr())) buchSpeichern(fortschrittEntfernen(blattBuch));
             setBlatt(null);
           }}
           onSchliessen={() => setBlatt(null)}

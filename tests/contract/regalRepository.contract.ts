@@ -76,6 +76,19 @@ export function runRegalRepositoryContract(name: string, fabrik: Fabrik) {
       expect((await u.repo.regal(a.listeId))!.einstellungen.wandBild).toBe(a.einstellungen.wandBild);
     });
 
+    it('speichert die Kopfschrift je Bibliothek; ohne Wahl gilt „dunkel“ (REQ-151)', async () => {
+      const a = beispiel();
+      a.einstellungen = { ...a.einstellungen, brett: 'ohne', kopfschrift: 'hell' };
+      const b = beispiel();
+      await u.repo.regalSpeichern(a);
+      await u.repo.regalSpeichern(b);
+      expect((await u.repo.regal(a.listeId))!.einstellungen).toEqual(a.einstellungen);
+      expect((await u.repo.regal(b.listeId))!.einstellungen.kopfschrift).toBeUndefined();
+      if (u.neustart) expect((await (await u.neustart()).regal(a.listeId))!.einstellungen.kopfschrift).toBe('hell');
+      await u.repo.regalSpeichern({ ...a, einstellungen: { ...a.einstellungen, kopfschrift: 'dunkel' } });
+      expect((await u.repo.regal(a.listeId))!.einstellungen.kopfschrift).toBeUndefined();
+    });
+
     it('Positionen in cm mit Nachkommastellen bleiben genau erhalten', async () => {
       const r = standardRegal(crypto.randomUUID());
       r.objekte.push(objekt('a', r.bretter[0].id, 58.40000000000001));

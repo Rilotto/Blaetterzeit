@@ -196,14 +196,24 @@ export interface NeuesBuch {
   bandnummer?: number;
 }
 
-/** Bandnummer: ganze Zahl ≥ 1 (REQ-096, REQ-099, REQ-112). */
-export const istBandnummer = (w: unknown): w is number => typeof w === 'number' && Number.isInteger(w) && w >= 1;
+/** Bandnummer: Zahl ≥ 1 mit höchstens einer Nachkommastelle, z. B. 3 oder 3,5 (REQ-112, REQ-150). */
+export const istBandnummer = (w: unknown): w is number =>
+  typeof w === 'number' && Number.isFinite(w) && w >= 1 && Math.abs(Math.round(w * 10) - w * 10) < 1e-6;
+
+/** Bandnummer auf genau eine Nachkommastelle gebracht (entfernt Rundungsreste wie 3.5000000001). */
+export const bandNormal = (w: number): number => Math.round(w * 10) / 10;
+
+/** Bandnummer in Zehnteln (3,5 → 35) für die exakte Speicherung (REQ-150, SQLite-Migration 16). */
+export const bandInZehnteln = (w: number): number => Math.round(w * 10);
+
+/** Anzeige mit Komma, ganze Zahlen ohne „,0“: 3,5 → „3,5“, 4 → „4“ (REQ-150). */
+export const bandText = (w: number): string => String(bandNormal(w)).replace('.', ',');
 
 /** Buch mit neuer Bandnummer (REQ-112); undefined bzw. ungültig entfernt sie. */
 export function bandnummerSetzen(buch: Buch, band: number | undefined): Buch {
   const { bandnummer: _alt, ...rest } = buch;
   void _alt;
-  return istBandnummer(band) ? { ...rest, bandnummer: band } : rest;
+  return istBandnummer(band) ? { ...rest, bandnummer: bandNormal(band) } : rest;
 }
 
 /** Prüft, ob ein Wert ein gültiger ISO-Zeitpunkt ist (Eintragungsdatum, REQ-041). */
@@ -289,6 +299,6 @@ export function buchAusDaten(daten: unknown): Buch {
   if (istMassMm(e.hoeheMm)) buch.hoeheMm = e.hoeheMm;
   if (istMassMm(e.dickeMm)) buch.dickeMm = e.dickeMm;
   if (istKalendertag(e.beendetAm)) buch.beendetAm = e.beendetAm;
-  if (istBandnummer(e.bandnummer)) buch.bandnummer = e.bandnummer;
+  if (istBandnummer(e.bandnummer)) buch.bandnummer = bandNormal(e.bandnummer);
   return buch;
 }

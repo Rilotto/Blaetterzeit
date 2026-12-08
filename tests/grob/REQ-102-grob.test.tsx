@@ -33,7 +33,7 @@ async function tippe(el: Element | null) {
   });
 }
 
-it('[REQ-102/GROB] „Gerade am Lesen“ zeigt nur *am lesen* mit „42 / 400“; Balken → 60 sichern: „60 / 400“ und eine Sitzung mehr', async () => {
+it('[REQ-102/GROB] „Gerade am Lesen“ zeigt nur *am lesen* mit „11 %“/„Seite 42 von 400“; Balken → 60 sichern: „Seite 60 von 400“ und eine Sitzung mehr', async () => {
   const repo = new InMemoryBookRepository();
   const fw: Buch = { id: 'fw', titel: 'Fourth Wing', autor: 'Rebecca Yarros', status: 'am_lesen', seitenanzahl: 400, aktuelleSeite: 42 };
   await repo.save(fw);
@@ -50,7 +50,8 @@ it('[REQ-102/GROB] „Gerade am Lesen“ zeigt nur *am lesen* mit „42 / 400“
     />,
   );
   const k = await waitFor(() => karte('Fourth Wing'), W);
-  expect(norm(k.textContent)).toContain('42 / 400');
+  expect(norm(k.textContent)).toContain('11 %');
+  expect(norm(k.textContent)).toContain('Seite 42 von 400');
   expect(k.textContent).toContain('Rebecca Yarros');
   expect(document.body.querySelectorAll(FORTSCHRITT)).toHaveLength(1);
   expect(document.body.textContent).not.toContain('Onyx Storm');
@@ -59,7 +60,7 @@ it('[REQ-102/GROB] „Gerade am Lesen“ zeigt nur *am lesen* mit „42 / 400“
   fireEvent.change(within(d).getByLabelText('Aktuelle Seite'), { target: { value: '60' } });
   await tippe(within(d).getByRole('button', { name: 'Sichern' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), W);
-  await waitFor(() => expect(norm(karte('Fourth Wing').textContent)).toContain('60 / 400'), W);
+  await waitFor(() => expect(norm(karte('Fourth Wing').textContent)).toContain('Seite 60 von 400'), W);
   const g = await repo.get('fw');
   expect(g?.aktuelleSeite).toBe(60);
   expect(g?.sitzungen ?? []).toHaveLength(1);

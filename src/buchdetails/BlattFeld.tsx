@@ -10,6 +10,7 @@ import {
   isbnFiltern,
   isbnGueltig,
 } from '@/domain/ausgabe';
+import { bandText } from '@/domain/buch';
 import { bandPruefen } from '@/domain/listen';
 import { fortschrittFarbe, abstand } from '@/theme';
 import BlattUnten, { blattEingabeStil, sichernStil } from './BlattUnten';
@@ -29,7 +30,7 @@ export interface BlattFeldProps {
   /** Prüfung beim Sichern; ohne Angabe ist jede Eingabe gültig. */
   pruefen?: FeldPruefung;
   platzhalter?: string;
-  inputMode?: 'text' | 'numeric';
+  inputMode?: 'text' | 'numeric' | 'decimal';
   /** Großschreibung der Bildschirmtastatur, z. B. „characters“ für das „X“ der ISBN-10. */
   autoCapitalize?: 'off' | 'characters';
   maxLength?: number;
@@ -127,8 +128,8 @@ export function BlattVerlag({ verlag, ...rest }: EinfachProps & { verlag?: strin
 }
 
 /**
- * Blatt „Band“ (REQ-112) nach Muster „Verlag“: Zahlenfeld mit der Bandnummer des Buches. Gültig ist eine ganze Zahl
- * ≥ 1; leer entfernt die Bandnummer (REQ-093). Ungültige Eingaben (0, -1, 1,5, Buchstaben) werden nicht gefiltert,
+ * Blatt „Band“ (REQ-112) nach Muster „Verlag“: Zahlenfeld mit der Bandnummer des Buches. Gültig ist eine Zahl
+ * ≥ 1 mit höchstens einer Nachkommastelle (REQ-150); leer entfernt die Bandnummer (REQ-093). Ungültige Eingaben (0, -1, 3,55, Buchstaben) werden nicht gefiltert,
  * sondern beim Sichern hervorgehoben wie im Blatt „ISBN“ (REQ-063); es wird nichts gespeichert.
  */
 export function BlattBand({ band, onSichern, onSchliessen }: { band?: number; onSichern: (band: number | undefined) => void; onSchliessen: () => void }) {
@@ -136,9 +137,10 @@ export function BlattBand({ band, onSichern, onSchliessen }: { band?: number; on
     <BlattFeld
       titel="Band"
       kennung="band"
-      startWert={band !== undefined ? String(band) : ''}
+      startWert={band !== undefined ? bandText(band) : ''}
       platzhalter="1"
-      inputMode="numeric"
+      // Komma oder Punkt für Zwischenbände wie 3,5 (REQ-150).
+      inputMode="decimal"
       maxLength={10}
       pruefen={(w) => {
         const p = bandPruefen(w);

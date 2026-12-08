@@ -134,3 +134,20 @@ export function alleDrin(angezeigt: readonly string[], inListe: ReadonlySet<stri
   }
   return neu;
 }
+
+/** Alle angezeigten Bücher angehakt (REQ-152)? Ohne angezeigte Bücher: nein. */
+export const alleAngehakt = (angezeigt: readonly string[], inListe: ReadonlySet<string>, umgeschaltet: ReadonlySet<string>): boolean =>
+  angezeigt.length > 0 && angezeigt.every((id) => hakenGesetzt(id, inListe, umgeschaltet));
+
+/** „Alle raus“ (REQ-152): bei allen angezeigten Büchern den Haken entfernen. Liefert die neuen Umschaltungen. */
+export function alleRaus(angezeigt: readonly string[], inListe: ReadonlySet<string>, umgeschaltet: ReadonlySet<string>): Set<string> {
+  const neu = new Set(umgeschaltet);
+  for (const id of angezeigt) if (hakenGesetzt(id, inListe, neu)) {
+    if (neu.has(id)) neu.delete(id);
+    else neu.add(id);
+  }
+  return neu;
+}
+
+/** Beschriftung des Umschalters (REQ-152). */
+export const alleUmschaltenText = (alleAn: boolean): string => (alleAn ? 'Alle raus' : 'Alle drin');
