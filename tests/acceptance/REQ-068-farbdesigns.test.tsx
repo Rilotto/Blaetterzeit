@@ -56,8 +56,9 @@ async function zuPille(name: 'Hell' | 'Dunkel') {
   await tippe(pille(name));
   await vi.waitFor(() => expect(ids().length).toBeGreaterThan(0), W);
 }
-const HELL = ['klassisch', 'salbei', 'raureif', 'minztraube'] as const;
-const DUNKEL = ['nachtlektuere', 'polarnacht', 'traubennacht'] as const;
+// Sprint 17 (REQ-160): Liste nach REQ-160; Kennungen "klassisch" = „Pergament“, "salbei" = „Salbeigarten“, "nachtlektuere" = „Nachtwald“.
+const HELL = ['klassisch', 'salbei', 'raureif', 'minztraube', 'teerose', 'elfenbein'] as const;
+const DUNKEL = ['nachtlektuere', 'polarnacht', 'traubennacht', 'gothicromance', 'rauchquarz'] as const;
 const ALLE = [...HELL, ...DUNKEL] as const;
 /** Einordnung hell/dunkel an der zentralen Stelle – akzeptiert `dunkel: boolean`, `hell: boolean` oder ein Feld mit Wert „hell“/„dunkel“. */
 function einordnung(id: string): 'hell' | 'dunkel' | undefined {
@@ -97,23 +98,27 @@ async function oeffneFenster() {
 }
 
 describe('REQ-068 Farbdesigns', () => {
-  it('[REQ-068/AK-1] unter „Hell“: Klassisch, Salbei, Raureif, Minztraube; unter „Dunkel“: Nachtlektüre, Polarnacht, Traubennacht – je in dieser Reihenfolge', async () => {
+  it('[REQ-068/AK-1] unter „Hell“: Pergament, Salbeigarten, Raureif, Minztraube, Teerose, Elfenbein; unter „Dunkel“: Nachtwald, Polarnacht, Traubennacht, Gothic Romance, Rauchquarz – je in dieser Reihenfolge', async () => {
     await starte();
     await oeffneFenster();
     await zuPille('Hell');
     expect(ids()).toEqual([...HELL]);
     expect(zeilen().map((z) => (z.textContent ?? '').trim())).toEqual([
-      expect.stringContaining('Klassisch'),
-      expect.stringContaining('Salbei'),
+      expect.stringContaining('Pergament'),
+      expect.stringContaining('Salbeigarten'),
       expect.stringContaining('Raureif'),
       expect.stringContaining('Minztraube'),
+      expect.stringContaining('Teerose'),
+      expect.stringContaining('Elfenbein'),
     ]);
     await zuPille('Dunkel');
     expect(ids()).toEqual([...DUNKEL]);
     expect(zeilen().map((z) => (z.textContent ?? '').trim())).toEqual([
-      expect.stringContaining('Nachtlektüre'),
+      expect.stringContaining('Nachtwald'),
       expect.stringContaining('Polarnacht'),
       expect.stringContaining('Traubennacht'),
+      expect.stringContaining('Gothic Romance'),
+      expect.stringContaining('Rauchquarz'),
     ]);
   });
 
@@ -127,11 +132,11 @@ describe('REQ-068 Farbdesigns', () => {
     expect(ids()).toEqual([...DUNKEL]);
   });
 
-  it('[REQ-068/AK-1] zentrale Stelle: genau sieben Designs, jedes genau als hell oder dunkel eingeordnet', () => {
+  it('[REQ-068/AK-1] zentrale Stelle: genau elf Designs, jedes genau als hell oder dunkel eingeordnet', () => {
     expect(Object.keys(farbdesigns).sort()).toEqual([...ALLE].sort());
     for (const id of HELL) expect(einordnung(id), id).toBe('hell');
     for (const id of DUNKEL) expect(einordnung(id), id).toBe('dunkel');
-    expect(ALLE.map((id) => farbdesigns[id].name)).toEqual(['Klassisch', 'Salbei', 'Raureif', 'Minztraube', 'Nachtlektüre', 'Polarnacht', 'Traubennacht']);
+    expect(ALLE.map((id) => farbdesigns[id].name)).toEqual(['Pergament', 'Salbeigarten', 'Raureif', 'Minztraube', 'Teerose', 'Elfenbein', 'Nachtwald', 'Polarnacht', 'Traubennacht', 'Gothic Romance', 'Rauchquarz']);
   });
 
   it.each(ALLE)('[REQ-068/AK-1] „%s“: fünf Farbkreise Hintergrund, Primär, Sekundär, Tertiär, Dunkelbraun mit den Werten des Designs', async (id) => {
@@ -145,10 +150,11 @@ describe('REQ-068 Farbdesigns', () => {
     for (const k of kreise) expect(getComputedStyle(k).backgroundColor).toBe(farbeVon(wurzel(), k.getAttribute('data-farbwert')!));
   });
 
-  it('[REQ-068/AK-1] Klassisch zeigt die heutigen Standardfarben, die übrigen Designs die vom CEO vorgegebenen Werte', () => {
+  it('[REQ-068/AK-1] Pergament (Kennung klassisch) zeigt die heutigen Standardfarben, die übrigen Designs die vom CEO vorgegebenen Werte', () => {
     for (const r of RUBRIKEN) expect(farbdesigns.klassisch.werte[r]).toBe(farbrubriken[r].wert);
-    expect(RUBRIKEN.map((r) => farbdesigns.salbei.werte[r].toUpperCase())).toEqual(['#F3F5EE', '#4E7D63', '#C9D6C3', '#5E6B5A', '#2C3A2F']);
-    expect(RUBRIKEN.map((r) => farbdesigns.nachtlektuere.werte[r].toUpperCase())).toEqual(['#2B2420', '#D9A21B', '#5A4A3E', '#B8A58C', '#F1E9DA']);
+    // Salbeigarten und Nachtwald: Werte nach REQ-160 (Sprint 17).
+    expect(RUBRIKEN.map((r) => farbdesigns.salbei.werte[r].toUpperCase())).toEqual(['#F3F2ED', '#3A5A40', '#C9D3B8', '#4A6E4B', '#2A3F33']);
+    expect(RUBRIKEN.map((r) => farbdesigns.nachtlektuere.werte[r].toUpperCase())).toEqual(['#18221D', '#A3B18A', '#3A5A40', '#B7C2A6', '#ECEAE2']);
     expect(RUBRIKEN.map((r) => farbdesigns.raureif.werte[r].toUpperCase())).toEqual(['#F6F8FA', '#2E5A7A', '#C9D8E3', '#5C6B78', '#1E2A35']);
     expect(RUBRIKEN.map((r) => farbdesigns.polarnacht.werte[r].toUpperCase())).toEqual(['#0F1620', '#8EC5E8', '#24364A', '#9BABBB', '#E8F0F6']);
     expect(RUBRIKEN.map((r) => farbdesigns.minztraube.werte[r].toUpperCase())).toEqual(['#F6F8FA', '#9B287B', '#EBCFE3', '#5C164E', '#170F11']);

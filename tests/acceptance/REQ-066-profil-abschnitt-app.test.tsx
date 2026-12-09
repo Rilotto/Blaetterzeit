@@ -149,29 +149,34 @@ describe('REQ-066 Profil › App › Design', () => {
   });
 
   // Anpassung Sprint 07: REQ-071 erweitert die Anzeige um den Stil (Farbdesign · Schrift · Stil).
-  it('[REQ-066/AK-2] ohne Wahl: Zeile zeigt „Klassisch · Fraunces · Klassisch ›“', async () => {
+  // Anpassung Sprint 17 (REQ-158, REQ-160): Standard „Pergament“ und „Systemschrift“.
+  it('[REQ-066/AK-2] ohne Wahl: Zeile zeigt „Pergament · Systemschrift · Klassisch ›“', async () => {
     await starteMit();
     await profil();
-    await vi.waitFor(() => expect(anzeige()).toBe('Klassisch · Fraunces · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Pergament · Systemschrift · Klassisch ›'), W);
   });
 
-  it('[REQ-066/AK-2] Salbei und Systemschrift gewählt: Zeile zeigt „Salbei · Systemschrift · Klassisch ›“', async () => {
+  it('[REQ-066/AK-2] Salbeigarten und Systemschrift gewählt: Zeile zeigt „Salbeigarten · Systemschrift · Klassisch ›“', async () => {
     await starteMit('salbei', 'system');
     await profil();
-    await vi.waitFor(() => expect(anzeige()).toBe('Salbei · Systemschrift · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Salbeigarten · Systemschrift · Klassisch ›'), W);
   });
 
   it('[REQ-066/AK-2] nach anderer Wahl im Fenster „Design“ zeigt die Zeile ohne Neustart die neue Wahl', async () => {
     await starteMit('salbei', 'system');
     const zeile = await profil();
-    await vi.waitFor(() => expect(anzeige()).toBe('Salbei · Systemschrift · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Salbeigarten · Systemschrift · Klassisch ›'), W);
     await tippe(zeile);
     const f = await screen.findByRole('dialog', { name: 'Design' }, W);
     await tippe(gruppenPille(f, 'Dunkel'));
     await tippe(f.querySelector('button[data-farbdesign="nachtlektuere"]')!);
     await tippe(f.querySelector('[data-design-reiter="schriftart"]')!);
+    // Sprint 17 (REQ-158): erst Überschriften, dann Text auf Fraunces; dazwischen „<Überschriften> / <Text>“.
     await tippe(f.querySelector('button[data-schrift-zeile="fraunces"]')!);
-    await vi.waitFor(() => expect(anzeige()).toBe('Nachtlektüre · Fraunces · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Nachtwald · Fraunces / Systemschrift · Klassisch ›'), W);
+    await tippe(f.querySelector('[data-design-schriftbereich="text"]')!);
+    await tippe(f.querySelector('button[data-schrift-zeile="fraunces"]')!);
+    await vi.waitFor(() => expect(anzeige()).toBe('Nachtwald · Fraunces · Klassisch ›'), W);
   });
 
   // Mini-Änderung 2026-11-26: volle Breite, Randabstand wie Seite „Bücher“ (gilt für alle Profil-Abschnitte).

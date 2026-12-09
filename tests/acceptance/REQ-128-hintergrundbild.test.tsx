@@ -680,7 +680,7 @@ describe('AK-6 Palettenwechsel und ohne Bild', () => {
     await tippe(q('[data-design-gruppe="dunkel"]', design));
     await tippe(q('[data-farbdesign="nachtlektuere"]', design));
     expect(q('[data-app-wurzel]')!.getAttribute('data-farbdesign')).toBe('nachtlektuere');
-    expect(variable()).toBe('#2B2420');
+    expect(variable()).toBe('#18221D'); // Sprint 17 (REQ-160): Kennung "nachtlektuere" = „Nachtwald“
     expect(ebene()).not.toBeNull();
     expect(ebene()!.style.backgroundImage).toContain(BILD_A);
     expect(schicht()!.style.backgroundColor).toBe(rubrikFarbe('hintergrund'));
@@ -689,7 +689,7 @@ describe('AK-6 Palettenwechsel und ohne Bild', () => {
     // Zurück auf ein helles Design: Bild weiterhin aktiv.
     await tippe(q('[data-design-gruppe="hell"]', design));
     await tippe(q('[data-farbdesign="salbei"]', design));
-    expect(variable()).toBe('#F3F5EE');
+    expect(variable()).toBe('#F3F2ED') // Sprint 17 (REQ-160): „Salbeigarten“;
     expect(ebene()!.style.backgroundImage).toContain(BILD_A);
   });
 

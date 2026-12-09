@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import Symbolbild from '@/components/Symbolbild';
 import { KRITERIEN, stufentext, type Bewertungen, type KriteriumId } from '@/domain/bewertung';
-import { kriteriumBlass, kriteriumVoll, rezensionFarbe, textstufe, pillenhoehe, abstand, stilRolle, bewertungSymbolPx, bewertungSymbolAbstandPx, ueberschriftAttr } from '@/theme';
+import { kriteriumBlass, kriteriumVoll, rezensionFarbe, textstufe, pillenhoehe, abstand, stilRolle, bewertungSymbolPx, bewertungSymbolAbstandPx } from '@/theme';
 import { KRITERIUM_SYMBOL, STUFEN, abschnittKopfStil, abschnittSchaltflaecheStil, abschnittUeberschriftStil, karteStil } from './rezension';
 
 const zeileStil = (letzte: boolean): CSSProperties => ({
@@ -62,7 +62,7 @@ export default function Bewertung({ bewertungen, onAntippen }: Props) {
   return (
     <section aria-label="Bewertung" data-bereich-bewertung="">
       <div style={abschnittKopfStil}>
-        <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={abschnittUeberschriftStil}>
+        <h2 data-abschnitt-ueberschrift="" style={abschnittUeberschriftStil}>
           Bewertung
         </h2>
         {/* Filtersymbol: vorerst ohne Funktion (REQ-044, AK-4; To-do-Liste). */}

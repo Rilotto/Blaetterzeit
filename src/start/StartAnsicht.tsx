@@ -105,7 +105,7 @@ const grussStil: CSSProperties = {
 const abschnittStil: CSSProperties = { marginTop: abstand('xl') };
 const ueberschriftStil: CSSProperties = {
   margin: `0 0 ${abstand('s')}`,
-  ...ueberschrift('label'),
+  ...textstufe('label'),
   fontWeight: 700,
   color: startFarbe('abschnittsueberschrift'),
 };
@@ -441,7 +441,7 @@ export default function StartAnsicht({
       </header>
 
       <section aria-label={geradeAmLesenTitel} data-start-abschnitt="lesen" style={abschnittStil}>
-        <h2 {...ueberschriftAttr} style={ueberschriftStil}>{geradeAmLesenTitel}</h2>
+        <h2 style={ueberschriftStil}>{geradeAmLesenTitel}</h2>
         {buecher === undefined ? null : lesend.length === 0 ? (
           <p data-start-leer="" style={leerStil}>
             Gerade kein Buch offen
@@ -489,7 +489,7 @@ export default function StartAnsicht({
           style={wocheStil}
         >
           <div style={wocheKopfStil}>
-            <h2 {...ueberschriftAttr} style={{ ...ueberschriftStil, margin: 0 }}>Diese Woche</h2>
+            <h2 style={{ ...ueberschriftStil, margin: 0 }}>Diese Woche</h2>
             <span data-start-straehne={serie(alle, heute)} style={straehneStil}>
               <span style={{ display: 'block', width: '20px', height: '27px' }}>
                 <span style={{ display: 'block', transform: 'scale(0.7)', transformOrigin: 'top left' }}>

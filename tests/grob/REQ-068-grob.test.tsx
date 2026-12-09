@@ -64,13 +64,14 @@ function pille(name: 'Hell' | 'Dunkel') {
   throw new Error(`Pille „${name}“ nicht gefunden`);
 }
 
-it('[REQ-068/GROB] sieben Designs nach Hell/Dunkel; „Nachtlektüre“ wirkt sofort und bleibt nach Neustart aktiv', async () => {
+// Sprint 17 (REQ-160): elf Designs; Kennung "nachtlektuere" = „Nachtwald“.
+it('[REQ-068/GROB] elf Designs nach Hell/Dunkel; „Nachtwald“ wirkt sofort und bleibt nach Neustart aktiv', async () => {
   const repo = starte();
   await oeffneDesign();
   await tippe(pille('Hell'));
-  expect(zeilen()).toEqual(['klassisch', 'salbei', 'raureif', 'minztraube']);
+  expect(zeilen()).toEqual(['klassisch', 'salbei', 'raureif', 'minztraube', 'teerose', 'elfenbein']);
   await tippe(pille('Dunkel'));
-  expect(zeilen()).toEqual(['nachtlektuere', 'polarnacht', 'traubennacht']);
+  expect(zeilen()).toEqual(['nachtlektuere', 'polarnacht', 'traubennacht', 'gothicromance', 'rauchquarz']);
   expect(wurzel()).toHaveAttribute('data-farbdesign', 'klassisch');
   await tippe(fenster()!.querySelector('button[data-farbdesign="nachtlektuere"]')!);
   expect(wurzel()).toHaveAttribute('data-farbdesign', 'nachtlektuere');

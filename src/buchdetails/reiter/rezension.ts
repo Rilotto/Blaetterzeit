@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { SymbolName } from '@/components/Symbolbild';
 import type { KriteriumId } from '@/domain/bewertung';
-import { rezensionFarbe, pillenhoehe, kartenSchatten, abstand, ueberschrift } from '@/theme';
+import { rezensionFarbe, pillenhoehe, kartenSchatten, abstand, textstufe } from '@/theme';
 import { RAND } from '../masse';
 
 /** Die vier Reiter der Buchdetails in fester Reihenfolge (REQ-043, AK-2). */
@@ -52,7 +52,7 @@ export const abschnittKopfStil: CSSProperties = {
 
 export const abschnittUeberschriftStil: CSSProperties = {
   margin: 0,
-  ...ueberschrift('label'),
+  ...textstufe('label'),
   fontWeight: 700,
   color: rezensionFarbe('abschnittsueberschrift'),
 };

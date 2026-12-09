@@ -31,9 +31,13 @@ function starte(repo: EinstellungRepository = new InMemoryEinstellungRepository(
   return repo;
 }
 
-it('[REQ-065/GROB] App-Schrift beginnt mit Fraunces; genau sechs Schriftgrößenstufen; „Deine Bücher“ in Stufe „Seite“', async () => {
-  starte();
-  expect(wurzel().style.getPropertyValue('--bz-schrift')).toMatch(/^\s*['"]?Fraunces/);
+// Sprint 17 (REQ-158): Fraunces nur nach ausdrücklicher Wahl (hier für Überschriften und Text gewählt).
+it('[REQ-065/GROB] gewählte App-Schrift Fraunces; genau sechs Schriftgrößenstufen; „Deine Bücher“ in Stufe „Seite“', async () => {
+  const repo = new InMemoryEinstellungRepository();
+  await repo.speichern('schriftUeberschrift', 'fraunces');
+  await repo.speichern('schriftText', 'fraunces');
+  starte(repo);
+  await vi.waitFor(() => expect(wurzel().style.getPropertyValue('--bz-schrift')).toMatch(/^\s*['"]?Fraunces/), W);
   const STUFEN = ['abschnitt', 'label', 'meta', 'seite', 'text', 'titel'];
   expect(Object.keys(schriftstufen).sort()).toEqual(STUFEN);
   expect(Object.keys(typografieVariablen()).filter((k) => k.startsWith('--bz-schriftgroesse-')).sort()).toEqual(STUFEN.map((s) => `--bz-schriftgroesse-${s}`));
@@ -41,5 +45,5 @@ it('[REQ-065/GROB] App-Schrift beginnt mit Fraunces; genau sechs Schriftgrößen
   let n: HTMLElement | null = await screen.findByRole('heading', { name: 'Deine Bücher' }, W);
   expect(getComputedStyle(n).fontFamily).toMatch(/^['"]?Fraunces/);
   while (n && !n.style.fontSize) n = n.parentElement;
-  expect(n?.style.fontSize).toBe('var(--bz-schriftgroesse-seite)');
+  expect(n?.style.fontSize).toBe('calc(var(--bz-schriftgroesse-seite) * var(--bz-ueberschrift-faktor))');
 });
