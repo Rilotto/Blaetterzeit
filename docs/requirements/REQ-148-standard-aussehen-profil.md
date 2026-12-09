@@ -19,7 +19,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 ## Anforderung (Satzschablone)
 
 **Zeile „Bibliothek“ im Fenster „Regalbretter“ (REQ-125)**
-- Die Zeile „Bibliothek“ muss rechts das Standard-Aussehen mit Pfeil zeigen, als „<Wand> · <Regalbrett>“, z. B. „Helles Holz · Schlicht ›“ (**Auslegung**: Format wie „Klassisch · Fraunces ›“, REQ-066).
+- Die Zeile „Bibliothek“ muss rechts das Standard-Aussehen mit Pfeil zeigen, als „<Wand> · <Regalbrett>“, z. B. „Helles Holz · Schlicht ›“ (**Auslegung**: Format wie „Pergament · Fraunces ›“, REQ-066).
 - Wenn der Nutzer „Bibliothek“ antippt, muss das System das Fenster „Bibliothek“ öffnen. Der bisherige Hinweis „Diese Funktion ist noch nicht umgesetzt“ entfällt.
 
 **Fenster „Bibliothek“**
@@ -102,3 +102,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 |---|---|---|
 | 2026-12-02 | Erstellt aus dem Konzept „Bibliothek“ (B4-12) und dem Sprintplan Sprint 16 Teil C, Punkt 3. Aussehen nach CEO-Vorgabe vom 2026-12-01. Beauftragt (wörtlich): „starte bitte mit Teil C“. Auslegungen markiert (Zeilenwert „Wand · Regalbrett“, Gruppennamen, kein „Eigenes Bild“ im Profil, gilt für alle Wege zum Anlegen). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-07 | Nacharbeit 0.16.1, Punkte 1 und 11: dritte Variante „Ohne Halterung“ (REQ-153); Kopfschrift (REQ-151) ausdrücklich nicht Teil des Standard-Aussehens. AK-2 angepasst. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-160): Beispielname „Klassisch“ → „Pergament“. Status unverändert | Anforderungsmanager |

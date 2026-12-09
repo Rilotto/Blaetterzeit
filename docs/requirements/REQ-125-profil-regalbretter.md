@@ -19,7 +19,7 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 ## Anforderung (Satzschablone)
 
 **Zeile „Regalbretter“**
-- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Regalbretter“ zwischen „Hintergrundbild“ (REQ-128) und „Logo“ (REQ-122) anzeigen, gestaltet wie die Zeile „Design“, mit Pfeil und ohne Wert rechts (**Auslegung**: zwei Wahlen passen nicht in eine Zeile).
+- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Regalbretter“ zwischen „Hintergrundbild“ (REQ-128) und „Buchschatten“ (REQ-157) anzeigen, gestaltet wie die Zeile „Design“, mit Pfeil und ohne Wert rechts (**Auslegung**: zwei Wahlen passen nicht in eine Zeile).
 - Wenn der Nutzer die Zeile antippt, muss das System das Fenster „Regalbretter“ öffnen.
 
 **Fenster „Regalbretter“**
@@ -43,10 +43,10 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 
 ## Akzeptanzkriterien
 
-### AK-1 Zeile „Regalbretter“ zwischen „Hintergrundbild“ und „Logo“
+### AK-1 Zeile „Regalbretter“ zwischen „Hintergrundbild“ und „Buchschatten“
 - **Gegeben** die Seite „Profil“
 - **Wenn** der Nutzer die Karte „App“ betrachtet
-- **Dann** steht „Regalbretter“ mit Pfeil direkt unter „Hintergrundbild“ und direkt über „Logo“
+- **Dann** steht „Regalbretter“ mit Pfeil direkt unter „Hintergrundbild“ und direkt über „Buchschatten“
 
 ### AK-2 Fenster „Regalbretter“
 - **Gegeben** keine gespeicherte Wahl
@@ -113,3 +113,4 @@ CEO (2026-11-30, im Chat festgelegt): Zeile „Regalbretter“ zwischen „Desig
 | 2026-11-30 | S15-4: Zeile „Hintergrundbild“ (REQ-128) zwischen „Design“ und „Regalbretter“. Anforderung, AK-1 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-02 | Sprint 16 Teil C (CEO: „starte bitte mit Teil C“): Zeile „Bibliothek“ hat jetzt eine Funktion (REQ-148), zeigt das Standard-Aussehen und öffnet das Fenster „Bibliothek“. Anforderung, AK-2, AK-3 und Abgrenzung geändert. Status unverändert | Anforderungsmanager |
 | 2026-12-07 | Nacharbeit 0.16.1, Punkt 11: dritte Variante „Ohne Halterung“ (REQ-153). Anforderung, AK-4 und AK-7 angepasst. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-157): Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“ ergänzt. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |

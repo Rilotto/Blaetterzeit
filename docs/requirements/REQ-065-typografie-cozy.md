@@ -21,7 +21,7 @@ Abstimmungsnachweis (CEO, 2026-11-18, wörtlich): „Plane die Änderung bitte f
 ## Anforderung (Satzschablone)
 
 **Schrift**
-- Das System muss als App-Schrift (REQ-003) die Schrift „Fraunces“ verwenden, für alle Texte der App einschließlich der Hauptnavigation.
+- Das System muss „Fraunces“ als wählbare App-Schrift (REQ-003) bereitstellen. Seit Sprint 17 gilt Fraunces nur nach ausdrücklicher Wahl, Standard ist „Systemschrift“ (REQ-158).
 - Das System muss die Schriftdatei(en) von Fraunces mit der App ausliefern und darf sie zur Laufzeit nicht aus dem Internet laden.
 - Das System muss die Lizenzdatei von Fraunces (SIL Open Font License) mit der App ausliefern.
 - Das System muss die App-Schrift weiterhin an genau einer zentralen Stelle festlegen (zentrale Schriftvariable `--bz-schrift`, Name vom Scrum Master vorgegeben). Die Schriftfolge endet mit einer generischen Ersatzschrift.
@@ -72,7 +72,7 @@ Welche Stufe ein bestehendes Element bekommt, legt der Entwickler nach folgender
 ## Akzeptanzkriterien
 
 ### AK-1 App-Schrift ist Fraunces und wird lokal ausgeliefert
-- **Gegeben** die App ist gebaut und ohne Internetverbindung geöffnet, und der Nutzer hat keine andere Schrift gewählt (REQ-069)
+- **Gegeben** die App ist gebaut und ohne Internetverbindung geöffnet, und der Nutzer hat für Überschriften und Text „Fraunces“ gewählt (REQ-158)
 - **Wenn** der Nutzer Texte auf der Seite „Bücher“, in den Buchdetails und in der Hauptnavigation betrachtet
 - **Dann** sind alle diese Texte in Fraunces dargestellt
 - **Und** die App lädt keine Schriftdatei aus dem Internet (die Schriftdatei ist Teil des Builds)
@@ -85,8 +85,8 @@ Welche Stufe ein bestehendes Element bekommt, legt der Entwickler nach folgender
 ### AK-3 Schrift an genau einer Stelle, mit generischer Ersatzschrift
 - **Gegeben** die Schriftfestlegungen der App
 - **Wenn** geprüft wird, wo die Schrift für Texte festgelegt wird
-- **Dann** ist sie nur in der zentralen Schriftvariable `--bz-schrift` festgelegt, deren Schriftfolge ohne Nutzerwahl mit Fraunces beginnt und mit einer generischen Ersatzschrift endet
-- **Und** kein Element legt eine davon abweichende Schrift fest. Einzige Ausnahme sind die Zeilen der Schriftliste in REQ-069.
+- **Dann** ist sie nur in der zentralen Schriftdefinition festgelegt (Überschriften- und Text-Schrift, REQ-158), deren Schriftfolgen mit einer generischen Ersatzschrift enden
+- **Und** kein Element legt eine davon abweichende Schrift fest. Ausnahmen sind die Zeilen der Schriftliste (REQ-069) und fest in Fraunces gesetzte Zahlen (REQ-102, REQ-158).
 
 ### AK-4 Nur die definierten Schriftgrößenstufen
 - **Gegeben** die zentrale Definition der Schriftgrößenstufen Label, Meta, Text, Titel, Abschnitt, Seite
@@ -177,3 +177,4 @@ Welche Stufe ein bestehendes Element bekommt, legt der Entwickler nach folgender
 | 2026-11-18 | Papier-Körnung entfällt, der Hintergrund ist wieder rein „Hintergrund“ (Anforderung und AK-11 angepasst). CEO zum Prototyp: „Mir wirkt der Hintergrund zu dunkel. Kannst du bitte die Papier Körnung entfernen?“ Status unverändert | Anforderungsmanager |
 | 2026-11-18 | AK-1 und AK-3 an die Schriftwahl aus REQ-069 angepasst: Fraunces ist Standard ohne Nutzerwahl, und die Schriftliste ist die einzige Ausnahme von der zentralen Schrift (CEO: „Systemschrift wie bisher und dann erstmal nur Fraunces.“). Status unverändert | Anforderungsmanager |
 | 2026-11-18 | Erstellt aus dem vom CEO angenommenen Vorschlag des Scrum Masters (Variante B, Fraunces). Status „Abgestimmt“, Priorität Should. Abstimmungsnachweis (CEO, wörtlich): „Plane die Änderung bitte für den nächsten Prototypen mir ein. Es soll Variante B - Fraunces werden. Danke für den Vorschlag!“ | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158): Fraunces ist wählbar, nicht mehr Standard; zentrale Definition aus Überschriften- und Text-Schrift. Anforderung, AK-1, AK-3 angepasst. Status unverändert | Anforderungsmanager |
