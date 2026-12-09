@@ -27,7 +27,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 **Randbedingung: eine einzige Versionsquelle (Auslegung)**
 - Die Version wird an genau einer Stelle im Projekt gepflegt: im Feld `version` der `package.json`. Die angezeigte Version, der `versionName` der Android-APK und das Release-Tag werden daraus abgeleitet, damit sie nie auseinanderlaufen.
-- Aktueller Stand: 0.16.1, angezeigt „0.16.1“.
+- Aktueller Stand: 0.17.1, angezeigt „0.17.1“.
 
 ## Akzeptanzkriterien
 
@@ -37,10 +37,10 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat keinen Pfeil „›“
 
-### AK-2 Aktuelle Version 0.16.1
-- **Gegeben** die zentrale Versionsquelle enthält 0.16.1
+### AK-2 Aktuelle Version 0.17.1
+- **Gegeben** die zentrale Versionsquelle enthält 0.17.1
 - **Wenn** die Seite „Profil“ angezeigt wird
-- **Dann** zeigt die Zeile „Versionsinfo“ rechts genau „0.16.1“
+- **Dann** zeigt die Zeile „Versionsinfo“ rechts genau „0.17.1“
 
 ### AK-3 Anzeigeformat
 - **Gegeben** die zentrale Versionsquelle enthält 0.12.0 bzw. 0.11.2 bzw. 1.0.0
@@ -88,3 +88,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-12-02 | Version 0.16.0 für die Update-APK mit Sprint 15 und 16 (CEO: „Baue mir bitte die apk als update … mit Sprint 15 und 16“). Mini-Änderung: aktueller Stand und AK-2 auf 0.16.0; Anzeige nach AK-3 „0.16“. | Anforderungsmanager |
 | 2026-12-08 | Mini-Änderung (0.16.1): Reihenfolge an REQ-156 angeglichen, „Versionsinfo“ bleibt letzte Zeile, jetzt unter „Autorennamen“ (**Auslegung**, abgeleitet aus REQ-156). Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-08 | Mini-Änderung: aktueller Stand und AK-2 auf 0.16.1 (Anzeige nach AK-3 „0.16.1“). AK-3 unverändert. | Anforderungsmanager |
+| 2026-12-09 | Version 0.17.1. Mini-Änderung: aktueller Stand und AK-2 auf 0.17.1 (Anzeige nach AK-3 „0.17.1“). AK-3 unverändert. Status unverändert | Anforderungsmanager |
