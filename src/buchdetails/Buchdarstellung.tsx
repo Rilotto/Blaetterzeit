@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { BILDBEREICHE, type Bildbereich } from '@/storage/ImageStore';
 import { buchdetailsFarbe, textformatAlleAnsehen, textstufe, abstand } from '@/theme';
-import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
+import { buchFormAttr, buchFormPx } from '@/components/coverFlaeche';
+import { useDesign } from '@/design/designwahl';
 import { BEREICH_ABSTAND, bereichName, darstellungsMasse, type MassQuelle } from './masse';
 
 export type Bilder = Partial<Record<Bildbereich, string>>;
@@ -45,22 +46,22 @@ const grundStil = (bereich: Bildbereich, masse: { hoehe: number; cover: number; 
 const flaechenBreite = (bereich: Bildbereich, masse: { cover: number; schmal: number }): number => (bereich === 'cover' ? masse.cover : masse.schmal);
 
 // Cover (mit und ohne Bild) sowie Rücken und Schnitt mit Foto zeigen Ecken und Schatten nach „Buchschatten“ (REQ-157).
-const ohneBildStil = (bereich: Bildbereich, breite: number): CSSProperties =>
+const ohneBildStil = (bereich: Bildbereich, breite: number, ecken: number): CSSProperties =>
   bereich === 'cover'
     ? {
         border: 'none',
         backgroundColor: buchdetailsFarbe('coverflaeche'),
-        ...buchForm(breite),
+        ...buchFormPx(breite, ecken),
       }
     : {
         border: `2px dashed ${buchdetailsFarbe('bereichsrahmen')}`,
         backgroundColor: buchdetailsFarbe('bereichsflaeche'),
       };
 
-const mitBildStil = (breite: number): CSSProperties => ({
+const mitBildStil = (breite: number, ecken: number): CSSProperties => ({
   border: 'none',
   background: 'none',
-  ...buchForm(breite),
+  ...buchFormPx(breite, ecken),
 });
 
 const bildStil: CSSProperties = {
@@ -114,6 +115,8 @@ function Inhalt({ bereich, titel, bild }: { bereich: Bildbereich; titel: string;
 /** Buchdarstellung aus Buchrücken, Cover und Schnitt (REQ-014), Proportionen aus den Maßen (REQ-073). */
 export default function Buchdarstellung({ titel, bilder, masse, onAntippen }: Props) {
   const d = darstellungsMasse(masse);
+  // Ecken als fester px-Wert aus der Einstellung „Buchschatten“ (REQ-157); ohne Anbieter der Standard.
+  const { ecken } = useDesign().buchschatten;
   return (
     <div data-buchdarstellung="" style={reiheStil}>
       {BILDBEREICHE.map((bereich) => {
@@ -128,7 +131,7 @@ export default function Buchdarstellung({ titel, bilder, masse, onAntippen }: Pr
             {...(mitForm ? buchFormAttr(breite) : {})}
             aria-label={bereichName[bereich]}
             onClick={() => onAntippen(bereich)}
-            style={{ ...grundStil(bereich, d), ...(bild ? mitBildStil(breite) : ohneBildStil(bereich, breite)) }}
+            style={{ ...grundStil(bereich, d), ...(bild ? mitBildStil(breite, ecken) : ohneBildStil(bereich, breite, ecken)) }}
           >
             <Inhalt bereich={bereich} titel={titel} bild={bild} />
           </button>

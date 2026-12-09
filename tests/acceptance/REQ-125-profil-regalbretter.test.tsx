@@ -115,7 +115,7 @@ describe('REQ-125 Profil › Regalbretter', () => {
       expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo']);
       const z = zeile()!;
       expect(z.previousElementSibling).toBe(q('[data-profil-zeile="hintergrundbild"]'));
-      expect(z.nextElementSibling).toBe(q('[data-profil-zeile="logo"]'));
+      expect(z.nextElementSibling).toBe(q('[data-profil-zeile="buchschatten"]')); // Sprint 17 (REQ-157)
       expect(norm(q('[data-zeile-bezeichnung]', z)?.textContent)).toBe('Regalbretter');
       expect(q('[data-zeile-pfeil]', z)).not.toBeNull();
       expect(norm(z.textContent).replace(/\s/g, '')).toBe('Regalbretter›');

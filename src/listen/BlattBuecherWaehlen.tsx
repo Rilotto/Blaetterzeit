@@ -125,7 +125,7 @@ export default function BlattBuecherWaehlen({ liste, zug, buecher, frontcover, r
                   style={zeileStil(an)}
                 >
                   {bild ? (
-                    <img src={bild} alt="" {...buchFormAttr(MINI_BREITE)} {...stilRolle('cover')} style={coverStil} />
+                    <img src={bild} alt="" {...buchFormAttr(MINI_BREITE)} style={coverStil} />
                   ) : (
                     <CoverPlatzhalter breite={MINI_BREITE} hoehe={MINI_HOEHE} />
                   )}

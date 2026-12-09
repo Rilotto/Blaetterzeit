@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { buchEcken, buchSchatten } from '@/theme';
+import { buchEcken, buchEckenPx, buchSchatten } from '@/theme';
 
 // Einheitliche Coverfläche (REQ-009, REQ-010, REQ-011, REQ-012).
 // Maße aus dem Referenzbild (≈ 113 × 171 dp), Seitenverhältnis 2:3.
@@ -13,6 +13,15 @@ export const coverHoehe = 168;
  */
 export const buchForm = (breitePx: number): CSSProperties => ({
   borderRadius: buchEcken(breitePx),
+  boxShadow: buchSchatten,
+});
+
+/**
+ * Wie `buchForm`, aber mit der Eckenrundung als festem px-Wert aus der aktuellen Einstellung (für Komponenten, die die
+ * Einstellung über useDesign() kennen, z. B. die Buchdarstellung der Buchdetails).
+ */
+export const buchFormPx = (breitePx: number, ecken: number): CSSProperties => ({
+  borderRadius: `${Number(buchEckenPx(ecken, breitePx).toFixed(2))}px`,
   boxShadow: buchSchatten,
 });
 

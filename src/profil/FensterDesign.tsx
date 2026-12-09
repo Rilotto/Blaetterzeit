@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointer
 import Symbolbild from '@/components/Symbolbild';
 import { SCHREIBFENSTER_ZUG_SCHWELLE } from '@/buchdetails/reiter/rezension';
 import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
+import { geradeAmLesenTitel } from '@/buecher/filterKonfiguration';
 import { designVariablen, useDesign } from '@/design/designwahl';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil, knopf, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
@@ -422,7 +423,7 @@ function Vorschau() {
         ))}
       </span>
       <span data-vorschau-abschnitt="" {...ueberschriftAttr} style={vorschauAbschnittStil}>
-        Gerade am Lesen
+        {geradeAmLesenTitel}
       </span>
       {VORSCHAU_BUECHER.map((b) => (
         <span key={b.titel} data-vorschau-buch="" {...stilRolle("eintrag")} style={vorschauBuchStil}>
