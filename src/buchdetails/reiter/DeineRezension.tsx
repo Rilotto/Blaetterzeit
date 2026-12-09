@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import Symbolbild from '@/components/Symbolbild';
-import { rezensionFarbe, textstufe, zeilenabstand, abstand, bildschirmrand, stilRolle } from '@/theme';
+import { rezensionFarbe, textstufe, zeilenabstand, abstand, bildschirmrand, stilRolle, ueberschriftAttr } from '@/theme';
 import { RAND } from '../masse';
 import { REZENSION_PLATZHALTER, abschnittKopfStil, abschnittSchaltflaecheStil, abschnittUeberschriftStil, karteStil } from './rezension';
 
@@ -45,7 +45,7 @@ export default function DeineRezension({ rezension, onSchreiben }: Props) {
   return (
     <section aria-label="Deine Rezension" data-bereich-rezension="">
       <div style={abschnittKopfStil}>
-        <h2 data-abschnitt-ueberschrift="" style={abschnittUeberschriftStil}>
+        <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={abschnittUeberschriftStil}>
           Deine Rezension
         </h2>
         {/* Teilen: vorerst ohne Funktion (REQ-047, AK-2; REQ-050). */}

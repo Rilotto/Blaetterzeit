@@ -62,7 +62,8 @@ describe('REQ-066 Profil › App › Design', () => {
     // Stufe „Label“ (REQ-065): Schriftgröße aus der Label-Variable, Großbuchstaben, gesperrt.
     let n: HTMLElement | null = ueberschrift;
     while (n && !n.style.fontSize) n = n.parentElement;
-    expect(n?.style.fontSize).toBe('var(--bz-schriftgroesse-label)');
+    // Sprint 17 (REQ-158): Abschnittstitel in der Überschriften-Schrift mit zentralem Größenausgleich.
+    expect(n?.style.fontSize).toBe('calc(var(--bz-schriftgroesse-label) * var(--bz-ueberschrift-faktor))');
     expect(getComputedStyle(ueberschrift).textTransform).toBe('uppercase');
     // Überschrift steht vor der Karte; die Karte enthält genau „Design … ›“ und darunter „Versionsinfo <Version>“ (ohne Pfeil).
     expect(ueberschrift.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

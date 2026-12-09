@@ -24,7 +24,7 @@ import { regalVarianteLaden, regalVarianteSpeichern, STANDARD_REGAL_VARIANTE, ty
 import { logoLaden, logoUebernehmen, standardLogoWechsler, type LogoWechsler } from '@/profil/logoWechsel';
 import { LOGO_NAMEN, STANDARD_LOGO, type LogoId } from '@/profil/logos';
 import { InMemoryEinstellungRepository, type BookRepository, type EinstellungRepository, type ImageStore, type ProfilRepository } from '@/storage';
-import { abstand, bildschirmrand, farbdesigns, rezensionFarbe, schriftAnzeige, stile, stilRolle, textstufe } from '@/theme';
+import { abstand, bildschirmrand, farbdesigns, rezensionFarbe, schriftAnzeige, stile, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 
 /**
  * Volle Breite (REQ-066 AK-4): Die Seite selbst hat keinen seitlichen Innenabstand. Die Karten bringen wie in den
@@ -37,7 +37,7 @@ const seiteStil: CSSProperties = { padding: `${abstand('xl')} 0` };
 const ueberschriftStil: CSSProperties = {
   margin: `0 0 ${abstand('s')}`,
   padding: `0 ${bildschirmrand}`,
-  ...textstufe('label'),
+  ...ueberschrift('label'),
   fontWeight: 700,
   color: rezensionFarbe('abschnittsueberschrift'),
 };
@@ -226,7 +226,7 @@ export default function ProfilAnsicht({
   return (
     <div data-profil-seite="" style={seiteStil}>
       <section aria-label="Du" data-profil-abschnitt="du">
-        <h2 data-profil-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Du
         </h2>
         {/* Eigene Kennung der Zeile: Karte „App“ bleibt die einzige [data-profil-karte] mit genau einer [data-profil-zeile] (REQ-066, AK-1). */}
@@ -243,7 +243,7 @@ export default function ProfilAnsicht({
         </div>
       </section>
       <section aria-label="Deine Bibliothek" data-profil-abschnitt="bibliothek" style={abschnittAbstand}>
-        <h2 data-profil-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Deine Bibliothek
         </h2>
         {/* Nur Anzeige (REQ-121 AK-6), gestaltet wie „Versionsinfo“; eigene Kennung, damit [data-profil-karte] die Karte „App“ bleibt. */}
@@ -268,7 +268,7 @@ export default function ProfilAnsicht({
         </div>
       </section>
       <section aria-label="App" data-profil-abschnitt="app" style={abschnittAbstand}>
-        <h2 data-profil-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           App
         </h2>
         {/* Karte und Zeile exakt wie die Karte „Ausgabe“ der Buchdetails (gleiche Komponente und Stile). */}
