@@ -104,6 +104,14 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-2, vom CEO am 2026-12-0
 - **Dann** erscheint jede Schrift korrekt und nicht als Ersatzschrift
 - **Und** für jede mitgelieferte Schrift liegt eine Lizenzdatei bei
 
+### AK-11 Great Vibes ohne Versalien (CEO 2026-12-09, 0.17.1)
+- **Gegeben** die Überschriften-Schrift ist „Great Vibes“
+- **Wenn** eine Überschrift angezeigt wird, die in anderen Schriften in Großbuchstaben (Versalien) erscheint, z. B. die Abschnittstitel „Gerade am Lesen“, „Diese Woche“ oder „Zitat des Tages“ auf Startseite, Profil oder Buchdetails
+- **Dann** steht sie nicht in Versalien, sondern in ihrer normalen Schreibweise; höchstens der erste Buchstabe eines Wortes ist groß
+- **Und** sie hat keinen zusätzlichen Buchstabenabstand (Sperrung) wie bei Versalien
+- **Und** in allen anderen Überschriften-Schriften erscheinen diese Überschriften unverändert in Versalien wie bisher
+- **Auslegung:** Maßgeblich ist die in der App hinterlegte Schreibweise des Titels (z. B. „Gerade am Lesen“).
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Aufbau des Fensters „Design“, Leiste „Überschriften | Text“, Vorschau (REQ-159).
@@ -134,3 +142,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 |---|---|---|
 | 2026-12-09 | Erstellt aus Sprint-17-Planung S17-2 (CEO-Entscheidungen 2026-12-09). Auslegungen: Migration (auch ohne bisherige Wahl → Fraunces), Great Vibes größer, Prozentzahl „Gerade am Lesen“, Format der Zeile „Design“, lokale Auslieferung. Status „Entwurf“ | Anforderungsmanager |
 | 2026-12-09 | CEO-Antworten eingearbeitet: Migration nur bei ausdrücklich gewählter Fraunces → Fraunces, sonst Systemschrift (Anforderung, AK-3); Format der Zeile „Design“ bestätigt. Vom CEO mit diesen Änderungen bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung (0.17.1): AK-11 ergänzt – bei Überschriften-Schrift Great Vibes keine Versalien und keine Sperrung, höchstens erster Buchstabe eines Wortes groß (CEO-Vorgabe 2026-12-09). Auslegung: hinterlegte Schreibweise des Titels gilt. Status bleibt „Implementiert“ | Anforderungsmanager |
