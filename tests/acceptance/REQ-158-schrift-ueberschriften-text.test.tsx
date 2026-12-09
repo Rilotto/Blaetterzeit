@@ -470,4 +470,45 @@ describe('REQ-158 Schrift für Überschriften und Text', () => {
       }
     });
   });
+  describe('AK-11 Great Vibes ohne Versalien', () => {
+    /** Inline-Stil eines Elements mit aufgelösten CSS-Variablen (jsdom rechnet var() nicht). */
+    const eigenerStil = (el: HTMLElement, eig: 'textTransform' | 'letterSpacing') => aufloesen(el.style[eig] ?? '', el).trim();
+    const abschnittstitel = async (titel: string) =>
+      vi.waitFor(() => {
+        const h = Array.from(main().querySelectorAll<HTMLElement>('[data-ueberschrift]')).find((e) => norm(e.textContent) === titel);
+        expect(h, `Abschnittstitel „${titel}“`).toBeTruthy();
+        return h!;
+      }, W);
+
+    it('[REQ-158/AK-11] Überschriften Great Vibes: Abschnittstitel auf Start ohne Versalien und ohne Sperrung, hinterlegte Schreibweise', async () => {
+      await starte({}, [buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 })]);
+      await oeffneSchriftart();
+      await waehle('Überschriften', 'Great Vibes');
+      await schliesse();
+      await menue('Start');
+      for (const t of ['Gerade am Lesen', 'Diese Woche']) {
+        const h = await abschnittstitel(t);
+        inSchrift(h, 'Great Vibes', t);
+        expect(eigenerStil(h, 'textTransform'), t).not.toBe('uppercase');
+        expect(['', 'none']).toContain(eigenerStil(h, 'textTransform'));
+        expect(['', 'normal', '0', '0px']).toContain(eigenerStil(h, 'letterSpacing'));
+        expect(h.textContent).not.toBe(h.textContent!.toUpperCase());
+      }
+    });
+
+    it.each(['Systemschrift', 'Fraunces'] as const)('[REQ-158/AK-11] Überschriften %s: Abschnittstitel auf Start weiter in Versalien und gesperrt', async (name) => {
+      await starte({}, [buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 })]);
+      await oeffneSchriftart();
+      await waehle('Überschriften', 'Great Vibes');
+      await waehle('Überschriften', name);
+      await schliesse();
+      await menue('Start');
+      for (const t of ['Gerade am Lesen', 'Diese Woche']) {
+        const h = await abschnittstitel(t);
+        inSchrift(h, name, t);
+        expect(eigenerStil(h, 'textTransform'), t).toBe('uppercase');
+        expect(['', 'normal', '0', '0px']).not.toContain(eigenerStil(h, 'letterSpacing'));
+      }
+    });
+  });
 });
