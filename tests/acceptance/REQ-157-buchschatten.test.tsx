@@ -103,18 +103,22 @@ function eckenPassen(el: HTMLElement, px112: number) {
 }
 /** Anzahl Schattenschichten und Farbe(n) des Schattens. */
 const HEUTE = /^0(px)? 2px 6px .*25(\.0+)?%/;
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
 
 // ---------------------------------------------------------------- App
 let nr = 0;
 const buch = (titel: string, f: Partial<Buch> = {}): Buch => ({ id: `b157-${++nr}-${crypto.randomUUID()}`, titel, status: 'am_lesen', ...f });
 type Welt = { App: Komp };
-async function starte(o: { alt?: Partial<Record<EinstellungSchluessel, string>>; buecher?: Buch[]; regal?: [Buch, Lage, number][] } = {}): Promise<Welt> {
+async function starte(o: { alt?: Partial<Record<EinstellungSchluessel, string>>; buecher?: Buch[]; regal?: [Buch, Lage, number][]; bilder?: Record<string, string>; jahresziel?: number } = {}): Promise<Welt> {
   vi.resetModules();
   const st = (await import('@/storage')) as typeof import('@/storage');
   const einst = st.createEinstellungRepository();
   for (const [k, v] of Object.entries(o.alt ?? {})) await einst.speichern(k as EinstellungSchluessel, v!);
   const repo = st.createBookRepository();
   for (const b of o.buecher ?? []) await repo.save(b);
+  const bildspeicher = st.createImageStore();
+  for (const [id, url] of Object.entries(o.bilder ?? {})) await bildspeicher.put(id, 'cover', url);
+  if (o.jahresziel !== undefined) await st.createProfilRepository().jahreszielSpeichern(new Date().getFullYear(), o.jahresziel);
   if (o.regal?.length) {
     const listen = st.createListenRepository();
     const regale = st.createRegalRepository();
@@ -135,7 +139,7 @@ async function starte(o: { alt?: Partial<Record<EinstellungSchluessel, string>>;
     await einst.speichern('bibliothekZuletzt', liste.id);
   }
   const App = (await import('@/App')).default as unknown as Komp;
-  render(<App />);
+  render(<App bildspeicher={bildspeicher} />);
   await screen.findByRole('navigation', { name: 'Hauptnavigation' }, W);
   await warte(80);
   return { App };
@@ -479,6 +483,62 @@ describe('REQ-157 Buchschatten', () => {
         pruefe(ts, C, `Regal ${lage}`);
       }
     });
+
+    it('[REQ-157/AK-8] Jahresziel-Regal der Startseite (REQ-124): Bücher mit Schatten C und eckigen Ecken', async () => {
+      const jahr = new Date().getFullYear();
+      const a = buch('Gelesen A', { status: 'gelesen', beendetAm: `${jahr}-01-15` });
+      const b = buch('Gelesen B', { status: 'gelesen', beendetAm: `${jahr}-02-15` });
+      await starte({ buecher: [a, b], bilder: { [a.id]: PNG }, jahresziel: 20 });
+      const C = await aufC0();
+      await menue('Start');
+      const regal = await vi.waitFor(() => {
+        const e = q('[data-start-jahresziel] [data-regal]');
+        expect(e).not.toBeNull();
+        expect(qa('[data-regal-buch]', e!).length).toBe(2);
+        return e!;
+      }, W);
+      pruefe(traeger(regal), C, 'Jahresziel-Regal');
+      expect(traeger(regal).length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('[REQ-157/AK-8] Stil „Feuilleton“ (Auslegung): Bücher mit Bild zeigen C und eckige Ecken, Cover-Platzhalter bleiben ohne Schatten (F5)', async () => {
+      const mitBild = buch('Mit Bild', { status: 'ungelesen', cover: PNG });
+      const ohneBild = buch('Ohne Bild', { status: 'ungelesen' });
+      await starte({ alt: { stil: 'feuilleton' }, buecher: [mitBild, ohneBild] });
+      const C = await aufC0();
+      const cs = (e: Element) => getComputedStyle(e);
+      /** Cover-Bilder (img mit Buchtitel als alt bzw. im Blatt mit Bild-URL) und ihr Schattenträger: das Bild selbst oder der nächste Vorfahr mit eigenem Schatten. */
+      const bildTraeger = (r: ParentNode) =>
+        qa('img', r)
+          .filter((i) => i.getAttribute('src') === PNG)
+          .map((i) => {
+            for (let n: HTMLElement | null = i, k = 0; n && k < 3; n = n.parentElement, k++) if (n.matches(TRAEGER) || n.style.boxShadow) return n;
+            return i;
+          });
+      // Seite „Bücher“
+      await menue('Bücher');
+      await vi.waitFor(() => expect(bildTraeger(main()).length).toBeGreaterThan(0), W);
+      for (const t of bildTraeger(main())) {
+        expect(cs(t).boxShadow, 'Feuilleton-Regel darf den Buchschatten nicht entfernen').not.toBe('none');
+        expect(schatten(t)).toBe(C);
+      }
+      for (const p of qa('[data-cover-platzhalter]', main())) expect(cs(p).boxShadow, 'Platzhalter F5').toBe('none');
+      // Blatt „Bücher auswählen“ (Listen): Cover-Bilder ebenso
+      const Blatt = (await import('@/listen/BlattBuecherWaehlen')).default as unknown as Komp;
+      const liste: Liste = { id: crypto.randomUUID(), art: 'sammlung', name: 'Testliste' };
+      const st = (await import('@/storage')) as typeof import('@/storage');
+      const { container } = render(
+        <Blatt liste={liste} zug={[]} buecher={[mitBild, ohneBild]} frontcover={{ [mitBild.id]: PNG }} repository={st.createListenRepository()} onGesichert={() => {}} onSchliessen={() => {}} />,
+      );
+      await warte(60);
+      const bt = bildTraeger(container);
+      expect(bt.length, 'Cover-Bild im Blatt „Bücher auswählen“').toBeGreaterThan(0);
+      for (const t of bt) {
+        expect(document.documentElement.getAttribute('data-stil')).toBe('feuilleton');
+        expect(cs(t).boxShadow, 'Blatt „Bücher auswählen“: Feuilleton-Regel F5 entfernt den Buchschatten des Bildes').not.toBe('none');
+        expect(schatten(t)).toBe(C);
+      }
+    }, 20000);
 
     it('[REQ-157/AK-8] 3D-Ansicht bleibt unverändert (kein Buchschatten-Träger, gleiche Darstellung wie mit Standard)', async () => {
       const b = buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 });
