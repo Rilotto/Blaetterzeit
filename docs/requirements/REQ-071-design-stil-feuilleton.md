@@ -47,7 +47,7 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 - Konkrete Maße (Strichstärken, Größen) sind Standardwerte auf Zuruf und kein Akzeptanzkriterium.
 
 **Zeile „Design“ im Profil**
-- Das System muss in der Zeile „Design“ (REQ-066) rechts alle drei Wahlen anzeigen, in der Reihenfolge Farbdesign · Schrift · Stil, z. B. „Klassisch · Fraunces · Feuilleton ›“. (Reihenfolge = Auslegung des Anforderungsmanagers, entspricht der Pillenreihenfolge.)
+- Das System muss in der Zeile „Design“ (REQ-066) rechts alle drei Wahlen anzeigen, in der Reihenfolge Farbdesign · Schrift · Stil, z. B. „Pergament · Fraunces · Feuilleton ›“. Format der Schrift bei zwei Schriften nach REQ-158. (Reihenfolge = Auslegung des Anforderungsmanagers, entspricht der Pillenreihenfolge.)
 
 ## Akzeptanzkriterien
 
@@ -104,9 +104,9 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 - **Und** die Hauptnavigation liegt auf „Hintergrund“ mit Trennlinie oben, das aktive Icon ist in Primär mit kurzem Strich darüber
 
 ### AK-10 Anzeige in der Zeile „Design“
-- **Gegeben** Farbdesign „Salbei“, Schrift „Fraunces“, Stil „Feuilleton“
+- **Gegeben** Farbdesign „Salbeigarten“, Schrift „Fraunces“ (Überschriften und Text), Stil „Feuilleton“
 - **Wenn** der Nutzer die Seite „Profil“ betrachtet
-- **Dann** zeigt die Zeile „Design“ rechts „Salbei · Fraunces · Feuilleton“
+- **Dann** zeigt die Zeile „Design“ rechts „Salbeigarten · Fraunces · Feuilleton“
 
 ### AK-11 Feuilleton: Blätter, Fenster und Menüs von unten
 - **Gegeben** „Feuilleton“ ist aktiv
@@ -149,3 +149,4 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 | 2026-11-21 | CEO (wörtlich): „ja das passt für mich so“. Neue Regel F7 als Ausnahme von F1: Blätter, Fenster und Menüs von unten behalten ihre Fläche, eckig, ohne Schatten, mit Linie oben. Neu AK-11, AK-4 auf F1–F7, AK-7 mit Verweis. Status unverändert | Anforderungsmanager |
 | 2026-11-18 | F5 und AK-9: Cover-Platzhalter im Feuilleton nur als dünner Rahmen in GhostFrame, eckig (CEO: „B passt für mich“), löst den Widerspruch zu REQ-010 | Anforderungsmanager |
 | 2026-11-18 | Erstellt aus CEO-Wunsch, CEO-Antwort („ja überall“) und dem vom CEO angenommenen Vorschlag des Scrum Masters. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158, REQ-160): Farbdesign-Namen „Pergament“/„Salbeigarten“ in Beispiel und AK; der Stil „Klassisch“ behält seinen Namen. Status unverändert | Anforderungsmanager |

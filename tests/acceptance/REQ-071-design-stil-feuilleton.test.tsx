@@ -316,6 +316,8 @@ describe('REQ-071 Stil', () => {
     expect(wurzel()).toHaveAttribute('data-farbdesign', 'salbei');
     expect(wurzel()).toHaveAttribute('data-stil', 'feuilleton');
     await tippe(f.querySelector('[data-design-reiter="schriftart"]')!);
+    // Sprint 17 (REQ-158): Text-Schrift im Bereich „Text“ wählen.
+    await tippe(f.querySelector('[data-design-schriftbereich="text"]')!);
     await tippe(f.querySelector('button[data-schrift-zeile="system"]')!);
     expect(wurzel()).toHaveAttribute('data-schrift', 'system');
     expect(wurzel()).toHaveAttribute('data-stil', 'feuilleton');
@@ -686,10 +688,11 @@ describe('REQ-071 Stil', () => {
     expect(document.querySelector('style[data-stil-regeln]')?.textContent ?? '').not.toMatch(/::?before|::?after/);
   });
 
+  // Sprint 17 (REQ-158, REQ-160): neue Namen und Standard „Pergament · Systemschrift“.
   it.each([
-    [{}, 'Klassisch · Fraunces · Klassisch'],
-    [{ farbdesign: 'salbei', schrift: 'fraunces', stil: 'feuilleton' }, 'Salbei · Fraunces · Feuilleton'],
-    [{ farbdesign: 'nachtlektuere', schrift: 'system', stil: 'klassisch' }, 'Nachtlektüre · Systemschrift · Klassisch'],
+    [{}, 'Pergament · Systemschrift · Klassisch'],
+    [{ farbdesign: 'salbei', schrift: 'fraunces', stil: 'feuilleton' }, 'Salbeigarten · Fraunces · Feuilleton'],
+    [{ farbdesign: 'nachtlektuere', schrift: 'system', stil: 'klassisch' }, 'Nachtwald · Systemschrift · Klassisch'],
   ])('[REQ-071/AK-10] Zeile „Design“ zeigt Farbdesign · Schrift · Stil (%j)', async (w, soll) => {
     await starte(w as Record<string, string>);
     await profil();
@@ -701,6 +704,6 @@ describe('REQ-071 Stil', () => {
     await oeffneStil();
     await tippe(stilZeile('feuilleton'));
     await schliesseDesign();
-    await vi.waitFor(() => expect(norm(document.querySelector('[data-design-anzeige]')?.textContent)).toBe('Salbei · Fraunces · Feuilleton ›'), W);
+    await vi.waitFor(() => expect(norm(document.querySelector('[data-design-anzeige]')?.textContent)).toBe('Salbeigarten · Fraunces · Feuilleton ›'), W);
   });
 });

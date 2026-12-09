@@ -154,11 +154,11 @@ const zuschnitt = () => screen.queryByRole('dialog', { name: 'Zuschnitt' });
 
 // =========================================================================== AK-1
 describe('AK-1 Zeile und Reihenfolge', () => {
-  it('[REQ-128/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Logo, Autorennamen, Versionsinfo; „Hintergrundbild“ zeigt „Kein Bild ›“', async () => {
+  it('[REQ-128/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Buchschatten, Logo, Autorennamen, Versionsinfo; „Hintergrundbild“ zeigt „Kein Bild ›“', async () => {
     await appProfil();
     const karte = q('[data-profil-karte]')!;
     const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm(q('[data-zeile-bezeichnung]', z)?.textContent ?? z.textContent).split(' ')[0]);
-    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Autorennamen', 'Versionsinfo']);
+    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo']);
     expect(zeile()!.previousElementSibling).toBe(q('[data-profil-zeile="design"]'));
     expect(zeile()!.nextElementSibling).toBe(q('[data-profil-zeile="regalbretter"]'));
     expect(norm(q('[data-zeile-bezeichnung]', zeile()!)?.textContent)).toBe('Hintergrundbild');
@@ -680,7 +680,7 @@ describe('AK-6 Palettenwechsel und ohne Bild', () => {
     await tippe(q('[data-design-gruppe="dunkel"]', design));
     await tippe(q('[data-farbdesign="nachtlektuere"]', design));
     expect(q('[data-app-wurzel]')!.getAttribute('data-farbdesign')).toBe('nachtlektuere');
-    expect(variable()).toBe('#2B2420');
+    expect(variable()).toBe('#18221D'); // Sprint 17 (REQ-160): Kennung "nachtlektuere" = „Nachtwald“
     expect(ebene()).not.toBeNull();
     expect(ebene()!.style.backgroundImage).toContain(BILD_A);
     expect(schicht()!.style.backgroundColor).toBe(rubrikFarbe('hintergrund'));
@@ -689,7 +689,7 @@ describe('AK-6 Palettenwechsel und ohne Bild', () => {
     // Zurück auf ein helles Design: Bild weiterhin aktiv.
     await tippe(q('[data-design-gruppe="hell"]', design));
     await tippe(q('[data-farbdesign="salbei"]', design));
-    expect(variable()).toBe('#F3F5EE');
+    expect(variable()).toBe('#F3F2ED') // Sprint 17 (REQ-160): „Salbeigarten“;
     expect(ebene()!.style.backgroundImage).toContain(BILD_A);
   });
 

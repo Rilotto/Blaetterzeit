@@ -144,7 +144,7 @@ describe('Profil: Jahresziel und Regalbretter (REQ-121, REQ-125)', () => {
 
   it('Zeile „Regalbretter“ zwischen Design und Logo; Wahl „Filigran“ wird gespeichert', async () => {
     const { e } = await profil();
-    expect(qa('[data-profil-zeile]').map((z) => z.getAttribute('data-profil-zeile'))).toEqual(['design', 'hintergrundbild', 'regalbretter', 'logo', 'autorennamen', 'versionsinfo']);
+    expect(qa('[data-profil-zeile]').map((z) => z.getAttribute('data-profil-zeile'))).toEqual(['design', 'hintergrundbild', 'regalbretter', 'buchschatten', 'logo', 'autorennamen', 'versionsinfo']);
     await tippe(q('[data-profil-zeile="regalbretter"]')!);
     expect(q('[data-regalbretter-titel]')!.textContent).toBe('Regalbretter');
     expect(q('[data-regalbretter-zeile="buecherziel"]')!.textContent).toBe('BücherzielSchlicht ›');

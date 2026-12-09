@@ -2,20 +2,34 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '@/App';
 import { InMemoryEinstellungRepository } from '@/storage';
-import { appSchrift, schrift, schriften, schriftReihenfolge, schriftVariable, schriftVariablen, standardSchrift } from '@/theme';
+import { appSchrift, schrift, schriftAnzeige, schriftAusAlterWahl, schriften, schriftenJeBereich, schriftReihenfolge, schriftVariable, schriftVariablen, standardSchrift } from '@/theme';
 
 afterEach(cleanup);
 
 describe('App-Schrift (REQ-003, REQ-065, REQ-069)', () => {
-  it('Standard ist Fraunces; jede Schriftfolge endet mit einer generischen Ersatzschrift', () => {
-    expect(standardSchrift).toBe('fraunces');
-    expect(appSchrift).toBe(schriften.fraunces.folge);
-    expect(appSchrift.startsWith("'Fraunces Variable'")).toBe(true);
-    expect(schriftReihenfolge.map((id) => schriften[id].name)).toEqual(['Systemschrift', 'Fraunces']);
-    for (const id of schriftReihenfolge) expect(schriften[id].folge.trim()).toMatch(/(serif|sans-serif)$/);
-    expect(schriftVariablen()).toEqual({ [schriftVariable]: appSchrift });
-    expect(schriftVariablen('system')).toEqual({ [schriftVariable]: schriften.system.folge });
+  it('Standard ist die Systemschrift; Listen je Bereich; jede Schriftfolge endet mit einer generischen Ersatzschrift (REQ-158)', () => {
+    expect(standardSchrift).toBe('system');
+    expect(appSchrift).toBe(schriften.system.folge);
+    expect(schriftReihenfolge.map((id) => schriften[id].name)).toEqual(['Systemschrift', 'Fraunces', 'Great Vibes', 'Work Sans', 'EB Garamond']);
+    expect(schriftenJeBereich.text).not.toContain('greatvibes');
+    for (const id of schriftReihenfolge) expect(schriften[id].folge.trim()).toMatch(/(serif|sans-serif|cursive)$/);
+    expect(schriftVariablen()[schriftVariable]).toBe(appSchrift);
+    expect(schriftVariablen('fraunces', 'greatvibes')).toEqual({
+      [schriftVariable]: schriften.fraunces.folge,
+      '--bz-schrift-ueberschrift': schriften.greatvibes.folge,
+      '--bz-ueberschrift-faktor': '1.3',
+      '--bz-schrift-zahl': schriften.fraunces.folge,
+    });
+    expect(schriftVariablen('system', 'worksans')['--bz-schrift-zahl']).toBe(schriften.worksans.folge);
     expect(schrift).toBe('var(--bz-schrift)');
+  });
+
+  it('Migration und Anzeige (REQ-158 AK-3, AK-9)', () => {
+    expect(schriftAusAlterWahl('fraunces')).toBe('fraunces');
+    expect(schriftAusAlterWahl('system')).toBe('system');
+    expect(schriftAusAlterWahl(undefined)).toBe('system');
+    expect(schriftAnzeige('fraunces', 'fraunces')).toBe('Fraunces');
+    expect(schriftAnzeige('greatvibes', 'ebgaramond')).toBe('Great Vibes / EB Garamond');
   });
 
   it('bindet Fraunces lokal ein und liefert die Lizenz mit', async () => {

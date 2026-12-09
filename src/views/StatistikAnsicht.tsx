@@ -33,8 +33,7 @@ import {
   statistikFarbe,
   statistikKachelGewaehltFlaeche,
   stilRolle,
-  textstufe,
-} from '@/theme';
+  textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 
 interface Props {
   /** Bücher; ohne Angabe werden sie über das Repository geladen. */
@@ -53,7 +52,7 @@ const seiteStil: CSSProperties = { padding: `${abstand('xl')} ${bildschirmrand} 
 
 const titelStil: CSSProperties = {
   margin: 0,
-  ...textstufe('seite'),
+  ...ueberschrift('seite'),
   fontWeight: 700,
   lineHeight: 1.2,
   color: statistikFarbe('ueberschrift'),
@@ -117,7 +116,7 @@ const pfeilStil: CSSProperties = {
 const zeitraumTitelStil: CSSProperties = { flex: '1 1 auto', minWidth: 0, textAlign: 'center' };
 const zeile1Stil: CSSProperties = {
   margin: 0,
-  ...textstufe('abschnitt'),
+  ...ueberschrift('abschnitt'),
   fontWeight: 700,
   lineHeight: 1.2,
   color: statistikFarbe('zeitraumTitel'),
@@ -276,7 +275,7 @@ export default function StatistikAnsicht({ buecher, repository, bildspeicher, ei
   return (
     <div data-seite="statistik" data-zeitraumart={art} style={seiteStil}>
       <header data-statistik-kopf="">
-        <h1 data-statistik-titel="" {...stilRolle('seitentitel')} style={titelStil}>
+        <h1 data-statistik-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={titelStil}>
           Dein Lesen
         </h1>
       </header>
@@ -305,7 +304,7 @@ export default function StatistikAnsicht({ buecher, repository, bildspeicher, ei
           <Pfeil richtung="zurueck" />
         </button>
         <div data-zeitraum-titel="" style={zeitraumTitelStil}>
-          <p data-zeitraum-zeile1="" style={zeile1Stil}>
+          <p data-zeitraum-zeile1="" {...ueberschriftAttr} style={zeile1Stil}>
             {titel.zeile1}
           </p>
           {titel.zeile2 ? (

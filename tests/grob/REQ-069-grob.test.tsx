@@ -47,16 +47,18 @@ async function oeffneDesign() {
 const ohneQuotes = (s: string) => s.replace(/["']/g, '').replace(/\s*,\s*/g, ',').trim();
 const navSchrift = () => ohneQuotes(getComputedStyle(within(nav()).getByText('Bücher')).fontFamily);
 
-it('[REQ-069/GROB] „Systemschrift“ wählen wirkt sofort und bleibt nach Neustart aktiv', async () => {
+// Sprint 17 (REQ-158): Standard Systemschrift; geprüft wird die Wahl „Fraunces“ unter „Text“.
+it('[REQ-069/GROB] „Fraunces“ für Text wählen wirkt sofort und bleibt nach Neustart aktiv', async () => {
   const repo = starte();
   const f = await oeffneDesign();
   await tippe(f.querySelector('[data-design-reiter="schriftart"]')!);
-  expect(fenster()!.querySelector('button[data-schrift-zeile="fraunces"] [data-haken]')).not.toBeNull();
-  await tippe(fenster()!.querySelector('button[data-schrift-zeile="system"]')!);
-  expect(wurzel()).toHaveAttribute('data-schrift', 'system');
-  expect(navSchrift()).toBe(ohneQuotes(schriften.system.folge));
-  expect(await repo.lesen('schrift')).toBe('system');
+  expect(fenster()!.querySelector('button[data-schrift-zeile="system"] [data-haken]')).not.toBeNull();
+  await tippe(fenster()!.querySelector('[data-design-schriftbereich="text"]')!);
+  await tippe(fenster()!.querySelector('button[data-schrift-zeile="fraunces"]')!);
+  expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces');
+  expect(navSchrift()).toBe(ohneQuotes(schriften.fraunces.folge));
+  expect(await repo.lesen('schriftText')).toBe('fraunces');
   cleanup();
   starte(repo);
-  await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'system'), W);
+  await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces'), W);
 });

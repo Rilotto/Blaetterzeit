@@ -170,7 +170,7 @@ describe('REQ-102 Fortschritt wie in den Buchdetails', () => {
     expect(norm(k.textContent)).not.toContain('42 / 400');
   });
 
-  it('[REQ-102/AK-2] Prozent groß in „Primär“ mit Serifenschrift, Seitenzeile kleiner in „Tertiär“', async () => {
+  it('[REQ-102/AK-2] Prozent groß in „Primär“ in der Überschriften-Schrift (bei Great Vibes Fraunces), Seitenzeile kleiner in „Tertiär“', async () => {
     await starte([buch('Fourth Wing', { seitenanzahl: 400, aktuelleSeite: 42 })]);
     const k = await karteDa('Fourth Wing');
     const prozent = k.querySelector<HTMLElement>('[data-fortschritt-prozent]')!;
@@ -178,8 +178,8 @@ describe('REQ-102 Fortschritt wie in den Buchdetails', () => {
     expect(norm(prozent.textContent)).toBe('11 %');
     expect(norm(seiten.textContent)).toBe('Seite 42 von 400');
     expect(prozent.style.color).toContain('primaer');
-    expect(prozent.style.fontFamily).toMatch(/serif/i);
-    expect(prozent.style.fontFamily).not.toMatch(/sans-serif/i);
+    // Sprint 17 (REQ-158 AK-8): zentrale Zahlschrift = Überschriften-Schrift, bei Great Vibes Fraunces.
+    expect(prozent.style.fontFamily).toContain('--bz-schrift-zahl');
     expect(seiten.style.color).toContain('tertiaer');
     const px = (el: HTMLElement) => el.style.fontSize;
     expect(px(prozent)).not.toBe(px(seiten));

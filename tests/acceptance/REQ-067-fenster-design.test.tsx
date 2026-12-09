@@ -135,7 +135,8 @@ describe('REQ-067 Fenster „Design“', () => {
     expect(wurzel()).toHaveAttribute('data-farbdesign', 'salbei');
     expect(wurzel()).toHaveAttribute('data-schrift', 'system');
     expect(await repo.lesen('farbdesign')).toBe('salbei');
-    expect(await repo.lesen('schrift')).toBe('system');
+    // Sprint 17 (REQ-158): Wahl unter „Überschriften“ (beim Wechsel auf „Schriftart“ zuerst aktiv).
+    expect(await repo.lesen('schriftUeberschrift')).toBe('system');
   });
 
   it('[REQ-067/AK-4] Grenzfall: kurzes Ziehen (10 px) schließt das Fenster nicht', async () => {

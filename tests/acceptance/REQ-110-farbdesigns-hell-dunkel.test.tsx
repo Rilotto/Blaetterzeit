@@ -19,8 +19,9 @@ afterEach(async () => {
 });
 
 const W = { timeout: 3000 };
-const HELL = ['klassisch', 'salbei', 'raureif', 'minztraube'];
-const DUNKEL = ['nachtlektuere', 'polarnacht', 'traubennacht'];
+// Sprint 17 (REQ-160): Liste nach REQ-160; Kennungen "klassisch" = „Pergament“, "salbei" = „Salbeigarten“, "nachtlektuere" = „Nachtwald“.
+const HELL = ['klassisch', 'salbei', 'raureif', 'minztraube', 'teerose', 'elfenbein'];
+const DUNKEL = ['nachtlektuere', 'polarnacht', 'traubennacht', 'gothicromance', 'rauchquarz'];
 const nav = () => screen.getByRole('navigation', { name: 'Hauptnavigation' });
 const wurzel = () => document.querySelector<HTMLElement>('[data-app-wurzel]')!;
 const fenster = () => screen.queryByRole('dialog', { name: 'Design' });
@@ -131,10 +132,10 @@ describe('REQ-110 Pillen „Hell“ / „Dunkel“', () => {
     await oeffne();
     await tippe(pille('Hell'));
     expect(ids()).toEqual(HELL);
-    expect(zeilen().map((z) => z.textContent)).toEqual(['Klassisch', 'Salbei', 'Raureif', 'Minztraube'].map((n) => expect.stringContaining(n)));
+    expect(zeilen().map((z) => z.textContent)).toEqual(['Pergament', 'Salbeigarten', 'Raureif', 'Minztraube', 'Teerose', 'Elfenbein'].map((n) => expect.stringContaining(n)));
     await tippe(pille('Dunkel'));
     expect(ids()).toEqual(DUNKEL);
-    expect(zeilen().map((z) => z.textContent)).toEqual(['Nachtlektüre', 'Polarnacht', 'Traubennacht'].map((n) => expect.stringContaining(n)));
+    expect(zeilen().map((z) => z.textContent)).toEqual(['Nachtwald', 'Polarnacht', 'Traubennacht', 'Gothic Romance', 'Rauchquarz'].map((n) => expect.stringContaining(n)));
     // kein Design doppelt oder in der falschen Gruppe
     for (const id of HELL) expect(ids()).not.toContain(id);
   });

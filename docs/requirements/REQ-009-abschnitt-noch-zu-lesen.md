@@ -42,7 +42,7 @@ Referenzbild: [referenzen/REQ-002-referenz-hauptnavigation.png](referenzen/REQ-0
 
 **Bucheintrag**
 - Das System muss jeden Bucheintrag aus dem Buchcover und dem Buchtitel direkt darunter darstellen.
-- Das System muss das Buchcover hochformatig, mit leicht abgerundeten Ecken und dezentem Schatten darstellen (Seitenverhältnis ähnlich einem echten Buchcover).
+- Das System muss das Buchcover hochformatig, mit Ecken und Schatten nach der Einstellung „Buchschatten“ (REQ-157; Standard: heutiges Aussehen mit leicht abgerundeten Ecken und dezentem Schatten) darstellen (Seitenverhältnis ähnlich einem echten Buchcover).
 - Das System muss alle Buchcover der Liste in derselben Darstellungsgröße darstellen.
 - Das System muss Coverbilder unter Beibehaltung ihrer Proportionen in die Coverfläche einpassen; ein Coverbild darf nicht verzerrt werden.
 - Wenn ein Buch kein Buchcover hat, muss das System an Stelle des Covers den Cover-Platzhalter (REQ-010) darstellen.
@@ -200,3 +200,4 @@ Schriftgröße und -stärke von Abschnittsüberschrift, „Alle ansehen ›“ u
 | 2026-11-09 | Erstellt (Entwurf aus der CEO-Vorgabe „Noch zu lesen“ und der Chat-Aussage zu den Abschnittsüberschriften) | Anforderungsmanager |
 | 2026-11-09 | CEO-Antworten eingearbeitet: F1 Vorbelegung „ungelesen“ (neu AK-16). F3 „Alle ansehen ›“ bewirkt vorerst nichts (neu AK-14), Gesamtliste in To-do. F4 Sagas/Sammlungen ausgelagert in REQ-012. F5 Demodaten als Randbedingung. F6 „Alle ansehen ›“ = Primär, Buchtitel = neue Farbrubrik „Dunkelbraun“ (neu AK-15). F7 Must. Vom CEO bestätigt 2026-11-09, Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort F2.4 (REQ-040): „Alle ansehen ›“ öffnet jetzt die Übersicht „Noch zu lesen“. Anforderung, AK-14 und Abgrenzung angepasst. REQ nicht eingefroren; Statuswechsel durch den Scrum Master | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-157): Ecken und Schatten des Covers richten sich nach „Buchschatten“. Anforderung angepasst, AKs unverändert. Status unverändert | Anforderungsmanager |

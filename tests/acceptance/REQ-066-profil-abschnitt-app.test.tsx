@@ -52,9 +52,9 @@ const fenster = () => screen.queryByRole('dialog', { name: 'Design' });
 const gruppenPille = (f: HTMLElement, name: 'Hell' | 'Dunkel') => within(f).getByRole('tab', { name });
 
 describe('REQ-066 Profil › App › Design', () => {
-  // Fassung 2026-11-30 (REQ-122, REQ-125, REQ-128): Karte mit genau den Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Versionsinfo“.
+  // Fassung 2026-11-30 (REQ-122, REQ-125, REQ-128): Karte mit genau den Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“, „Versionsinfo“.
   // Seit Paket C (Sprint 14) vollständig: genau diese vier Zeilen in dieser Reihenfolge.
-  it('[REQ-066/AK-1] Profil antippen: Überschrift „App“ in Stufe „Label“, darunter Karte mit genau den Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“, „Versionsinfo“', async () => {
+  it('[REQ-066/AK-1] Profil antippen: Überschrift „App“ in Stufe „Label“, darunter Karte mit genau den Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“, „Autorennamen“, „Versionsinfo“', async () => {
     await starteMit();
     const zeile = await profil();
     const main = screen.getByRole('main');
@@ -62,7 +62,8 @@ describe('REQ-066 Profil › App › Design', () => {
     // Stufe „Label“ (REQ-065): Schriftgröße aus der Label-Variable, Großbuchstaben, gesperrt.
     let n: HTMLElement | null = ueberschrift;
     while (n && !n.style.fontSize) n = n.parentElement;
-    expect(n?.style.fontSize).toBe('var(--bz-schriftgroesse-label)');
+    // Sprint 17 (REQ-158): Abschnittstitel in der Überschriften-Schrift mit zentralem Größenausgleich.
+    expect(n?.style.fontSize).toBe('calc(var(--bz-schriftgroesse-label) * var(--bz-ueberschrift-faktor))');
     expect(getComputedStyle(ueberschrift).textTransform).toBe('uppercase');
     // Überschrift steht vor der Karte; die Karte enthält genau „Design … ›“ und darunter „Versionsinfo <Version>“ (ohne Pfeil).
     expect(ueberschrift.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -71,7 +72,7 @@ describe('REQ-066 Profil › App › Design', () => {
     // Zeilen der Karte = ihre direkten Kinder; nur die REQ-Zeilen, in der REQ-Reihenfolge.
     const zeilen = Array.from(karte.children) as HTMLElement[];
     const namen = zeilen.map((z) => (z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent?.trim().split(/\s/)[0] ?? '');
-    const soll = ['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Autorennamen', 'Versionsinfo'];
+    const soll = ['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo'];
     expect(namen).toEqual(soll);
     expect(zeilen[0]).toBe(zeile);
     expect(main.querySelectorAll('[data-profil-karte]')).toHaveLength(1);
@@ -149,29 +150,34 @@ describe('REQ-066 Profil › App › Design', () => {
   });
 
   // Anpassung Sprint 07: REQ-071 erweitert die Anzeige um den Stil (Farbdesign · Schrift · Stil).
-  it('[REQ-066/AK-2] ohne Wahl: Zeile zeigt „Klassisch · Fraunces · Klassisch ›“', async () => {
+  // Anpassung Sprint 17 (REQ-158, REQ-160): Standard „Pergament“ und „Systemschrift“.
+  it('[REQ-066/AK-2] ohne Wahl: Zeile zeigt „Pergament · Systemschrift · Klassisch ›“', async () => {
     await starteMit();
     await profil();
-    await vi.waitFor(() => expect(anzeige()).toBe('Klassisch · Fraunces · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Pergament · Systemschrift · Klassisch ›'), W);
   });
 
-  it('[REQ-066/AK-2] Salbei und Systemschrift gewählt: Zeile zeigt „Salbei · Systemschrift · Klassisch ›“', async () => {
+  it('[REQ-066/AK-2] Salbeigarten und Systemschrift gewählt: Zeile zeigt „Salbeigarten · Systemschrift · Klassisch ›“', async () => {
     await starteMit('salbei', 'system');
     await profil();
-    await vi.waitFor(() => expect(anzeige()).toBe('Salbei · Systemschrift · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Salbeigarten · Systemschrift · Klassisch ›'), W);
   });
 
   it('[REQ-066/AK-2] nach anderer Wahl im Fenster „Design“ zeigt die Zeile ohne Neustart die neue Wahl', async () => {
     await starteMit('salbei', 'system');
     const zeile = await profil();
-    await vi.waitFor(() => expect(anzeige()).toBe('Salbei · Systemschrift · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Salbeigarten · Systemschrift · Klassisch ›'), W);
     await tippe(zeile);
     const f = await screen.findByRole('dialog', { name: 'Design' }, W);
     await tippe(gruppenPille(f, 'Dunkel'));
     await tippe(f.querySelector('button[data-farbdesign="nachtlektuere"]')!);
     await tippe(f.querySelector('[data-design-reiter="schriftart"]')!);
+    // Sprint 17 (REQ-158): erst Überschriften, dann Text auf Fraunces; dazwischen „<Überschriften> / <Text>“.
     await tippe(f.querySelector('button[data-schrift-zeile="fraunces"]')!);
-    await vi.waitFor(() => expect(anzeige()).toBe('Nachtlektüre · Fraunces · Klassisch ›'), W);
+    await vi.waitFor(() => expect(anzeige()).toBe('Nachtwald · Fraunces / Systemschrift · Klassisch ›'), W);
+    await tippe(f.querySelector('[data-design-schriftbereich="text"]')!);
+    await tippe(f.querySelector('button[data-schrift-zeile="fraunces"]')!);
+    await vi.waitFor(() => expect(anzeige()).toBe('Nachtwald · Fraunces · Klassisch ›'), W);
   });
 
   // Mini-Änderung 2026-11-26: volle Breite, Randabstand wie Seite „Bücher“ (gilt für alle Profil-Abschnitte).

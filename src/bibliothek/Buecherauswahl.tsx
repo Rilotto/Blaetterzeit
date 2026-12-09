@@ -4,6 +4,7 @@ import type { Buch } from '@/domain/buch';
 import type { Liste, Zugehoerigkeit } from '@/domain/listen';
 import { Marke } from '@/profil/FensterDesign';
 import { abdunklung, abstand, bibliothekFarbe, textstufe } from '@/theme';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import {
   AUSBLENDEN_TEXT,
   AUSWAHL_PILLEN,
@@ -270,7 +271,7 @@ export default function Buecherauswahl(p: Props) {
                           onContextMenu={(e) => e.preventDefault()}
                           style={{ display: 'flex', gap: abstand('m'), alignItems: 'center', padding: `${abstand('s')} 0`, borderBottom: `1px solid ${bibliothekFarbe('trennlinie')}`, touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none', cursor: 'pointer' }}
                         >
-                          <div style={{ width: 38, height: 56, flex: 'none', borderRadius: 2, overflow: 'hidden', backgroundColor: bibliothekFarbe('knopfFlaeche') }}>
+                          <div {...buchFormAttr(38)} style={{ width: 38, height: 56, flex: 'none', overflow: 'hidden', backgroundColor: bibliothekFarbe('knopfFlaeche'), ...buchForm(38) }}>
                             {p.cover[b.id] ? <img src={p.cover[b.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : null}
                           </div>
                           <div style={{ minWidth: 0, flex: 1 }}>

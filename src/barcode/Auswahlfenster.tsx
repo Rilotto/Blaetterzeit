@@ -3,6 +3,7 @@ import iconZurueck from '@/assets/icons/icon-zurueck.png';
 import Icon from '@/components/Icon';
 import { useAutorText } from '@/design/designwahl';
 import { barcodeFarbe, textstufe, zeilenabstand, abstand, bildschirmrand, stilRolle } from '@/theme';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import { QUELLEN_NAME, type Treffer } from './treffer';
 
 interface Props {
@@ -80,7 +81,7 @@ const coverStil: CSSProperties = {
   flex: '0 0 auto',
   width: '56px',
   height: '84px',
-  borderRadius: '6px',
+  ...buchForm(56),
   objectFit: 'cover',
   backgroundColor: barcodeFarbe('trefferRahmen'),
 };
@@ -155,7 +156,7 @@ export default function Auswahlfenster({ isbn, treffer, onWahl, onZurueck }: Pro
               style={trefferStil}
             >
               {t.angaben.cover ? (
-                <img src={t.angaben.cover} alt="" data-treffer-cover="" style={coverStil} />
+                <img src={t.angaben.cover} alt="" data-treffer-cover="" {...buchFormAttr(56)} style={coverStil} />
               ) : (
                 <span aria-hidden="true" data-treffer-cover-leer="" style={coverStil} />
               )}

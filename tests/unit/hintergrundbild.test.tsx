@@ -148,7 +148,7 @@ describe('Hintergrundbild – Profil und App (REQ-128)', () => {
       return k!;
     }, W);
     const reihenfolge = Array.from(karte.children).map((z) => z.getAttribute('data-profil-zeile'));
-    expect(reihenfolge).toEqual(['design', 'hintergrundbild', 'regalbretter', 'logo', 'autorennamen', 'versionsinfo']);
+    expect(reihenfolge).toEqual(['design', 'hintergrundbild', 'regalbretter', 'buchschatten', 'logo', 'autorennamen', 'versionsinfo']);
     const zeile = karte.querySelector<HTMLElement>('[data-profil-zeile="hintergrundbild"]')!;
     expect(zeile.textContent).toMatch(/Hintergrundbild\s*Kein Bild/);
     expect(document.querySelector('[data-hintergrundbild]')).toBeNull();

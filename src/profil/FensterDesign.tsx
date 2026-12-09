@@ -1,12 +1,14 @@
 import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Symbolbild from '@/components/Symbolbild';
-import { LESESTATUS } from '@/domain/buch';
 import { SCHREIBFENSTER_ZUG_SCHWELLE } from '@/buchdetails/reiter/rezension';
-import { useDesign } from '@/design/designwahl';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
+import { geradeAmLesenTitel } from '@/buecher/filterKonfiguration';
+import { designVariablen, useDesign } from '@/design/designwahl';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil, knopf, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
 import {
   abstand,
+  buecherFarbe,
   designVorschauRubriken,
   detailsFarbe,
   farbdesignGruppe,
@@ -20,17 +22,18 @@ import {
   rubrikFarbe,
   schrift,
   schriftBeispiel,
+  schriftBereiche,
   schriften,
-  schriftReihenfolge,
-  schriftVariablen,
+  schriftenJeBereich,
   skizzeRolle,
   stile,
   stilReihenfolge,
   stilRolle,
   textstufe,
+  ueberschrift,
+  ueberschriftAttr,
   type FarbdesignGruppe,
-  type FarbdesignId,
-  type SchriftId,
+  type SchriftBereich,
   type StilId,
 } from "@/theme";
 
@@ -45,39 +48,78 @@ const REITER: readonly { id: DesignReiter; name: string }[] = [
 const UEBERGANG = "320ms cubic-bezier(0.4, 0, 0.2, 1)";
 
 
-// Live-Vorschau: Mini-Buchkarte mit eigenen Variablen des gewählten Designs bzw. der gewählten Schrift.
-const vorschauStil = (
-  farbdesign: FarbdesignId,
-  schriftId: SchriftId,
-): CSSProperties => ({
-  ...(farbVariablen(farbdesign) as CSSProperties),
-  ...(schriftVariablen(schriftId) as CSSProperties),
+// Live-Vorschau (REQ-159): listenartige Vorschau der Seite „Bücher“ in einem dünn umrandeten Rahmen. Sie nutzt
+// die Variablen der aktiven Wahl (Farben, Schriften, Buchschatten) und die Stil-Rollen, folgt also jeder Änderung.
+const vorschauStil = (variablen: Record<string, string>): CSSProperties => ({
+  ...(variablen as CSSProperties),
+  flex: "0 0 auto",
+  boxSizing: "border-box",
+  display: "flex",
+  flexDirection: "column",
+  gap: abstand("s"),
+  marginTop: abstand("s"),
+  padding: `${abstand("m")} ${abstand("m")} ${abstand("s")}`,
+  borderRadius: "16px",
+  border: `1px solid ${rubrikFarbe("ghostframe")}`,
+  backgroundColor: rubrikFarbe("hintergrund"),
+  color: rubrikFarbe("dunkelbraun"),
+  fontFamily: schrift,
+  overflow: "hidden",
+});
+
+const vorschauSeitentitelStil: CSSProperties = {
+  margin: 0,
+  ...ueberschrift("abschnitt"),
+  fontWeight: 700,
+  lineHeight: 1.15,
+  color: buecherFarbe("ueberschrift"),
+};
+
+const vorschauFilterReiheStil: CSSProperties = { display: "flex", gap: abstand("xs") };
+const vorschauFilterStil = (aktiv: boolean): CSSProperties => ({
+  boxSizing: "border-box",
+  display: "flex",
+  alignItems: "center",
+  height: "24px",
+  padding: `0 ${abstand("s")}`,
+  borderRadius: "9999px",
+  whiteSpace: "nowrap",
+  ...textstufe("meta"),
+  fontWeight: 500,
+  lineHeight: 1,
+  ...(aktiv
+    ? { border: "1px solid transparent", backgroundColor: buecherFarbe("filterAktivHintergrund"), color: buecherFarbe("filterAktivSchrift") }
+    : {
+        border: `1px solid ${buecherFarbe("filterInaktivRahmen")}`,
+        backgroundColor: buecherFarbe("filterInaktivHintergrund"),
+        color: buecherFarbe("filterInaktivSchrift"),
+      }),
+});
+
+const vorschauAbschnittStil: CSSProperties = {
+  margin: 0,
+  ...ueberschrift("text"),
+  fontWeight: 700,
+  lineHeight: 1.2,
+  color: rubrikFarbe("primaer"),
+};
+
+const vorschauBuchStil: CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: abstand("m"),
-  marginTop: abstand("s"),
-  padding: abstand("m"),
-  borderRadius: "18px",
-  backgroundColor: rubrikFarbe("kartenflaeche"),
-  boxShadow: kartenSchatten,
-  fontFamily: schrift,
-});
-
-const vorschauCoverStil: CSSProperties = {
-  flex: "0 0 auto",
-  display: "flex",
-  alignItems: "flex-end",
-  boxSizing: "border-box",
-  width: "44px",
-  height: "64px",
-  padding: abstand("xs"),
-  borderRadius: "6px",
-  backgroundColor: rubrikFarbe("primaer"),
-  color: rubrikFarbe("hintergrund"),
-  ...textstufe("label"),
-  fontWeight: 700,
-  lineHeight: 1.1,
+  padding: `${abstand("xs")} 0`,
 };
+
+/** Coverbreite der Vorschau-Bücher in px (Höhe 2:3). */
+const VORSCHAU_COVER = 30;
+const vorschauCoverStil = (farbe: string): CSSProperties => ({
+  flex: "0 0 auto",
+  width: `${VORSCHAU_COVER}px`,
+  height: `${VORSCHAU_COVER * 1.5}px`,
+  backgroundColor: farbe,
+  ...buchForm(VORSCHAU_COVER),
+});
 
 const vorschauTextStil: CSSProperties = {
   flex: "1 1 auto",
@@ -87,34 +129,43 @@ const vorschauTextStil: CSSProperties = {
   gap: abstand("xs"),
 };
 const vorschauTitelStil: CSSProperties = {
-  ...textstufe("titel"),
+  ...textstufe("text"),
   fontWeight: 700,
   lineHeight: 1.2,
   color: rubrikFarbe("dunkelbraun"),
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
 };
 const vorschauAutorStil: CSSProperties = {
   ...textstufe("meta"),
-  fontStyle: "italic",
+  lineHeight: 1.2,
   color: rubrikFarbe("tertiaer"),
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
 };
+const vorschauBalkenZeileStil: CSSProperties = { display: "flex", alignItems: "center", gap: abstand("s") };
 const vorschauBalkenStil: CSSProperties = {
-  height: "6px",
+  flex: "1 1 auto",
+  height: "5px",
   borderRadius: "3px",
   backgroundColor: rubrikFarbe("ghostframe"),
   overflow: "hidden",
 };
-const vorschauFuellungStil: CSSProperties = {
-  width: "62%",
+const vorschauFuellungStil = (prozent: number): CSSProperties => ({
+  display: "block",
+  width: `${prozent}%`,
   height: "100%",
+  borderRadius: "3px",
   backgroundColor: rubrikFarbe("primaer"),
-};
-const vorschauPilleStil: CSSProperties = {
-  alignSelf: "flex-start",
-  padding: `0 ${abstand("s")}`,
-  borderRadius: "999px",
-  backgroundColor: rubrikFarbe("sekundaer"),
-  color: rubrikFarbe("dunkelbraun"),
+});
+const vorschauProzentStil: CSSProperties = {
+  flex: "0 0 auto",
   ...textstufe("meta"),
+  fontWeight: 600,
+  lineHeight: 1,
+  color: rubrikFarbe("primaer"),
 };
 
 // Umschaltpille „Farben | Schriftart | Stil“ wie die Reiterleiste (REQ-043): Die aktive Pille wandert fließend.
@@ -329,47 +380,70 @@ export function Marke({ aktiv }: { aktiv: boolean }) {
   );
 }
 
-/** Beispielstatus der Vorschau aus der zentralen Lesestatus-Definition (keine fest eingebauten Namen, REQ-007 AK-7). */
-const vorschauStatus =
-  LESESTATUS.find((s) => s.id === "am_lesen")?.bezeichnung ?? "";
+/** Feste Beispielbücher der Vorschau (REQ-159, Auslegung): nicht aus dem Bestand des Nutzers. */
+const VORSCHAU_BUECHER: readonly { titel: string; autor: string; prozent: number; cover: string }[] = [
+  { titel: "Die Bücherdiebin", autor: "Markus Zusak", prozent: 62, cover: rubrikFarbe("primaer") },
+  { titel: "Der Name des Windes", autor: "Patrick Rothfuss", prozent: 28, cover: rubrikFarbe("tertiaer") },
+];
 
-/** Mini-Buchkarte im gewählten Farbdesign und in der gewählten Schrift (REQ-067 AK-3). */
-function Vorschau({
-  farbdesign,
-  schriftId,
-}: {
-  farbdesign: FarbdesignId;
-  schriftId: SchriftId;
-}) {
+/** Feste Filter der Vorschau (nicht antippbar, REQ-159); „Alle“ ist aktiv. */
+const VORSCHAU_FILTER: readonly string[] = ["Alle", "Lese ich", "Gelesen"];
+
+/**
+ * Fixierte Live-Vorschau (REQ-159): Seitentitel „Bücher“, Filter, Abschnittstitel „Gerade am Lesen“ und zwei Bücher
+ * mit Cover (Buchschatten, REQ-157), Titel, Autor, Fortschrittsbalken und Prozentangabe.
+ */
+function Vorschau() {
+  const wahl = useDesign();
+  const variablen = { ...farbVariablen(wahl.farbdesign), ...designVariablen(wahl) };
   return (
     <div
       data-design-vorschau=""
-      data-farbdesign={farbdesign}
-      data-schrift={schriftId}
+      data-farbdesign={wahl.farbdesign}
+      data-schrift={wahl.schriftText}
+      data-schrift-ueberschrift={wahl.schriftUeberschrift}
+      data-schrift-text={wahl.schriftText}
       aria-hidden="true"
-      {...stilRolle("eintrag")}
-      style={vorschauStil(farbdesign, schriftId)}
+      style={vorschauStil(variablen)}
     >
-      <span {...stilRolle("cover")} style={vorschauCoverStil}>
-        Buch
+      <span data-vorschau-seitentitel="" {...ueberschriftAttr} {...stilRolle("seitentitel")} style={vorschauSeitentitelStil}>
+        Bücher
       </span>
-      <span style={vorschauTextStil}>
-        <span {...stilRolle("buchtitel")} style={vorschauTitelStil}>
-          Die Bücherdiebin
-        </span>
-        <span style={vorschauAutorStil}>Markus Zusak</span>
-        <span {...stilRolle("balken")} style={vorschauBalkenStil}>
+      <span data-vorschau-filterreihe="" style={vorschauFilterReiheStil}>
+        {VORSCHAU_FILTER.map((f, i) => (
           <span
-            {...stilRolle("balkenfuellung")}
-            style={{ display: "block", ...vorschauFuellungStil }}
-          />
-        </span>
-        {vorschauStatus ? (
-          <span {...stilRolle("chip")} style={vorschauPilleStil}>
-            {vorschauStatus}
+            key={f}
+            data-vorschau-filter={f}
+            data-aktiv={i === 0 ? "true" : "false"}
+            {...stilRolle("reiter")}
+            style={vorschauFilterStil(i === 0)}
+          >
+            {f}
           </span>
-        ) : null}
+        ))}
       </span>
+      <span data-vorschau-abschnitt="" {...ueberschriftAttr} style={vorschauAbschnittStil}>
+        {geradeAmLesenTitel}
+      </span>
+      {VORSCHAU_BUECHER.map((b) => (
+        <span key={b.titel} data-vorschau-buch="" {...stilRolle("eintrag")} style={vorschauBuchStil}>
+          <span data-vorschau-cover="" {...buchFormAttr(VORSCHAU_COVER)} style={vorschauCoverStil(b.cover)} />
+          <span style={vorschauTextStil}>
+            <span data-vorschau-titel="" {...stilRolle("buchtitel")} style={vorschauTitelStil}>
+              {b.titel}
+            </span>
+            <span data-vorschau-autor="" style={vorschauAutorStil}>
+              {b.autor}
+            </span>
+            <span style={vorschauBalkenZeileStil}>
+              <span data-vorschau-balken="" {...stilRolle("balken")} style={vorschauBalkenStil}>
+                <span {...stilRolle("balkenfuellung")} style={vorschauFuellungStil(b.prozent)} />
+              </span>
+              <span data-vorschau-prozent="" style={vorschauProzentStil}>{`${b.prozent} %`}</span>
+            </span>
+          </span>
+        </span>
+      ))}
     </div>
   );
 }
@@ -379,11 +453,83 @@ interface Props {
   onSchliessen: () => void;
 }
 
-/** Fenster „Design“ mit Live-Vorschau, Umschaltpille und den Listen der Farbdesigns, Schriften und Stile (REQ-067 bis REQ-069, REQ-071). */
+/** Feste Höhe des Fensters „Design“ in Prozent der Bildschirmhöhe (REQ-159). */
+export const DESIGN_FENSTER_HOEHE_PROZENT = 75;
+
+// Feste Höhe für alle Reiter; Kopf, Vorschau und Leiste bleiben stehen, nur der Reiterinhalt scrollt (REQ-159).
+const designFensterStil = (versatz: number): CSSProperties => ({
+  ...fensterStil(versatz),
+  height: `${DESIGN_FENSTER_HOEHE_PROZENT}%`,
+  maxHeight: `${DESIGN_FENSTER_HOEHE_PROZENT}%`,
+  overflowY: "hidden",
+  display: "flex",
+  flexDirection: "column",
+});
+const fixiertStil: CSSProperties = { flex: "0 0 auto" };
+const inhaltStil: CSSProperties = {
+  flex: "1 1 auto",
+  minHeight: 0,
+  overflowY: "auto",
+  overscrollBehavior: "contain",
+};
+
+/** Leiste im Stil der Leiste „Hell | Dunkel“ (REQ-110): „Hell | Dunkel“ bzw. „Überschriften | Text“ (REQ-159). */
+function Unterleiste<T extends string>({
+  eintraege,
+  aktiv,
+  onWaehlen,
+  label,
+  attr,
+}: {
+  eintraege: readonly { id: T; name: string }[];
+  aktiv: T;
+  onWaehlen: (id: T) => void;
+  label: string;
+  /** Kennung für Tests, z. B. "gruppen" → data-design-gruppen, data-design-gruppe="hell". */
+  attr: "gruppen" | "schriftbereiche";
+}) {
+  const index = eintraege.findIndex((e) => e.id === aktiv);
+  const einzeln = attr === "gruppen" ? "gruppe" : "schriftbereich";
+  return (
+    <div role="tablist" aria-label={label} {...{ [`data-design-${attr}`]: "" }} {...stilRolle("leiste")} style={gruppenStil}>
+      <div
+        aria-hidden="true"
+        {...{ [`data-design-${attr}-pille`]: "", [`data-${attr}-index`]: index }}
+        {...stilRolle("leistenpille")}
+        style={umschalterPilleStil(index, eintraege.length)}
+      />
+      {eintraege.map((e) => {
+        const istAktiv = e.id === aktiv;
+        return (
+          <button
+            key={e.id}
+            type="button"
+            role="tab"
+            aria-selected={istAktiv}
+            {...{ [`data-design-${einzeln}`]: e.id }}
+            data-aktiv={istAktiv ? "true" : "false"}
+            onClick={() => onWaehlen(e.id)}
+            {...stilRolle("reiter")}
+            style={umschalterKnopfStil(istAktiv)}
+          >
+            {e.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Fenster „Design“ (REQ-067, REQ-159): feste Höhe 75 %, oben fixiert Kopf, Live-Vorschau und Leiste
+ * „Farben | Schriftart | Stil“; darunter scrollt nur der Inhalt des Reiters: Farbdesigns mit „Hell | Dunkel“
+ * (REQ-068, REQ-110, REQ-160), Schriften mit „Überschriften | Text“ (REQ-158) bzw. Stile (REQ-071).
+ */
 export default function FensterDesign({ onSchliessen }: Props) {
   const {
     farbdesign,
-    schrift: schriftId,
+    schriftUeberschrift,
+    schriftText,
     stil,
     farbdesignWaehlen,
     schriftWaehlen,
@@ -394,6 +540,8 @@ export default function FensterDesign({ onSchliessen }: Props) {
   const [gruppe, setGruppe] = useState<FarbdesignGruppe>(() =>
     farbdesignGruppe(farbdesign),
   );
+  // Leiste „Überschriften | Text“: beim Wechsel auf „Schriftart“ zuerst „Überschriften“, nicht gespeichert (REQ-159).
+  const [bereich, setBereich] = useState<SchriftBereich>("ueberschrift");
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
 
@@ -435,7 +583,7 @@ export default function FensterDesign({ onSchliessen }: Props) {
   };
 
   const index = REITER.findIndex((r) => r.id === reiter);
-  const gruppenIndex = farbdesignGruppen.findIndex((g) => g.id === gruppe);
+  const aktiveSchrift = bereich === "ueberschrift" ? schriftUeberschrift : schriftText;
 
   return (
     <>
@@ -449,261 +597,237 @@ export default function FensterDesign({ onSchliessen }: Props) {
         aria-modal="true"
         aria-label="Design"
         data-fenster-design=""
+        data-fenster-hoehe={DESIGN_FENSTER_HOEHE_PROZENT}
         {...stilRolle("blatt")}
-        style={fensterStil(versatz)}
+        style={designFensterStil(versatz)}
       >
-        <div
-          data-ziehgriff=""
-          onPointerDown={zugStart}
-          onPointerMove={zugBewegen}
-          onPointerUp={zugEnde}
-          onPointerCancel={zugAbbrechen}
-          style={griffBereichStil}
-        >
-          <span style={griffStil} />
-        </div>
-        <div style={kopfStil}>
-          <h2 data-design-titel="" style={titelStil}>
-            Design
-          </h2>
-          <button
-            type="button"
-            aria-label="Schließen"
-            data-design-schliessen=""
-            onClick={schliessen}
-            style={schliessenStil}
-          >
-            <Symbolbild
-              name="schliessen"
-              farbe={rezensionFarbe("schliessenIcon")}
-              groesse={18}
-            />
-          </button>
-        </div>
-
-        <Vorschau farbdesign={farbdesign} schriftId={schriftId} />
-
-        <div
-          role="tablist"
-          aria-label="Design-Bereich"
-          data-design-umschalter=""
-          {...stilRolle("leiste")}
-          style={umschalterStil}
-        >
+        <div data-design-fixiert="" style={fixiertStil}>
           <div
-            aria-hidden="true"
-            data-design-umschalter-pille=""
-            data-reiter-index={index}
-            {...stilRolle("leistenpille")}
-            style={umschalterPilleStil(index)}
-          />
-          {REITER.map((r) => {
-            const aktiv = r.id === reiter;
-            return (
-              <button
-                key={r.id}
-                type="button"
-                role="tab"
-                aria-selected={aktiv}
-                data-design-reiter={r.id}
-                data-aktiv={aktiv ? "true" : "false"}
-                onClick={() => {
-                  if (r.id === "farben" && reiter !== "farben")
-                    setGruppe(farbdesignGruppe(farbdesign));
-                  setReiter(r.id);
-                }}
-                {...stilRolle("reiter")}
-                style={umschalterKnopfStil(aktiv)}
-              >
-                {r.name}
-              </button>
-            );
-          })}
+            data-ziehgriff=""
+            onPointerDown={zugStart}
+            onPointerMove={zugBewegen}
+            onPointerUp={zugEnde}
+            onPointerCancel={zugAbbrechen}
+            style={griffBereichStil}
+          >
+            <span style={griffStil} />
+          </div>
+          <div style={kopfStil}>
+            <h2 data-design-titel="" style={titelStil}>
+              Design
+            </h2>
+            <button
+              type="button"
+              aria-label="Schließen"
+              data-design-schliessen=""
+              onClick={schliessen}
+              style={schliessenStil}
+            >
+              <Symbolbild
+                name="schliessen"
+                farbe={rezensionFarbe("schliessenIcon")}
+                groesse={18}
+              />
+            </button>
+          </div>
+
+          <Vorschau />
+
+          <div
+            role="tablist"
+            aria-label="Design-Bereich"
+            data-design-umschalter=""
+            {...stilRolle("leiste")}
+            style={umschalterStil}
+          >
+            <div
+              aria-hidden="true"
+              data-design-umschalter-pille=""
+              data-reiter-index={index}
+              {...stilRolle("leistenpille")}
+              style={umschalterPilleStil(index)}
+            />
+            {REITER.map((r) => {
+              const aktiv = r.id === reiter;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={aktiv}
+                  data-design-reiter={r.id}
+                  data-aktiv={aktiv ? "true" : "false"}
+                  onClick={() => {
+                    if (r.id === "farben" && reiter !== "farben")
+                      setGruppe(farbdesignGruppe(farbdesign));
+                    if (r.id === "schriftart" && reiter !== "schriftart")
+                      setBereich("ueberschrift");
+                    setReiter(r.id);
+                  }}
+                  {...stilRolle("reiter")}
+                  style={umschalterKnopfStil(aktiv)}
+                >
+                  {r.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {reiter === "farben" ? (
-          <>
-            <div
-              role="tablist"
-              aria-label="Hell oder Dunkel"
-              data-design-gruppen=""
-              {...stilRolle("leiste")}
-              style={gruppenStil}
-            >
+        <div data-design-inhalt={reiter} style={inhaltStil}>
+          {reiter === "farben" ? (
+            <>
+              <Unterleiste eintraege={farbdesignGruppen} aktiv={gruppe} onWaehlen={setGruppe} label="Hell oder Dunkel" attr="gruppen" />
               <div
-                aria-hidden="true"
-                data-design-gruppen-pille=""
-                data-gruppen-index={gruppenIndex}
-                {...stilRolle("leistenpille")}
-                style={umschalterPilleStil(
-                  gruppenIndex,
-                  farbdesignGruppen.length,
-                )}
-              />
-              {farbdesignGruppen.map((g) => {
-                const aktiv = g.id === gruppe;
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={aktiv}
-                    data-design-gruppe={g.id}
-                    data-aktiv={aktiv ? "true" : "false"}
-                    onClick={() => setGruppe(g.id)}
-                    {...stilRolle("reiter")}
-                    style={umschalterKnopfStil(aktiv)}
-                  >
-                    {g.name}
-                  </button>
-                );
-              })}
-            </div>
+                role="radiogroup"
+                aria-label="Farbdesigns"
+                data-design-liste="farben"
+                data-gruppe={gruppe}
+                style={listeStil}
+              >
+                {farbdesignsDerGruppe(gruppe).map((id) => {
+                  const aktiv = id === farbdesign;
+                  const design = farbdesigns[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={aktiv}
+                      data-farbdesign={id}
+                      data-aktiv={aktiv ? "true" : "false"}
+                      onClick={() => farbdesignWaehlen(id)}
+                      {...stilRolle("eintrag")}
+                      style={zeileStil(aktiv)}
+                    >
+                      <span data-farbdesign-name="" style={zeileNameStil}>
+                        {design.name}
+                      </span>
+                      <span data-farbkreise="" style={kreiseStil}>
+                        {designVorschauRubriken.map((rubrik) => (
+                          <span
+                            key={rubrik}
+                            data-farbkreis={rubrik}
+                            data-farbwert={design.werte[rubrik]}
+                            style={farbkreisStil(design.werte[rubrik])}
+                          />
+                        ))}
+                      </span>
+                      <Marke aktiv={aktiv} />
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : reiter === "schriftart" ? (
+            <>
+              <Unterleiste eintraege={schriftBereiche} aktiv={bereich} onWaehlen={setBereich} label="Überschriften oder Text" attr="schriftbereiche" />
+              <div
+                role="radiogroup"
+                aria-label="Schriften"
+                data-design-liste="schriftart"
+                data-schriftbereich={bereich}
+                style={listeStil}
+              >
+                {schriftenJeBereich[bereich].map((id) => {
+                  const aktiv = id === aktiveSchrift;
+                  const s = schriften[id];
+                  // Ausnahme von der zentralen App-Schrift: Name und Beispiel in der eigenen Schrift (REQ-069).
+                  const eigeneSchrift: CSSProperties = { fontFamily: s.folge };
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={aktiv}
+                      data-schrift-zeile={id}
+                      data-aktiv={aktiv ? "true" : "false"}
+                      onClick={() => schriftWaehlen(bereich, id)}
+                      {...stilRolle("eintrag")}
+                      style={zeileStil(aktiv)}
+                    >
+                      <span
+                        style={{
+                          flex: "1 1 auto",
+                          minWidth: 0,
+                          display: "flex",
+                          flexDirection: "column",
+                        }}
+                      >
+                        <span
+                          data-schrift-name=""
+                          style={{ ...zeileNameStil, ...eigeneSchrift }}
+                        >
+                          {s.name}
+                        </span>
+                        <span
+                          data-schrift-beispiel=""
+                          style={{
+                            ...textstufe("meta"),
+                            ...eigeneSchrift,
+                            color: detailsFarbe("zeileWert"),
+                          }}
+                        >
+                          {schriftBeispiel}
+                        </span>
+                      </span>
+                      <Marke aktiv={aktiv} />
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
             <div
               role="radiogroup"
-              aria-label="Farbdesigns"
-              data-design-liste="farben"
-              data-gruppe={gruppe}
+              aria-label="Stile"
+              data-design-liste="stil"
               style={listeStil}
             >
-              {farbdesignsDerGruppe(gruppe).map((id) => {
-                const aktiv = id === farbdesign;
-                const design = farbdesigns[id];
+              {stilReihenfolge.map((id) => {
+                const aktiv = id === stil;
                 return (
                   <button
                     key={id}
                     type="button"
                     role="radio"
                     aria-checked={aktiv}
-                    data-farbdesign={id}
+                    data-stil-zeile={id}
                     data-aktiv={aktiv ? "true" : "false"}
-                    onClick={() => farbdesignWaehlen(id)}
+                    onClick={() => stilWaehlen(id)}
                     {...stilRolle("eintrag")}
                     style={zeileStil(aktiv)}
                   >
-                    <span data-farbdesign-name="" style={zeileNameStil}>
-                      {design.name}
-                    </span>
-                    <span data-farbkreise="" style={kreiseStil}>
-                      {designVorschauRubriken.map((rubrik) => (
-                        <span
-                          key={rubrik}
-                          data-farbkreis={rubrik}
-                          data-farbwert={design.werte[rubrik]}
-                          style={farbkreisStil(design.werte[rubrik])}
-                        />
-                      ))}
+                    <StilSkizze id={id} />
+                    <span
+                      style={{
+                        flex: "1 1 auto",
+                        minWidth: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                      }}
+                    >
+                      <span data-stil-name="" style={zeileNameStil}>
+                        {stile[id].name}
+                      </span>
+                      <span
+                        data-stil-satz=""
+                        style={{
+                          ...textstufe("meta"),
+                          fontStyle: "italic",
+                          color: detailsFarbe("zeileWert"),
+                        }}
+                      >
+                        {stile[id].satz}
+                      </span>
                     </span>
                     <Marke aktiv={aktiv} />
                   </button>
                 );
               })}
             </div>
-          </>
-        ) : reiter === "schriftart" ? (
-          <div
-            role="radiogroup"
-            aria-label="Schriften"
-            data-design-liste="schriftart"
-            style={listeStil}
-          >
-            {schriftReihenfolge.map((id) => {
-              const aktiv = id === schriftId;
-              const s = schriften[id];
-              // Einzige Ausnahme von der zentralen App-Schrift: Name und Beispiel in der eigenen Schrift (REQ-069).
-              const eigeneSchrift: CSSProperties = { fontFamily: s.folge };
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={aktiv}
-                  data-schrift-zeile={id}
-                  data-aktiv={aktiv ? "true" : "false"}
-                  onClick={() => schriftWaehlen(id)}
-                  {...stilRolle("eintrag")}
-                  style={zeileStil(aktiv)}
-                >
-                  <span
-                    style={{
-                      flex: "1 1 auto",
-                      minWidth: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <span
-                      data-schrift-name=""
-                      style={{ ...zeileNameStil, ...eigeneSchrift }}
-                    >
-                      {s.name}
-                    </span>
-                    <span
-                      data-schrift-beispiel=""
-                      style={{
-                        ...textstufe("meta"),
-                        ...eigeneSchrift,
-                        color: detailsFarbe("zeileWert"),
-                      }}
-                    >
-                      {schriftBeispiel}
-                    </span>
-                  </span>
-                  <Marke aktiv={aktiv} />
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div
-            role="radiogroup"
-            aria-label="Stile"
-            data-design-liste="stil"
-            style={listeStil}
-          >
-            {stilReihenfolge.map((id) => {
-              const aktiv = id === stil;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={aktiv}
-                  data-stil-zeile={id}
-                  data-aktiv={aktiv ? "true" : "false"}
-                  onClick={() => stilWaehlen(id)}
-                  {...stilRolle("eintrag")}
-                  style={zeileStil(aktiv)}
-                >
-                  <StilSkizze id={id} />
-                  <span
-                    style={{
-                      flex: "1 1 auto",
-                      minWidth: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <span data-stil-name="" style={zeileNameStil}>
-                      {stile[id].name}
-                    </span>
-                    <span
-                      data-stil-satz=""
-                      style={{
-                        ...textstufe("meta"),
-                        fontStyle: "italic",
-                        color: detailsFarbe("zeileWert"),
-                      }}
-                    >
-                      {stile[id].satz}
-                    </span>
-                  </span>
-                  <Marke aktiv={aktiv} />
-                </button>
-              );
-            })}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </>
   );

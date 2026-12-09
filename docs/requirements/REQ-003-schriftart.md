@@ -20,7 +20,7 @@ Vorgabe des CEO (wörtlich): „Dann lassen wir das mit der Schriftart. Wir nutz
 
 ## Anforderung (Satzschablone)
 
-- Das System muss alle Texte der App in der App-Schrift darstellen.
+- Das System muss alle Texte der App in der App-Schrift darstellen. Seit Sprint 17 besteht die App-Schrift aus Überschriften-Schrift und Text-Schrift (REQ-158), beide an der zentralen Stelle definiert.
 - Das System muss die App-Schrift an genau einer zentralen Stelle festlegen, sodass sie dort austauschbar ist, ohne dass einzelne Elemente der App angepasst werden müssen.
 - Das System muss die Festlegung der App-Schrift mit einer generischen Ersatzschrift abschließen, sodass Texte auch dann lesbar dargestellt werden, wenn keine der vorher genannten Schriften verfügbar ist.
 
@@ -33,7 +33,7 @@ Vorgabe des CEO (wörtlich): „Dann lassen wir das mit der Schriftart. Wir nutz
 ### AK-1 Alle Texte in der App-Schrift
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer die angezeigten Texte betrachtet (aktuell: die Beschriftungen der fünf Menüpunkte der Hauptnavigation und der Platzhaltertext „under construction :)“ im Inhaltsbereich)
-- **Dann** sind alle diese Texte in der zentral definierten App-Schrift dargestellt
+- **Dann** sind alle diese Texte in der zentral definierten App-Schrift dargestellt (Überschriften in der Überschriften-Schrift, alle übrigen Texte in der Text-Schrift, REQ-158)
 
 ### AK-2 App-Schrift an genau einer Stelle definiert
 - **Gegeben** die Schriftfestlegungen der App
@@ -80,3 +80,4 @@ Vorgabe des CEO (wörtlich): „Dann lassen wir das mit der Schriftart. Wir nutz
 | 2026-11-09 | Priorität vom CEO festgelegt: 4 auf der CEO-Skala (1 = höchste), „nice to have“ (CEO, wörtlich: „Req-003 ist ein 'nice to have' – also eher Prio 4 (1 ist das höchste)“). Frontmatter `prioritaet: 4`, Vermerk „Bestätigung ausstehend“ entfernt. Anforderungstext und AKs unverändert. Status unverändert „In Umsetzung“ | Anforderungsmanager |
 | 2026-11-09 | Priorität auf MoSCoW umgestellt: Could (CEO, wörtlich: „wir nehmen deine Skala und halten uns an IREB. Req-003 bekommt entsprechend bitte 'could'“). Frontmatter `prioritaet: Could`, Prioritätsvermerk im Abschnitt „Ziel / Nutzen“ angepasst. Anforderungstext und AKs unverändert. Status unverändert „In Umsetzung“ | Anforderungsmanager |
 | 2026-11-18 | Hinweis auf REQ-065 unter „Abhängigkeiten“ ergänzt (endgültige Schrift Fraunces, Schriftdatei wird ausgeliefert). Anforderungstext, AKs und Status unverändert | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158): App-Schrift besteht aus Überschriften- und Text-Schrift. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |

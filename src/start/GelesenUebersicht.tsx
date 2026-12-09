@@ -6,7 +6,7 @@ import type { Buch } from '@/domain/buch';
 import { beendeteBuecherImJahr, gelesenSortiert, gelesenSortierText, gelesenSortierungUmschalten, gelesenTitel, STANDARD_GELESEN_SORTIERUNG } from '@/domain/startseite';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import type { AnsichtRepository } from '@/storage';
-import { abstand, bildschirmrandPx, listenFarbe, stilRolle, textstufe } from '@/theme';
+import { abstand, bildschirmrandPx, listenFarbe, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 
 /** Kennung der gemerkten Ansicht Raster/Liste (REQ-037) dieser Übersicht. */
 export const GELESEN_LISTE_ID = 'gelesen-jahr';
@@ -15,7 +15,7 @@ const kopfStil: CSSProperties = { display: 'flex', alignItems: 'center', gap: ab
 const ueberschriftStil: CSSProperties = {
   minWidth: 0,
   margin: 0,
-  ...textstufe('seite'),
+  ...ueberschrift('seite'),
   fontWeight: 700,
   lineHeight: 1.2,
   overflowWrap: 'break-word',
@@ -71,7 +71,7 @@ export default function GelesenUebersicht({ jahr, buecher, frontcover, ansichtRe
           <>
             <Kopfzeile onZurueck={zurueck} />
             <header style={kopfStil}>
-              <h1 data-gelesen-titel="" {...stilRolle('seitentitel')} style={ueberschriftStil}>
+              <h1 data-gelesen-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={ueberschriftStil}>
                 {titel}
               </h1>
             </header>

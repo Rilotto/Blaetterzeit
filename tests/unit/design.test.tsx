@@ -57,33 +57,41 @@ describe("Typografie-Tokens (REQ-065)", () => {
       const fs = el.style.fontSize;
       if (fs && fs !== "inherit")
         expect(fs).toMatch(
-          /^var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\)$/,
+          /^(var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\)|calc\(var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\) \* var\(--bz-ueberschrift-faktor\)\))$/,
         );
     }
   });
 });
 
 describe("Farbdesigns (REQ-068)", () => {
-  it("sieben Designs in fester Reihenfolge, jedes vollständig und als hell/dunkel eingeordnet", () => {
+  it("elf Designs in fester Reihenfolge, jedes vollständig und als hell/dunkel eingeordnet (REQ-160)", () => {
     expect(farbdesignReihenfolge.map((id) => farbdesigns[id].name)).toEqual([
-      "Klassisch",
-      "Salbei",
-      "Nachtlektüre",
+      "Pergament",
+      "Salbeigarten",
       "Raureif",
-      "Polarnacht",
       "Minztraube",
+      "Teerose",
+      "Elfenbein",
+      "Nachtwald",
+      "Polarnacht",
       "Traubennacht",
+      "Gothic Romance",
+      "Rauchquarz",
     ]);
     expect(farbdesignsDerGruppe("hell")).toEqual([
       "klassisch",
       "salbei",
       "raureif",
       "minztraube",
+      "teerose",
+      "elfenbein",
     ]);
     expect(farbdesignsDerGruppe("dunkel")).toEqual([
       "nachtlektuere",
       "polarnacht",
       "traubennacht",
+      "gothicromance",
+      "rauchquarz",
     ]);
     expect(farbVariablen("minztraube")["--bz-farbe-tertiaer"]).toBe("#5C164E");
     expect(farbVariablen("traubennacht")["--bz-farbe-tertiaer"]).toBe(
@@ -96,7 +104,7 @@ describe("Farbdesigns (REQ-068)", () => {
       for (const w of Object.values(farbdesigns[id].werte))
         expect(w).toMatch(/^#[0-9A-F]{6}$/i);
     }
-    expect(farbVariablen("salbei")["--bz-farbe-primaer"]).toBe("#4E7D63");
+    expect(farbVariablen("salbei")["--bz-farbe-primaer"]).toBe("#3A5A40");
     expect(farbVariablen()["--bz-farbe-primaer"]).toBe(
       farbrubriken.primaer.wert,
     );
@@ -110,7 +118,7 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
     profilOeffnen();
     expect(screen.queryByText("under construction :)")).toBeNull();
     expect(container.querySelector("[data-design-anzeige]")?.textContent).toBe(
-      "Klassisch · Fraunces · Klassisch ›",
+      "Pergament · Systemschrift · Klassisch ›",
     );
 
     fireEvent.click(
@@ -124,7 +132,7 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
     ).toBe("true");
     expect(
       container.querySelectorAll("[data-farbdesign] [data-farbkreis]"),
-    ).toHaveLength(20);
+    ).toHaveLength(30);
 
     fireEvent.click(
       container.querySelector('[data-design-gruppe="dunkel"]') as HTMLElement,
@@ -136,10 +144,10 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
     );
     expect(
       wurzel(container).style.getPropertyValue("--bz-farbe-hintergrund"),
-    ).toBe("#2B2420");
+    ).toBe("#18221D");
     expect(
       document.documentElement.style.getPropertyValue("--bz-farbe-hintergrund"),
-    ).toBe("#2B2420");
+    ).toBe("#18221D");
     expect(
       container.querySelector(
         'button[data-farbdesign="nachtlektuere"] [data-haken]',
@@ -151,31 +159,36 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
         '[data-design-reiter="schriftart"]',
       ) as HTMLElement,
     );
+    fireEvent.click(
+      container.querySelector(
+        '[data-design-schriftbereich="text"]',
+      ) as HTMLElement,
+    );
     const zeile = container.querySelector(
-      'button[data-schrift-zeile="system"]',
+      'button[data-schrift-zeile="fraunces"]',
     ) as HTMLElement;
     expect(
       (zeile.querySelector("[data-schrift-beispiel]") as HTMLElement).style
         .fontFamily,
-    ).toContain("system-ui");
+    ).toContain("Fraunces");
     fireEvent.click(zeile);
     expect(wurzel(container).style.getPropertyValue("--bz-schrift")).toContain(
-      "system-ui",
+      "Fraunces",
     );
     expect(
       wurzel(container).style.getPropertyValue("--bz-farbe-hintergrund"),
-    ).toBe("#2B2420");
+    ).toBe("#18221D");
 
     fireEvent.click(
       container.querySelector("[data-design-schliessen]") as HTMLElement,
     );
     expect(screen.queryByRole("dialog", { name: "Design" })).toBeNull();
     expect(container.querySelector("[data-design-anzeige]")?.textContent).toBe(
-      "Nachtlektüre · Systemschrift · Klassisch ›",
+      "Nachtwald · Systemschrift / Fraunces · Klassisch ›",
     );
     await waitFor(async () => {
       expect(await repo.lesen("farbdesign")).toBe("nachtlektuere");
-      expect(await repo.lesen("schrift")).toBe("system");
+      expect(await repo.lesen("schriftText")).toBe("fraunces");
     });
   });
 
@@ -195,7 +208,7 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
         b.getAttribute("data-farbdesign"),
       );
     expect(pille("dunkel").getAttribute("data-aktiv")).toBe("true");
-    expect(namen()).toEqual(["nachtlektuere", "polarnacht", "traubennacht"]);
+    expect(namen()).toEqual(["nachtlektuere", "polarnacht", "traubennacht", "gothicromance", "rauchquarz"]);
     expect(
       container.querySelector(
         'button[data-farbdesign="polarnacht"] [data-haken]',
@@ -203,7 +216,7 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
     ).not.toBeNull();
 
     fireEvent.click(pille("hell"));
-    expect(namen()).toEqual(["klassisch", "salbei", "raureif", "minztraube"]);
+    expect(namen()).toEqual(["klassisch", "salbei", "raureif", "minztraube", "teerose", "elfenbein"]);
     expect(
       container.querySelectorAll('[data-design-liste="farben"] [data-haken]'),
     ).toHaveLength(0);
@@ -229,11 +242,11 @@ describe("Profil › App › Design (REQ-066 bis REQ-069)", () => {
     const { container } = render(<App einstellungRepository={repo} />);
     await act(async () => {});
     expect(wurzel(container).style.getPropertyValue("--bz-farbe-primaer")).toBe(
-      "#4E7D63",
+      "#3A5A40",
     );
     profilOeffnen();
     expect(container.querySelector("[data-design-anzeige]")?.textContent).toBe(
-      "Salbei · Fraunces · Klassisch ›",
+      "Salbeigarten · Systemschrift · Klassisch ›",
     );
   });
 });

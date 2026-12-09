@@ -6,6 +6,7 @@ import type { Buch } from '@/domain/buch';
 import { auswahlAenderungen, buecherAZ, buecherInListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
 import type { ListenRepository } from '@/storage';
 import { listenFarbe, textstufe, abstand, stilRolle } from '@/theme';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 
 interface Props {
   liste: Liste;
@@ -53,7 +54,7 @@ const coverStil: CSSProperties = {
   width: `${MINI_BREITE}px`,
   height: `${MINI_HOEHE}px`,
   objectFit: 'cover',
-  borderRadius: '4px',
+  ...buchForm(MINI_BREITE),
 };
 
 const titelStil: CSSProperties = {
@@ -124,7 +125,7 @@ export default function BlattBuecherWaehlen({ liste, zug, buecher, frontcover, r
                   style={zeileStil(an)}
                 >
                   {bild ? (
-                    <img src={bild} alt="" {...stilRolle('cover')} style={coverStil} />
+                    <img src={bild} alt="" {...buchFormAttr(MINI_BREITE)} style={coverStil} />
                   ) : (
                     <CoverPlatzhalter breite={MINI_BREITE} hoehe={MINI_HOEHE} />
                   )}

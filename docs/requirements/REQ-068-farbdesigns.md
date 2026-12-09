@@ -1,6 +1,6 @@
 ---
 id: REQ-068
-titel: Fenster „Design“ – Farbdesigns auswählen (Klassisch, Salbei, Nachtlektüre, Raureif, Polarnacht, Minztraube, Traubennacht)
+titel: Fenster „Design“ – Farbdesigns auswählen (Liste nach REQ-160)
 status: In Umsetzung
 prioritaet: Should
 art: funktional
@@ -21,24 +21,23 @@ CEO (2026-11-18, wörtlich): „Farben gibt mir eine Übersicht, welche der bish
 ## Anforderung (Satzschablone)
 
 - Das System muss Farbdesigns an genau einer zentralen Stelle definieren. Jedes Farbdesign hat einen Namen und legt einen Wert für jede Farbrubrik fest (siehe Glossar „Farbrubrik“).
-- Das System muss genau die Farbdesigns „Klassisch“, „Salbei“, „Nachtlektüre“, „Raureif“, „Polarnacht“, „Minztraube“ und „Traubennacht“ in dieser Reihenfolge bereitstellen.
+- Das System muss genau die Farbdesigns nach REQ-160 bereitstellen (Sprint 17: „Klassisch“ heißt „Pergament“, „Salbei“ heißt „Salbeigarten“, „Nachtlektüre“ ist durch „Nachtwald“ ersetzt, neu „Teerose“, „Elfenbein“, „Rauchquarz“, „Gothic Romance“).
 - Das System muss jedes Farbdesign an der zentralen Stelle als genau eines von „hell“ oder „dunkel“ einordnen:
-  - hell: Klassisch, Salbei, Raureif, Minztraube
-  - dunkel: Nachtlektüre, Polarnacht, Traubennacht
+  - hell: Pergament, Salbeigarten, Raureif, Minztraube, Teerose, Elfenbein
+  - dunkel: Nachtwald, Polarnacht, Traubennacht, Gothic Romance, Rauchquarz
 - Das System muss im Fenster „Design“ unter „Farben“ je Farbdesign eine Zeile mit dem Namen und fünf Farbkreisen darstellen, und zwar in der Reihenfolge Hintergrund, Primär, Sekundär, Tertiär, Dunkelbraun mit den Werten dieses Designs. Welche Zeilen gerade sichtbar sind, regelt die Auswahl „Hell“ / „Dunkel“ (REQ-110). Innerhalb von „Hell“ bzw. „Dunkel“ gilt die Reihenfolge oben.
 - Das System muss beim aktiven Farbdesign ein Häkchen darstellen und bei allen anderen einen leeren Kreis.
 - Wenn der Nutzer eine Zeile antippt, muss das System dieses Farbdesign sofort app-weit anwenden, ohne Neustart und ohne „Sichern“.
 - Das System muss das gewählte Farbdesign dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern und nach einem Neustart wieder anwenden.
-- Solange der Nutzer kein Farbdesign gewählt hat, muss das System „Klassisch“ anwenden.
+- Solange der Nutzer kein Farbdesign gewählt hat, muss das System „Pergament“ anwenden.
 - Neue Farbdesigns kommen nur auf Zuruf des CEO an der zentralen Stelle hinzu. In der App gibt es keinen Editor.
 
 **Standardwerte (keine Akzeptanzkriterien, auf Zuruf änderbar, analog CLAUDE.md „Farben auf Zuruf“)**
 
 | Design | Hintergrund | Primär | Sekundär | Tertiär | Dunkelbraun (Text) | Kartenfläche (REQ-065) |
 |---|---|---|---|---|---|---|
-| Klassisch | heutige Standardfarben | | | | | #FFFDF8 |
-| Salbei | #F3F5EE | #4E7D63 | #C9D6C3 | #5E6B5A | #2C3A2F | #FBFCF8 |
-| Nachtlektüre (dunkel) | #2B2420 | #D9A21B | #5A4A3E | #B8A58C | #F1E9DA | #362D28 |
+| Pergament (bisher „Klassisch“) | heutige Standardfarben | | | | | #FFFDF8 |
+| Salbeigarten, Nachtwald, Teerose, Elfenbein, Rauchquarz, Gothic Romance | Werte siehe REQ-160 | | | | | |
 | Raureif (hell) | #F6F8FA | #2E5A7A | #C9D8E3 | #5C6B78 | #1E2A35 | leitet der Entwickler ab |
 | Polarnacht (dunkel) | #0F1620 | #8EC5E8 | #24364A | #9BABBB | #E8F0F6 | leitet der Entwickler ab |
 | Minztraube (hell) | #F6F8FA | #9B287B | #EBCFE3 | #5C164E | #170F11 | leitet der Entwickler ab |
@@ -57,26 +56,26 @@ Die übrigen Farbrubriken (Ghost und GhostFrame, soweit nicht oben vorgegeben, K
 ### AK-1 Liste der Farbdesigns
 - **Gegeben** das Fenster „Design“ mit aktivem „Farben“
 - **Wenn** der Nutzer die Liste unter „Hell“ und danach unter „Dunkel“ (REQ-110) betrachtet
-- **Dann** stehen unter „Hell“ „Klassisch“, „Salbei“, „Raureif“ und „Minztraube“ in dieser Reihenfolge
-- **Und** unter „Dunkel“ stehen „Nachtlektüre“, „Polarnacht“ und „Traubennacht“ in dieser Reihenfolge
+- **Dann** stehen unter „Hell“ „Pergament“, „Salbeigarten“, „Raureif“, „Minztraube“, „Teerose“ und „Elfenbein“ in dieser Reihenfolge
+- **Und** unter „Dunkel“ stehen „Nachtwald“, „Polarnacht“, „Traubennacht“, „Gothic Romance“ und „Rauchquarz“ in dieser Reihenfolge
 - **Und** jede Zeile hat fünf Farbkreise in den Farben Hintergrund, Primär, Sekundär, Tertiär und Dunkelbraun des jeweiligen Designs
 
 ### AK-2 Standard und Markierung
 - **Gegeben** der Nutzer hat noch nie ein Farbdesign gewählt
 - **Wenn** er die App öffnet und die Liste betrachtet
-- **Dann** verwendet die App die Farben von „Klassisch“
-- **Und** „Klassisch“ trägt ein Häkchen, alle anderen Designs unter „Hell“ und unter „Dunkel“ einen leeren Kreis
+- **Dann** verwendet die App die Farben von „Pergament“
+- **Und** „Pergament“ trägt ein Häkchen, alle anderen Designs unter „Hell“ und unter „Dunkel“ einen leeren Kreis
 
 ### AK-3 Sofort anwenden ohne Neustart
-- **Gegeben** „Klassisch“ ist aktiv
-- **Wenn** der Nutzer auf „Dunkel“ wechselt und „Nachtlektüre“ antippt
-- **Dann** färbt sich die gesamte App, auch die Hauptnavigation und die Seite „Bücher“, ohne Neustart in den Farben von „Nachtlektüre“
-- **Und** das Häkchen wechselt zu „Nachtlektüre“
+- **Gegeben** „Pergament“ ist aktiv
+- **Wenn** der Nutzer auf „Dunkel“ wechselt und „Nachtwald“ antippt
+- **Dann** färbt sich die gesamte App, auch die Hauptnavigation und die Seite „Bücher“, ohne Neustart in den Farben von „Nachtwald“
+- **Und** das Häkchen wechselt zu „Nachtwald“
 
 ### AK-4 Dauerhaft gespeichert
-- **Gegeben** der Nutzer hat „Salbei“ gewählt
+- **Gegeben** der Nutzer hat „Salbeigarten“ gewählt
 - **Wenn** die App neu geladen oder neu gestartet wird
-- **Dann** ist „Salbei“ weiterhin aktiv
+- **Dann** ist „Salbeigarten“ weiterhin aktiv
 
 ### AK-5 Jedes Design ist vollständig
 - **Gegeben** die zentrale Definition der Farbdesigns
@@ -111,3 +110,4 @@ Die übrigen Farbrubriken (Ghost und GhostFrame, soweit nicht oben vorgegeben, K
 | 2026-11-22 | CEO (wörtlich): „Bitte baue nun den Prototypen und berücksichtige auch die neuen Farben“ (Winter-Templates vom 2026-11-21). Zwei Farbdesigns ergänzt: „Raureif“ (hell) und „Polarnacht“ (dunkel), Reihenfolge Klassisch, Salbei, Nachtlektüre, Raureif, Polarnacht. Standardwerte auf Zuruf; Kartenfläche, Flammen und Kriterienfarben leitet der Entwickler ab. Titel, Anforderung, AK-1 und Tabelle geändert. Status unverändert | Anforderungsmanager |
 | 2026-11-18 | Farbrubrik „Kartenfläche“ (REQ-065) mit Standardwerten je Design in die Tabelle aufgenommen (Klassisch #FFFDF8, Salbei #FBFCF8, Nachtlektüre #362D28). Begründung: CEO-Wunsch nach hellerer Kartenfläche „wie bei Buchdetails -> Ausgabe“, nachdem die Körnung entfällt. Status unverändert | Anforderungsmanager |
 | 2026-11-18 | Erstellt aus der CEO-Anforderung, dem angenommenen Mockup und den CEO-Antworten (Start-Designs, Ablösung von REQ-001). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-160): Namen, Liste, Einordnung und Standard „Pergament“ nach REQ-160; Werte der neuen/geänderten Designs nur noch in REQ-160. Titel, Anforderung, Tabelle, AK-1 bis AK-4 angepasst; Mechanik unverändert. Status unverändert | Anforderungsmanager |

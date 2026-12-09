@@ -19,7 +19,7 @@ CEO (2026-11-18, wörtlich): „Beim Klick auf Design wird ein neues Fenster ge�
 ## Anforderung (Satzschablone)
 
 - Das System muss das Fenster „Design“ als von unten eingeblendetes Blatt mit Ziehgriff, Titel „Design“ und X-Schaltfläche darstellen.
-- Das System muss unter dem Kopf eine Live-Vorschau darstellen, nämlich eine Mini-Buchkarte im aktuell gewählten Farbdesign und in der aktuell gewählten Schrift.
+- Das System muss unter dem Kopf eine Live-Vorschau im aktuell gewählten Farbdesign und in den aktuell gewählten Schriften darstellen. Seit Sprint 17 ist das die fixierte Listen-Vorschau nach REQ-159 (statt der früheren Mini-Buchkarte).
 - Das System muss eine Umschaltpille mit „Farben“ und „Schriftart“ darstellen. Sie funktioniert wie die Reiterleiste (REQ-043): Die aktive Pille wandert fließend zur angetippten.
 - Beim Öffnen ist „Farben“ aktiv. Darunter zeigt das System bei „Farben“ die Liste der Farbdesigns (REQ-068) und bei „Schriftart“ die Liste der Schriften (REQ-069).
 - Wenn der Nutzer X antippt oder das Blatt am Ziehgriff herunterzieht, muss das System das Fenster schließen. Die getroffene Wahl bleibt erhalten, denn es gibt kein „Sichern“.
@@ -41,7 +41,7 @@ CEO (2026-11-18, wörtlich): „Beim Klick auf Design wird ein neues Fenster ge�
 ### AK-3 Live-Vorschau folgt der Wahl
 - **Gegeben** das Fenster „Design“ ist offen
 - **Wenn** der Nutzer ein anderes Farbdesign oder eine andere Schrift antippt
-- **Dann** zeigt die Mini-Buchkarte sofort das neue Farbdesign bzw. die neue Schrift
+- **Dann** zeigt die Live-Vorschau (REQ-159) sofort das neue Farbdesign bzw. die neue Schrift
 
 ### AK-4 Schließen ohne Verlust der Wahl
 - **Gegeben** der Nutzer hat im Fenster „Design“ eine Wahl getroffen
@@ -70,3 +70,4 @@ CEO (2026-11-18, wörtlich): „Beim Klick auf Design wird ein neues Fenster ge�
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-18 | Erstellt aus der CEO-Anforderung und dem angenommenen Mockup. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-09 | Mini-Änderung Sprint 17 (REQ-159): Mini-Buchkarte durch die Listen-Vorschau nach REQ-159 ersetzt. Anforderung und AK-3 angepasst. Status unverändert | Anforderungsmanager |

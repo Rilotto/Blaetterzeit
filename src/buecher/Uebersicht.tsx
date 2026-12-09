@@ -4,7 +4,7 @@ import iconLupe from '@/assets/icons/icon-lupe.png';
 import iconBuch from '@/assets/icons/icon-offenes-buch.png';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import Icon from '@/components/Icon';
-import { coverBreite, coverFlaecheStil, coverHoehe } from '@/components/coverFlaeche';
+import { buchFormAttr, coverBreite, coverFlaecheStil, coverFlaecheStilFuer, coverHoehe } from '@/components/coverFlaeche';
 import type { Buch } from '@/domain/buch';
 import { alphabetisch, anzahlText, kartenzusatz, suchen, suchfeldText } from '@/domain/uebersicht';
 import type { AnsichtRepository, Uebersichtsansicht } from '@/storage';
@@ -204,8 +204,7 @@ const karteStil: CSSProperties = {
 
 const karteCoverStil: CSSProperties = {
   ...coverBildStil,
-  width: `${KARTE_COVER_BREITE}px`,
-  height: `${KARTE_COVER_HOEHE}px`,
+  ...coverFlaecheStilFuer(KARTE_COVER_BREITE, KARTE_COVER_HOEHE),
 };
 
 const balkenStil: CSSProperties = {
@@ -293,7 +292,7 @@ function Autorzeile({ buch }: { buch: Buch }) {
 function Rastereintrag({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: string; onAntippen: (b: Buch) => void; datum?: string }) {
   return (
     <li data-rastereintrag={buch.id} style={{ minWidth: 0, cursor: 'pointer' }} onClick={() => onAntippen(buch)}>
-      {cover ? <img src={cover} alt={buch.titel} style={{ ...coverBildStil, ...rasterCoverStil }} /> : <CoverPlatzhalter fuellend />}
+      {cover ? <img src={cover} alt={buch.titel} {...buchFormAttr(coverBreite)} style={{ ...coverBildStil, ...rasterCoverStil }} /> : <CoverPlatzhalter fuellend />}
       <p data-buchtitel="" {...stilRolle('buchtitel')} style={{ ...titelStil, marginTop: abstand('s') }}>
         {buch.titel}
       </p>
@@ -308,7 +307,7 @@ function Listenkarte({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: s
   return (
     <li data-listenkarte={buch.id} {...stilRolle('eintrag')} style={karteStil} onClick={() => onAntippen(buch)}>
       {cover ? (
-        <img src={cover} alt={buch.titel} style={karteCoverStil} />
+        <img src={cover} alt={buch.titel} {...buchFormAttr(KARTE_COVER_BREITE)} style={karteCoverStil} />
       ) : (
         <CoverPlatzhalter breite={KARTE_COVER_BREITE} hoehe={KARTE_COVER_HOEHE} />
       )}

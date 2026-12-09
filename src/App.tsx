@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
-import { DesignAnbieter, useDesign } from '@/design/designwahl';
+import { DesignAnbieter, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
 import { standardBildspeicher } from '@/buecher/buchQuelle';
 import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import Hauptnavigation from '@/navigation/Hauptnavigation';
@@ -12,22 +12,21 @@ import {
   rubrikFarbe,
   schrift,
   schriftgroesse,
-  schriftVariablen,
   typografieVariablen,
   zeilenabstand,
-  type FarbdesignId,
-  type SchriftId,
 } from '@/theme';
 import { ansichten } from '@/views';
 
 // Die App füllt den Bildschirm: oben der scrollbare Inhaltsbereich,
 // unten die Hauptnavigation, die beim Scrollen an ihrer Position bleibt.
-const appStil = (farbdesign: FarbdesignId, schriftId: SchriftId): CSSProperties => ({
-  // Farben des aktiven Designs (REQ-068), Schrift der aktuellen Wahl (REQ-069), Stufen und Maße (REQ-065).
-  ...(farbVariablen(farbdesign) as CSSProperties),
-  ...(schriftVariablen(schriftId) as CSSProperties),
+const appStil = (wahl: Designwahl): CSSProperties => ({
+  // Farben des aktiven Designs (REQ-068), Schriften (REQ-158) und Buchschatten (REQ-157) der aktuellen Wahl,
+  // Stufen und Maße (REQ-065).
+  ...(farbVariablen(wahl.farbdesign) as CSSProperties),
+  ...(designVariablen(wahl) as CSSProperties),
   ...(typografieVariablen() as CSSProperties),
-  // Alle Texte der App erben die zentral festgelegte App-Schrift (REQ-003),
+  // Alle Texte der App erben die zentral festgelegte Text-Schrift (REQ-003, REQ-158); Überschriften setzen
+  // die Überschriften-Schrift selbst (ueberschrift() in src/theme/schrift.ts),
   // ohne eigene Angabe die Stufe „Text“ und den Zeilenabstand für Fließtext (REQ-065).
   fontFamily: schrift,
   fontSize: schriftgroesse('text'),
@@ -102,7 +101,8 @@ export default function App({ einstellungRepository, jetzt, bildspeicher }: Prop
 }
 
 function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
-  const { farbdesign, schrift: schriftId, stil } = useDesign();
+  const design = useDesign();
+  const { farbdesign, schriftText, schriftUeberschrift, stil } = design;
   const hz = useHintergrundZustand(hintergrund);
   const bild = aktivesBild(hz);
   const [aktiv, setAktiv] = useState<MenuePunktId>(startMenuePunkt);
@@ -123,7 +123,15 @@ function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
   };
 
   return (
-    <div data-app-wurzel="" data-farbdesign={farbdesign} data-schrift={schriftId} data-stil={stil} style={appStil(farbdesign, schriftId)}>
+    <div
+      data-app-wurzel=""
+      data-farbdesign={farbdesign}
+      data-schrift={schriftText}
+      data-schrift-ueberschrift={schriftUeberschrift}
+      data-schrift-text={schriftText}
+      data-stil={stil}
+      style={appStil(design)}
+    >
       {bild ? (
         <div data-hintergrundbild="" aria-hidden="true" style={bildEbeneStil(bild)}>
           <div data-hintergrund-abdeckung="" data-abdeckung={String(hz.abdeckung)} style={abdeckungStil(hz.abdeckung)} />

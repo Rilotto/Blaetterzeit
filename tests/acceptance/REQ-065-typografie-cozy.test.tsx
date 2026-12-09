@@ -8,7 +8,7 @@
  * jsdom löst var() in Größenangaben nicht auf; daher Prüfung auf die Variable (Rolle) statt auf den Wert.
  */
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { CSSProperties } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
@@ -53,7 +53,8 @@ const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace
 // ----------------------------------------------------------------------------- Ansichten
 const W = { timeout: 3000 };
 const STUFEN = ['label', 'meta', 'text', 'titel', 'abschnitt', 'seite'] as const;
-const STUFE_RE = /^var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\)$/;
+// Sprint 17 (REQ-158 AK-7): Überschriften dürfen die Stufe mit dem zentralen Größenausgleich multiplizieren.
+const STUFE_RE = /^(var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\)|calc\(var\(--bz-schriftgroesse-(label|meta|text|titel|abschnitt|seite)\) \* var\(--bz-ueberschrift-faktor\)\))$/;
 const bilder = { get: async () => undefined, put: async () => {}, remove: async () => {} } as unknown as ImageStore;
 const quelle = { scannen: async () => null, galerie: async () => null };
 const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel: 'Die unendliche Geschichte', vorname: 'Michael', nachname: 'Ende', status: 'ungelesen', ...f });
@@ -139,9 +140,14 @@ const vars = () => typografieVariablen();
 // ----------------------------------------------------------------------------- Tests
 describe('REQ-065 Typografie und Proportionen', () => {
   describe('AK-1 App-Schrift Fraunces, lokal ausgeliefert', () => {
-    it('[REQ-065/AK-1] ohne Nutzerwahl beginnt die App-Schrift mit Fraunces; Navigation und Seite „Bücher“ in Fraunces', async () => {
-      render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
-      expect(wurzel().style.getPropertyValue('--bz-schrift')).toMatch(/^\s*['"]?Fraunces/);
+    // Sprint 17 (REQ-158): Fraunces gilt nur nach ausdrücklicher Wahl für Überschriften und Text.
+    it('[REQ-065/AK-1] mit gewählter Fraunces (Überschriften und Text) beginnt die App-Schrift mit Fraunces; Navigation und Seite „Bücher“ in Fraunces', async () => {
+      const einst = new InMemoryEinstellungRepository();
+      await einst.speichern('schriftUeberschrift', 'fraunces');
+      await einst.speichern('schriftText', 'fraunces');
+      render(<App einstellungRepository={einst} />);
+      await waitFor(() => expect(wurzel().style.getPropertyValue('--bz-schrift')).toMatch(/^\s*['"]?Fraunces/), W);
+      expect(wurzel().style.getPropertyValue('--bz-schrift-ueberschrift')).toMatch(/^\s*['"]?Fraunces/);
       await tippe(within(nav()).getByRole('button', { name: 'Bücher' }));
       await screen.findByRole('heading', { name: 'Deine Bücher' }, W);
       const texte = [within(nav()).getByText('Bücher'), within(nav()).getByText('Profil'), screen.getByRole('heading', { name: 'Deine Bücher' })];
@@ -153,7 +159,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
       await reiterDetails(d);
       const eigene = alle()
         .map((e) => e.style.getPropertyValue('font-family'))
-        .filter((ff) => ff && !/^(var\(--bz-schrift\)|inherit)$/.test(ff.trim()));
+        .filter((ff) => ff && !/^(var\(--bz-schrift(-ueberschrift|-zahl)?\)|inherit)$/.test(ff.trim()));
       expect(eigene).toEqual([]);
     });
 
@@ -186,12 +192,16 @@ describe('REQ-065 Typografie und Proportionen', () => {
   });
 
   describe('AK-3 Schrift an genau einer Stelle', () => {
-    it('[REQ-065/AK-3] --bz-schrift beginnt ohne Wahl mit Fraunces und endet mit einer generischen Ersatzschrift', () => {
-      render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
+    // Sprint 17 (REQ-158): ohne Wahl Systemschrift; Fraunces nur nach ausdrücklicher Wahl.
+    it('[REQ-065/AK-3] --bz-schrift beginnt mit gewählter Fraunces und endet mit einer generischen Ersatzschrift', async () => {
+      const einst = new InMemoryEinstellungRepository();
+      await einst.speichern('schriftText', 'fraunces');
+      render(<App einstellungRepository={einst} />);
+      await waitFor(() => expect(wurzel().style.getPropertyValue('--bz-schrift')).toMatch(/^['"]?Fraunces/), W);
       const folge = wurzel().style.getPropertyValue('--bz-schrift').split(',').map((s) => s.trim());
       expect(folge[0]).toMatch(/^['"]?Fraunces/);
       expect(folge[folge.length - 1]).toMatch(/^(serif|sans-serif|system-ui|ui-serif|ui-sans-serif)$/);
-      for (const s of Object.values(schriften)) expect(s.folge.split(',').pop()!.trim()).toMatch(/^(serif|sans-serif|system-ui|ui-serif|ui-sans-serif|monospace)$/);
+      for (const s of Object.values(schriften)) expect(s.folge.split(',').pop()!.trim()).toMatch(/^(serif|sans-serif|system-ui|ui-serif|ui-sans-serif|monospace|cursive)$/);
     });
 
     it('[REQ-065/AK-3] kein Element legt eine abweichende Schrift fest – einzige Ausnahme: Zeilen der Schriftliste', async () => {
@@ -200,7 +210,8 @@ describe('REQ-065 Typografie und Proportionen', () => {
           .filter((e) => !e.closest('button[data-schrift-zeile]'))
           .filter((e) => {
             const ff = e.style.getPropertyValue('font-family').trim();
-            return ff !== '' && !/^(var\(--bz-schrift\)|inherit)$/.test(ff);
+            // Sprint 17 (REQ-158): zentrale Überschriften-Schrift und Zahlschrift (REQ-102) sind erlaubt.
+            return ff !== '' && !/^(var\(--bz-schrift(-ueberschrift|-zahl)?\)|inherit)$/.test(ff);
           })
           .map((e) => `<${e.tagName.toLowerCase()}> ${e.style.getPropertyValue('font-family')}`);
         expect(verstoesse, ansicht).toEqual([]);
@@ -238,9 +249,10 @@ describe('REQ-065 Typografie und Proportionen', () => {
   describe('AK-5 Rollenzuordnung', () => {
     it('[REQ-065/AK-5] „Deine Bücher“ = Seite, „Noch zu lesen“ = Abschnitt', async () => {
       await ansichtBuecher();
-      expect(groessenAngabe(screen.getByRole('heading', { name: 'Deine Bücher' }))).toBe('var(--bz-schriftgroesse-seite)');
+      // Sprint 17 (REQ-158): Überschriften mit zentralem Größenausgleich (Great Vibes).
+      expect(groessenAngabe(screen.getByRole('heading', { name: 'Deine Bücher' }))).toBe('calc(var(--bz-schriftgroesse-seite) * var(--bz-ueberschrift-faktor))');
       const ntl = within(screen.getByRole('region', { name: 'Noch zu lesen' })).getByRole('heading', { name: 'Noch zu lesen' });
-      expect(groessenAngabe(ntl)).toBe('var(--bz-schriftgroesse-abschnitt)');
+      expect(groessenAngabe(ntl)).toBe('calc(var(--bz-schriftgroesse-abschnitt) * var(--bz-ueberschrift-faktor))');
     });
 
     it('[REQ-065/AK-5] Buchdetails: Buchtitel = Titel, Autor = Meta', async () => {

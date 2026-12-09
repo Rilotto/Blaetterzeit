@@ -88,7 +88,7 @@ describe('Pille „Stil“ im Fenster Design (REQ-071)', () => {
     const { container } = render(<App einstellungRepository={repo} />);
     profilOeffnen();
     await waitFor(() =>
-      expect((container.querySelector('[data-design-anzeige]') as HTMLElement).textContent).toContain('Salbei · Fraunces · Feuilleton'),
+      expect((container.querySelector('[data-design-anzeige]') as HTMLElement).textContent).toContain('Salbeigarten · Fraunces · Feuilleton'),
     );
   });
 });

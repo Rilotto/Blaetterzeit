@@ -3,6 +3,7 @@ import { neuesteBuecher } from '@/domain/uebersicht';
 import { Bucheintrag, LeereListePlatzhalter, alleAnsehenStil, buchreiheStil } from './AbschnittNochZuLesen';
 import { abschnittKonfiguration } from './abschnittKonfiguration';
 import { abschnittKopfStil, abschnittStil, abschnittsueberschriftStil } from './layout';
+import { ueberschriftAttr } from '@/theme';
 
 interface Props {
   /** Alle Bücher; `undefined`, solange sie noch geladen werden. */
@@ -26,7 +27,7 @@ export default function AbschnittAlleBuecher({ buecher, frontcover, onBuchAntipp
   return (
     <section aria-label={titel} data-abschnitt="alle-buecher" style={abschnittStil}>
       <div style={abschnittKopfStil}>
-        <h2 style={abschnittsueberschriftStil}>{titel}</h2>
+        <h2 {...ueberschriftAttr} style={abschnittsueberschriftStil}>{titel}</h2>
         <button type="button" data-alle-ansehen="" onClick={onAlleAnsehen} style={alleAnsehenStil}>
           Alle ansehen ›
         </button>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
-import { coverFlaecheStil } from '@/components/coverFlaeche';
+import { buchFormAttr, coverFlaecheStilFuer } from '@/components/coverFlaeche';
 import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
 import { formatText } from '@/domain/ausgabe';
 import type { Buch } from '@/domain/buch';
@@ -28,11 +28,9 @@ const buchZeileStil: CSSProperties = {
 };
 
 const coverStil: CSSProperties = {
-  ...coverFlaecheStil,
+  ...coverFlaecheStilFuer(COVER_BREITE, COVER_HOEHE),
   flex: '0 0 auto',
   display: 'block',
-  width: `${COVER_BREITE}px`,
-  height: `${COVER_HOEHE}px`,
   objectFit: 'cover',
 };
 
@@ -72,7 +70,7 @@ export default function DuplikatFenster({ vorhanden, cover, onTrotzdemAnlegen, o
       </p>
       <div data-duplikat-buch={vorhanden.id} style={buchZeileStil}>
         {cover ? (
-          <img data-duplikat-cover="" src={cover} alt={vorhanden.titel} style={coverStil} />
+          <img data-duplikat-cover="" {...buchFormAttr(COVER_BREITE)} src={cover} alt={vorhanden.titel} style={coverStil} />
         ) : (
           <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} />
         )}

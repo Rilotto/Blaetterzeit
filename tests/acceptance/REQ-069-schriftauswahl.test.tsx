@@ -54,13 +54,18 @@ async function oeffneSchriftart() {
   await tippe(f.querySelector('[data-design-reiter="schriftart"]')!);
   return f;
 }
+/** Sprint 17 (REQ-158, REQ-159): Bereich „Text“ der Leiste „Überschriften | Text“ wählen. */
+async function zuText() {
+  await tippe(fenster()!.querySelector('[data-design-schriftbereich="text"]')!);
+}
 
 describe('REQ-069 Schriftauswahl', () => {
-  it('[REQ-069/AK-1] Liste: „Systemschrift“ und „Fraunces“, je mit dem Beispielsatz', async () => {
+  // Sprint 17 (REQ-158): Liste unter „Überschriften“ mit fünf Schriften.
+  it('[REQ-069/AK-1] Liste unter „Überschriften“: Systemschrift, Fraunces, Great Vibes, Work Sans, EB Garamond, je mit dem Beispielsatz', async () => {
     await starte();
     const f = await oeffneSchriftart();
     const ids = Array.from(f.querySelectorAll('button[data-schrift-zeile]')).map((z) => z.getAttribute('data-schrift-zeile'));
-    expect(ids).toEqual(['system', 'fraunces']);
+    expect(ids).toEqual(['system', 'fraunces', 'greatvibes', 'worksans', 'ebgaramond']);
     expect(zeile('system')).toHaveTextContent('Systemschrift');
     expect(zeile('fraunces')).toHaveTextContent('Fraunces');
     for (const id of ids) expect(zeile(id!).querySelector('[data-schrift-beispiel]')).toHaveTextContent(BEISPIEL);
@@ -79,24 +84,35 @@ describe('REQ-069 Schriftauswahl', () => {
   it('[REQ-069/AK-1] auch bei aktiver Systemschrift erscheint die Zeile „Fraunces“ in Fraunces (Ausnahme Schriftliste)', async () => {
     await starte();
     await oeffneSchriftart();
+    await zuText();
     await tippe(zeile('system'));
     expect(ohneQuotes(getComputedStyle(zeile('fraunces').querySelector('[data-schrift-beispiel]')!).fontFamily)).toBe(ohneQuotes(schriften.fraunces.folge));
   });
 
-  it('[REQ-069/AK-2] nie gewählt: Texte in Fraunces, „Fraunces“ mit Häkchen, „Systemschrift“ mit leerem Kreis', async () => {
+  // Sprint 17 (REQ-158): Standard Systemschrift in beiden Bereichen.
+  it('[REQ-069/AK-2] nie gewählt: Texte in der Systemschrift, in beiden Bereichen „Systemschrift“ mit Häkchen, alle anderen mit leerem Kreis', async () => {
     await starte();
-    expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces');
-    expect(ohneQuotes(wurzel().style.getPropertyValue('--bz-schrift'))).toBe(ohneQuotes(schriften.fraunces.folge));
-    expect(navSchrift()).toMatch(/^Fraunces/);
+    expect(wurzel()).toHaveAttribute('data-schrift', 'system');
+    expect(ohneQuotes(wurzel().style.getPropertyValue('--bz-schrift'))).toBe(ohneQuotes(schriften.system.folge));
+    expect(navSchrift()).toBe(ohneQuotes(schriften.system.folge));
     await oeffneSchriftart();
-    expect(hatHaken('fraunces')).toBe(true);
-    expect(hatKreis('system')).toBe(true);
-    expect(zeile('fraunces')).toHaveAttribute('aria-checked', 'true');
+    for (const bereich of ['ueberschrift', 'text']) {
+      if (bereich === 'text') await zuText();
+      expect(hatHaken('system')).toBe(true);
+      expect(hatKreis('fraunces')).toBe(true);
+      expect(zeile('system')).toHaveAttribute('aria-checked', 'true');
+    }
   });
 
-  it('[REQ-069/AK-3] „Systemschrift“ antippen: Texte außerhalb der Liste sofort in Systemschrift, Häkchen wechselt', async () => {
-    const repo = await starte();
+  // Sprint 17 (REQ-158): Fraunces für beide Bereiche aktiv, unter „Text“ „Systemschrift“ antippen.
+  it('[REQ-069/AK-3] unter „Text“ „Systemschrift“ antippen: Texte außerhalb der Liste sofort in Systemschrift, Häkchen wechselt', async () => {
+    const repo = new InMemoryEinstellungRepository();
+    await repo.speichern('schriftUeberschrift', 'fraunces');
+    await repo.speichern('schriftText', 'fraunces');
+    await starte(repo);
+    await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces'), W);
     await oeffneSchriftart();
+    await zuText();
     await tippe(zeile('system'));
     expect(hatHaken('system')).toBe(true);
     expect(hatKreis('fraunces')).toBe(true);
@@ -105,41 +121,48 @@ describe('REQ-069 Schriftauswahl', () => {
     expect(navSchrift()).toBe(ohneQuotes(schriften.system.folge));
     const titel = within(fenster()!).getByRole('heading', { name: 'Design' });
     expect(ohneQuotes(getComputedStyle(titel).fontFamily)).toBe(ohneQuotes(schriften.system.folge));
-    expect(await repo.lesen('schrift')).toBe('system');
+    expect(await repo.lesen('schriftText')).toBe('system');
+    expect(wurzel()).toHaveAttribute('data-schrift-ueberschrift', 'fraunces');
   });
 
-  it('[REQ-069/AK-4] „Systemschrift“ gewählt: nach Neustart (neue App-Instanz, selber Speicher) weiterhin aktiv', async () => {
+  // Sprint 17 (REQ-158): Standard ist Systemschrift; geprüft wird deshalb die Wahl „Fraunces“ unter „Text“.
+  it('[REQ-069/AK-4] „Fraunces“ für Text gewählt: nach Neustart (neue App-Instanz, selber Speicher) weiterhin aktiv', async () => {
     const repo = await starte();
     await oeffneSchriftart();
-    await tippe(zeile('system'));
+    await zuText();
+    await tippe(zeile('fraunces'));
     cleanup();
     await starte(repo);
-    await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'system'), W);
-    expect(navSchrift()).toBe(ohneQuotes(schriften.system.folge));
+    await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces'), W);
+    expect(navSchrift()).toBe(ohneQuotes(schriften.fraunces.folge));
   });
 
-  it('[REQ-069/AK-4] dauerhaft im Standardspeicher: neu geladene App (Module neu) zeigt „Systemschrift“', async () => {
+  it('[REQ-069/AK-4] dauerhaft im Standardspeicher: neu geladene App (Module neu) zeigt „Fraunces“ für Text', async () => {
     vi.resetModules();
     const A1 = (await import('@/App')).default as ComponentType<{ einstellungRepository?: EinstellungRepository }>;
     render(<A1 />);
     await oeffneSchriftart();
-    await tippe(zeile('system'));
+    await zuText();
+    await tippe(zeile('fraunces'));
     await tippe(fenster()!.querySelector('[data-design-schliessen]')!);
     cleanup();
     await new Promise((r) => setTimeout(r, 50));
     vi.resetModules();
     const A2 = (await import('@/App')).default as ComponentType<{ einstellungRepository?: EinstellungRepository }>;
     render(<A2 />);
-    await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'system'), W);
+    await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces'), W);
   });
 
-  it('[REQ-069/AK-5] Nachtlektüre + Fraunces → Systemschrift wählen: Nachtlektüre bleibt; danach Salbei wählen: Systemschrift bleibt', async () => {
+  // Sprint 17 (REQ-158, REQ-160): Kennung "nachtlektuere" = „Nachtwald“, "salbei" = „Salbeigarten“; alte Wahl „fraunces“ migriert.
+  it('[REQ-069/AK-5] Nachtwald + Fraunces → unter „Text“ Systemschrift wählen: Nachtwald bleibt; danach Salbeigarten wählen: Systemschrift bleibt', async () => {
     const repo = new InMemoryEinstellungRepository();
     await repo.speichern('farbdesign', 'nachtlektuere');
     await repo.speichern('schrift', 'fraunces');
     await starte(repo);
     await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-farbdesign', 'nachtlektuere'), W);
+    await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-schrift', 'fraunces'), W);
     const f = await oeffneSchriftart();
+    await zuText();
     await tippe(zeile('system'));
     expect(wurzel()).toHaveAttribute('data-farbdesign', 'nachtlektuere');
     expect(wurzel()).toHaveAttribute('data-schrift', 'system');
@@ -150,6 +173,6 @@ describe('REQ-069 Schriftauswahl', () => {
     expect(wurzel()).toHaveAttribute('data-farbdesign', 'salbei');
     expect(wurzel()).toHaveAttribute('data-schrift', 'system');
     expect(await repo.lesen('farbdesign')).toBe('salbei');
-    expect(await repo.lesen('schrift')).toBe('system');
+    expect(await repo.lesen('schriftText')).toBe('system');
   });
 });

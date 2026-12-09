@@ -97,13 +97,13 @@ async function androidProfil(w: LogoWechsler, repo = new InMemoryEinstellungRepo
 
 describe('REQ-122 Logo-Auswahl', () => {
   // ---------- AK-1 ----------
-  it('[REQ-122/AK-1] Karte „App“: „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“, „Versionsinfo“ – „Logo“ direkt vor „Autorennamen“, „Versionsinfo“ als letzte Zeile', async () => {
+  it('[REQ-122/AK-1] Karte „App“: „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“, „Autorennamen“, „Versionsinfo“ – „Logo“ direkt vor „Autorennamen“, „Versionsinfo“ als letzte Zeile', async () => {
     await appProfil();
     const karte = document.querySelector<HTMLElement>('[data-profil-karte]')!;
     const zeilen = Array.from(karte.children) as HTMLElement[];
     const namen = zeilen.map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
     // Genau die vom REQ vorgesehenen Zeilen in der REQ-Reihenfolge.
-    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Logo', 'Autorennamen', 'Versionsinfo']);
+    expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo']);
     // Seit REQ-156 steht „Autorennamen“ direkt unter „Logo“.
     expect(namen.at(-3)).toBe('Logo');
     expect(namen.at(-1)).toBe('Versionsinfo');

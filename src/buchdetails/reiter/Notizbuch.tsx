@@ -3,7 +3,7 @@ import iconPlus from '@/assets/icons/icon-plus.png';
 import Icon from '@/components/Icon';
 import { anlegeZeitpunkt, seitenText, zitatAnzeige, zitatMitWerten, zitatPruefen, zitateSortiert, type Zitat, type ZitatEingabe } from '@/domain/zitat';
 import type { ZitatRepository } from '@/storage';
-import { abstand, fortschrittFarbe, notizbuchFarbe, pillenhoehePx, stilRolle, textstufe } from '@/theme';
+import { abstand, fortschrittFarbe, notizbuchFarbe, pillenhoehePx, stilRolle, textstufe, ueberschriftAttr } from '@/theme';
 import BlattUnten, { blattEingabeStil, sichernStil } from '../BlattUnten';
 import { RAND } from '../masse';
 import { gestricheltStil, karteDetails, ueberschriftStil } from './DetailsBereich';
@@ -285,7 +285,7 @@ export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vora
   return (
     <section aria-label="Zitate" data-notizbuch-abschnitt="zitate">
       <div style={abschnittKopfStil}>
-        <h2 data-abschnitt-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Zitate
         </h2>
         {liste.length > 0 ? (

@@ -3,7 +3,7 @@ import iconPlus from '@/assets/icons/icon-plus.png';
 import iconRegler from '@/assets/icons/icon-regler.png';
 import iconX from '@/assets/icons/icon-x.png';
 import Icon from '@/components/Icon';
-import { buecherFarbe, textstufe, pillenhoehePx, navIconPx, abstand, stilRolle } from '@/theme';
+import { buecherFarbe, pillenhoehePx, navIconPx, abstand, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 import { seitenRand } from './layout';
 import PlusMenue from './PlusMenue';
 
@@ -25,7 +25,7 @@ const ueberschriftStil: CSSProperties = {
   flex: '1 1 auto',
   minWidth: 0,
   margin: 0,
-  ...textstufe('seite'),
+  ...ueberschrift('seite'),
   fontWeight: 700,
   lineHeight: 1.2,
   color: buecherFarbe('ueberschrift'),
@@ -95,7 +95,7 @@ interface Props {
 export default function Kopfbereich({ menueOffen = false, onPlus, onOnlineSuche, onBarcode, onVonHand, onMenueSchliessen, onFilter }: Props) {
   return (
     <header style={kopfStil}>
-      <h1 {...stilRolle('seitentitel')} style={ueberschriftStil}>Deine Bücher</h1>
+      <h1 {...ueberschriftAttr} {...stilRolle('seitentitel')} style={ueberschriftStil}>Deine Bücher</h1>
       <div style={schaltflaechenStil}>
         <button type="button" aria-label="Filter und Einstellungen" onClick={onFilter} style={filterStil}>
           <Icon

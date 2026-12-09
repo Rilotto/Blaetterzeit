@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { coverBreite, coverFlaecheStil } from '@/components/coverFlaeche';
 import { listenDerArt, type Liste, type ListenArt } from '@/domain/listen';
-import { buecherFarbe, stilRolle } from '@/theme';
+import { buecherFarbe, stilRolle, ueberschriftAttr } from '@/theme';
 import { alleAnsehenStil, buchreiheStil } from './AbschnittNochZuLesen';
 import { abschnittKonfiguration } from './abschnittKonfiguration';
 import { abschnittKopfStil, abschnittStil, abschnittsueberschriftStil, textUnterCoverStil } from './layout';
@@ -56,7 +56,7 @@ export default function AbschnittListen({ art, listen, listenbilder, onAlleAnseh
   return (
     <section aria-label={konf.titel} data-abschnitt={art === 'saga' ? 'sagas' : 'sammlungen'} style={abschnittStil}>
       <div style={abschnittKopfStil}>
-        <h2 style={abschnittsueberschriftStil}>{konf.titel}</h2>
+        <h2 {...ueberschriftAttr} style={abschnittsueberschriftStil}>{konf.titel}</h2>
         <button type="button" data-alle-ansehen="" data-alle-ansehen-listen={art} onClick={onAlleAnsehen} style={alleAnsehenStil}>
           Alle ansehen ›
         </button>

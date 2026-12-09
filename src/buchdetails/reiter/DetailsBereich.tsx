@@ -13,7 +13,7 @@ import {
 } from '@/domain/ausgabe';
 import { bandText, type Buch } from '@/domain/buch';
 import { LISTENARTEN, listenDesBuches, listenNamenText, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
-import { detailsFarbe, textstufe, kartenSchatten, abstand, bildschirmrand, stilRolle } from '@/theme';
+import { detailsFarbe, textstufe, kartenSchatten, abstand, bildschirmrand, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 import { RAND } from '../masse';
 import { abschnittKopfStil, abschnittUeberschriftStil, karteStil } from './rezension';
 
@@ -73,7 +73,7 @@ export interface ListenAbschnittProps {
 // Überschriften wie REF-details-01/-02: normale Schreibweise, größer, Dunkelbraun (nicht Großbuchstaben wie „BEWERTUNG“).
 export const ueberschriftStil: CSSProperties = {
   ...abschnittUeberschriftStil,
-  ...textstufe('abschnitt'),
+  ...ueberschrift('abschnitt'),
   fontWeight: 600,
   letterSpacing: 'normal',
   textTransform: 'none',
@@ -178,7 +178,7 @@ function Abschnitt({ id, titel, bearbeiten, children }: { id: string; titel: str
   return (
     <section aria-label={titel} data-details-abschnitt={id}>
       <div style={abschnittKopfStil}>
-        <h2 data-abschnitt-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           {titel}
         </h2>
         {bearbeiten ? (
