@@ -19,8 +19,11 @@ describe('App-Schrift (REQ-003, REQ-065, REQ-069)', () => {
       '--bz-schrift-ueberschrift': schriften.greatvibes.folge,
       '--bz-ueberschrift-faktor': '1.3',
       '--bz-schrift-zahl': schriften.fraunces.folge,
+      '--bz-ueberschrift-versalien': 'none',
+      '--bz-ueberschrift-sperrung': 'normal',
     });
     expect(schriftVariablen('system', 'worksans')['--bz-schrift-zahl']).toBe(schriften.worksans.folge);
+    expect(schriftVariablen('system', 'worksans')['--bz-ueberschrift-versalien']).toBe('uppercase');
     expect(schrift).toBe('var(--bz-schrift)');
   });
 

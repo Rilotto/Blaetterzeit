@@ -11,7 +11,7 @@
 // unter public/lizenzen/). Kein Laden aus dem Internet.
 
 import type { CSSProperties } from 'react';
-import { schriftgroesse, textstufe, type Schriftstufe } from './typografie';
+import { labelSperrung, schriftgroesse, textstufe, type Schriftstufe } from './typografie';
 
 export type SchriftId = 'system' | 'fraunces' | 'greatvibes' | 'worksans' | 'ebgaramond';
 
@@ -25,13 +25,15 @@ export interface Schrift {
   folge: string;
   /** Größenausgleich für Überschriften (1 = keiner); Great Vibes wirkt optisch kleiner (REQ-158, Standardwert auf Zuruf). */
   ueberschriftFaktor: number;
+  /** Überschriften ohne Versalien und Sperrung (Schreibschrift, REQ-158): Schreibweise wie im Code hinterlegt. */
+  ohneVersalien?: boolean;
 }
 
 /** Wählbare Schriften (REQ-158). */
 export const schriften: Record<SchriftId, Schrift> = {
   system: { name: 'Systemschrift', folge: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", ueberschriftFaktor: 1 },
   fraunces: { name: 'Fraunces', folge: "'Fraunces Variable', Fraunces, Georgia, serif", ueberschriftFaktor: 1 },
-  greatvibes: { name: 'Great Vibes', folge: "'Great Vibes', cursive", ueberschriftFaktor: 1.3 },
+  greatvibes: { name: 'Great Vibes', folge: "'Great Vibes', cursive", ueberschriftFaktor: 1.3, ohneVersalien: true },
   worksans: { name: 'Work Sans', folge: "'Work Sans Variable', 'Work Sans', sans-serif", ueberschriftFaktor: 1 },
   ebgaramond: { name: 'EB Garamond', folge: "'EB Garamond Variable', 'EB Garamond', Garamond, serif", ueberschriftFaktor: 1 },
 };
@@ -76,6 +78,10 @@ export const schriftVariable = '--bz-schrift';
 export const ueberschriftVariable = '--bz-schrift-ueberschrift';
 /** Name der CSS-Variable mit dem Größenausgleich der Überschriften (REQ-158, Great Vibes). */
 export const ueberschriftFaktorVariable = '--bz-ueberschrift-faktor';
+/** Name der CSS-Variable der Groß-/Kleinschreibung von Label-Überschriften (REQ-158, Great Vibes: „none“). */
+export const ueberschriftVersalienVariable = '--bz-ueberschrift-versalien';
+/** Name der CSS-Variable der Zeichensperrung von Label-Überschriften (REQ-158, Great Vibes: „normal“). */
+export const ueberschriftSperrungVariable = '--bz-ueberschrift-sperrung';
 /** Name der CSS-Variable der hervorgehobenen Zahl „72 %“ der Startseite (REQ-102, REQ-158). */
 export const zahlSchriftVariable = '--bz-schrift-zahl';
 
@@ -100,6 +106,8 @@ export function schriftVariablen(text: SchriftId = standardSchrift, ueberschrift
     [ueberschriftVariable]: schriften[ueberschrift].folge,
     [ueberschriftFaktorVariable]: String(schriften[ueberschrift].ueberschriftFaktor),
     [zahlSchriftVariable]: schriften[ueberschrift === 'greatvibes' ? 'fraunces' : ueberschrift].folge,
+    [ueberschriftVersalienVariable]: schriften[ueberschrift].ohneVersalien ? 'none' : 'uppercase',
+    [ueberschriftSperrungVariable]: schriften[ueberschrift].ohneVersalien ? 'normal' : labelSperrung,
   };
 }
 
@@ -108,10 +116,17 @@ export const ueberschriftAttr = { 'data-ueberschrift': '' } as const;
 
 /**
  * Textformat einer Überschrift: Stufe (REQ-065) in der Überschriften-Schrift, mit Größenausgleich (Great Vibes größer).
+ * Label-Überschriften (Versalien, gesperrt) folgen der Schrift: bei Great Vibes ohne Versalien und Sperrung (REQ-158).
  * Zusammen mit `ueberschriftAttr` verwenden.
  */
 export const ueberschrift = (stufe: Schriftstufe): CSSProperties => ({
   ...textstufe(stufe),
+  ...(stufe === 'label'
+    ? {
+        textTransform: `var(${ueberschriftVersalienVariable}, uppercase)` as CSSProperties['textTransform'],
+        letterSpacing: `var(${ueberschriftSperrungVariable}, ${labelSperrung})`,
+      }
+    : {}),
   fontFamily: ueberschriftSchrift,
   fontSize: `calc(${schriftgroesse(stufe)} * var(${ueberschriftFaktorVariable}))`,
 });
