@@ -1,7 +1,7 @@
 ---
 id: REQ-157
 titel: Profil – Zeile „Buchschatten“ mit Fenster „Buchschatten“ (Regler „Schatten“ und „Ecken“, Live-Vorschau, Standard)
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

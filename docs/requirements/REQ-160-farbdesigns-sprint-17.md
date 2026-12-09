@@ -1,7 +1,7 @@
 ---
 id: REQ-160
 titel: Farbdesigns nach Sprint 17 – „Pergament“, „Salbeigarten“, „Nachtwald“ statt „Nachtlektüre“, neu „Teerose“, „Elfenbein“, „Rauchquarz“, „Gothic Romance“, Migration der Auswahl
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

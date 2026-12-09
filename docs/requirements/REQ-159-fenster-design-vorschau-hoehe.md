@@ -1,7 +1,7 @@
 ---
 id: REQ-159
 titel: Fenster „Design“ – fixierte Listen-Vorschau mit zwei Büchern, Leiste „Überschriften | Text“, feste Höhe 75 %
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

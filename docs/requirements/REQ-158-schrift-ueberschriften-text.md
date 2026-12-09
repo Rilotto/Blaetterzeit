@@ -1,7 +1,7 @@
 ---
 id: REQ-158
 titel: Fenster „Design“ – Schrift getrennt für Überschriften und Text (neu: Great Vibes, Work Sans, EB Garamond), Standard Systemschrift, Migration
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
