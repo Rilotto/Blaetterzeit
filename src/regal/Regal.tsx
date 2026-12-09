@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
-import { coverSchatten, holzFarbe, startFarbe, textstufe } from '@/theme';
+import { holzFarbe, startFarbe, textstufe } from '@/theme';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import type { RegalBuch, RegalVariante } from './regal';
 
 // Regal (REQ-124, REQ-125): 2D-Walnussbrett auf Schmiedeeisen-Winkeln, darauf die Bücher mit ihrer Vorderseite,
@@ -191,7 +192,8 @@ export default function Regal({ buecher, variante, onBuch, leerHinweis, skala = 
                   src={b.cover}
                   alt={b.titel}
                   draggable={false}
-                  style={{ display: 'block', width: `${b.breitePx}px`, height: `${b.hoehePx}px`, objectFit: 'cover', borderRadius: '2px', boxShadow: coverSchatten }}
+                  {...buchFormAttr(b.breitePx)}
+                  style={{ display: 'block', width: `${b.breitePx}px`, height: `${b.hoehePx}px`, objectFit: 'cover', ...buchForm(b.breitePx) }}
                 />
               ) : (
                 <CoverPlatzhalter breite={b.breitePx} hoehe={b.hoehePx} />

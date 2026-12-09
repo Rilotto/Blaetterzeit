@@ -77,15 +77,21 @@ export const farbrubriken: Record<FarbrubrikId, Farbrubrik> = {
   gold: { name: "Gold", wert: "#C9A23F" },
 };
 
-/** Farbdesigns (REQ-068): Jedes Design legt einen Wert für jede Farbrubrik fest. */
+/** Farbdesigns (REQ-068, REQ-160): Jedes Design legt einen Wert für jede Farbrubrik fest. */
+// Kennungen: Die Kennungen bis 0.16.1 bleiben erhalten, damit eine gespeicherte Wahl nach dem Update ohne
+// Umschreiben gilt (REQ-160 AK-4): "klassisch" = „Pergament“, "salbei" = „Salbeigarten“, "nachtlektuere" = „Nachtwald“.
 export type FarbdesignId =
   | "klassisch"
   | "salbei"
-  | "nachtlektuere"
   | "raureif"
-  | "polarnacht"
   | "minztraube"
-  | "traubennacht";
+  | "teerose"
+  | "elfenbein"
+  | "nachtlektuere"
+  | "polarnacht"
+  | "traubennacht"
+  | "gothicromance"
+  | "rauchquarz";
 
 export interface Farbdesign {
   /** Anzeigename im Fenster „Design“. */
@@ -94,16 +100,16 @@ export interface Farbdesign {
   werte: Record<FarbrubrikId, string>;
   /**
    * Einordnung hell/dunkel (REQ-068, Pillen „Hell“ / „Dunkel“ REQ-110). Dunkles Design: Schatten und
-   * Abdunklung werden aus „Hintergrund“ statt „Dunkelbraun“ abgeleitet.
+   * Abdunklung werden aus „Hintergrund“ statt „Dunkelbraun“ abgeleitet, der Buchschatten ist schwarz (REQ-157).
    */
   dunkel: boolean;
 }
 
 /**
- * Werte von „Klassisch“ = die Standardwerte aus `farbrubriken`, LIVE über Getter: Eine Änderung der
- * Rubriken („Farben auf Zuruf“, auch zur Laufzeit) wirkt sofort im Design „Klassisch“.
+ * Werte von „Pergament“ (bis 0.16.1 „Klassisch“) = die Standardwerte aus `farbrubriken`, LIVE über Getter:
+ * Eine Änderung der Rubriken („Farben auf Zuruf“, auch zur Laufzeit) wirkt sofort im Design „Pergament“.
  */
-const klassischWerte = Object.defineProperties(
+const pergamentWerte = Object.defineProperties(
   {} as Record<FarbrubrikId, string>,
   Object.fromEntries(
     (Object.keys(farbrubriken) as FarbrubrikId[]).map((id) => [
@@ -113,69 +119,59 @@ const klassischWerte = Object.defineProperties(
   ),
 );
 
+/** Aufgehellte Flammen-, Kriterien- und Goldfarben für dunkle Designs (auf dunklem Hintergrund lesbar). */
+const dunkleSonderfarben = {
+  flammerot: "#E0644B",
+  flammeorange: "#F0AD66",
+  sterne: "#EBC04A",
+  tempo: "#9AABE6",
+  weltenbau: "#82C29C",
+  spice: "#E8766A",
+  spannung: "#B79AD6",
+  action: "#EDAA60",
+  hauptfiguren: "#D69C66",
+  plottwist: "#D584B3",
+  traenen: "#7FB6E8",
+  romantik: "#EB98B2",
+  humor: "#BCD06E",
+  grusel: "#A4B0BC",
+  dialoge: "#66C8C1",
+  gold: "#E3C46B",
+} as const;
+
 /**
- * Zentrale Definition der Farbdesigns in fester Reihenfolge (REQ-068). Neue Designs nur auf Zuruf des CEO.
- * „Klassisch“ = die Standardwerte aus `farbrubriken`. Bei allen übrigen Designs sind Hintergrund, Primär,
- * Sekundär, Tertiär und Dunkelbraun (bei Raureif, Polarnacht, Minztraube und Traubennacht auch Ghost/GhostFrame)
- * vom CEO vorgegeben, die übrigen Rubriken abgeleitet (dunkle Designs: Kriterienfarben aufgehellt, damit sie
- * auf dunklem Hintergrund lesbar bleiben).
+ * Zentrale Definition der Farbdesigns (REQ-068, REQ-160). Neue Designs nur auf Zuruf des CEO.
+ * „Pergament“ = die Standardwerte aus `farbrubriken`. Bei allen übrigen Designs sind Hintergrund, Primär,
+ * Sekundär, Tertiär, Dunkelbraun, Ghost und GhostFrame vom CEO vorgegeben, die übrigen Rubriken abgeleitet
+ * (dunkle Designs: Kriterienfarben aufgehellt, damit sie auf dunklem Hintergrund lesbar bleiben).
  */
 export const farbdesigns: Record<FarbdesignId, Farbdesign> = {
-  klassisch: { name: "Klassisch", dunkel: false, werte: klassischWerte },
+  // Kennung "klassisch" (bis 0.16.1 Name „Klassisch“, REQ-160 S17-4); Werte unverändert.
+  klassisch: { name: "Pergament", dunkel: false, werte: pergamentWerte },
+  // REQ-160 (S17-6): bisher „Salbei“ (Kennung "salbei" bleibt), neue Werte aus der Grünpalette des CEO.
+  // „Schrift tertiär“ (#55644F) nur im REQ vermerkt.
   salbei: {
-    name: "Salbei",
+    name: "Salbeigarten",
     dunkel: false,
     werte: {
-      ...klassischWerte,
-      hintergrund: "#F3F5EE",
-      kartenflaeche: "#FBFCF8",
-      primaer: "#4E7D63",
-      sekundaer: "#C9D6C3",
-      tertiaer: "#5E6B5A",
-      dunkelbraun: "#2C3A2F",
-      ghost: "#E6EBDF",
-      ghostframe: "#D3DCCB",
-      weltenbau: "#3F8A5C",
-      nebenfiguren: "#5E6B5A",
-    },
-  },
-  nachtlektuere: {
-    name: "Nachtlektüre",
-    dunkel: true,
-    werte: {
-      hintergrund: "#2B2420",
-      kartenflaeche: "#362D28",
-      primaer: "#D9A21B",
-      sekundaer: "#5A4A3E",
-      tertiaer: "#B8A58C",
-      dunkelbraun: "#F1E9DA",
-      ghost: "#3A302A",
-      ghostframe: "#4D4037",
-      flammerot: "#D2573E",
-      flammeorange: "#EBA25A",
-      sterne: "#E8B83A",
-      tempo: "#8E9FDC",
-      weltenbau: "#7DB394",
-      spice: "#E26C5C",
-      spannung: "#AC8CCB",
-      action: "#E9A256",
-      hauptfiguren: "#CF9258",
-      nebenfiguren: "#B8A58C",
-      plottwist: "#CC77A8",
-      traenen: "#74AADF",
-      romantik: "#E58DA9",
-      humor: "#B6C863",
-      grusel: "#9AA5B0",
-      dialoge: "#5CBFB8",
-      // „Primär“ ist hier bereits goldgelb; „Gold“ deshalb heller und kühler, damit beide Stapelteile unterscheidbar sind.
-      gold: "#EAD9A6",
+      ...pergamentWerte,
+      hintergrund: "#F3F2ED",
+      kartenflaeche: "#FBFAF7",
+      primaer: "#3A5A40",
+      sekundaer: "#C9D3B8",
+      tertiaer: "#4A6E4B",
+      dunkelbraun: "#2A3F33",
+      ghost: "#E6E4DC",
+      ghostframe: "#DAD7CD",
+      weltenbau: "#588157",
+      nebenfiguren: "#4A6E4B",
     },
   },
   raureif: {
     name: "Raureif",
     dunkel: false,
     werte: {
-      ...klassischWerte,
+      ...pergamentWerte,
       hintergrund: "#F6F8FA",
       kartenflaeche: "#FCFDFE",
       primaer: "#2E5A7A",
@@ -189,43 +185,12 @@ export const farbdesigns: Record<FarbdesignId, Farbdesign> = {
       grusel: "#3E4A56",
     },
   },
-  polarnacht: {
-    name: "Polarnacht",
-    dunkel: true,
-    werte: {
-      hintergrund: "#0F1620",
-      kartenflaeche: "#18222F",
-      primaer: "#8EC5E8",
-      sekundaer: "#24364A",
-      tertiaer: "#9BABBB",
-      dunkelbraun: "#E8F0F6",
-      ghost: "#172030",
-      ghostframe: "#253244",
-      flammerot: "#E0644B",
-      flammeorange: "#F0AD66",
-      sterne: "#EBC04A",
-      tempo: "#9AABE6",
-      weltenbau: "#82C29C",
-      spice: "#E8766A",
-      spannung: "#B79AD6",
-      action: "#EDAA60",
-      hauptfiguren: "#D69C66",
-      nebenfiguren: "#9BABBB",
-      plottwist: "#D584B3",
-      traenen: "#7FB6E8",
-      romantik: "#EB98B2",
-      humor: "#BCD06E",
-      grusel: "#A4B0BC",
-      dialoge: "#66C8C1",
-      gold: "#E3C46B",
-    },
-  },
   // Palette des CEO (REQ-068, 2026-11-25). „Schrift tertiär“ (#6E5468) ist nur im REQ vermerkt.
   minztraube: {
     name: "Minztraube",
     dunkel: false,
     werte: {
-      ...klassischWerte,
+      ...pergamentWerte,
       hintergrund: "#F6F8FA",
       kartenflaeche: "#FCFDFE",
       primaer: "#9B287B",
@@ -240,11 +205,83 @@ export const farbdesigns: Record<FarbdesignId, Farbdesign> = {
       spannung: "#4F5FA8",
     },
   },
+  // REQ-160 (S17-5). „Schrift tertiär“ (#6E5A62) nur im REQ vermerkt.
+  teerose: {
+    name: "Teerose",
+    dunkel: false,
+    werte: {
+      ...pergamentWerte,
+      hintergrund: "#FFF5EF",
+      kartenflaeche: "#FFFBF8",
+      primaer: "#6D6875",
+      sekundaer: "#FFCDB2",
+      tertiaer: "#7E5C66",
+      dunkelbraun: "#3A3540",
+      ghost: "#FBE6DC",
+      ghostframe: "#F0D0C4",
+      nebenfiguren: "#7E5C66",
+      romantik: "#B5838D",
+    },
+  },
+  // REQ-160 (S17-7): Hintergrund wie „Pergament“. „Schrift tertiär“ (#5E503F) nur im REQ vermerkt.
+  elfenbein: {
+    name: "Elfenbein",
+    dunkel: false,
+    werte: {
+      ...pergamentWerte,
+      hintergrund: "#FAF6EB",
+      kartenflaeche: "#FFFDF8",
+      primaer: "#49111C",
+      sekundaer: "#DCCFC2",
+      tertiaer: "#6B5A47",
+      dunkelbraun: "#0A0908",
+      ghost: "#E7E4E0",
+      ghostframe: "#D3CBC2",
+      nebenfiguren: "#6B5A47",
+      // „Spice“ wäre sonst fast gleich „Primär“.
+      spice: "#C4553A",
+    },
+  },
+  // REQ-160 (S17-6): ersetzt „Nachtlektüre“ unter deren Kennung "nachtlektuere" (gespeicherte Wahl → Nachtwald).
+  // „Schrift tertiär“ (#A9B59C) nur im REQ vermerkt.
+  nachtlektuere: {
+    name: "Nachtwald",
+    dunkel: true,
+    werte: {
+      ...dunkleSonderfarben,
+      hintergrund: "#18221D",
+      kartenflaeche: "#212D27",
+      primaer: "#A3B18A",
+      sekundaer: "#3A5A40",
+      tertiaer: "#B7C2A6",
+      dunkelbraun: "#ECEAE2",
+      ghost: "#202C26",
+      ghostframe: "#344E41",
+      nebenfiguren: "#B7C2A6",
+    },
+  },
+  polarnacht: {
+    name: "Polarnacht",
+    dunkel: true,
+    werte: {
+      ...dunkleSonderfarben,
+      hintergrund: "#0F1620",
+      kartenflaeche: "#18222F",
+      primaer: "#8EC5E8",
+      sekundaer: "#24364A",
+      tertiaer: "#9BABBB",
+      dunkelbraun: "#E8F0F6",
+      ghost: "#172030",
+      ghostframe: "#253244",
+      nebenfiguren: "#9BABBB",
+    },
+  },
   // Palette des CEO (REQ-068, 2026-11-25). „Schrift tertiär“ (#A88DA2) ist nur im REQ vermerkt.
   traubennacht: {
     name: "Traubennacht",
     dunkel: true,
     werte: {
+      ...dunkleSonderfarben,
       hintergrund: "#170F11",
       kartenflaeche: "#24191D",
       primaer: "#D46BB6",
@@ -253,38 +290,68 @@ export const farbdesigns: Record<FarbdesignId, Farbdesign> = {
       dunkelbraun: "#F6F8FA",
       ghost: "#22171B",
       ghostframe: "#402039",
-      flammerot: "#E0644B",
-      flammeorange: "#F0AD66",
-      sterne: "#EBC04A",
-      tempo: "#9AABE6",
-      weltenbau: "#82C29C",
-      spice: "#E8766A",
-      spannung: "#B79AD6",
-      action: "#EDAA60",
-      hauptfiguren: "#D69C66",
       nebenfiguren: "#B79AB0",
       // „Plot Twist“ wäre sonst fast gleich „Primär“.
       plottwist: "#A98BE0",
-      traenen: "#7FB6E8",
-      romantik: "#EB98B2",
-      humor: "#BCD06E",
       grusel: "#A4ACB4",
-      dialoge: "#66C8C1",
-      gold: "#E3C46B",
+    },
+  },
+  // REQ-160 (S17-7), Werte vom 2026-11-26. „Schrift tertiär“ (#A39A90) nur im REQ vermerkt.
+  gothicromance: {
+    name: "Gothic Romance",
+    dunkel: true,
+    werte: {
+      ...dunkleSonderfarben,
+      hintergrund: "#0A0908",
+      kartenflaeche: "#1A1716",
+      primaer: "#A9927D",
+      sekundaer: "#49111C",
+      tertiaer: "#8C7E6E",
+      dunkelbraun: "#F2F4F3",
+      ghost: "#161413",
+      ghostframe: "#5E503F",
+      nebenfiguren: "#8C7E6E",
+    },
+  },
+  // REQ-160 (S17-5). „Schrift tertiär“ (#C9A9AE) nur im REQ vermerkt.
+  rauchquarz: {
+    name: "Rauchquarz",
+    dunkel: true,
+    werte: {
+      ...dunkleSonderfarben,
+      hintergrund: "#1F1C23",
+      kartenflaeche: "#2A262F",
+      primaer: "#FFB4A2",
+      sekundaer: "#4A4550",
+      tertiaer: "#D4AAB0",
+      dunkelbraun: "#FFE3D3",
+      ghost: "#29252E",
+      ghostframe: "#45404D",
+      nebenfiguren: "#D4AAB0",
+      // „Romantik“ wäre sonst fast gleich „Primär“.
+      romantik: "#E5989B",
     },
   },
 };
 
-/** Reihenfolge der Farbdesigns in der Liste (REQ-068 AK-1). */
+/** Reihenfolge der Farbdesigns, innerhalb der Gruppen „Hell“ und „Dunkel“ maßgeblich (REQ-160 AK-1, AK-2). */
 export const farbdesignReihenfolge: readonly FarbdesignId[] = [
   "klassisch",
   "salbei",
-  "nachtlektuere",
   "raureif",
-  "polarnacht",
   "minztraube",
+  "teerose",
+  "elfenbein",
+  "nachtlektuere",
+  "polarnacht",
   "traubennacht",
+  "gothicromance",
+  "rauchquarz",
 ];
+
+/** Gespeicherte Kennung → Farbdesign; ungültig → undefined (Kennungen bis 0.16.1 gelten unverändert, REQ-160 AK-4). */
+export const farbdesignAusGespeichert = (wert: unknown): FarbdesignId | undefined =>
+  istFarbdesignId(wert) ? wert : undefined;
 
 /** Gruppen der Pillen „Hell“ / „Dunkel“ im Fenster „Design“ (REQ-110). */
 export type FarbdesignGruppe = "hell" | "dunkel";
@@ -307,7 +374,7 @@ export const farbdesignsDerGruppe = (
 ): FarbdesignId[] =>
   farbdesignReihenfolge.filter((id) => farbdesignGruppe(id) === gruppe);
 
-/** Farbdesign ohne Nutzerwahl (REQ-068 AK-2). */
+/** Farbdesign ohne Nutzerwahl (REQ-160 AK-3). */
 export const standardFarbdesign: FarbdesignId = "klassisch";
 
 export const istFarbdesignId = (wert: unknown): wert is FarbdesignId =>

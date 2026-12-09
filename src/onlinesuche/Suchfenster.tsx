@@ -17,7 +17,8 @@ import type { EinstellungRepository } from '@/storage';
 import Sprachfilter from './Sprachfilter';
 import { fluechtigeEinstellungen, useSprachauswahl, type Sprache } from './sprache';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil } from '@/profil/blattStil';
-import { abstand, barcodeFarbe, coverSchatten, stilRolle, textstufe, uebersichtFarbe } from '@/theme';
+import { abstand, barcodeFarbe, stilRolle, textstufe, uebersichtFarbe } from '@/theme';
+import { buchForm } from '@/components/coverFlaeche';
 
 /** Hinweise (REQ-116, AK-6/AK-7). */
 export const KEINE_TREFFER_HINWEIS = 'Keine Bücher gefunden';
@@ -153,9 +154,9 @@ export const coverRahmenStil: CSSProperties = {
   position: 'relative',
   width: '100%',
   aspectRatio: '2 / 3',
-  borderRadius: '6px',
   overflow: 'hidden',
-  boxShadow: coverSchatten,
+  // Ecken und Schatten nach „Buchschatten“ (REQ-157); Breite im Raster etwa die einer Coverfläche.
+  ...buchForm(112),
 };
 
 export const coverBildStil: CSSProperties = { display: 'block', width: '100%', height: '100%', objectFit: 'cover' };
@@ -505,7 +506,7 @@ function buchKachel(t: Treffer, autorText: (a: Autorname) => string | undefined)
   const autor = autorText(t.angaben);
   return (
     <>
-      <span style={coverRahmenStil}>
+      <span data-buch-form="112" style={coverRahmenStil}>
         {t.angaben.cover ? <img src={t.angaben.cover} alt="" data-treffer-cover="" style={coverBildStil} /> : <CoverPlatzhalter fuellen />}
       </span>
       <span data-treffer-titel="" style={titelStil}>

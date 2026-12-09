@@ -18,7 +18,7 @@ import {
   standardZitatRepository,
 } from '@/buecher/buchQuelle';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
-import { coverFlaecheStil } from '@/components/coverFlaeche';
+import { buchFormAttr, coverFlaecheStilFuer } from '@/components/coverFlaeche';
 import { useAutorText, useDesign } from '@/design/designwahl';
 import type { Buch, Fortschrittsmodus } from '@/domain/buch';
 import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
@@ -45,7 +45,7 @@ import { KalenderKarte } from '@/statistik/Kalender';
 import Regal from '@/regal/Regal';
 import { regalBuecher, regalVarianteLaden, STANDARD_REGAL_VARIANTE, type RegalBuch, type RegalVariante } from '@/regal/regal';
 import type { AnsichtRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
-import { abstand, bildschirmrand, kartenSchatten, startFarbe, stilRolle, textstufe } from '@/theme';
+import { abstand, bildschirmrand, kartenSchatten, startFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import GelesenUebersicht from './GelesenUebersicht';
 import TageszeitIcon from './TageszeitIcon';
@@ -95,7 +95,7 @@ const grussZeileStil: CSSProperties = { display: 'flex', alignItems: 'center', j
 const grussStil: CSSProperties = {
   margin: 0,
   minWidth: 0,
-  ...textstufe('seite'),
+  ...ueberschrift('seite'),
   fontWeight: 700,
   lineHeight: 1.2,
   overflowWrap: 'break-word',
@@ -105,7 +105,7 @@ const grussStil: CSSProperties = {
 const abschnittStil: CSSProperties = { marginTop: abstand('xl') };
 const ueberschriftStil: CSSProperties = {
   margin: `0 0 ${abstand('s')}`,
-  ...textstufe('label'),
+  ...ueberschrift('label'),
   fontWeight: 700,
   color: startFarbe('abschnittsueberschrift'),
 };
@@ -136,7 +136,7 @@ const lesekarteStil: CSSProperties = {
 };
 const rechts: CSSProperties = { gridColumn: 2, minWidth: 0 };
 
-const coverStil: CSSProperties = { ...coverFlaecheStil, width: `${COVER_BREITE}px`, height: `${COVER_HOEHE}px`, display: 'block', objectFit: 'cover' };
+const coverStil: CSSProperties = { ...coverFlaecheStilFuer(COVER_BREITE, COVER_HOEHE), display: 'block', objectFit: 'cover' };
 
 const buchtitelStil: CSSProperties = {
   margin: 0,
@@ -433,7 +433,7 @@ export default function StartAnsicht({
           <span data-start-uhrzeit="">{uhrzeitText(heute)}</span>
         </p>
         <div style={grussZeileStil}>
-          <h1 data-start-gruss="" data-tageszeit={zeit} {...stilRolle('seitentitel')} style={grussStil}>
+          <h1 data-start-gruss="" data-tageszeit={zeit} {...ueberschriftAttr} {...stilRolle('seitentitel')} style={grussStil}>
             {name === undefined ? '' : grussText(heute, name ?? undefined)}
           </h1>
           <TageszeitIcon tageszeit={zeit} />
@@ -441,7 +441,7 @@ export default function StartAnsicht({
       </header>
 
       <section aria-label={geradeAmLesenTitel} data-start-abschnitt="lesen" style={abschnittStil}>
-        <h2 style={ueberschriftStil}>{geradeAmLesenTitel}</h2>
+        <h2 {...ueberschriftAttr} style={ueberschriftStil}>{geradeAmLesenTitel}</h2>
         {buecher === undefined ? null : lesend.length === 0 ? (
           <p data-start-leer="" style={leerStil}>
             Gerade kein Buch offen
@@ -452,7 +452,7 @@ export default function StartAnsicht({
               <li key={b.id} data-start-lesekarte={b.id} {...stilRolle('karte')} style={lesekarteStil} onClick={() => setAnsicht({ art: 'details', buch: b })}>
                 <div style={{ gridColumn: 1, gridRow: '1 / span 3' }}>
                   {frontcover[b.id] ? (
-                    <img src={frontcover[b.id]} alt={b.titel} data-start-cover="" style={coverStil} />
+                    <img src={frontcover[b.id]} alt={b.titel} data-start-cover="" {...buchFormAttr(COVER_BREITE)} style={coverStil} />
                   ) : (
                     <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} />
                   )}
@@ -489,7 +489,7 @@ export default function StartAnsicht({
           style={wocheStil}
         >
           <div style={wocheKopfStil}>
-            <h2 style={{ ...ueberschriftStil, margin: 0 }}>Diese Woche</h2>
+            <h2 {...ueberschriftAttr} style={{ ...ueberschriftStil, margin: 0 }}>Diese Woche</h2>
             <span data-start-straehne={serie(alle, heute)} style={straehneStil}>
               <span style={{ display: 'block', width: '20px', height: '27px' }}>
                 <span style={{ display: 'block', transform: 'scale(0.7)', transformOrigin: 'top left' }}>

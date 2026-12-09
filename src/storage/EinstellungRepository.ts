@@ -10,7 +10,9 @@
  *          aktives Bild als UUID ("" = „Kein Bild“) und Stärke der Abdeckung in Prozent 0–100, z. B. "60"),
  * REQ-131: zuletzt gewählte Bibliothek im Reiter „Bibliothek“ als Listen-UUID,
  * REQ-148: Standard-Aussehen neuer Bibliotheken als Katalog-IDs von Wand und Regalbrett, z. B. "helles-holz", "filigran",
- * REQ-156: Anzeigeformat „Autorennamen“, "vorname-nachname" (Standard) oder "nachname-vorname".
+ * REQ-156: Anzeigeformat „Autorennamen“, "vorname-nachname" (Standard) oder "nachname-vorname",
+ * REQ-158: Überschriften- bzw. Text-Schrift als Schrift-ID, z. B. "ebgaramond" („schrift“ = Wahl bis 0.16.1, nur noch gelesen),
+ * REQ-157: Buchschatten als JSON, z. B. {"schatten":25,"ecken":6}.
  */
 export type EinstellungSchluessel =
   | 'farbdesign'
@@ -29,7 +31,10 @@ export type EinstellungSchluessel =
   | 'bibliothekZuletzt'
   | 'bibliothekStandardWand'
   | 'bibliothekStandardBrett'
-  | 'autorennamen';
+  | 'autorennamen'
+  | 'schriftUeberschrift'
+  | 'schriftText'
+  | 'buchschatten';
 
 /**
  * Speicher-Schnittstelle für App-Einstellungen (ADR-0002). Werte sind Zeichenketten (z. B. die ID des

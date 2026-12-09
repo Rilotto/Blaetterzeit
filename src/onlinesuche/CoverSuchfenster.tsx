@@ -59,7 +59,7 @@ function alsTrefferseite(lauf: CoverSuchlauf, seite: CoverSeite): Trefferseite {
 function coverKachel(t: Treffer) {
   return (
     <>
-      <span style={coverRahmenStil}>
+      <span data-buch-form="112" style={coverRahmenStil}>
         <img src={t.angaben.cover} alt="" data-treffer-cover="" style={coverBildStil} />
       </span>
       <span data-treffer-quelle="" style={quelleUnterCoverStil}>

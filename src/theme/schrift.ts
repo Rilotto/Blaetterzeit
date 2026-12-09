@@ -1,49 +1,124 @@
-// Zentrale Festlegung der App-Schrift (REQ-003, REQ-065) und der wählbaren Schriften (REQ-069).
+// Zentrale Festlegung der App-Schriften (REQ-003, REQ-065) und der wählbaren Schriften (REQ-069, REQ-158).
 // Dies ist die EINZIGE Stelle im Code, an der Schriften festgelegt werden. Neue Schriften nur auf Zuruf des CEO.
 //
-// Fraunces wird lokal ausgeliefert (npm-Paket @fontsource-variable/fraunces, eingebunden in src/main.tsx,
-// Lizenz SIL OFL 1.1 unter public/lizenzen/Fraunces-OFL.txt). Kein Laden aus dem Internet.
+// Seit Sprint 17 (REQ-158) gibt es zwei getrennt wählbare Schriften:
+//  - Überschriften-Schrift (CSS-Variable `--bz-schrift-ueberschrift`): Seitentitel, Kacheltitel, Abschnittstitel,
+//    Bibliotheksnamen. Elemente beziehen sie über `ueberschrift(stufe)` und tragen das Attribut `data-ueberschrift`.
+//  - Text-Schrift (CSS-Variable `--bz-schrift`): alle übrigen Texte; vererbt sich von der App-Wurzel.
+//
+// Alle Schriften werden lokal ausgeliefert (npm-Pakete @fontsource-variable/fraunces, @fontsource/great-vibes,
+// @fontsource-variable/work-sans, @fontsource-variable/eb-garamond, eingebunden in src/main.tsx; Lizenzen SIL OFL 1.1
+// unter public/lizenzen/). Kein Laden aus dem Internet.
 
-export type SchriftId = 'system' | 'fraunces';
+import type { CSSProperties } from 'react';
+import { schriftgroesse, textstufe, type Schriftstufe } from './typografie';
+
+export type SchriftId = 'system' | 'fraunces' | 'greatvibes' | 'worksans' | 'ebgaramond';
+
+/** Bereich einer Schriftwahl (REQ-158). */
+export type SchriftBereich = 'ueberschrift' | 'text';
 
 export interface Schrift {
   /** Anzeigename in der Schriftliste. */
   name: string;
   /** Schriftfolge, endet mit einer generischen Ersatzschrift. */
   folge: string;
+  /** Größenausgleich für Überschriften (1 = keiner); Great Vibes wirkt optisch kleiner (REQ-158, Standardwert auf Zuruf). */
+  ueberschriftFaktor: number;
 }
 
-/** Wählbare Schriften (REQ-069). */
+/** Wählbare Schriften (REQ-158). */
 export const schriften: Record<SchriftId, Schrift> = {
-  system: { name: 'Systemschrift', folge: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
-  fraunces: { name: 'Fraunces', folge: "'Fraunces Variable', Fraunces, Georgia, serif" },
+  system: { name: 'Systemschrift', folge: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", ueberschriftFaktor: 1 },
+  fraunces: { name: 'Fraunces', folge: "'Fraunces Variable', Fraunces, Georgia, serif", ueberschriftFaktor: 1 },
+  greatvibes: { name: 'Great Vibes', folge: "'Great Vibes', cursive", ueberschriftFaktor: 1.3 },
+  worksans: { name: 'Work Sans', folge: "'Work Sans Variable', 'Work Sans', sans-serif", ueberschriftFaktor: 1 },
+  ebgaramond: { name: 'EB Garamond', folge: "'EB Garamond Variable', 'EB Garamond', Garamond, serif", ueberschriftFaktor: 1 },
 };
 
-/** Reihenfolge in der Schriftliste (REQ-069 AK-1). */
-export const schriftReihenfolge: readonly SchriftId[] = ['system', 'fraunces'];
+/** Alle Schriften in Listenreihenfolge (REQ-158). */
+export const schriftReihenfolge: readonly SchriftId[] = ['system', 'fraunces', 'greatvibes', 'worksans', 'ebgaramond'];
 
-/** Schrift ohne Nutzerwahl (REQ-065 AK-1, REQ-069 AK-2). */
-export const standardSchrift: SchriftId = 'fraunces';
+/** Wählbare Schriften je Bereich in Listenreihenfolge (REQ-158 AK-1); Great Vibes nur für Überschriften. */
+export const schriftenJeBereich: Record<SchriftBereich, readonly SchriftId[]> = {
+  ueberschrift: ['system', 'fraunces', 'greatvibes', 'worksans', 'ebgaramond'],
+  text: ['system', 'fraunces', 'worksans', 'ebgaramond'],
+};
+
+/** Bereiche der Leiste „Überschriften | Text“ (REQ-159). */
+export const schriftBereiche: readonly { id: SchriftBereich; name: string }[] = [
+  { id: 'ueberschrift', name: 'Überschriften' },
+  { id: 'text', name: 'Text' },
+];
+
+/** Schrift ohne Nutzerwahl, für beide Bereiche (REQ-158 AK-2). */
+export const standardSchrift: SchriftId = 'system';
 
 export const istSchriftId = (wert: unknown): wert is SchriftId =>
   typeof wert === 'string' && (schriftReihenfolge as readonly string[]).includes(wert);
 
+/** Ist `wert` eine im Bereich wählbare Schrift? */
+export const istSchriftFuer = (bereich: SchriftBereich, wert: unknown): wert is SchriftId =>
+  istSchriftId(wert) && schriftenJeBereich[bereich].includes(wert);
+
+/**
+ * Migration der Schriftwahl aus 0.16.x (eine Schrift für alles, Einstellung „schrift“) beim Update (REQ-158 AK-3):
+ * Nur wer ausdrücklich „Fraunces“ gewählt hatte, behält Fraunces für beide Bereiche, sonst Systemschrift.
+ */
+export const schriftAusAlterWahl = (alt: unknown): SchriftId => (alt === 'fraunces' ? 'fraunces' : standardSchrift);
+
 /** Beispielsatz der Schriftliste (REQ-069). */
 export const schriftBeispiel = 'Deine Bücher warten auf dich …';
 
-/** Name der CSS-Variable mit der App-Schrift. */
+/** Name der CSS-Variable mit der Text-Schrift. */
 export const schriftVariable = '--bz-schrift';
+/** Name der CSS-Variable mit der Überschriften-Schrift (REQ-158). */
+export const ueberschriftVariable = '--bz-schrift-ueberschrift';
+/** Name der CSS-Variable mit dem Größenausgleich der Überschriften (REQ-158, Great Vibes). */
+export const ueberschriftFaktorVariable = '--bz-ueberschrift-faktor';
+/** Name der CSS-Variable der hervorgehobenen Zahl „72 %“ der Startseite (REQ-102, REQ-158). */
+export const zahlSchriftVariable = '--bz-schrift-zahl';
 
-/** App-Schrift ohne Nutzerwahl (Fraunces) mit generischer Ersatzschrift am Ende. */
+/** Text-Schrift ohne Nutzerwahl (Systemschrift) mit generischer Ersatzschrift am Ende. */
 export const appSchrift = schriften[standardSchrift].folge;
 
-/** CSS-Ausdruck, der die App-Schrift liefert. */
+/** CSS-Ausdruck, der die Text-Schrift liefert. */
 export const schrift = `var(${schriftVariable})`;
+/** CSS-Ausdruck, der die Überschriften-Schrift liefert. */
+export const ueberschriftSchrift = `var(${ueberschriftVariable}, ${schrift})`;
 
-/** CSS-Variablen der Schrift für die App-Wurzel. */
-export function schriftVariablen(id: SchriftId = standardSchrift): Record<string, string> {
-  return { [schriftVariable]: schriften[id].folge };
+/**
+ * Schrift der hervorgehobenen Zahl „72 %“ (REQ-102): folgt der Überschriften-Schrift; bei Great Vibes Fraunces
+ * (Lesbarkeit von Zahlen, REQ-158 AK-8).
+ */
+export const zahlSchrift = `var(${zahlSchriftVariable}, ${schriften.fraunces.folge})`;
+
+/** CSS-Variablen der Schriften für die App-Wurzel bzw. <html>. */
+export function schriftVariablen(text: SchriftId = standardSchrift, ueberschrift: SchriftId = text): Record<string, string> {
+  return {
+    [schriftVariable]: schriften[text].folge,
+    [ueberschriftVariable]: schriften[ueberschrift].folge,
+    [ueberschriftFaktorVariable]: String(schriften[ueberschrift].ueberschriftFaktor),
+    [zahlSchriftVariable]: schriften[ueberschrift === 'greatvibes' ? 'fraunces' : ueberschrift].folge,
+  };
 }
 
-/** Serifenschrift für hervorgehobene Zahlen, z. B. „72 %“ auf der Startseite (REQ-102), unabhängig von der App-Schrift. */
+/** Attribut jeder Überschrift (REQ-158): Seitentitel, Kacheltitel, Abschnittstitel, Bibliotheksnamen. */
+export const ueberschriftAttr = { 'data-ueberschrift': '' } as const;
+
+/**
+ * Textformat einer Überschrift: Stufe (REQ-065) in der Überschriften-Schrift, mit Größenausgleich (Great Vibes größer).
+ * Zusammen mit `ueberschriftAttr` verwenden.
+ */
+export const ueberschrift = (stufe: Schriftstufe): CSSProperties => ({
+  ...textstufe(stufe),
+  fontFamily: ueberschriftSchrift,
+  fontSize: `calc(${schriftgroesse(stufe)} * var(${ueberschriftFaktorVariable}, 1))`,
+});
+
+/** Serifenschrift Fraunces, unabhängig von der Wahl (fest in Fraunces gesetzte Zahlen). */
 export const serifSchrift = schriften.fraunces.folge;
+
+/** Schrift in der Zeile „Design“ (REQ-158 AK-9): ein Name bei gleicher Wahl, sonst „<Überschriften> / <Text>“. */
+export const schriftAnzeige = (ueberschrift: SchriftId, text: SchriftId): string =>
+  ueberschrift === text ? schriften[ueberschrift].name : `${schriften[ueberschrift].name} / ${schriften[text].name}`;

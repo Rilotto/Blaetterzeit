@@ -4,7 +4,7 @@ import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import Icon from '@/components/Icon';
 import { coverBreite, coverFlaecheStil } from '@/components/coverFlaeche';
 import type { Buch } from '@/domain/buch';
-import { buecherFarbe, textformatAlleAnsehen, abstand, stilRolle } from '@/theme';
+import { buecherFarbe, textformatAlleAnsehen, abstand, stilRolle, ueberschriftAttr } from '@/theme';
 import { abschnittKonfiguration, buecherNochZuLesen } from './abschnittKonfiguration';
 import PlatzhalterText from './PlatzhalterText';
 import {
@@ -131,7 +131,7 @@ export default function AbschnittNochZuLesen({ buecher, frontcover, onBuchAntipp
   return (
     <section aria-label={titel} data-abschnitt="noch-zu-lesen" style={abschnittStil}>
       <div style={abschnittKopfStil}>
-        <h2 style={abschnittsueberschriftStil}>{titel}</h2>
+        <h2 {...ueberschriftAttr} style={abschnittsueberschriftStil}>{titel}</h2>
         <button type="button" data-alle-ansehen="" onClick={onAlleAnsehen} style={alleAnsehenStil}>
           Alle ansehen ›
         </button>

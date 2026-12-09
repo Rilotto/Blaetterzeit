@@ -7,7 +7,7 @@ import { bandText as bandAnzeige, type Buch } from '@/domain/buch';
 import { anzahlJeListe, bandPruefen, listenArt, listenDerArt, neueListe, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
 import { anzahlText } from '@/domain/uebersicht';
 import type { ListenRepository } from '@/storage';
-import { listenFarbe, textstufe, kartenSchatten, bildschirmrandPx, abstand, stilRolle } from '@/theme';
+import { listenFarbe, textstufe, kartenSchatten, bildschirmrandPx, abstand, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 import { NeueListeEingabe } from './BlattZuListe';
 import { BandFeld, Haekchen, PlusSchaltflaeche } from './gemeinsam';
 import { ListenbildOderPlatzhalter } from './Listenbild';
@@ -43,7 +43,7 @@ const kopfStil: CSSProperties = {
 
 const ueberschriftStil: CSSProperties = {
   margin: 0,
-  ...textstufe('seite'),
+  ...ueberschrift('seite'),
   fontWeight: 700,
   lineHeight: 1.2,
   color: listenFarbe('ueberschrift'),
@@ -155,7 +155,7 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
     <section aria-label={texte.mehrzahl} data-listenuebersicht={art} data-mit-buch={buch ? 'true' : 'false'} style={{ paddingBottom: abstand('xl') }}>
       {onZurueck ? <Kopfzeile onZurueck={onZurueck} /> : null}
       <header style={kopfStil}>
-        <h1 {...stilRolle('seitentitel')} style={ueberschriftStil}>
+        <h1 {...ueberschriftAttr} {...stilRolle('seitentitel')} style={ueberschriftStil}>
           {texte.mehrzahl}
         </h1>
         <PlusSchaltflaeche beschriftung={texte.neu} onClick={() => setNeuOffen(true)} />

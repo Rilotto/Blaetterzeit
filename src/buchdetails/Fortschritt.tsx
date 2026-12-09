@@ -3,7 +3,7 @@ import iconHerz from '@/assets/icons/icon-herz.png';
 import Icon from '@/components/Icon';
 import type { Buch } from '@/domain/buch';
 import { fortschrittExakt, fortschrittText, hatSeitenanzahl, startFortschritt } from '@/domain/fortschritt';
-import { fortschrittFarbe, textstufe, pillenhoehe, abstand, bildschirmrand, serifSchrift, stilRolle, tippflaecheAttr } from '@/theme';
+import { fortschrittFarbe, textstufe, pillenhoehe, abstand, bildschirmrand, zahlSchrift, stilRolle, tippflaecheAttr } from '@/theme';
 
 interface Props {
   buch: Buch;
@@ -91,7 +91,8 @@ const startAngabeStil: CSSProperties = {
 };
 
 const startProzentStil: CSSProperties = {
-  fontFamily: serifSchrift,
+  // Folgt der Überschriften-Schrift, bei Great Vibes Fraunces (REQ-102, REQ-158 AK-8).
+  fontFamily: zahlSchrift,
   ...textstufe('abschnitt'),
   fontWeight: 600,
   lineHeight: 1.1,

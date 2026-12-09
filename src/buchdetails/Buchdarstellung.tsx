@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { BILDBEREICHE, type Bildbereich } from '@/storage/ImageStore';
-import { buchdetailsCoverSchatten, buchdetailsFarbe, textformatAlleAnsehen, textstufe, abstand } from '@/theme';
+import { buchdetailsFarbe, textformatAlleAnsehen, textstufe, abstand } from '@/theme';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import { BEREICH_ABSTAND, bereichName, darstellungsMasse, type MassQuelle } from './masse';
 
 export type Bilder = Partial<Record<Bildbereich, string>>;
@@ -40,22 +41,26 @@ const grundStil = (bereich: Bildbereich, masse: { hoehe: number; cover: number; 
   touchAction: 'manipulation',
 });
 
-const ohneBildStil = (bereich: Bildbereich): CSSProperties =>
+/** Breite einer Fläche in px (für die proportionale Eckenrundung, REQ-157). */
+const flaechenBreite = (bereich: Bildbereich, masse: { cover: number; schmal: number }): number => (bereich === 'cover' ? masse.cover : masse.schmal);
+
+// Cover (mit und ohne Bild) sowie Rücken und Schnitt mit Foto zeigen Ecken und Schatten nach „Buchschatten“ (REQ-157).
+const ohneBildStil = (bereich: Bildbereich, breite: number): CSSProperties =>
   bereich === 'cover'
     ? {
         border: 'none',
         backgroundColor: buchdetailsFarbe('coverflaeche'),
-        boxShadow: buchdetailsCoverSchatten,
+        ...buchForm(breite),
       }
     : {
         border: `2px dashed ${buchdetailsFarbe('bereichsrahmen')}`,
         backgroundColor: buchdetailsFarbe('bereichsflaeche'),
       };
 
-const mitBildStil = (bereich: Bildbereich): CSSProperties => ({
+const mitBildStil = (breite: number): CSSProperties => ({
   border: 'none',
   background: 'none',
-  ...(bereich === 'cover' ? { boxShadow: buchdetailsCoverSchatten } : {}),
+  ...buchForm(breite),
 });
 
 const bildStil: CSSProperties = {
@@ -113,14 +118,17 @@ export default function Buchdarstellung({ titel, bilder, masse, onAntippen }: Pr
     <div data-buchdarstellung="" style={reiheStil}>
       {BILDBEREICHE.map((bereich) => {
         const bild = bilder[bereich];
+        const breite = flaechenBreite(bereich, d);
+        const mitForm = bild !== undefined || bereich === 'cover';
         return (
           <button
             key={bereich}
             type="button"
             data-bereich={bereich}
+            {...(mitForm ? buchFormAttr(breite) : {})}
             aria-label={bereichName[bereich]}
             onClick={() => onAntippen(bereich)}
-            style={{ ...grundStil(bereich, d), ...(bild ? mitBildStil(bereich) : ohneBildStil(bereich)) }}
+            style={{ ...grundStil(bereich, d), ...(bild ? mitBildStil(breite) : ohneBildStil(bereich, breite)) }}
           >
             <Inhalt bereich={bereich} titel={titel} bild={bild} />
           </button>

@@ -10,6 +10,7 @@ import { useUhr } from '@/plattform/uhr';
 import { APP_VERSION, versionAnzeige } from '@/plattform/version';
 import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { standardBildspeicher } from '@/buecher/buchQuelle';
+import FensterBuchschatten from '@/profil/FensterBuchschatten';
 import FensterDesign from '@/profil/FensterDesign';
 import FensterHintergrundbild from '@/profil/FensterHintergrundbild';
 import { bildschirmVerhaeltnis, hintergrundWert, useHintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
@@ -23,7 +24,7 @@ import { regalVarianteLaden, regalVarianteSpeichern, STANDARD_REGAL_VARIANTE, ty
 import { logoLaden, logoUebernehmen, standardLogoWechsler, type LogoWechsler } from '@/profil/logoWechsel';
 import { LOGO_NAMEN, STANDARD_LOGO, type LogoId } from '@/profil/logos';
 import { InMemoryEinstellungRepository, type BookRepository, type EinstellungRepository, type ImageStore, type ProfilRepository } from '@/storage';
-import { abstand, bildschirmrand, farbdesigns, rezensionFarbe, schriften, stile, stilRolle, textstufe } from '@/theme';
+import { abstand, bildschirmrand, farbdesigns, rezensionFarbe, schriftAnzeige, stile, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 
 /**
  * Volle Breite (REQ-066 AK-4): Die Seite selbst hat keinen seitlichen Innenabstand. Die Karten bringen wie in den
@@ -36,7 +37,7 @@ const seiteStil: CSSProperties = { padding: `${abstand('xl')} 0` };
 const ueberschriftStil: CSSProperties = {
   margin: `0 0 ${abstand('s')}`,
   padding: `0 ${bildschirmrand}`,
-  ...textstufe('label'),
+  ...ueberschrift('label'),
   fontWeight: 700,
   color: rezensionFarbe('abschnittsueberschrift'),
 };
@@ -65,7 +66,7 @@ interface Props {
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
  * Zeilen „Aktueller Wert“ und „Jahresziel <Jahr>“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066),
- * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
+ * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
  */
 export default function ProfilAnsicht({
   profilRepository,
@@ -79,7 +80,7 @@ export default function ProfilAnsicht({
 }: Props = {}) {
   const kontextUhr = useUhr();
   const jahr = (jetzt ?? kontextUhr)().getFullYear();
-  const { farbdesign, schrift, stil, einstellungRepository: designEinstellungen, autorformat: kontextAutorformat, autorformatWaehlen } = useDesign();
+  const { farbdesign, schriftUeberschrift, schriftText, stil, einstellungRepository: designEinstellungen, autorformat: kontextAutorformat, autorformatWaehlen } = useDesign();
   // Logo-Wahl (REQ-122) über die Repository-Schnittstelle (ADR-0002); ohne Anbieter (Tests) im Arbeitsspeicher.
   const einstellungen = useMemo(
     () => einstellungRepository ?? designEinstellungen ?? new InMemoryEinstellungRepository(),
@@ -189,6 +190,8 @@ export default function ProfilAnsicht({
     void profil.jahreszielSpeichern(jahr, neu).catch((f: unknown) => console.warn('Jahresziel nicht gespeichert:', f));
   };
   const [offen, setOffen] = useState(false);
+  // Fenster „Buchschatten“ (REQ-157).
+  const [schattenOffen, setSchattenOffen] = useState(false);
   const [name, setName] = useState<string | undefined>(undefined);
   const [nameOffen, setNameOffen] = useState(false);
   useEffect(() => {
@@ -223,7 +226,7 @@ export default function ProfilAnsicht({
   return (
     <div data-profil-seite="" style={seiteStil}>
       <section aria-label="Du" data-profil-abschnitt="du">
-        <h2 data-profil-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Du
         </h2>
         {/* Eigene Kennung der Zeile: Karte „App“ bleibt die einzige [data-profil-karte] mit genau einer [data-profil-zeile] (REQ-066, AK-1). */}
@@ -240,7 +243,7 @@ export default function ProfilAnsicht({
         </div>
       </section>
       <section aria-label="Deine Bibliothek" data-profil-abschnitt="bibliothek" style={abschnittAbstand}>
-        <h2 data-profil-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Deine Bibliothek
         </h2>
         {/* Nur Anzeige (REQ-121 AK-6), gestaltet wie „Versionsinfo“; eigene Kennung, damit [data-profil-karte] die Karte „App“ bleibt. */}
@@ -265,7 +268,7 @@ export default function ProfilAnsicht({
         </div>
       </section>
       <section aria-label="App" data-profil-abschnitt="app" style={abschnittAbstand}>
-        <h2 data-profil-ueberschrift="" style={ueberschriftStil}>
+        <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           App
         </h2>
         {/* Karte und Zeile exakt wie die Karte „Ausgabe“ der Buchdetails (gleiche Komponente und Stile). */}
@@ -274,7 +277,7 @@ export default function ProfilAnsicht({
             zeilenAttribute={{ 'data-profil-zeile': 'design' }}
             anzeigeAttribute={{ 'data-design-anzeige': '' }}
             beschriftung="Design"
-            wert={`${farbdesigns[farbdesign].name} · ${schriften[schrift].name} · ${stile[stil].name} `}
+            wert={`${farbdesigns[farbdesign].name} · ${schriftAnzeige(schriftUeberschrift, schriftText)} · ${stile[stil].name} `}
             pfeil
             onAntippen={() => setOffen(true)}
           />
@@ -287,13 +290,21 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setHintergrundOffen(true)}
           />
-          {/* Regalbretter (REQ-125): zwischen „Hintergrundbild“ und „Logo“, mit Pfeil, ohne Wert. */}
+          {/* Regalbretter (REQ-125): zwischen „Hintergrundbild“ und „Buchschatten“, mit Pfeil, ohne Wert. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'regalbretter' }}
             beschriftung="Regalbretter"
             wert=""
             pfeil
             onAntippen={() => setRegalOffen(true)}
+          />
+          {/* Buchschatten (REQ-157): zwischen „Regalbretter“ und „Logo“, mit Pfeil, ohne Wert. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'buchschatten' }}
+            beschriftung="Buchschatten"
+            wert=""
+            pfeil
+            onAntippen={() => setSchattenOffen(true)}
           />
           {/* Logo (REQ-122): aktive Wahl mit Pfeil, öffnet das Fenster „Logo“. */}
           <KartenZeile
@@ -325,6 +336,7 @@ export default function ProfilAnsicht({
         </div>
       </section>
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
+      {schattenOffen ? <FensterBuchschatten onSchliessen={() => setSchattenOffen(false)} /> : null}
       {logoOffen ? (
         <FensterLogo aktiv={logo} onWaehlen={logoWaehlen} android={wechsler.android} onSchliessen={() => setLogoOffen(false)} />
       ) : null}

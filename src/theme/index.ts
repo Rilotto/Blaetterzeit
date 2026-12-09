@@ -3,3 +3,4 @@ export * from './schrift';
 export * from './textformate';
 export * from './typografie';
 export * from './stil';
+export * from './buchschatten';

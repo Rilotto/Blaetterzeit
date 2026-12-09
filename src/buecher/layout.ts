@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { buecherFarbe, textstufe, bildschirmrandPx, abstand } from '@/theme';
+import { buecherFarbe, textstufe, bildschirmrandPx, abstand, ueberschrift } from '@/theme';
 
 // Gemeinsame Maße der Seite „Bücher“, orientiert am Referenzbild (kein Akzeptanzkriterium).
 
@@ -9,7 +9,8 @@ export const seitenRand = bildschirmrandPx;
 /** Abschnittsüberschrift („Noch zu lesen“, „Sagas“, „Sammlungen“): gleiche Größe und Stärke. */
 export const abschnittsueberschriftStil: CSSProperties = {
   margin: 0,
-  ...textstufe('abschnitt'),
+  // Abschnittstitel in der Überschriften-Schrift (REQ-158); Elemente tragen zusätzlich `ueberschriftAttr`.
+  ...ueberschrift('abschnitt'),
   fontWeight: 700,
   lineHeight: 1.25,
   color: buecherFarbe('abschnittsueberschrift'),

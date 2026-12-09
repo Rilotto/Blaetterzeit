@@ -6,6 +6,7 @@ import { bilderNeuZuschneiden, geaenderteBereiche } from '@/buchdetails/automati
 import type { ReiterId } from '@/buchdetails/reiter/rezension';
 import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
+import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import type { Buch } from '@/domain/buch';
 import { listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
 import { aufListeBeschraenken, kopfschriftVon, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
@@ -15,7 +16,7 @@ import { Brett, Winkel } from '@/regal/Regal';
 import HintergrundZuschnitt from '@/profil/HintergrundZuschnitt';
 import { bildschirmVerhaeltnis } from '@/profil/hintergrundbild';
 import { type BookRepository, type EinstellungRepository, type ImageStore, type ListenRepository, type RegalRepository, type ZitatRepository } from '@/storage';
-import { abstand, ansicht3dFarbe, bibliothekFarbe, bibliothekFesteFarbe, regalSchatten, schrift, schriftgroesse, textstufe } from '@/theme';
+import { abstand, ansicht3dFarbe, bibliothekFarbe, bibliothekFesteFarbe, regalSchatten, schrift, schriftgroesse, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import AussehenAnsicht, { type AussehenEntwurf } from './AussehenAnsicht';
 import { WAND_EIGENES_BILD, brettEintrag, neueBibliothekAusstatten, regalFuerNeueBibliothek, wandEintrag } from './aussehen';
@@ -1090,7 +1091,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
               onClick={() => setMenuOffen(true)}
               style={{ display: 'flex', alignItems: 'center', gap: 4, maxWidth: '100%', border: 0, background: 'transparent', padding: 0, cursor: ed ? 'default' : 'pointer', fontFamily: schrift, fontSize: schriftgroesse('seite'), lineHeight: 1.1, color: kopfFarbe(bibliothekFesteFarbe('wandTitel')), textAlign: 'left' }}
             >
-              <span data-regal-name="" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: kopfFarbe(bibliothekFesteFarbe('wandTitel')) }}>
+              <span data-regal-name="" {...ueberschriftAttr} style={{ ...ueberschrift('seite'), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: kopfFarbe(bibliothekFesteFarbe('wandTitel')) }}>
                 {titel}
               </span>
               {ed ? null : (
@@ -1307,6 +1308,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                   {...(gewaehlt ? { 'data-ausgewaehlt': '' } : {})}
                   {...(leuchtet ? { 'data-leuchtrahmen': '' } : {})}
                   {...(pin ? { 'data-fixiert': '' } : {})}
+                  {...buchFormAttr(Math.min(r.w, r.h) * S)}
                   role="button"
                   aria-label={buch?.titel}
                   onClick={(ev) => {
@@ -1318,7 +1320,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                   style={{
                     ...lageStil,
                     overflow: leuchtet ? 'visible' : 'hidden',
-                    boxShadow: regalSchatten.buch,
+                    // Ecken und Schatten nach „Buchschatten“ für alle Lagen (REQ-157); Bezug ist die schmalere Seite.
+                    ...buchForm(Math.min(r.w, r.h) * S),
                     cursor: 'pointer',
                     touchAction: gewaehlt ? 'none' : 'pan-y',
                     userSelect: 'none',
@@ -1334,7 +1337,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                       : {}),
                   }}
                 >
-                  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 'inherit' }}>
                     <RegalBuchFlaeche titel={buch?.titel ?? ''} lage={o.lage} bilder={bilder[o.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} />
                   </div>
                   {pin ? (

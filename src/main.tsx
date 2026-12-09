@@ -1,8 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-// App-Schrift Fraunces (REQ-065), lokal aus dem npm-Paket gebündelt (SIL OFL 1.1, Lizenz: public/lizenzen/).
+// Wählbare Schriften (REQ-065, REQ-158), lokal aus den npm-Paketen gebündelt, kein Laden aus dem Internet
+// (SIL OFL 1.1, Lizenzen: public/lizenzen/).
 import '@fontsource-variable/fraunces/opsz.css'
 import '@fontsource-variable/fraunces/opsz-italic.css'
+import '@fontsource/great-vibes/latin.css'
+import '@fontsource/great-vibes/latin-ext.css'
+import '@fontsource-variable/work-sans/wght.css'
+import '@fontsource-variable/work-sans/wght-italic.css'
+import '@fontsource-variable/eb-garamond/wght.css'
+import '@fontsource-variable/eb-garamond/wght-italic.css'
 import './index.css'
 import App from './App.tsx'
 import { farbVariablenAnwenden } from './theme'

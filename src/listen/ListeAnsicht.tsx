@@ -21,7 +21,7 @@ import {
   type Zugehoerigkeit,
 } from '@/domain/listen';
 import type { AnsichtRepository, ImageStore, ListenRepository } from '@/storage';
-import { listenFarbe, textstufe, bildschirmrandPx, abstand, stilRolle } from '@/theme';
+import { listenFarbe, textstufe, bildschirmrandPx, abstand, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 import BlattBuecherWaehlen from './BlattBuecherWaehlen';
 import { PlusSchaltflaeche, StiftSymbol } from './gemeinsam';
 import { ListenbildFeld, ListenbildKlein, type ListenbildAktion } from './Listenbild';
@@ -66,7 +66,7 @@ const ueberschriftStil: CSSProperties = {
   flex: '0 1 auto',
   minWidth: 0,
   margin: 0,
-  ...textstufe('seite'),
+  ...ueberschrift('seite'),
   fontWeight: 700,
   lineHeight: 1.2,
   overflowWrap: 'break-word',
@@ -274,7 +274,7 @@ export default function ListeAnsicht({
       <header style={kopfStil}>
         {/* Listenbild klein links neben dem Namen; ohne Bild kein Platzhalter (REQ-100, AK-2/AK-7). */}
         {listenbild ? <ListenbildKlein listeId={liste.id} bild={listenbild} /> : null}
-        <h1 data-liste-titel="" {...stilRolle('seitentitel')} style={ueberschriftStil}>
+        <h1 data-liste-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={ueberschriftStil}>
           {liste.name}
         </h1>
         <button type="button" aria-label="Liste bearbeiten" data-liste-stift="" onClick={bearbeitenOeffnen} style={stiftStil}>

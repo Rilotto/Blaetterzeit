@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import iconHerz from '@/assets/icons/icon-herz.png';
 import { buecherFarbe, stilRolle } from '@/theme';
-import { coverFlaecheStil } from './coverFlaeche';
+import { buchForm, buchFormAttr, coverBreite, coverFlaecheStil } from './coverFlaeche';
 import Icon from './Icon';
 
 const stil: CSSProperties = {
@@ -30,11 +30,11 @@ export default function CoverPlatzhalter({
     : fuellend
       ? { width: '100%', height: 'auto', aspectRatio: '2 / 3' }
       : breite !== undefined && hoehe !== undefined
-        ? { width: `${breite}px`, height: `${hoehe}px` }
+        ? { width: `${breite}px`, height: `${hoehe}px`, ...buchForm(breite) }
         : {};
   const icon = fuellen ? 28 : breite !== undefined ? Math.max(20, Math.round(breite * 0.36)) : 40;
   return (
-    <div data-cover-platzhalter="" {...stilRolle('cover')} style={{ ...stil, ...groesse }}>
+    <div data-cover-platzhalter="" {...buchFormAttr(breite ?? coverBreite)} {...stilRolle('cover')} style={{ ...stil, ...groesse }}>
       <Icon datei="icon-herz.png" url={iconHerz} farbe={buecherFarbe('coverplatzhalterIcon')} groesse={icon} />
     </div>
   );

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { coverBreite } from '@/components/coverFlaeche';
-import { buecherFarbe, textformatAlleAnsehen, abstand } from '@/theme';
+import { buecherFarbe, textformatAlleAnsehen, abstand, ueberschriftAttr } from '@/theme';
 import { abschnittKopfStil, abschnittStil, abschnittsueberschriftStil, seitenRand } from './layout';
 import PlatzhalterText from './PlatzhalterText';
 
@@ -48,7 +48,7 @@ export default function PlatzhalterAbschnitt({ titel, platzhaltertext }: Props) 
   return (
     <section aria-label={titel} style={abschnittStil}>
       <div style={abschnittKopfStil}>
-        <h2 style={abschnittsueberschriftStil}>{titel}</h2>
+        <h2 {...ueberschriftAttr} style={abschnittsueberschriftStil}>{titel}</h2>
       </div>
       <div style={inhaltStil}>
         <div style={{ width: `${coverBreite}px` }}>
