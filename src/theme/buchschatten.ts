@@ -103,12 +103,12 @@ export const buchschattenVariable = '--bz-buchschatten';
 /** CSS-Variable mit der Eckenrundung als Faktor je px Coverbreite (Ecken / 112, ohne Einheit). */
 export const buchEckenVariable = '--bz-buch-ecken';
 
-/** Schatten aller Bücher (Standard als Rückfall, falls die Variable fehlt, z. B. in Tests ohne DesignAnbieter). */
-export const buchSchatten = `var(${buchschattenVariable}, ${buchschattenCss(BUCHSCHATTEN_STANDARD.schatten, false)})`;
+/** Schatten aller Bücher (Variable gesetzt an <html> und App-Wurzel, ohne Rückfallwert: keine eigenen Farbwerte, REQ-009). */
+export const buchSchatten = `var(${buchschattenVariable})`;
 
 /** Eckenrundung eines Buches der Breite `breitePx` (proportional zu 112 px, REQ-157). */
 export const buchEcken = (breitePx: number): string =>
-  `calc(var(${buchEckenVariable}, ${runden(BUCHSCHATTEN_STANDARD.ecken / ECKEN_BEZUGSBREITE, 6)}) * ${runden(breitePx, 2)}px)`;
+  `calc(var(${buchEckenVariable}) * ${runden(breitePx, 2)}px)`;
 
 /** Eckenrundung in px bei gegebener Einstellung und Breite (für Rechnungen und Tests). */
 export const buchEckenPx = (ecken: number, breitePx: number): number => (ecken * breitePx) / ECKEN_BEZUGSBREITE;

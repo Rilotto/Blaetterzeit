@@ -85,13 +85,13 @@ export const appSchrift = schriften[standardSchrift].folge;
 /** CSS-Ausdruck, der die Text-Schrift liefert. */
 export const schrift = `var(${schriftVariable})`;
 /** CSS-Ausdruck, der die Überschriften-Schrift liefert. */
-export const ueberschriftSchrift = `var(${ueberschriftVariable}, ${schrift})`;
+export const ueberschriftSchrift = `var(${ueberschriftVariable})`;
 
 /**
  * Schrift der hervorgehobenen Zahl „72 %“ (REQ-102): folgt der Überschriften-Schrift; bei Great Vibes Fraunces
  * (Lesbarkeit von Zahlen, REQ-158 AK-8).
  */
-export const zahlSchrift = `var(${zahlSchriftVariable}, ${schriften.fraunces.folge})`;
+export const zahlSchrift = `var(${zahlSchriftVariable})`;
 
 /** CSS-Variablen der Schriften für die App-Wurzel bzw. <html>. */
 export function schriftVariablen(text: SchriftId = standardSchrift, ueberschrift: SchriftId = text): Record<string, string> {
@@ -113,7 +113,7 @@ export const ueberschriftAttr = { 'data-ueberschrift': '' } as const;
 export const ueberschrift = (stufe: Schriftstufe): CSSProperties => ({
   ...textstufe(stufe),
   fontFamily: ueberschriftSchrift,
-  fontSize: `calc(${schriftgroesse(stufe)} * var(${ueberschriftFaktorVariable}, 1))`,
+  fontSize: `calc(${schriftgroesse(stufe)} * var(${ueberschriftFaktorVariable}))`,
 });
 
 /** Serifenschrift Fraunces, unabhängig von der Wahl (fest in Fraunces gesetzte Zahlen). */

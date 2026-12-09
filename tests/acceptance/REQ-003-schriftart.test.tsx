@@ -213,7 +213,8 @@ describe('REQ-003 Zentral definierte App-Schrift', () => {
     const CSS_DECL = /(?:^|[;{\s])(font-family|font)\s*:\s*([^;}]+)/g;
     const TS_DECL = /(?:\bfontFamily|['"]font-family['"]|\bfont)\s*:\s*([^,}\n]+)/g;
     const nurVerweis = (v: string) =>
-      /^['"`]?\s*(var\(\s*--bz-schrift\s*\)|inherit)\s*(!important)?\s*['"`]?$/i.test(v.trim());
+      // Sprint 17 (REQ-158): zentrale Überschriften-Schrift und Zahlschrift (REQ-102) sind ebenfalls Verweise.
+      /^['"`]?\s*(var\(\s*--bz-schrift(-ueberschrift|-zahl)?\s*\)|inherit)\s*(!important)?\s*['"`]?$/i.test(v.trim());
 
     // Eine Schriftfolge erkennt man an einer generischen Familie (sans-serif, serif, …)
     // in einem String-Literal (TS) bzw. in einem font-/font-family-Wert (CSS).

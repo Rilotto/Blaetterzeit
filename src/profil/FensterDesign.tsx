@@ -125,7 +125,7 @@ const vorschauTextStil: CSSProperties = {
   minWidth: 0,
   display: "flex",
   flexDirection: "column",
-  gap: "2px",
+  gap: abstand("xs"),
 };
 const vorschauTitelStil: CSSProperties = {
   ...textstufe("text"),
@@ -144,7 +144,7 @@ const vorschauAutorStil: CSSProperties = {
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
 };
-const vorschauBalkenZeileStil: CSSProperties = { display: "flex", alignItems: "center", gap: abstand("s"), marginTop: "2px" };
+const vorschauBalkenZeileStil: CSSProperties = { display: "flex", alignItems: "center", gap: abstand("s") };
 const vorschauBalkenStil: CSSProperties = {
   flex: "1 1 auto",
   height: "5px",

@@ -12,10 +12,13 @@ import '@fontsource-variable/eb-garamond/wght.css'
 import '@fontsource-variable/eb-garamond/wght-italic.css'
 import './index.css'
 import App from './App.tsx'
-import { farbVariablenAnwenden } from './theme'
+import { BUCHSCHATTEN_STANDARD, buchschattenVariablen, farbVariablenAnwenden, schriftVariablen } from './theme'
 
 // Farbvariablen auch an <html>, damit html/body den App-Hintergrund tragen (kein weißer Rand).
 farbVariablenAnwenden(document.documentElement)
+// Standard-Schriften (REQ-158) und Standard-Buchschatten (REQ-157) bis zum Laden der gespeicherten Wahl.
+for (const [name, wert] of Object.entries({ ...schriftVariablen(), ...buchschattenVariablen(BUCHSCHATTEN_STANDARD, false) }))
+  document.documentElement.style.setProperty(name, wert)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
