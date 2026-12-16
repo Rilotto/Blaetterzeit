@@ -365,7 +365,10 @@ describe('REQ-151 Kopfschrift „Hell“/„Dunkel“', () => {
       const w = await welt();
       await zeige(w);
       expect(kopf()).toBe('dunkel');
-      const r = (await w.regale.regale())[0];
+      // Seit 0.17.2 ist die automatisch angelegte erste Bibliothek die Sammelbibliothek (REQ-131, REQ-162): genau ihr Regal prüfen.
+      const regale = await w.regale.regale();
+      expect(regale).toHaveLength(1);
+      const r = regale[0];
       expect(r.einstellungen.kopfschrift ?? 'dunkel').toBe('dunkel');
     });
 

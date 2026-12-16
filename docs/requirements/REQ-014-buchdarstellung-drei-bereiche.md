@@ -36,7 +36,7 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 - Das System muss diese Beschriftungen im selben Format (Schriftgröße, Schriftstärke, Schriftstil, Farbe) wie den Text „Alle ansehen ›“ (REQ-009) darstellen.
 
 **Cover ohne Bild**
-- Solange im Bereich „Cover“ kein Bild hinterlegt ist, muss das System den Bereich als Fläche in der Farbrubrik „Primär“ mit dem Buchtitel darin darstellen (Lage des Titels: Orientierung Referenzbild, oben links).
+- Solange im Bereich „Cover“ kein Bild hinterlegt ist, muss das System den Bereich als Fläche in der Farbrubrik „Primär“ mit dem Buchtitel darin darstellen (Lage des Titels: Orientierung Referenzbild, oben links). Seit 0.17.2: Hat das Buch eine gesetzte Buchfarbe, ist die Fläche in der Buchfarbe und der Titel in Kontrastfarbe (REQ-163).
 - Das System muss diesen Buchtitel in der Farbrubrik „Hintergrund“ darstellen (CEO: „in Hintergrundfarbe“).
 - Das System muss diesen Buchtitel vollständig, bei Bedarf umgebrochen, innerhalb des Rechtecks des Bereichs „Cover“ darstellen; er darf weder abgeschnitten werden noch über das Rechteck hinausragen.
 - Das System darf im Bereich „Cover“ ohne Bild nichts außer dem Buchtitel darstellen (CEO: „nur der Buchtitel“).
@@ -141,3 +141,4 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 | 2026-11-09 | Erstellt (Entwurf aus der CEO-Beschreibung „Buchdetails“ Teil 1) | Anforderungsmanager |
 | 2026-11-09 | CEO-Antworten 5 und 7 eingearbeitet: Seitenverhältnis wie ein Buch (Orientierung Referenzbild), normale Schreibweise, Bild ersetzt Beschriftung/Titel (AK-7), langer Titel vollständig im Cover-Rechteck (neu AK-5), Farben Primär / Ghost / GhostFrame (neu AK-6). Offen: Priorität | Anforderungsmanager |
 | 2026-11-09 | Priorität Must (CEO). Hinweis: Der CEO nennt den Bereich „Schnitt“ auch „Farbschnitt“ (Synonym, Glossar). Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Bereich „Cover“ ohne Bild in gesetzter Buchfarbe mit Titel in Kontrastfarbe (REQ-163). AKs unverändert (gelten ohne gesetzte Buchfarbe). Status unverändert | Anforderungsmanager |

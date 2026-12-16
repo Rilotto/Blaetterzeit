@@ -1,3 +1,4 @@
+import { buchfarbeAnzeige, buchfarbeAttr, type BuchfarbeAnzeige } from '@/components/buchfarbeAnzeige';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { bildBegrenzen } from '@/bild/bildverarbeitung';
 import Symbolbild from '@/components/Symbolbild';
@@ -10,7 +11,7 @@ import { Trackball, cssDrehung } from './drehung';
 import { TEXTUR_MAX_KANTE, buchModell, type Bilder, type Flaeche, type Inhalt } from './modell';
 
 interface Props {
-  buch: MassQuelle & Autorname & { titel: string };
+  buch: MassQuelle & Autorname & { titel: string; buchfarbe?: string };
   bilder: Bilder;
   /** X oder Zurück-Taste: zurück in die Buchdetails im vorherigen Zustand (REQ-074, AK-7). */
   onSchliessen: () => void;
@@ -151,7 +152,8 @@ const HELLIGKEIT: Record<Flaeche['seite'], number> = {
   kante: 0.82,
 };
 
-const flaecheStil = (f: Flaeche): CSSProperties => ({
+// Flächen ohne Bild in der Buchfarbe (REQ-163); „Standard“ = „Primär“ (REQ-076). Seitenmuster bleibt unverändert.
+const flaecheStil = (f: Flaeche, farbe?: BuchfarbeAnzeige): CSSProperties => ({
   position: 'absolute',
   left: `${-f.breite / 2}px`,
   top: `${-f.hoehe / 2}px`,
@@ -163,7 +165,7 @@ const flaecheStil = (f: Flaeche): CSSProperties => ({
   backfaceVisibility: 'hidden',
   WebkitBackfaceVisibility: 'hidden',
   ...(HELLIGKEIT[f.seite] !== 1 ? { filter: `brightness(${HELLIGKEIT[f.seite]})` } : {}),
-  ...(f.inhalt.art === 'primaer' ? { backgroundColor: ansicht3dFarbe('modellFlaeche') } : {}),
+  ...(f.inhalt.art === 'primaer' ? { backgroundColor: farbe?.flaeche ?? ansicht3dFarbe('modellFlaeche') } : {}),
   ...(f.inhalt.art === 'muster' ? { backgroundImage: seitenmuster(f.inhalt.linien) } : {}),
 });
 
@@ -181,11 +183,11 @@ const modellTitelStil: CSSProperties = {
   color: ansicht3dFarbe('modellTitel'),
 };
 
-function FlaechenInhalt({ inhalt }: { inhalt: Inhalt }) {
+function FlaechenInhalt({ inhalt, farbe }: { inhalt: Inhalt; farbe?: BuchfarbeAnzeige }) {
   if (inhalt.art === 'bild') return <img data-flaeche-bild="" src={inhalt.bild} alt="" draggable={false} style={bildStil} />;
   if (inhalt.art === 'primaer' && inhalt.titel !== undefined)
     return (
-      <span data-modell-titel="" style={modellTitelStil}>
+      <span data-modell-titel="" style={farbe ? { ...modellTitelStil, color: farbe.kontrast } : modellTitelStil}>
         {inhalt.titel}
       </span>
     );
@@ -217,6 +219,7 @@ function useTexturen(bilder: Bilder): Bilder {
  */
 export default function Ansicht3d({ buch, bilder, onSchliessen, onBearbeiten }: Props) {
   const autor = useAutorText()(buch);
+  const buchfarbe = buchfarbeAnzeige(buch.buchfarbe);
   const texturen = useTexturen(bilder);
   const modell = useMemo(
     () => buchModell(buch, texturen),
@@ -326,8 +329,8 @@ export default function Ansicht3d({ buch, bilder, onSchliessen, onBearbeiten }: 
           style={{ ...modellStil, transform: cssDrehung(kugel.lage) }}
         >
           {modell.flaechen.map((f) => (
-            <div key={f.id} data-flaeche={f.seite} data-flaeche-id={f.id} data-inhalt={f.inhalt.art} style={flaecheStil(f)}>
-              <FlaechenInhalt inhalt={f.inhalt} />
+            <div key={f.id} data-flaeche={f.seite} data-flaeche-id={f.id} data-inhalt={f.inhalt.art} {...(f.inhalt.art === 'primaer' ? buchfarbeAttr(buch.buchfarbe) : {})} style={flaecheStil(f, buchfarbe)}>
+              <FlaechenInhalt inhalt={f.inhalt} farbe={buchfarbe} />
             </div>
           ))}
         </div>

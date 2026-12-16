@@ -83,7 +83,7 @@ async function starte(plaetze: Platz[], bretter = 2) {
   render(<BibliothekRegal repository={repo} listenRepository={listen} regalRepository={regale} bildspeicher={bilder} einstellungRepository={new InMemoryEinstellungRepository()} />);
   await warte(40);
   await tippe(q('[data-kopf-zauberstab]'));
-  return { repo, regale, objId };
+  return { repo, regale, objId, liste };
 }
 async function skala(dxPx: number) {
   const s = q('[data-lineal-skala]')!;
@@ -211,7 +211,7 @@ describe('Stapel, Fixieren, Einfügelinie (REQ-140, REQ-141, REQ-143)', () => {
     });
     await tippe(q('[data-editor-fertig]'));
     await warte(60);
-    const r = (await w.regale.regale())[0];
+    const r = (await w.regale.regale()).find((x) => x.listeId === w.liste.id)!;
     const o = (buchId: string) => r.objekte.find((x) => x.buchId === buchId)!;
     expect(o(d.id).liegtAuf).toBe(o(a.id).id);
     expect(o(b.id).liegtAuf).toBe(o(d.id).id);
@@ -249,7 +249,7 @@ describe('Werkzeug „Bretter“ komplett (REQ-144)', () => {
     expect(alle('[data-brett]')).toHaveLength(2);
     await tippe(q('[data-editor-fertig]'));
     await warte(60);
-    const r = (await w.regale.regale())[0];
+    const r = (await w.regale.regale()).find((x) => x.listeId === w.liste.id)!;
     expect(r.bretter[0]).toMatchObject({ id: erstes, name: 'Fantasy', gesperrt: true });
     expect(q(`[data-brett-namensschild="${erstes}"]`)).toHaveTextContent('Fantasy');
     expect(q('[data-brett-gesperrt]')).toBeNull();

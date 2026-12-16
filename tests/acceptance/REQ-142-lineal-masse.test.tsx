@@ -1,3 +1,4 @@
+import type { Regal as RegalTyp } from '@/domain/regal';
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -209,7 +210,7 @@ const linie = () => q('[data-einfuegelinie]');
 const reiter = (id: string) => q(`[data-bearbeitungsleiste] [data-leiste-reiter="${id}"]`);
 const lageKnopf = (l: string) => q(`[data-bearbeitungsleiste] [data-lage="${l}"]`);
 async function gespeichert(w: Welt) {
-  return (await w.regale.regale())[0];
+  return (await regaleOhneSammel(w))[0];
 }
 /** Objekt eines Buches im gespeicherten Regal und das Buch, auf dem es liegt. */
 function objekt(r: Regal, b: Buch) {
@@ -297,6 +298,12 @@ async function alphaMit(lage: Lage = 'ruecken', extra: Platz[] = [], f: Partial<
   await tippe(buchEl(alpha));
   await tippe(reiter('masse'));
   return { ...r, alpha };
+}
+
+/** Gespeicherte Regale ohne das der Sammelbibliothek (REQ-162, seit 0.17.2 immer vorhanden). */
+async function regaleOhneSammel(w: { listen: { listen(): Promise<{ id: string; sammel?: true }[]> }; regale: { regale(): Promise<RegalTyp[]> } }): Promise<RegalTyp[]> {
+  const sammel = new Set((await w.listen.listen()).filter((l) => l.sammel).map((l) => l.id));
+  return (await w.regale.regale()).filter((r) => !sammel.has(r.listeId));
 }
 
 describe('REQ-142 Lineal – Logik', () => {

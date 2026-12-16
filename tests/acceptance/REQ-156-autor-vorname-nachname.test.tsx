@@ -522,7 +522,7 @@ async function sqliteMitAltbestand(autoren: (string | null)[]) {
   for (const [i, a] of autoren.entries()) {
     await db.ausfuehren('INSERT INTO buch (id, titel, status, geaendert, autor) VALUES (?, ?, ?, ?, ?)', [sid(i), `T${i}`, 'ungelesen', '2026-01-01T00:00:00.000Z', a]);
   }
-  expect(await migrieren(db)).toBe(18);
+  expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version); // ab 0.17.2 folgt Migration 19 (REQ-162, REQ-163)
   return { db, repo: new SqliteBookRepository(db) };
 }
 async function indexedDbMitAltbestand(autoren: (string | null)[]) {
@@ -601,7 +601,7 @@ describe('REQ-156 AK-6 Migration eindeutiger Fälle', () => {
   it('[REQ-156/AK-6] erneuter Start migriert nicht noch einmal (geänderte Daten bleiben)', async () => {
     const { db, repo } = await sqliteMitAltbestand(['Rebecca Yarros']);
     await repo.save({ ...(await repo.get(sid(0)))!, vorname: 'Becca' });
-    expect(await migrieren(db)).toBe(18);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version); // ab 0.17.2 folgt Migration 19 (REQ-162, REQ-163)
     expect(teile(await new SqliteBookRepository(db).get(sid(0)))).toEqual(['Becca', 'Yarros']);
   });
 

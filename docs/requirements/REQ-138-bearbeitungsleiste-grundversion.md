@@ -31,7 +31,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - Antippen muss das Buch aus Regal und Liste nehmen (Entwurf, REQ-134) und die Leiste schließen. Eine Rückfrage gibt es nicht (**Auslegung**: Verwerfen ist über „✕“ des Editors möglich).
 
 **Reiter „Maße“ und Platzhalter-Reiter**
-- „Maße“ zeigt das Lineal (REQ-142). „Farbe“ und „Foto“ zeigen „später“ und ändern nichts.
+- „Maße“ zeigt das Lineal (REQ-142). „Farbe“ zeigt die Buchfarbe (REQ-163), „Foto“ den Eintrag „Bei Thalia ansehen“ (REQ-161). Seit 0.17.2 zeigt kein Reiter mehr „später“.
 - Weitere Einträge im Reiter „Mehr“ und in der Leiste: Fixieren (REQ-143), Pille „Buch | Stapel“ und ↑ ↓ (REQ-141).
 
 **„Sichern“ und „✕“**
@@ -75,17 +75,17 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Dann** ist „Alpha“ weder im Regal noch in der Liste, die Anzahl im Kopf ist um 1 kleiner, die Leiste ist geschlossen
 - **Und** nach „Fertig“ gilt das auch nach einem Neustart; nach „✕“ des Editors und „Verwerfen“ ist „Alpha“ wieder da
 
-### AK-7 Platzhalter-Reiter
+### AK-7 Kein Platzhalter-Reiter mehr
 - **Gegeben** die Bearbeitungsleiste ist offen
-- **Wenn** der Nutzer nacheinander „Farbe“ und „Foto“ antippt
-- **Dann** zeigen beide „später“
-- **Und** am Buch ändert sich nichts
-- **Und** „Maße“ zeigt keinen Platzhalter mehr, sondern das Lineal (REQ-142)
+- **Wenn** der Nutzer nacheinander „Maße“, „Farbe“ und „Foto“ antippt
+- **Dann** zeigt keiner der Reiter „später“
+- **Und** „Maße“ zeigt das Lineal (REQ-142), „Farbe“ die Farbauswahl (REQ-163), „Foto“ „Bei Thalia ansehen“ (REQ-161)
+- **Und** durch das bloße Wechseln der Reiter ändert sich am Buch nichts
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Lineal und Maße (REQ-142), „Buch | Stapel“ und Pfeile ↑ ↓ (REQ-141), Fixieren (REQ-143).
-- Farbe und Foto pro Buch, „Größe/Position übertragen“, „Größe für neue Bücher“ (später).
+- Inhalt der Reiter „Farbe“ (REQ-163) und „Foto“ (REQ-161); „Größe/Position übertragen“, „Größe für neue Bücher“ (später).
 
 ## Qualitätsanforderungen
 
@@ -106,3 +106,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 |---|---|---|
 | 2026-12-01 | Erstellt aus dem Konzept „Bibliothek“ (B2-3, B4-5, B4-6, B4-9, Block 5 Teil A), das der CEO am 2026-12-01 blockweise entschieden hat. Beauftragt (wörtlich): „setze teil a bitte um“. Auslegungen markiert (Start-Reiter „Lage“, linke Kante bleibt beim Lagewechsel, keine Rückfrage beim Entfernen, „✕“ setzt alles seit dem Auswählen zurück, Tipp daneben = „Sichern“). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Platzhalter „kommt in Teil B“ im Reiter „Maße“ entfällt, dort jetzt das Lineal (REQ-142); Verweise auf REQ-141, REQ-143; Ausnahme Maße beim Speichern. AK-7 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Platzhalter „später“ in „Farbe“ und „Foto“ entfällt, Inhalte aus REQ-163 bzw. REQ-161. Anforderung, AK-7 und Abgrenzung angepasst. Status unverändert | Anforderungsmanager |

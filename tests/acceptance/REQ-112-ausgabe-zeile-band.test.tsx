@@ -166,6 +166,13 @@ async function uebersichtSagas(d: HTMLElement) {
 const zurueck = () => screen.getAllByRole('button', { name: 'Zurück' }).filter((b) => sichtbar(b)).at(-1)!;
 
 // =============================================================================
+/** Listen bzw. Zugehörigkeiten ohne die Sammelbibliothek (REQ-162, seit 0.17.2 nimmt sie jedes neue Buch auf). */
+const ohneSammel = async <T extends { sammel?: true }>(l: Promise<T[]>): Promise<T[]> => (await l).filter((x) => !x.sammel);
+async function zugOhneSammel(w: { listen: { listen(): Promise<{ id: string; sammel?: true }[]>; zugehoerigkeiten(): Promise<{ listeId: string; buchId: string }[]> } }) {
+  const sammel = new Set((await w.listen.listen()).filter((l) => l.sammel).map((l) => l.id));
+  return (await w.listen.zugehoerigkeiten()).filter((z) => !sammel.has(z.listeId));
+}
+
 describe('REQ-112 Zeile „Band“', () => {
   describe('AK-1 Zeile „Band“ unter „Exemplar“', () => {
     it('[REQ-112/AK-1] Buch mit Bandnummer 2: Zeile „Band“ direkt unter „Exemplar“, rechts „2“ mit Pfeil „›“', async () => {
@@ -564,8 +571,9 @@ describe('REQ-112 Zeile „Band“', () => {
       await vi.waitFor(() => expect(bandWert(m)).toBe('2'), W);
       const d = await hinzufuegen();
       expect(bandWert(d)).toBe('2');
-      expect(await w.listen.listen()).toEqual([]);
-      expect(await w.listen.zugehoerigkeiten()).toEqual([]);
+      // Seit 0.17.2 kommt jedes neue Buch automatisch in die Sammelbibliothek (REQ-162); sie zählt hier nicht.
+      expect(await ohneSammel(w.listen.listen())).toEqual([]);
+      expect(await zugOhneSammel(w)).toEqual([]);
     });
 
     it.each([0, -1, 0.5, 1.55])('[REQ-112/AK-9] Negativfall: gelieferte Bandangabe %s ist keine Zahl ≥ 1 mit höchstens einer Nachkommastelle (REQ-150) → Zeile „Band“ leer', async (band) => {

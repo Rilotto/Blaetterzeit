@@ -32,14 +32,14 @@ describe('Migration Autor (REQ-156)', () => {
     for (const [i, [autor]] of FAELLE.entries()) {
       await db.ausfuehren('INSERT INTO buch (id, titel, status, geaendert, autor) VALUES (?, ?, ?, ?, ?)', [id(i), `T${i}`, 'ungelesen', t, autor]);
     }
-    expect(await migrieren(db)).toBe(18);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     const repo = new SqliteBookRepository(db);
     for (const [i, [, vorname, nachname]] of FAELLE.entries()) {
       const b = await repo.get(id(i));
       expect([b?.vorname, b?.nachname], FAELLE[i][0] ?? 'ohne').toEqual([vorname, nachname]);
       expect(b).not.toHaveProperty('autor');
     }
-    expect(await migrieren(db)).toBe(18);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     await repo.save({ ...(await repo.get(id(0)))!, vorname: 'Anne' });
     expect(await new SqliteBookRepository(db).get(id(0))).toMatchObject({ vorname: 'Anne', nachname: 'Yarros' });
   });
@@ -53,7 +53,7 @@ describe('Migration Autor (REQ-156)', () => {
     }
     // Abbruch nach der ersten Spalte: nur „vorname“ angelegt, Version 18 nicht vermerkt.
     await db.ausfuehren('ALTER TABLE buch ADD COLUMN vorname TEXT');
-    expect(await migrieren(db)).toBe(18);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     const repo = new SqliteBookRepository(db);
     for (const [i, [, vorname, nachname]] of FAELLE.entries()) {
       expect([(await repo.get(id(i)))?.vorname, (await repo.get(id(i)))?.nachname], FAELLE[i][0] ?? 'ohne').toEqual([vorname, nachname]);
@@ -77,7 +77,7 @@ describe('Migration Autor (REQ-156)', () => {
     await db.ausfuehren('INSERT INTO buch (id, titel, status, geaendert, autor) VALUES (?, ?, ?, ?, ?)', [id(0), 'T', 'ungelesen', '2026-01-01T00:00:00.000Z', 'Yarros, Rebecca']);
     await db.ausfuehren('ALTER TABLE buch ADD COLUMN vorname TEXT');
     await db.ausfuehren('ALTER TABLE buch ADD COLUMN nachname TEXT');
-    expect(await migrieren(db)).toBe(18);
+    expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
     expect(await new SqliteBookRepository(db).get(id(0))).toMatchObject({ vorname: 'Rebecca', nachname: 'Yarros' });
   });
 

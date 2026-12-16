@@ -8,7 +8,10 @@ import { regalKoppeln, regalRepositoryFuer, standardBildspeicher, standardEinste
 import { RueckfragefensterOhneZurueck, hauptKnopfStil, nebenKnopfStil, rueckfrageTextStil } from '@/components/Rueckfragefenster';
 import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import type { Buch } from '@/domain/buch';
-import { listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
+import { buchfarbeSetzen, hexNormal, leereLieblingsplaetze, lieblingsplaetzeAlsText, lieblingsplaetzeAusText, lieblingsplatzSetzen, type Lieblingsplaetze } from '@/domain/buchfarbe';
+import { thaliaAdresse } from '@/domain/thalia';
+import { externOeffnen, type ExternerBrowser } from '@/plattform/externerBrowser';
+import { istSammelbibliothek, listenDerArt, listenNamePruefen, neueListe, type Liste, type Zugehoerigkeit } from '@/domain/listen';
 import { aufListeBeschraenken, kopfschriftVon, regalKopie, standardRegal, type Lage, type Regal, type RegalObjekt } from '@/domain/regal';
 import type { MenuePunktId } from '@/navigation/menu';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
@@ -16,10 +19,11 @@ import { Brett, Winkel } from '@/regal/Regal';
 import HintergrundZuschnitt from '@/profil/HintergrundZuschnitt';
 import { bildschirmVerhaeltnis } from '@/profil/hintergrundbild';
 import { type BookRepository, type EinstellungRepository, type ImageStore, type ListenRepository, type RegalRepository, type ZitatRepository } from '@/storage';
-import { abstand, ansicht3dFarbe, bibliothekFarbe, bibliothekFesteFarbe, regalSchatten, schrift, schriftgroesse, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
+import { abstand, ansicht3dFarbe, bibliothekFarbe, farbdesigns, rubrikVariable, bibliothekFesteFarbe, regalSchatten, schrift, schriftgroesse, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import AussehenAnsicht, { type AussehenEntwurf } from './AussehenAnsicht';
-import { WAND_EIGENES_BILD, brettEintrag, neueBibliothekAusstatten, regalFuerNeueBibliothek, wandEintrag } from './aussehen';
+import { WAND_EIGENES_BILD, brettEintrag, regalFuerNeueBibliothek, wandEintrag } from './aussehen';
+import { SAMMEL_LEUCHTEN_MS, sammelbibliothekEinrichten, sammelNeuLeeren, sammelNeuLesen } from './sammelbibliothek';
 import Bearbeitungsleiste, { panelStil, pille, type LeistenReiter } from './Bearbeitungsleiste';
 import { ghostKarteStil, ghostKnopfStil, gruppenTitelStil, karteStil, navBeschriftungStil, navKnopfStil, primaerPilleStil, sekundaerMarkeStil, suchfeldStil } from './bausteine';
 import { Marke } from '@/profil/FensterDesign';
@@ -35,7 +39,8 @@ import {
   type Sortierung,
   type ZweitesKriterium,
 } from './einraeumen';
-import { farbeAusBild, farbrolleAufloesen } from './farbe';
+import { cssFarbeZuHex, farbeAusBild, farbrolleAufloesen } from './farbe';
+import { useDesign } from '@/design/designwahl';
 import Buecherauswahl, { neuerAuswahlZustand, type AuswahlZustand } from './Buecherauswahl';
 import { buchMitMass, masseAusBuechern, masseGleich, masseWieVorher } from './buchMasse';
 import {
@@ -51,7 +56,6 @@ import {
   HINWEISE,
   HINWEIS_MS,
   MASSSTAB_DP_JE_CM,
-  MEINE_BIBLIOTHEK,
   NEUE_BIBLIOTHEK,
   TIPP_TOLERANZ_PX,
   VERWERFEN_FRAGE,
@@ -117,6 +121,8 @@ export interface BibliothekRegalProps {
   zitatRepository?: ZitatRepository;
   bildquelle?: Bildquelle;
   jetzt?: () => Date;
+  /** Externer Browser für „Bei Thalia ansehen“ (REQ-161); ohne Angabe der des Geräts. In Tests ersetzbar. */
+  externerBrowser?: ExternerBrowser;
   /** Vorherrschende Farbe eines Bildes für „Nach Farbe“ (REQ-145); Standard: Canvas-Auswertung. In Tests ersetzbar. */
   farbanalyse?: (bildUrl: string) => Promise<string | undefined>;
   /** Zufallsquelle für „Überrasch mich“ (REQ-145), Werte in [0, 1). In Tests ersetzbar. */
@@ -136,6 +142,11 @@ export const EDITOR_TIPP = 'Halte gedrückt, um ein Buch zu verschieben · tippe
 interface Entwurf {
   regal: Regal;
   liste: string[];
+  /**
+   * Buchfarben im Entwurf (REQ-163): Buch-ID → gesetzte Farbe „#RRGGBB“ bzw. `null` = auf „Standard“ zurückgesetzt.
+   * Gespeichert wird erst mit „Fertig“; „✕“ und „Verwerfen“ setzen zurück.
+   */
+  farben: Record<string, string | null>;
 }
 
 interface Auswahl {
@@ -186,25 +197,19 @@ interface Ziehen {
   ziel: Ergebnis | null;
 }
 
-// Eine erste Bibliothek wird je Listenspeicher nur einmal angelegt (auch bei doppeltem Laden).
-const ersteAnlage = new WeakMap<ListenRepository, Promise<void>>();
-function ersteBibliothek(listen: ListenRepository, regale: RegalRepository, einstellungen: EinstellungRepository): Promise<void> {
-  let p = ersteAnlage.get(listen);
-  if (!p) {
-    p = (async () => {
-      if (listenDerArt(await listen.listen(), 'bibliothek').length > 0) return;
-      const l = neueListe('bibliothek', MEINE_BIBLIOTHEK);
-      await listen.listeSpeichern(l);
-      // Automatisch angelegte „Meine Bibliothek“ ist neu: Standard-Aussehen aus dem Profil (REQ-148).
-      await neueBibliothekAusstatten(l.id, regale, einstellungen);
-    })();
-    ersteAnlage.set(listen, p);
-    void p.finally(() => ersteAnlage.delete(listen));
-  }
-  return p;
-}
-
 const ZULETZT = 'bibliothekZuletzt' as const;
+const LIEBLINGSPLAETZE_SCHLUESSEL = 'buchfarbeLieblingsplaetze' as const;
+
+/** Bücher, deren Buchfarbe sich im Entwurf geändert hat, mit der neuen Farbe (REQ-163). */
+function farbenGeaendert(farben: Readonly<Record<string, string | null>>, buecher: readonly Buch[]): Buch[] {
+  const geaendert: Buch[] = [];
+  for (const b of buecher) {
+    if (!(b.id in farben)) continue;
+    const neu = farben[b.id] ?? undefined;
+    if (b.buchfarbe !== neu) geaendert.push(buchfarbeSetzen(b, neu));
+  }
+  return geaendert;
+}
 
 /** Freier Name „Neue Bibliothek“, „Neue Bibliothek 2“, … (REQ-133, Auslegung). */
 export function freierName(vorhanden: readonly string[], basis: string = NEUE_BIBLIOTHEK): string {
@@ -240,7 +245,7 @@ function EditorZurueck({ beiZurueck }: { beiZurueck: () => boolean }) {
  * Editor-Modus. Speicherzugriff nur über die Repository-Schnittstellen (ADR-0002); die Logik liegt in ./logik.ts.
  */
 export default function BibliothekRegal(props: BibliothekRegalProps) {
-  const { navigieren, navigationAbfangen, repository, listenRepository, regalRepository, bildspeicher, einstellungRepository, zitatRepository, bildquelle, jetzt, farbanalyse, zufall } = props;
+  const { navigieren, navigationAbfangen, repository, listenRepository, regalRepository, bildspeicher, einstellungRepository, zitatRepository, bildquelle, jetzt, farbanalyse, zufall, externerBrowser } = props;
   const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
   const regalRepo = useMemo(() => {
     if (regalRepository) {
@@ -285,6 +290,14 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const [ansicht3d, setAnsicht3d] = useState<{ buch: Buch; bilder: Bilder } | null>(null);
   const [backdrop] = useState(backdropUnterstuetzt);
   const [scrollZu, setScrollZu] = useState<string | null>(null);
+  /** Kurz leuchtende neue Bücher der Sammelbibliothek in der normalen Ansicht (REQ-162). */
+  const [leuchten, setLeuchten] = useState<string[]>([]);
+  const leuchtenAn = leuchten.length > 0;
+  useEffect(() => {
+    if (!leuchtenAn) return;
+    const t = setTimeout(() => setLeuchten([]), SAMMEL_LEUCHTEN_MS);
+    return () => clearTimeout(t);
+  }, [leuchtenAn]);
   const wurzelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -294,16 +307,15 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     void (async () => {
       try {
         await speicherKette.current;
-        const [buecher, listen0, zug0] = await Promise.all([(await buchRepo()).list(), listenRepo.listen(), listenRepo.zugehoerigkeiten()]);
-        let listen = listen0;
-        if (listenDerArt(listen, 'bibliothek').length === 0) {
-          await ersteBibliothek(listenRepo, regalRepo, einstellungen);
-          listen = await listenRepo.listen();
-        }
-        const zug = zug0;
+        const repo = await buchRepo();
+        // Es gibt immer die Sammelbibliothek (REQ-162); „Meine Bibliothek“ wird nicht mehr angelegt (REQ-131).
+        await sammelbibliothekEinrichten({ buecher: repo, listen: listenRepo, regale: regalRepo, einstellungen, brettbreiteCm: brettbreiteCm(breiteRef.current) });
+        const [buecher, listen, zug] = await Promise.all([repo.list(), listenRepo.listen(), listenRepo.zugehoerigkeiten()]);
         const bibs = listenDerArt(listen, 'bibliothek');
         const zuletzt = gewuenscht.current ?? (await einstellungen.lesen(ZULETZT).catch(() => undefined));
-        const id = bibs.find((b) => b.id === zuletzt)?.id ?? bibs[0].id;
+        // Ohne gemerkte Wahl: wie bisher die erste Bibliothek A–Z; die Sammelbibliothek nur, wenn es keine andere gibt
+        // (Neuinstallation zeigt sie, bestehende Installationen zeigen weiter ihre Bibliothek, REQ-162 Auslegung).
+        const id = bibs.find((b) => b.id === zuletzt)?.id ?? (bibs.find((b) => !istSammelbibliothek(b)) ?? bibs[0]).id;
         const vorhanden = new Set(buecher.map((b) => b.id));
         const inListe = new Set(zug.filter((z) => z.listeId === id && vorhanden.has(z.buchId)).map((z) => z.buchId));
         const gespeichert = await regalRepo.regal(id);
@@ -315,6 +327,16 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
         const bereinigt = regalBereinigen(gefiltert, { brettbreiteCm: brettbreiteCm(breiteRef.current), masse: masseAusBuechern(buecher) });
         if (!gespeichert || bereinigt !== gefiltert || gefiltert.objekte.length !== regal.objekte.length) await regalRepo.regalSpeichern(bereinigt);
         if (aktiv) setDaten({ buecher, listen, zug, aktuelleId: id, regal: bereinigt });
+        // Neue Bücher der Sammelbibliothek leuchten beim nächsten Anzeigen kurz (REQ-162); danach nicht mehr.
+        if (aktiv && istSammelbibliothek(listen.find((l) => l.id === id))) {
+          const ausgestellt = new Set(bereinigt.objekte.map((o) => o.buchId));
+          const neu = (await sammelNeuLesen(einstellungen)).filter((b) => ausgestellt.has(b));
+          await sammelNeuLeeren(einstellungen).catch(() => undefined);
+          if (aktiv && neu.length > 0) {
+            setLeuchten(neu);
+            setScrollZu(neu[neu.length - 1]);
+          }
+        }
       } catch (fehler) {
         console.warn('Bibliothek konnte nicht geladen werden:', fehler);
       }
@@ -352,6 +374,60 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   }, [daten, buchNachId]);
   const bibliotheken = useMemo(() => listenDerArt(daten?.listen ?? [], 'bibliothek'), [daten?.listen]);
   const aktuelle = bibliotheken.find((b) => b.id === daten?.aktuelleId);
+
+  // ---------- Buchfarbe (REQ-163) ----------
+  /** Wirksame Buchfarbe: im Editor die des Entwurfs, sonst die gespeicherte; `undefined` = „Standard“. */
+  const farbeVon = (buchId: string): string | undefined => {
+    const e = ed;
+    if (e && buchId in e.farben) return e.farben[buchId] ?? undefined;
+    return buchNachId.get(buchId)?.buchfarbe;
+  };
+  const [plaetze, setPlaetze] = useState<Lieblingsplaetze>(leereLieblingsplaetze);
+  useEffect(() => {
+    let aktiv = true;
+    void einstellungen
+      .lesen(LIEBLINGSPLAETZE_SCHLUESSEL)
+      .catch(() => undefined)
+      .then((t) => {
+        if (aktiv) setPlaetze(lieblingsplaetzeAusText(t));
+      });
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
+  /** Lieblingsplätze sofort dauerhaft speichern, unabhängig von „Sichern“, „✕“ und „Fertig“ (REQ-163, Auslegung). */
+  const plaetzeSpeichern = (neu: Lieblingsplaetze) => {
+    setPlaetze(neu);
+    void einstellungen.speichern(LIEBLINGSPLAETZE_SCHLUESSEL, lieblingsplaetzeAlsText(neu)).catch((f: unknown) => console.warn('Lieblingsplätze nicht gespeichert:', f));
+  };
+  const { farbdesign } = useDesign();
+  /** Wert der Standardfarbe im Regal („Primär“ des aktiven Farbdesigns) als „#RRGGBB“. */
+  const standardHex = (): string => {
+    const el = wurzelRef.current;
+    const css = el && typeof getComputedStyle !== 'undefined' ? cssFarbeZuHex(getComputedStyle(el).getPropertyValue(rubrikVariable('primaer'))) : undefined;
+    return hexNormal(css) ?? hexNormal(farbdesigns[farbdesign]?.werte.primaer) ?? farbdesigns.klassisch.werte.primaer;
+  };
+  const ausgewaehltesBuch = (e: Editor | null): string | undefined => (e?.auswahl ? e.regal.objekte.find((o) => o.id === e.auswahl!.objektId)?.buchId : undefined);
+  const farbeSetzen = (farbe: string | null) => {
+    setEd((e) => {
+      const id = ausgewaehltesBuch(e);
+      return id ? { ...e, farben: { ...e.farben, [id]: farbe } } : e;
+    });
+  };
+  const aktuelleFarbe = (): string => {
+    const id = ausgewaehltesBuch(edRef.current);
+    return (id ? farbeVon(id) : undefined) ?? standardHex();
+  };
+  const platzTippen = (i: number) => {
+    const f = plaetze[i];
+    if (f) farbeSetzen(f);
+    else plaetzeSpeichern(lieblingsplatzSetzen(plaetze, i, aktuelleFarbe()));
+  };
+  const platzHalten = (i: number) => plaetzeSpeichern(lieblingsplatzSetzen(plaetze, i, aktuelleFarbe()));
+  const thaliaOeffnen = () => {
+    const b = buchNachId.get(ausgewaehltesBuch(edRef.current) ?? '');
+    if (b) void Promise.resolve((externerBrowser ?? externOeffnen)(thaliaAdresse(b))).catch(() => undefined);
+  };
 
   // Beim Einfügen in einen Stapel weicht nichts aus: Vorschau = Ausgangslage plus Einfügelinie (REQ-140).
   const regalAnzeige: Regal | undefined = ziehen ? (ziehen.ziel?.regal && !ziehen.ziel.einfuegen ? ziehen.ziel.regal : ziehen.basis) : (ed?.regal ?? daten?.regal);
@@ -418,7 +494,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     const d = datenRef.current;
     if (!e || !d) return false;
     const gespeichert = d.zug.filter((z) => z.listeId === d.aktuelleId && d.buecher.some((b) => b.id === z.buchId)).map((z) => z.buchId);
-    return !regaleGleich(e.regal, d.regal) || !listenGleich(e.liste, gespeichert);
+    return !regaleGleich(e.regal, d.regal) || !listenGleich(e.liste, gespeichert) || farbenGeaendert(e.farben, d.buecher).length > 0;
   };
 
   const editorOeffnen = (mitAuswahl: boolean) => {
@@ -427,6 +503,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     setEd({
       regal: regalKopie(daten.regal),
       liste: [...gespeicherteListe],
+      farben: {},
       werkzeug: 'hand',
       auswahl: null,
       neu: [],
@@ -491,6 +568,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     const liste = new Set(e.liste);
     const regal: Regal = { ...e.regal, objekte: e.regal.objekte.filter((o) => liste.has(o.buchId)) };
     const vorher = new Set(gespeicherteListe);
+    // Buchfarben (REQ-163): erst mit „Fertig“ über das BookRepository speichern.
+    for (const b of farbenGeaendert(e.farben, (datenRef.current ?? d).buecher)) buchSpeichern(b);
     try {
       for (const id of liste) if (!vorher.has(id)) await listenRepo.zuordnen({ listeId: d.aktuelleId, buchId: id });
       for (const id of vorher) if (!liste.has(id)) await listenRepo.herausnehmen(d.aktuelleId, id);
@@ -555,7 +634,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
       return {
         ...basis,
         neu: basis.neu.filter((b) => b !== buchId),
-        auswahl: { objektId, vorher: { regal: regalKopie(basis.regal), liste: [...basis.liste] }, reiter: 'lage', modus: 'buch', achse: 'hoehe', buchVorher },
+        auswahl: { objektId, vorher: { regal: regalKopie(basis.regal), liste: [...basis.liste], farben: { ...basis.farben } }, reiter: 'lage', modus: 'buch', achse: 'hoehe', buchVorher },
       };
     });
   };
@@ -566,7 +645,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     const vorher = a?.buchVorher;
     const jetzt = vorher ? datenRef.current?.buecher.find((b) => b.id === vorher.id) : undefined;
     if (vorher && jetzt && !masseGleich(vorher, jetzt)) buchSpeichern(masseWieVorher(jetzt, vorher));
-    setEd((e) => (e.auswahl ? { ...e, regal: e.auswahl.vorher.regal, liste: e.auswahl.vorher.liste, auswahl: null } : e));
+    setEd((e) => (e.auswahl ? { ...e, regal: e.auswahl.vorher.regal, liste: e.auswahl.vorher.liste, farben: e.auswahl.vorher.farben, auswahl: null } : e));
   };
 
   /** „Buch“ oder „Stapel“, wie es tatsächlich gilt (ohne Stapel immer „Buch“). */
@@ -634,9 +713,11 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   /** Vorherrschende Rückenfarbe je Buch: Foto des Rückens, sonst Frontcover, sonst Darstellung wie im 3D-Modell. */
   const farbenErmitteln = async (buchIds: readonly string[]): Promise<Map<string, string | undefined>> => {
     const analyse = farbanalyse ?? farbeAusBild;
-    const ohneFoto = farbrolleAufloesen(ansicht3dFarbe('modellFlaeche'));
+    const standard = farbrolleAufloesen(ansicht3dFarbe('modellFlaeche'));
     const paare = await Promise.all(
       buchIds.map(async (id) => {
+        // Ohne Foto die Buchfarbe (REQ-163), sonst wie im 3D-Modell „Primär“.
+        const ohneFoto = farbeVon(id)?.toLowerCase() ?? standard;
         const b = bilder[id] ?? (await ladeBilder(speicher, id).catch(() => ({}) as Bilder));
         const url = b.ruecken ?? b.cover;
         if (!url) return [id, ohneFoto] as const;
@@ -956,6 +1037,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   };
 
   const buchAntippen = (o: RegalObjekt) => {
+    setLeuchten((l) => (l.includes(o.buchId) ? l.filter((b) => b !== o.buchId) : l));
     const e = edRef.current;
     if (e) {
       if (e.werkzeug === 'hand') auswaehlen(o.id);
@@ -1298,7 +1380,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                 );
               const gewaehlt = auswahlIds.has(o.id);
               const pin = !!ed && o.fixiert;
-              const leuchtet = !!ed?.neu.includes(o.buchId);
+              const leuchtet = ed ? ed.neu.includes(o.buchId) : leuchten.includes(o.buchId);
               return (
                 <div
                   key={o.id}
@@ -1338,7 +1420,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
                   }}
                 >
                   <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 'inherit' }}>
-                    <RegalBuchFlaeche titel={buch?.titel ?? ''} lage={o.lage} bilder={bilder[o.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} />
+                    <RegalBuchFlaeche titel={buch?.titel ?? ''} lage={o.lage} bilder={bilder[o.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} buchfarbe={farbeVon(o.buchId)} />
                   </div>
                   {pin ? (
                     <span data-pin="" style={{ position: 'absolute', top: 2, right: 1, color: bibliothekFesteFarbe('pin'), filter: `drop-shadow(${regalSchatten.text})`, pointerEvents: 'none' }}>
@@ -1449,6 +1531,12 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
             lineal={{ achse: ed.auswahl.achse, feld, wertCm: masse(o.buchId)[feld], passtNicht: sichernGesperrt }}
             onAchse={(a) => setEd((e) => (e.auswahl ? { ...e, auswahl: { ...e.auswahl, achse: a } } : e))}
             onMass={massSetzen}
+            farbe={ed.auswahl.reiter === 'farbe' ? { hex: farbeVon(o.buchId) ?? standardHex(), standard: farbeVon(o.buchId) === undefined, plaetze } : undefined}
+            onFarbe={(hex) => farbeSetzen(hex)}
+            onFarbeStandard={() => farbeSetzen(null)}
+            onPlatzTippen={platzTippen}
+            onPlatzHalten={platzHalten}
+            onThalia={thaliaOeffnen}
           />
         );
       } else {
@@ -1725,7 +1813,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
             if (!r) return null;
             return (
               <div key={t.id} style={{ position: 'absolute', left: (r.x - gl) * S, bottom: r.y * S, width: r.w * S, height: r.h * S, overflow: 'hidden' }}>
-                <RegalBuchFlaeche titel={buchNachId.get(t.buchId)?.titel ?? ''} lage={t.lage} bilder={bilder[t.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} />
+                <RegalBuchFlaeche titel={buchNachId.get(t.buchId)?.titel ?? ''} lage={t.lage} bilder={bilder[t.buchId] ?? {}} breiteDp={r.w * S} hoeheDp={r.h * S} buchfarbe={farbeVon(t.buchId)} />
               </div>
             );
           })}

@@ -64,6 +64,18 @@ export function runListenRepositoryContract(name: string, fabrik: Fabrik) {
       expect(await u.repo.zugehoerigkeiten()).toEqual([{ listeId: b.id, buchId: 'b1' }]);
     });
 
+    it('Kennzeichnung der Sammelbibliothek bleibt beim Speichern, Umbenennen und Neustart erhalten (REQ-162)', async () => {
+      const sammel = { ...neueListe('bibliothek', 'Alle Bücher'), sammel: true as const };
+      const normal = neueListe('bibliothek', 'Zuhause');
+      await u.repo.listeSpeichern(sammel);
+      await u.repo.listeSpeichern(normal);
+      await u.repo.listeSpeichern({ ...sammel, name: 'Mein Bestand' });
+      const alle = await u.repo.listen();
+      expect(alle).toContainEqual({ ...sammel, name: 'Mein Bestand' });
+      expect(alle.find((l) => l.id === normal.id)?.sammel).toBeUndefined();
+      if (u.neustart) expect((await (await u.neustart()).listen()).find((l) => l.id === sammel.id)?.sammel).toBe(true);
+    });
+
     it('weist ungültige Listen ab (leerer Name)', async () => {
       await expect(u.repo.listeSpeichern({ id: 'x', art: 'saga', name: '  ' })).rejects.toThrow();
     });

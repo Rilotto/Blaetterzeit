@@ -212,6 +212,13 @@ const zurueck = () => screen.getAllByRole('button', { name: 'Zurück' }).filter(
 const ueberschrift = (name: string) => screen.queryAllByRole('heading', { name }).filter((h) => sichtbar(h)).at(-1);
 void SAGA_ZEILE;
 
+/** Listen bzw. Zugehörigkeiten ohne die Sammelbibliothek (REQ-162, seit 0.17.2 nimmt sie jedes neue Buch auf). */
+const ohneSammel = async <T extends { sammel?: true }>(l: Promise<T[]>): Promise<T[]> => (await l).filter((x) => !x.sammel);
+async function zugOhneSammel(w: { listen: { listen(): Promise<{ id: string; sammel?: true }[]>; zugehoerigkeiten(): Promise<{ listeId: string; buchId: string }[]> } }) {
+  const sammel = new Set((await w.listen.listen()).filter((l) => l.sammel).map((l) => l.id));
+  return (await w.listen.zugehoerigkeiten()).filter((z) => !sammel.has(z.listeId));
+}
+
 describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () => {
   describe('AK-1 Band und Saga unter dem Autor', () => {
     it('[REQ-099/AK-1] Rebecca Yarros, „The Empyrean“ Band 1: direkt unter der Autorzeile „Band 1 · The Empyrean“', async () => {
@@ -439,8 +446,9 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
       const w = await starte();
       await scanneUndLege(w, { reihe: 'The Empyrean', bandnummer: 1 });
       await warte(80);
-      expect(await w.listen.listen()).toEqual([]);
-      expect(await w.listen.zugehoerigkeiten()).toEqual([]);
+      // Seit 0.17.2 kommt jedes neue Buch automatisch in die Sammelbibliothek (REQ-162); sie zählt hier nicht.
+      expect(await ohneSammel(w.listen.listen())).toEqual([]);
+      expect(await zugOhneSammel(w)).toEqual([]);
       const d = screen.getByRole('region', { name: 'Buchdetails' });
       expect(sagaZeilen(d)).toEqual([]);
       expect(textEls('The Empyrean', d)).toHaveLength(0);
@@ -451,8 +459,8 @@ describe('REQ-099 Band und Saga unter dem Autor; Band aus dem Barcode-Scan', () 
       const s = await liste(w, 'saga', 'The Empyrean');
       await scanneUndLege(w, { reihe: 'The Empyrean', bandnummer: 1 });
       await warte(80);
-      expect(await w.listen.listen()).toEqual([s]);
-      expect(await w.listen.zugehoerigkeiten()).toEqual([]);
+      expect(await ohneSammel(w.listen.listen())).toEqual([s]);
+      expect(await zugOhneSammel(w)).toEqual([]);
     });
   });
 

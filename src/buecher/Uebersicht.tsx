@@ -292,7 +292,7 @@ function Autorzeile({ buch }: { buch: Buch }) {
 function Rastereintrag({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: string; onAntippen: (b: Buch) => void; datum?: string }) {
   return (
     <li data-rastereintrag={buch.id} style={{ minWidth: 0, cursor: 'pointer' }} onClick={() => onAntippen(buch)}>
-      {cover ? <img src={cover} alt={buch.titel} {...buchFormAttr(coverBreite)} style={{ ...coverBildStil, ...rasterCoverStil }} /> : <CoverPlatzhalter fuellend />}
+      {cover ? <img src={cover} alt={buch.titel} {...buchFormAttr(coverBreite)} style={{ ...coverBildStil, ...rasterCoverStil }} /> : <CoverPlatzhalter fuellend buchfarbe={buch.buchfarbe} />}
       <p data-buchtitel="" {...stilRolle('buchtitel')} style={{ ...titelStil, marginTop: abstand('s') }}>
         {buch.titel}
       </p>
@@ -309,7 +309,7 @@ function Listenkarte({ buch, cover, onAntippen, datum }: { buch: Buch; cover?: s
       {cover ? (
         <img src={cover} alt={buch.titel} {...buchFormAttr(KARTE_COVER_BREITE)} style={karteCoverStil} />
       ) : (
-        <CoverPlatzhalter breite={KARTE_COVER_BREITE} hoehe={KARTE_COVER_HOEHE} />
+        <CoverPlatzhalter breite={KARTE_COVER_BREITE} hoehe={KARTE_COVER_HOEHE} buchfarbe={buch.buchfarbe} />
       )}
       <div style={{ flex: '1 1 auto', minWidth: 0, paddingTop: abstand('xs') }}>
         <p data-buchtitel="" {...stilRolle('buchtitel')} style={titelStil}>

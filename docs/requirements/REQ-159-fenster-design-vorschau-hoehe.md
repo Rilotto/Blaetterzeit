@@ -1,6 +1,6 @@
 ---
 id: REQ-159
-titel: Fenster „Design“ – fixierte Listen-Vorschau mit zwei Büchern, Leiste „Überschriften | Text“, feste Höhe 75 %
+titel: Fenster „Design“ – fixierte Listen-Vorschau mit einem Buch, Leiste „Überschriften | Text“, feste Höhe 75 %
 status: Implementiert
 prioritaet: Should
 art: funktional
@@ -29,9 +29,9 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-3, vom CEO am 2026-12-0
   - Seitentitel „Bücher“ (Überschrift),
   - Filterleiste mit „Alle“, „Lese ich“, „Gelesen“,
   - Abschnittstitel „Gerade am Lesen“ (Überschrift, Farbrubrik „Primär“),
-  - **zwei Bücher**, je mit Cover inklusive Buchschatten (REQ-157), Titel, Autor, Fortschrittsbalken und Prozentangabe rechts.
+  - **genau ein Buch** mit Cover inklusive Buchschatten (REQ-157), Titel, Autor, Fortschrittsbalken und Prozentangabe rechts (CEO 0.17.2; bis 0.17.1 zwei Bücher).
 - Die Vorschau muss das aktive Farbdesign, die Überschriften-Schrift (für Seitentitel und Abschnittstitel), die Text-Schrift (für alles andere) (REQ-158), den aktiven Stil (REQ-071) und den Buchschatten (REQ-157) zeigen und jeder Änderung sofort folgen.
-- **Auslegung:** Die zwei Bücher sind feste Beispielbücher (Titel, Autor, Fortschritt und Cover legt der Entwickler fest), nicht aus dem Bestand des Nutzers. Die Filter der Vorschau sind nicht antippbar.
+- **Auslegung:** Das Buch ist ein festes Beispielbuch (Titel, Autor, Fortschritt und Cover legt der Entwickler fest), nicht aus dem Bestand des Nutzers. Die Filter der Vorschau sind nicht antippbar.
 - Die Vorschau bleibt beim Scrollen oben stehen, ebenso die Leiste „Farben | Schriftart | Stil“.
 
 **Leiste und Reiter**
@@ -56,7 +56,7 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-3, vom CEO am 2026-12-0
 - **Gegeben** die Seite „Profil“
 - **Wenn** der Nutzer „Design“ antippt
 - **Dann** zeigt das Blatt von oben nach unten Ziehgriff, Kopf „Design“ mit X, die Vorschau, die Leiste „Farben | Schriftart | Stil“ und die Liste der Farbdesigns
-- **Und** die Vorschau zeigt in einem dünn umrandeten Rahmen den Seitentitel „Bücher“, die Filter „Alle“, „Lese ich“, „Gelesen“, den Abschnittstitel „Gerade am Lesen“ in „Primär“ und zwei Bücher mit Cover, Titel, Autor, Fortschrittsbalken und Prozentangabe rechts
+- **Und** die Vorschau zeigt in einem dünn umrandeten Rahmen den Seitentitel „Bücher“, die Filter „Alle“, „Lese ich“, „Gelesen“, den Abschnittstitel „Gerade am Lesen“ in „Primär“ und genau ein Buch mit Cover, Titel, Autor, Fortschrittsbalken und Prozentangabe rechts
 - **Und** eine einzelne Mini-Buchkarte gibt es nicht mehr
 
 ### AK-2 Vorschau folgt der Wahl
@@ -68,7 +68,7 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-3, vom CEO am 2026-12-0
 ### AK-3 Vorschau mit Buchschatten
 - **Gegeben** im Fenster „Buchschatten“ (REQ-157) ist „Schatten“ ganz rechts und „Ecken“ auf 0 px eingestellt
 - **Wenn** der Nutzer das Fenster „Design“ öffnet
-- **Dann** zeigen die Cover der zwei Vorschau-Bücher Schatten C und eckige Ecken
+- **Dann** zeigt das Cover des Vorschau-Buches Schatten C und eckige Ecken
 
 ### AK-4 Leiste „Überschriften | Text“
 - **Gegeben** das Fenster „Design“ ist offen
@@ -119,3 +119,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 |---|---|---|
 | 2026-12-09 | Erstellt aus Sprint-17-Planung S17-3 (CEO-Entscheidungen 2026-12-09). Auslegungen: feste Beispielbücher und nicht antippbare Filter in der Vorschau, „Überschriften“ beim Wechsel auf „Schriftart“ zuerst aktiv und nicht gespeichert, Leiste „Farben | Schriftart | Stil“ scrollt mit. Status „Entwurf“ | Anforderungsmanager |
 | 2026-12-09 | CEO-Antwort eingearbeitet: Leiste „Farben | Schriftart | Stil“ bleibt mit der Vorschau oben fixiert, nur der Reiterinhalt scrollt (Anforderung, AK-6). Vom CEO bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-16 | Mini-Änderung (0.17.2, CEO-Feedback `feedback-0.17.2.md`, Punkt 2): Vorschau zeigt nur noch ein Buch statt zwei (Titel, Anforderung, Auslegung, AK-1, AK-3). Status bleibt „Implementiert“ | Anforderungsmanager |

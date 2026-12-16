@@ -12,6 +12,7 @@ import Uebersicht from '@/buecher/Uebersicht';
 import type { Buch } from '@/domain/buch';
 import {
   buecherDerListeSortiert,
+  istSammelbibliothek,
   listenArt,
   listenNamePruefen,
   sortierText,
@@ -329,9 +330,12 @@ export default function ListeAnsicht({
             />
           }
           unten={
-            <button type="button" data-liste-loeschen="" onClick={() => setBlatt('rueckfrage')} style={loeschenStil}>
-              Liste löschen
-            </button>
+            // Die Sammelbibliothek ist nicht löschbar: der Eintrag fehlt (REQ-162, REQ-098).
+            istSammelbibliothek(liste) ? undefined : (
+              <button type="button" data-liste-loeschen="" onClick={() => setBlatt('rueckfrage')} style={loeschenStil}>
+                Liste löschen
+              </button>
+            )
           }
         />
       ) : null}

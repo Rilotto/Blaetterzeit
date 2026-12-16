@@ -209,7 +209,9 @@ const linie = () => q('[data-einfuegelinie]');
 const reiter = (id: string) => q(`[data-bearbeitungsleiste] [data-leiste-reiter="${id}"]`);
 const lageKnopf = (l: string) => q(`[data-bearbeitungsleiste] [data-lage="${l}"]`);
 async function gespeichert(w: Welt) {
-  return (await w.regale.regale())[0];
+  // Seit 0.17.2 gibt es zusätzlich das Regal der Sammelbibliothek (REQ-162): das Regal von „Zuhause“ nehmen.
+  const ids = new Set((await w.listen.listen()).filter((l) => l.name === 'Zuhause').map((l) => l.id));
+  return (await w.regale.regale()).find((r) => ids.has(r.listeId))!;
 }
 /** Objekt eines Buches im gespeicherten Regal und das Buch, auf dem es liegt. */
 function objekt(r: Regal, b: Buch) {

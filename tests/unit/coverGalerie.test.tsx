@@ -87,7 +87,7 @@ describe('Buchdetails: Option und Wirkung', () => {
     fireEvent.click(document.querySelector<HTMLElement>('[data-menue-hintergrund]')!);
     await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     const m = await menue('cover');
-    expect(namen(m)).toEqual(['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Cover in Galerie speichern', 'Foto entfernen']);
+    expect(namen(m)).toEqual(['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Bei Thalia ansehen', 'Cover in Galerie speichern', 'Foto entfernen']);
     fireEvent.click(within(m).getByRole('menuitem', { name: 'Cover in Galerie speichern' }));
     await vi.waitFor(() => expect(document.querySelector('[data-hinweis-galerie]')).toHaveTextContent('Cover in der Galerie gespeichert'));
     expect(screen.queryByRole('menu')).toBeNull();

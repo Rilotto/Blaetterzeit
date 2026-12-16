@@ -154,6 +154,9 @@ async function umbenennenMit(wert: string, art: 'enter' | 'daneben') {
   });
 }
 
+/** Einträge ohne die Sammelbibliothek „Alle Bücher“ (REQ-162, seit 0.17.2 immer vorhanden). */
+const ohneSammel = (t: string) => !t.startsWith('Alle Bücher');
+
 describe('REQ-133 Reiter „Bibliothek“ – normale Ansicht', () => {
   describe('AK-1 Kopf der normalen Ansicht', () => {
     it('[REQ-133/AK-1] „Zuhause“ mit 3 Büchern (2 ausgestellt): Kopf zeigt „Zuhause“, „3 Bücher“, Lupe, Plus, Zauberstab', async () => {
@@ -203,7 +206,8 @@ describe('REQ-133 Reiter „Bibliothek“ – normale Ansicht', () => {
       await zeige(w);
       await tippe(q('[data-regal-titel]'));
       const eintraege = alle('[data-bibliothek-eintrag]');
-      expect(eintraege.map((e) => norm(e.textContent))).toEqual(['Büro · 1 Buch', 'Zuhause · 3 Bücher']);
+      // Seit 0.17.2 steht dort zusätzlich die Sammelbibliothek „Alle Bücher“ (REQ-162); hier nicht Gegenstand.
+      expect(eintraege.map((e) => norm(e.textContent)).filter(ohneSammel)).toEqual(['Büro · 1 Buch', 'Zuhause · 3 Bücher']);
       const z = q(`[data-bibliothek-eintrag="${zuhause.id}"]`)!;
       const b = q(`[data-bibliothek-eintrag="${buero.id}"]`)!;
       expect(z.hasAttribute('data-aktiv') || z.getAttribute('aria-checked') === 'true').toBe(true);
@@ -248,7 +252,7 @@ describe('REQ-133 Reiter „Bibliothek“ – normale Ansicht', () => {
       expect(abstandCm()).toBe(30);
       expect(q('[data-wand="helles-holz"]')).not.toBeNull();
       await tippe(q('[data-regal-titel]'));
-      expect(alle('[data-bibliothek-eintrag]').map((e) => norm(e.textContent))).toEqual(['Urlaub · 0 Bücher', 'Zuhause · 1 Buch']);
+      expect(alle('[data-bibliothek-eintrag]').map((e) => norm(e.textContent)).filter(ohneSammel)).toEqual(['Urlaub · 0 Bücher', 'Zuhause · 1 Buch']);
       await neustart();
       expect(kopfText().titel).toBe('Urlaub');
       cleanup();

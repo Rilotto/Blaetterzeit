@@ -71,6 +71,8 @@ export interface RegalBuch {
   hoehePx: number;
   /** Hörbuch: Antippen öffnet die Buchdetails statt der 3D-Ansicht (REQ-124, AK-8). */
   hoerbuch: boolean;
+  /** Buchfarbe (REQ-163) für den Cover-Platzhalter; fehlend = „Standard“. */
+  buchfarbe?: string;
 }
 
 /** Bücher in px mit gemeinsamem Maßstab; die Reihenfolge bestimmt der Aufrufer (`gelesenSortiert`). */
@@ -95,5 +97,6 @@ export function regalBuecher(
     breitePx: masse[i].breite * f,
     hoehePx: masse[i].hoehe * f,
     hoerbuch: b.format === 'hoerbuch',
+    ...(b.buchfarbe ? { buchfarbe: b.buchfarbe } : {}),
   }));
 }

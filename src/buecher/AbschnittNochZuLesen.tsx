@@ -97,7 +97,7 @@ export function Bucheintrag({ buch, cover, onAntippen }: { buch: Buch; cover?: s
   // Cover und Titel öffnen die Buchdetails (REQ-013, AK-1 bis AK-3; REQ-035, AK-10).
   return (
     <li data-bucheintrag={buch.id} style={eintragStil} onClick={onAntippen ? () => onAntippen(buch) : undefined}>
-      {cover ? <img src={cover} alt={buch.titel} style={coverStil} /> : <CoverPlatzhalter />}
+      {cover ? <img src={cover} alt={buch.titel} style={coverStil} /> : <CoverPlatzhalter buchfarbe={buch.buchfarbe} />}
       <p data-buchtitel="" {...stilRolle('buchtitel')} style={titelStil}>
         {buch.titel}
       </p>

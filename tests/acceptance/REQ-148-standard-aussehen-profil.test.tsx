@@ -281,7 +281,7 @@ describe('REQ-148 Standard-Aussehen im Profil', () => {
     it('[REQ-148/AK-4] bestehende Bibliothek behält ihr Aussehen, wenn sich der Standard danach ändert', async () => {
       const w = await app();
       await w.einst.speichern('bibliothekStandardBrett', 'filigran');
-      await zeigeRegal(w.Regal); // legt „Meine Bibliothek“ mit Filigran an
+      await zeigeRegal(w.Regal); // legt die Sammelbibliothek „Alle Bücher“ mit Filigran an (seit 0.17.2, REQ-162)
       expect(varianteImRegal().every((v) => v === 'filigran')).toBe(true);
       cleanup();
       await w.einst.speichern('bibliothekStandardBrett', 'schlicht');
@@ -292,7 +292,8 @@ describe('REQ-148 Standard-Aussehen im Profil', () => {
   });
 
   describe('AK-5 Automatisch angelegte erste Bibliothek', () => {
-    it('[REQ-148/AK-5] keine Bibliothek, Profil „Filigran“: „Meine Bibliothek“ zeigt Helles Holz und Filigran', async () => {
+    // Seit 0.17.2 ist die automatisch angelegte erste Bibliothek die Sammelbibliothek „Alle Bücher“ (REQ-131, REQ-162).
+    it('[REQ-148/AK-5] keine Bibliothek, Profil „Filigran“: „Alle Bücher“ zeigt Helles Holz und Filigran', async () => {
       const w = await app();
       await profil(w.einst as InMemoryEinstellungRepository);
       await oeffneBibliothek();
@@ -300,7 +301,7 @@ describe('REQ-148 Standard-Aussehen im Profil', () => {
       await warte(40);
       cleanup();
       await zeigeRegal(w.Regal);
-      expect(norm(q('[data-regal-name]')?.textContent)).toBe('Meine Bibliothek');
+      expect(norm(q('[data-regal-name]')?.textContent)).toBe('Alle Bücher');
       expect(q('[data-wand]')).toHaveAttribute('data-wand', 'helles-holz');
       expect(varianteImRegal().length).toBeGreaterThan(0);
       expect(varianteImRegal().every((v) => v === 'filigran')).toBe(true);

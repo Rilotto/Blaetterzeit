@@ -72,7 +72,7 @@ export default function DuplikatFenster({ vorhanden, cover, onTrotzdemAnlegen, o
         {cover ? (
           <img data-duplikat-cover="" {...buchFormAttr(COVER_BREITE)} src={cover} alt={vorhanden.titel} style={coverStil} />
         ) : (
-          <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} />
+          <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} buchfarbe={vorhanden.buchfarbe} />
         )}
         <div style={{ minWidth: 0 }}>
           <p data-duplikat-titel="" style={buchtitelStil}>

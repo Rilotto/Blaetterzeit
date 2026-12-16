@@ -17,7 +17,7 @@ describe('App-Schrift (REQ-003, REQ-065, REQ-069)', () => {
     expect(schriftVariablen('fraunces', 'greatvibes')).toEqual({
       [schriftVariable]: schriften.fraunces.folge,
       '--bz-schrift-ueberschrift': schriften.greatvibes.folge,
-      '--bz-ueberschrift-faktor': '1.3',
+      '--bz-ueberschrift-faktor': '1.7',
       '--bz-schrift-zahl': schriften.fraunces.folge,
       '--bz-ueberschrift-versalien': 'none',
       '--bz-ueberschrift-sperrung': 'normal',

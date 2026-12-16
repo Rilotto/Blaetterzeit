@@ -153,28 +153,29 @@ describe('REQ-131 Ausstellungsregal – Grundgerüst', () => {
     });
   });
 
-  describe('AK-2 Erste Bibliothek wird angelegt', () => {
-    it('[REQ-131/AK-2] ohne Bibliothek: genau eine „Meine Bibliothek“ mit Header-Brett und zwei leeren Brettern', async () => {
+  // Seit 0.17.2: erste Bibliothek ist die Sammelbibliothek „Alle Bücher“ (REQ-162), „Meine Bibliothek“ entfällt.
+  describe('AK-2 Erste Bibliothek ist die Sammelbibliothek', () => {
+    it('[REQ-131/AK-2] Neuinstallation ohne Bücher: genau eine Bibliothek „Alle Bücher“ mit Header-Brett und zwei leeren Brettern', async () => {
       const w = await welt();
       await zeige(w);
       const bibs = (await w.listen.listen()).filter((l) => l.art === 'bibliothek');
-      expect(bibs.map((l) => l.name)).toEqual(['Meine Bibliothek']);
-      expect(norm(q('[data-regal-name]')?.textContent)).toBe('Meine Bibliothek');
+      expect(bibs.map((l) => l.name)).toEqual(['Alle Bücher']);
+      expect(norm(q('[data-regal-name]')?.textContent)).toBe('Alle Bücher');
       expect(q('[data-header-brett]')).not.toBeNull();
       expect(alle('[data-brett]')).toHaveLength(2);
       expect(alle('[data-regal-buch]')).toHaveLength(0);
     });
 
-    it('[REQ-131/AK-2] „Meine Bibliothek“ erscheint in der Listenübersicht „Bibliotheken“ der Buchdetails; kein zweites Anlegen beim erneuten Öffnen', async () => {
+    it('[REQ-131/AK-2] „Alle Bücher“ erscheint in der Listenübersicht „Bibliotheken“ der Buchdetails; kein zweites Anlegen beim erneuten Öffnen', async () => {
       const w = await welt();
       await zeige(w);
       // erneut öffnen (Neustart): es bleibt bei genau einer Bibliothek
       const w2 = await neustart();
-      expect((await w2.listen.listen()).filter((l) => l.art === 'bibliothek').map((l) => l.name)).toEqual(['Meine Bibliothek']);
+      expect((await w2.listen.listen()).filter((l) => l.art === 'bibliothek').map((l) => l.name)).toEqual(['Alle Bücher']);
       cleanup();
       const BIB = (await import('@/views/BibliothekAnsicht')).default as unknown as Komp;
       render(<BIB bildspeicher={bilder} />);
-      await vi.waitFor(() => expect(screen.getAllByText(/Meine Bibliothek/).length).toBeGreaterThan(0), W);
+      await vi.waitFor(() => expect(screen.getAllByText(/Alle Bücher/).length).toBeGreaterThan(0), W);
     });
   });
 

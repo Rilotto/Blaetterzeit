@@ -38,6 +38,7 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 - Wenn für den Bereich ein Bild hinterlegt ist, muss das System im Auswahlmenü zusätzlich die Option „Foto entfernen“ mit einem X-Icon anbieten.
 - Wenn für den Bereich kein Bild hinterlegt ist, darf das System die Option „Foto entfernen“ nicht darstellen.
 - Im Bereich „Cover“ mit hinterlegtem Frontcover zusätzlich „Cover in Galerie speichern“ direkt über „Foto entfernen“ (REQ-129).
+- In allen drei Bereichen zusätzlich „Bei Thalia ansehen“ mit Lupen-Icon (REQ-161): bei „Buchrücken“ und „Schnitt“ nach „Aus Galerie auswählen“, bei „Cover“ direkt unter „Cover online suchen“.
 
 **Wirkung der Optionen**
 - Wenn der Nutzer „Scannen“ wählt, muss das System die Kameraansicht starten (REQ-016) und das Auswahlmenü schließen.
@@ -55,8 +56,8 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 ### AK-1 Menü öffnet sich für jeden der drei Bereiche
 - **Gegeben** die Buchdetails werden angezeigt und kein Bereich hat ein Bild
 - **Wenn** der Nutzer nacheinander „Buchrücken“, „Cover“ und „Schnitt“ antippt
-- **Dann** erscheint jeweils das Auswahlmenü mit den Optionen „Scannen“ und „Aus Galerie auswählen“
-- **Und** nur beim Bereich „Cover“ zusätzlich mit „Cover online suchen“
+- **Dann** erscheint jeweils das Auswahlmenü mit den Optionen „Scannen“, „Aus Galerie auswählen“ und „Bei Thalia ansehen“ (REQ-161)
+- **Und** nur beim Bereich „Cover“ zusätzlich mit „Cover online suchen“ (vor „Bei Thalia ansehen“)
 - **Und** ohne die Option „Foto entfernen“
 
 ### AK-2 Bei vorhandenem Bild zusätzlich „Foto entfernen“
@@ -139,3 +140,4 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 | 2026-11-21 | CEO (wörtlich): „ja passt.“ Hinweis ergänzt: Einfacher Tipp aufs Cover öffnet das Menü erst nach etwa 0,3 s Wartezeit auf einen Doppeltipp (REQ-074). AKs unverändert; Tests müssen die Wartezeit abwarten. Status unverändert | Anforderungsmanager |
 | 2026-11-26 | „Cover online suchen“ bekommt Funktion (REQ-118): AK-5 geändert (öffnet das Cover-Suchfenster statt „ohne Funktion“). **Auslegung:** Option nur noch im Menü des Bereichs „Cover“, bei Buchrücken und Schnitt entfällt sie (AK-1 geändert). Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
 | 2026-11-30 | S15-6: Option „Cover in Galerie speichern“ ergänzt (Verweis REQ-129). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Option „Bei Thalia ansehen“ in allen drei Menüs ergänzt (Verweis REQ-161), AK-1 angepasst. Status unverändert | Anforderungsmanager |

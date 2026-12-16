@@ -12,7 +12,10 @@
  * REQ-148: Standard-Aussehen neuer Bibliotheken als Katalog-IDs von Wand und Regalbrett, z. B. "helles-holz", "filigran",
  * REQ-156: Anzeigeformat „Autorennamen“, "vorname-nachname" (Standard) oder "nachname-vorname",
  * REQ-158: Überschriften- bzw. Text-Schrift als Schrift-ID, z. B. "ebgaramond" („schrift“ = Wahl bis 0.16.1, nur noch gelesen),
- * REQ-157: Buchschatten als JSON, z. B. {"schatten":25,"ecken":6}.
+ * REQ-157: Buchschatten als JSON, z. B. {"schatten":25,"ecken":6},
+ * REQ-163: vier Lieblingsplätze der Buchfarbe als JSON-Liste, z. B. ["#RRGGBB",null,null,null],
+ * REQ-162: neu in die Sammelbibliothek aufgenommene, noch nicht angezeigte Bücher (Leuchtrahmen) als JSON-Liste der
+ *          Buch-UUIDs in Reihenfolge des Aufnehmens.
  */
 export type EinstellungSchluessel =
   | 'farbdesign'
@@ -34,7 +37,9 @@ export type EinstellungSchluessel =
   | 'autorennamen'
   | 'schriftUeberschrift'
   | 'schriftText'
-  | 'buchschatten';
+  | 'buchschatten'
+  | 'buchfarbeLieblingsplaetze'
+  | 'sammelbibliothekNeu';
 
 /**
  * Speicher-Schnittstelle für App-Einstellungen (ADR-0002). Werte sind Zeichenketten (z. B. die ID des

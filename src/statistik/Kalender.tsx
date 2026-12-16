@@ -88,7 +88,7 @@ export function KalenderKarte({ kalender, art, frontcover }: KalenderProps) {
                   <img data-kalender-cover={t.buch.id} src={cover} alt={t.buch.titel} style={coverStil} />
                 ) : (
                   <div data-kalender-cover-platzhalter={t.buch.id} style={platzhalterStil}>
-                    <CoverPlatzhalter breite={44} hoehe={66} />
+                    <CoverPlatzhalter breite={44} hoehe={66} buchfarbe={t.buch.buchfarbe} />
                   </div>
                 )
               ) : (

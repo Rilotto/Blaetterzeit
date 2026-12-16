@@ -291,6 +291,21 @@ export const MIGRATIONEN: readonly Migration[] = [
       }
     },
   },
+  {
+    version: 19,
+    beschreibung: 'Buchfarbe je Buch (REQ-163) und Kennzeichnung der Sammelbibliothek (REQ-162)',
+    // Wiederholbar wie Migration 18 (ohne Transaktion): Spalten werden nur angelegt, wenn sie fehlen.
+    anweisungen: [],
+    daten: async (db) => {
+      const spalten = async (tabelle: string) =>
+        new Set((await db.abfragen<{ name: string }>(`PRAGMA table_info(${tabelle})`)).map((s) => String(s.name)));
+      // „#RRGGBB“; NULL = Buchfarbe „Standard“ (alle bestehenden Bücher).
+      if (!(await spalten('buch')).has('buchfarbe')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN buchfarbe TEXT');
+      // 1 = Sammelbibliothek (interne Kennzeichnung, nicht der Name); NULL = normale Liste. Angelegt bzw. übernommen
+      // wird die Sammelbibliothek beim ersten Start über die Repository-Schnittstellen (src/bibliothek/sammelbibliothek.ts).
+      if (!(await spalten('liste')).has('sammel')) await db.ausfuehren('ALTER TABLE liste ADD COLUMN sammel INTEGER');
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */

@@ -346,8 +346,8 @@ describe('REQ-138 Bearbeitungsleiste – Grundversion', () => {
     });
   });
 
-  describe('AK-7 Platzhalter-Reiter', () => {
-    it('[REQ-138/AK-7] „Farbe“ und „Foto“: „später“; am Buch ändert sich nichts; „Maße“ zeigt das Lineal statt Platzhalter', async () => {
+  describe('AK-7 Kein Platzhalter-Reiter mehr', () => {
+    it('[REQ-138/AK-7] kein Reiter zeigt „später“: „Maße“ Lineal, „Farbe“ Farbauswahl, „Foto“ „Bei Thalia ansehen“; bloßes Wechseln ändert am Buch nichts', async () => {
       const { alpha } = await grund();
       const vorher = buchEl(alpha)!.outerHTML;
       await tippe(reiter('masse'));
@@ -357,9 +357,11 @@ describe('REQ-138 Bearbeitungsleiste – Grundversion', () => {
       expect(q('[data-bearbeitungsleiste] [data-lineal]')).not.toBeNull();
       expect(buchEl(alpha)!.outerHTML).toBe(vorher); // Öffnen des Lineals ändert nichts
       await tippe(reiter('farbe'));
-      expect(norm(q('[data-bearbeitungsleiste] [data-platzhalter="farbe"]')?.textContent)).toBe('später');
+      expect(q('[data-bearbeitungsleiste] [data-farbe-feld]')).not.toBeNull();
+      expect(q('[data-bearbeitungsleiste]')!.textContent).not.toContain('später');
       await tippe(reiter('foto'));
-      expect(norm(q('[data-bearbeitungsleiste] [data-platzhalter="foto"]')?.textContent)).toBe('später');
+      expect(norm(q('[data-bearbeitungsleiste]')!.textContent)).toContain('Bei Thalia ansehen');
+      expect(q('[data-bearbeitungsleiste]')!.textContent).not.toContain('später');
       expect(buchEl(alpha)!.outerHTML).toBe(vorher);
     });
   });

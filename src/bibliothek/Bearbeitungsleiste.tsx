@@ -1,13 +1,19 @@
 import type { CSSProperties, ReactNode } from 'react';
+import iconLupe from '@/assets/icons/icon-lupe.png';
+import Icon from '@/components/Icon';
+import type { Lieblingsplaetze } from '@/domain/buchfarbe';
 import type { Lage } from '@/domain/regal';
+import { THALIA_TEXT } from '@/domain/thalia';
 import { abstand, bibliothekFarbe, bibliothekFesteFarbe, seitenmusterFarbe, schrift, schriftgroesse, textstufe } from '@/theme';
 import { SchliessenIcon, karteStil, navBeschriftungStil, navKnopfStil, pilleStil, primaerPilleStil, schliessenKnopfStil, sekundaerMarkeStil } from './bausteine';
+import Farbwaehler from './Farbwaehler';
 import Lineal from './Lineal';
 import type { LinealAchse, MassFeld, StapelModus } from './logik';
 import { Ceo, Linie } from './Symbole';
 
 // Bearbeitungsleiste (REQ-138, REQ-141 bis REQ-143): „Sichern“ und „✕“, Pille „Buch | Stapel“ mit ↑ ↓, Reiter
-// „Maße“ (Lineal), „Lage“, „Farbe“, „Foto“, „Mehr“ (Fixieren, Entfernen).
+// „Maße“ (Lineal), „Lage“, „Farbe“ (Buchfarbe, REQ-163), „Foto“ („Bei Thalia ansehen“, REQ-161), „Mehr“ (Fixieren,
+// Entfernen). Seit 0.17.2 zeigt kein Reiter mehr den Platzhalter „später“.
 
 export type LeistenReiter = 'masse' | 'lage' | 'farbe' | 'foto' | 'mehr';
 
@@ -18,7 +24,6 @@ export const LAGE_TEXTE: readonly { lage: Lage; text: string; w: number; h: numb
   { lage: 'liegend', text: 'Liegend', w: 24, h: 6 },
 ];
 
-export const PLATZHALTER_SPAETER = 'später';
 export const ENTFERNEN_TEXT = 'Aus der Bibliothek entfernen';
 export const FIXIEREN_TEXT = 'An seinem Platz fixieren';
 export const FIXIERUNG_LOESEN_TEXT = 'Fixierung lösen';
@@ -44,6 +49,14 @@ interface Props {
   lineal?: { achse: LinealAchse; feld: MassFeld; wertCm: number; passtNicht: boolean };
   onAchse?: (a: LinealAchse) => void;
   onMass?: (cm: number) => void;
+  /** Reiter „Farbe“ (REQ-163): aktuelle Farbe des ausgewählten Buches, „Standard“ und Lieblingsplätze. */
+  farbe?: { hex: string; standard: boolean; plaetze: Lieblingsplaetze };
+  onFarbe?: (hex: string) => void;
+  onFarbeStandard?: () => void;
+  onPlatzTippen?: (i: number) => void;
+  onPlatzHalten?: (i: number) => void;
+  /** Reiter „Foto“: „Bei Thalia ansehen“ für das ausgewählte Buch (REQ-161). */
+  onThalia?: () => void;
 }
 
 /** Leisten und Fenster des Editors als Karte wie auf der Startseite (REQ-154). */
@@ -133,12 +146,34 @@ export default function Bearbeitungsleiste(p: Props) {
     );
   } else if (p.reiter === 'masse' && p.lineal && p.onAchse && p.onMass) {
     inhalt = <Lineal {...p.lineal} onAchse={p.onAchse} onWert={p.onMass} />;
-  } else {
+  } else if (p.reiter === 'farbe' && p.farbe) {
     inhalt = (
-      <div data-platzhalter={p.reiter} style={{ textAlign: 'center', color: bibliothekFarbe('leisteTextSchwach'), padding: `${abstand('m')} 0` }}>
-        {PLATZHALTER_SPAETER}
+      <Farbwaehler
+        farbe={p.farbe.hex}
+        standard={p.farbe.standard}
+        plaetze={p.farbe.plaetze}
+        onFarbe={(hex) => p.onFarbe?.(hex)}
+        onStandard={() => p.onFarbeStandard?.()}
+        onPlatzTippen={(i) => p.onPlatzTippen?.(i)}
+        onPlatzHalten={(i) => p.onPlatzHalten?.(i)}
+      />
+    );
+  } else if (p.reiter === 'foto') {
+    inhalt = (
+      <div>
+        <button
+          type="button"
+          data-thalia=""
+          onClick={p.onThalia}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, width: '100%', minHeight: 44, border: 0, background: 'transparent', textAlign: 'left', padding: `${abstand('m')} ${abstand('xs')}`, fontFamily: 'inherit', ...textstufe('text'), color: bibliothekFarbe('leisteText'), cursor: 'pointer' }}
+        >
+          <span>{THALIA_TEXT}</span>
+          <Icon datei="icon-lupe.png" url={iconLupe} farbe={bibliothekFarbe('leisteText')} groesse={20} />
+        </button>
       </div>
     );
+  } else {
+    inhalt = null;
   }
   const st = p.stapel;
   const stapelZeile = st ? (

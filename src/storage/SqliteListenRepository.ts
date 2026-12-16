@@ -2,7 +2,7 @@ import { listeAusDaten, zugehoerigkeitAusDaten, type Liste, type Zugehoerigkeit 
 import type { ListenRepository } from './ListenRepository';
 import type { SqlVerbindung } from './sqlite/SqlVerbindung';
 
-/** Listen und Zugehörigkeiten auf dem Gerät (Tabellen `liste` und `liste_buch`, Migration 10, REQ-095). */
+/** Listen und Zugehörigkeiten auf dem Gerät (Tabellen `liste` und `liste_buch`, Migration 10, REQ-095; Kennzeichnung `sammel` Migration 19, REQ-162). Reihenfolge = Anlegereihenfolge. */
 export class SqliteListenRepository implements ListenRepository {
   private readonly db: SqlVerbindung;
 
@@ -11,7 +11,7 @@ export class SqliteListenRepository implements ListenRepository {
   }
 
   async listen(): Promise<Liste[]> {
-    const zeilen = await this.db.abfragen<Record<string, unknown>>('SELECT id, art, name FROM liste ORDER BY rowid');
+    const zeilen = await this.db.abfragen<Record<string, unknown>>('SELECT id, art, name, sammel FROM liste ORDER BY rowid');
     return zeilen.map(listeAusDaten).filter((l): l is Liste => l !== undefined);
   }
 
@@ -20,8 +20,10 @@ export class SqliteListenRepository implements ListenRepository {
     if (!l) throw new Error('Keine gültige Liste');
     const jetzt = new Date().toISOString();
     const vorhanden = await this.db.abfragen<{ id: string }>('SELECT id FROM liste WHERE id = ?', [l.id]);
-    if (vorhanden.length > 0) await this.db.ausfuehren('UPDATE liste SET art = ?, name = ?, geaendert = ? WHERE id = ?', [l.art, l.name, jetzt, l.id]);
-    else await this.db.ausfuehren('INSERT INTO liste (id, art, name, geaendert) VALUES (?, ?, ?, ?)', [l.id, l.art, l.name, jetzt]);
+    // Kennzeichnung der Sammelbibliothek (REQ-162, Migration 19): 1 oder NULL.
+    const sammel = l.sammel ? 1 : null;
+    if (vorhanden.length > 0) await this.db.ausfuehren('UPDATE liste SET art = ?, name = ?, sammel = ?, geaendert = ? WHERE id = ?', [l.art, l.name, sammel, jetzt, l.id]);
+    else await this.db.ausfuehren('INSERT INTO liste (id, art, name, sammel, geaendert) VALUES (?, ?, ?, ?, ?)', [l.id, l.art, l.name, sammel, jetzt]);
   }
 
   async listeEntfernen(listeId: string): Promise<void> {

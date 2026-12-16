@@ -454,7 +454,7 @@ export default function StartAnsicht({
                   {frontcover[b.id] ? (
                     <img src={frontcover[b.id]} alt={b.titel} data-start-cover="" {...buchFormAttr(COVER_BREITE)} style={coverStil} />
                   ) : (
-                    <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} />
+                    <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} buchfarbe={b.buchfarbe} />
                   )}
                 </div>
                 <p data-buchtitel="" {...stilRolle('buchtitel')} style={{ ...buchtitelStil, ...rechts }}>

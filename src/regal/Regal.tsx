@@ -196,7 +196,7 @@ export default function Regal({ buecher, variante, onBuch, leerHinweis, skala = 
                   style={{ display: 'block', width: `${b.breitePx}px`, height: `${b.hoehePx}px`, objectFit: 'cover', ...buchForm(b.breitePx) }}
                 />
               ) : (
-                <CoverPlatzhalter breite={b.breitePx} hoehe={b.hoehePx} />
+                <CoverPlatzhalter breite={b.breitePx} hoehe={b.hoehePx} buchfarbe={b.buchfarbe} />
               );
               const attribute = {
                 'data-regal-buch': b.id,

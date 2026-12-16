@@ -17,6 +17,7 @@ import {
 } from './ausgabe';
 import { autorAufteilen, autorBereinigt } from './autor';
 import { bewertungenAusDaten, type Bewertungen } from './bewertung';
+import { istBuchfarbe } from './buchfarbe';
 
 /**
  * Zentrale, geordnete Definition der Lesestatus (REQ-008).
@@ -114,6 +115,11 @@ export interface Buch {
    * Bänden“ (REQ-098) lesen und schreiben nur diesen Wert. Kann aus dem Barcode-Scan stammen (REQ-099).
    */
   bandnummer?: number;
+  /**
+   * Buchfarbe (REQ-163) als „#RRGGBB“ für alle Flächen ohne Foto; fehlend = „Standard“ (Farbe des Farbdesigns an der
+   * jeweiligen Stelle, folgt Designwechseln).
+   */
+  buchfarbe?: string;
 }
 
 export type Fortschrittsmodus = 'seite' | 'prozent';
@@ -186,6 +192,7 @@ export const OPTIONALE_BUCHFELDER = [
   'dickeMm',
   'beendetAm',
   'bandnummer',
+  'buchfarbe',
 ] as const;
 
 export interface NeuesBuch {
@@ -311,5 +318,6 @@ export function buchAusDaten(daten: unknown): Buch {
   if (istMassMm(e.dickeMm)) buch.dickeMm = e.dickeMm;
   if (istKalendertag(e.beendetAm)) buch.beendetAm = e.beendetAm;
   if (istBandnummer(e.bandnummer)) buch.bandnummer = bandNormal(e.bandnummer);
+  if (istBuchfarbe(e.buchfarbe)) buch.buchfarbe = e.buchfarbe;
   return buch;
 }

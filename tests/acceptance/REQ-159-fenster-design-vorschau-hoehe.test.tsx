@@ -1,12 +1,12 @@
 /**
- * Akzeptanztests REQ-159 – Fenster „Design“: fixierte Listen-Vorschau mit zwei Büchern, Leiste „Überschriften | Text“,
+ * Akzeptanztests REQ-159 – Fenster „Design“: fixierte Listen-Vorschau mit einem Buch (0.17.2), Leiste „Überschriften | Text“,
  * feste Höhe 75 %. Abgeleitet aus dem REQ-Text (Sprint 17).
  * Schnittstellen:
  *  - Fenster role=dialog „Design“ [data-fenster-design], [data-ziehgriff], Titel (heading „Design“), [data-design-schliessen],
  *    Reiter [data-design-reiter=farben|schriftart|stil], Zeilen button[data-farbdesign] / button[data-schrift-zeile] (bestehend).
  *  - Vorschau [data-design-vorschau] (neu aufgebaut) mit:
  *      [data-vorschau-seitentitel] („Bücher“), [data-vorschau-filter] ×3 („Alle“, „Lese ich“, „Gelesen“),
- *      [data-vorschau-abschnitt] („Gerade am Lesen“), [data-vorschau-buch] ×2, je mit Cover [data-buch-form] (Buchschatten),
+ *      [data-vorschau-abschnitt] („Gerade am Lesen“), [data-vorschau-buch] ×1, je mit Cover [data-buch-form] (Buchschatten),
  *      [data-vorschau-titel], [data-vorschau-autor], [data-vorschau-balken], [data-vorschau-prozent].
  *  - Jedes Element, das Schatten/Ecken des Buchschattens trägt, hat [data-buch-form] bzw. [data-buchschatten] (REQ-157).
  *  - Fenster „Buchschatten“ (REQ-157): Profilzeile [data-profil-zeile="buchschatten"], role=dialog „Buchschatten“,
@@ -221,11 +221,11 @@ describe('REQ-159 Fenster „Design“', () => {
       expect(folgt(abschnitt[0], inV('[data-vorschau-buch]')[0])).toBe(true);
     });
 
-    it('[REQ-159/AK-1] genau zwei Bücher, je mit Cover (Buchschatten), Titel, Autor, Fortschrittsbalken und Prozentangabe rechts; keine einzelne Mini-Buchkarte', async () => {
+    it('[REQ-159/AK-1] genau ein Buch, je mit Cover (Buchschatten), Titel, Autor, Fortschrittsbalken und Prozentangabe rechts; keine einzelne Mini-Buchkarte', async () => {
       await starte();
       await oeffne();
       const buecher = inV('[data-vorschau-buch]');
-      expect(buecher).toHaveLength(2);
+      expect(buecher).toHaveLength(1);
       for (const b of buecher) {
         const cover = b.querySelector(TRAEGER);
         const titel = b.querySelector('[data-vorschau-titel]');
@@ -239,9 +239,8 @@ describe('REQ-159 Fenster „Design“', () => {
         // Prozentangabe rechts: im Dokument nach dem Balken
         expect(folgt(balken!, prozent!) || folgt(titel!, prozent!)).toBe(true);
       }
-      expect(norm(buecher[0].querySelector('[data-vorschau-titel]')!.textContent)).not.toBe(norm(buecher[1].querySelector('[data-vorschau-titel]')!.textContent));
-      // Die Vorschau besteht aus der Liste, nicht aus einer einzelnen Mini-Buchkarte
-      expect(vorschau().querySelectorAll(TRAEGER).length).toBe(2);
+      // Die Vorschau besteht aus der Liste (ein Buch seit 0.17.2), nicht aus einer einzelnen Mini-Buchkarte
+      expect(vorschau().querySelectorAll(TRAEGER).length).toBe(1);
     });
 
     it('[REQ-159/AK-1] Filter der Vorschau sind nicht antippbar (Auslegung): Tippen ändert nichts', async () => {
@@ -309,7 +308,7 @@ describe('REQ-159 Fenster „Design“', () => {
   });
 
   describe('AK-3 Vorschau mit Buchschatten', () => {
-    it('[REQ-159/AK-3] „Schatten“ ganz rechts, „Ecken“ 0 px: Cover der zwei Vorschau-Bücher mit Schatten C und eckigen Ecken; Standard sieht anders aus', async () => {
+    it('[REQ-159/AK-3] „Schatten“ ganz rechts, „Ecken“ 0 px: Cover des Vorschau-Buches mit Schatten C und eckigen Ecken; Standard sieht anders aus', async () => {
       await starte();
       await oeffne();
       const standard = inV('[data-vorschau-buch] ' + TRAEGER.split(', ').join(', [data-vorschau-buch] ')).map((c) => eigenerWert(c, 'boxShadow'));
@@ -330,7 +329,7 @@ describe('REQ-159 Fenster „Design“', () => {
       await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Buchschatten' })).toBeNull(), W);
       await oeffne();
       const cover = inV('[data-vorschau-buch] ' + TRAEGER.split(', ').join(', [data-vorschau-buch] '));
-      expect(cover).toHaveLength(2);
+      expect(cover).toHaveLength(1);
       for (const c of cover) {
         expect(eigenerWert(c, 'boxShadow')).toBe(refC[0]);
         expect(pxAusdruck(eigenerWert(c, 'borderRadius'))).toBeCloseTo(0, 3);

@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
 import { DesignAnbieter, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
-import { standardBildspeicher } from '@/buecher/buchQuelle';
+import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
+import { regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository as standardSammelEinstellungen, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import Hauptnavigation from '@/navigation/Hauptnavigation';
 import { startMenuePunkt, type MenuePunktId } from '@/navigation/menu';
@@ -89,6 +90,14 @@ export default function App({ einstellungRepository, jetzt, bildspeicher }: Prop
   const repo = useMemo(() => einstellungRepository ?? standardEinstellungRepository(), [einstellungRepository]);
   // Eine Steuerung des Hintergrundbilds je App (REQ-128): Wahl im Profil wirkt sofort app-weit.
   const hintergrund = useMemo(() => new HintergrundSteuerung(repo, bildspeicher ?? standardBildspeicher()), [repo, bildspeicher]);
+  // Sammelbibliothek „Alle Bücher“ beim Start anlegen bzw. eine vorhandene übernehmen (REQ-162), unabhängig davon, ob
+  // der Reiter „Bibliothek“ geöffnet wird. Läuft im Hintergrund; mehrfacher Aufruf ist unschädlich.
+  useEffect(() => {
+    void (async () => {
+      const listen = standardListenRepository();
+      await sammelbibliothekEinrichten({ buecher: await standardRepository(), listen, regale: regalRepositoryFuer(listen), einstellungen: standardSammelEinstellungen() });
+    })().catch((fehler: unknown) => console.warn('Sammelbibliothek konnte nicht eingerichtet werden:', fehler));
+  }, []);
   return (
     <DesignAnbieter repository={repo}>
       <HintergrundKontext.Provider value={hintergrund}>
