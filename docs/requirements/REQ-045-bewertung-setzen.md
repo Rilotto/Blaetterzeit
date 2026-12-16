@@ -74,7 +74,7 @@ Referenzbild: [referenzen/REF-rezension-01-bewertung.png](referenzen/REF-rezensi
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Auswahl der Kriterien (To-do-Liste). Icons und Farbwerte (REQ-046). Stufentexte (REQ-048).
+- Auswahl der Kriterien (REQ-164; ausgeblendete Kriterien behalten ihren Wert). Icons und Farbwerte (REQ-046). Stufentexte (REQ-048).
 
 ## Qualitätsanforderungen
 
@@ -95,3 +95,4 @@ Referenzbild: [referenzen/REF-rezension-01-bewertung.png](referenzen/REF-rezensi
 | 2026-11-13 | Erstellt (Entwurf aus CEO-Vorgabe „Pille Rezension“) | Anforderungsmanager |
 | 2026-11-15 | CEO-Antworten 4.1–4.5, 8 eingearbeitet: Setzen, Zurücksetzen, keine halben Werte, dauerhafte Speicherung, Must (neu AK-2 bis AK-6) | Anforderungsmanager |
 | 2026-11-15 | Status „Abgestimmt“ (CEO 2026-11-15, über den Scrum Master: „Der Rest ist in Ordnung.“) | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung zu REQ-164: Abgrenzung verweist auf REQ-164. AKs unverändert. Status unverändert | Anforderungsmanager |
