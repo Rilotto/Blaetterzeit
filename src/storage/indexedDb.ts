@@ -136,6 +136,9 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
   // als optionales Feld der Liste (REQ-162). Vorhandene Datensätze bleiben gültig (Buchfarbe „Standard“, keine
   // Sammelbibliothek); angelegt bzw. übernommen wird sie beim ersten Start über die Repository-Schnittstellen.
   () => {},
+  // Version 16: Kriterienauswahl im Bereich „Bewertung“ (REQ-164) als optionales Feld `kriterienAuswahl` im
+  // Buchobjekt. Vorhandene Bücher bleiben gültig (keine eigene Auswahl = Standard); kein Umbau nötig.
+  () => {},
 ];
 
 export const SCHEMA_VERSION = MIGRATIONEN.length;

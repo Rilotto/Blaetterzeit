@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import Symbolbild from '@/components/Symbolbild';
-import { KRITERIEN, stufentext, type Bewertungen, type KriteriumId } from '@/domain/bewertung';
+import { sichtbareKriterien, stufentext, type Bewertungen, type KriterienAuswahl, type KriteriumId } from '@/domain/bewertung';
 import { kriteriumBlass, kriteriumVoll, rezensionFarbe, textstufe, pillenhoehe, abstand, stilRolle, bewertungSymbolPx, bewertungSymbolAbstandPx, ueberschriftAttr } from '@/theme';
 import { KRITERIUM_SYMBOL, STUFEN, abschnittKopfStil, abschnittSchaltflaecheStil, abschnittUeberschriftStil, karteStil } from './rezension';
 
@@ -55,27 +55,35 @@ interface Props {
   bewertungen: Bewertungen | undefined;
   /** n-tes Symbol eines Kriteriums angetippt (REQ-045). */
   onAntippen: (kriterium: KriteriumId, n: number) => void;
+  /** Kriterienauswahl des Buches (REQ-164); fehlend = alle 14 in Standardreihenfolge (REQ-044). */
+  auswahl?: KriterienAuswahl;
+  /** Filtersymbol angetippt: Blatt „Bewertungskriterien“ öffnen (REQ-164, REQ-044 AK-4). */
+  onFilter?: () => void;
 }
 
-/** Bereich „Bewertung“ mit 14 Kriterien, je fünf Symbole und Stufentext (REQ-044, REQ-045, REQ-046, REQ-048). */
-export default function Bewertung({ bewertungen, onAntippen }: Props) {
+/**
+ * Bereich „Bewertung“ mit den angehakten Kriterien in der Reihenfolge des Buches (REQ-164; ohne eigene Auswahl alle
+ * 14, REQ-044), je fünf Symbole und Stufentext (REQ-045, REQ-046, REQ-048).
+ */
+export default function Bewertung({ bewertungen, onAntippen, auswahl, onFilter }: Props) {
+  const kriterien = sichtbareKriterien(auswahl);
   return (
     <section aria-label="Bewertung" data-bereich-bewertung="">
       <div style={abschnittKopfStil}>
         <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={abschnittUeberschriftStil}>
           Bewertung
         </h2>
-        {/* Filtersymbol: vorerst ohne Funktion (REQ-044, AK-4; To-do-Liste). */}
-        <button type="button" aria-label="Bewertungskriterien filtern" data-bewertung-filter="" style={abschnittSchaltflaecheStil}>
+        {/* Filtersymbol öffnet das Blatt „Bewertungskriterien“ (REQ-164, REQ-044 AK-4). */}
+        <button type="button" aria-label="Bewertungskriterien filtern" data-bewertung-filter="" onClick={onFilter} style={abschnittSchaltflaecheStil}>
           <Symbolbild name="filter" farbe={rezensionFarbe('abschnittsIcon')} groesse={26} />
         </button>
       </div>
       <div data-bewertung-karte="" {...stilRolle('karte')} style={karteStil}>
-        {KRITERIEN.map((k, i) => {
+        {kriterien.map((k, i) => {
           const wert = bewertungen?.[k.id];
           const text = stufentext(k.id, wert);
           return (
-            <div key={k.id} data-kriterium={k.id} data-wert={wert ?? ''} style={zeileStil(i === KRITERIEN.length - 1)}>
+            <div key={k.id} data-kriterium={k.id} data-wert={wert ?? ''} style={zeileStil(i === kriterien.length - 1)}>
               <div style={namenBereichStil}>
                 <span data-kriterium-name="" style={nameStil}>
                   {k.name}

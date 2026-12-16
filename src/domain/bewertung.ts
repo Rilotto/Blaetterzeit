@@ -56,6 +56,68 @@ export function bewertungenAusDaten(daten: unknown): Bewertungen | undefined {
 }
 
 /**
+ * Kriterienauswahl eines Buches (REQ-164): vollständige Reihenfolge aller Kriterien („Sterne“ immer zuerst) und die
+ * ausgeblendeten Kriterien. Fehlt sie am Buch, gelten alle 14 Kriterien in der Standardreihenfolge (REQ-044).
+ * Ausgeblendete Kriterien behalten ihren Bewertungswert (REQ-164; Werte liegen unverändert in `bewertungen`).
+ */
+export interface KriterienAuswahl {
+  reihenfolge: KriteriumId[];
+  ausgeblendet: KriteriumId[];
+}
+
+/** „Sterne“ ist immer sichtbar und steht immer oben (REQ-164, AK-2). */
+export const FESTES_KRITERIUM: KriteriumId = 'sterne';
+
+/**
+ * Bereinigt eine (gespeicherte) Kriterienauswahl: nur bekannte Kriterien, jedes genau einmal, „Sterne“ zuerst und nie
+ * ausgeblendet. Fehlende Kriterien (z. B. später hinzugekommene) stehen angehakt am Ende (REQ-164, Auslegung).
+ * Ungültige oder fehlende Daten → undefined (= keine eigene Auswahl).
+ */
+export function kriterienAuswahlAusDaten(daten: unknown): KriterienAuswahl | undefined {
+  if (!daten || typeof daten !== 'object') return undefined;
+  const e = daten as Record<string, unknown>;
+  if (!Array.isArray(e.reihenfolge)) return undefined;
+  const gesehen = new Set<KriteriumId>([FESTES_KRITERIUM]);
+  const reihenfolge: KriteriumId[] = [FESTES_KRITERIUM];
+  for (const id of e.reihenfolge) {
+    if (istKriteriumId(id) && !gesehen.has(id)) {
+      gesehen.add(id);
+      reihenfolge.push(id);
+    }
+  }
+  for (const k of KRITERIEN) {
+    if (!gesehen.has(k.id)) reihenfolge.push(k.id);
+  }
+  const roh = Array.isArray(e.ausgeblendet) ? e.ausgeblendet : [];
+  const aus = new Set(roh.filter((id): id is KriteriumId => istKriteriumId(id) && id !== FESTES_KRITERIUM));
+  return { reihenfolge, ausgeblendet: reihenfolge.filter((id) => aus.has(id)) };
+}
+
+/** Standardauswahl: alle Kriterien in der Reihenfolge nach REQ-044, keines ausgeblendet. */
+export const standardKriterienAuswahl = (): KriterienAuswahl => ({ reihenfolge: KRITERIEN.map((k) => k.id), ausgeblendet: [] });
+
+/** Geltende Auswahl eines Buches (bereinigt); ohne eigene Auswahl die Standardauswahl. */
+export const geltendeKriterienAuswahl = (auswahl: KriterienAuswahl | undefined): KriterienAuswahl =>
+  kriterienAuswahlAusDaten(auswahl) ?? standardKriterienAuswahl();
+
+export type Kriterium = (typeof KRITERIEN)[number];
+
+/** Im Bereich „Bewertung“ anzuzeigende Kriterien in der geltenden Reihenfolge (REQ-164, AK-3/AK-4). */
+export function sichtbareKriterien(auswahl: KriterienAuswahl | undefined): Kriterium[] {
+  const { reihenfolge, ausgeblendet } = geltendeKriterienAuswahl(auswahl);
+  const aus = new Set(ausgeblendet);
+  return reihenfolge.filter((id) => !aus.has(id)).map((id) => KRITERIEN.find((k) => k.id === id)!);
+}
+
+/** Buch mit neuer Kriterienauswahl (REQ-164); Bewertungswerte bleiben unverändert. */
+export function kriterienAuswahlSetzen(buch: Buch, auswahl: KriterienAuswahl): Buch {
+  const sauber = kriterienAuswahlAusDaten(auswahl);
+  const { kriterienAuswahl: _alt, ...rest } = buch;
+  void _alt;
+  return sauber ? { ...rest, kriterienAuswahl: sauber } : rest;
+}
+
+/**
  * Antippen des n-ten Symbols (REQ-045): setzt den Wert n; entspricht n dem aktuellen Wert, wird die
  * Bewertung des Kriteriums zurückgesetzt. Andere Kriterien bleiben unverändert. Liefert ein neues Buch.
  */

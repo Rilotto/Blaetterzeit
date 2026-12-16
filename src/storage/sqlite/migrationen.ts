@@ -306,6 +306,17 @@ export const MIGRATIONEN: readonly Migration[] = [
       if (!(await spalten('liste')).has('sammel')) await db.ausfuehren('ALTER TABLE liste ADD COLUMN sammel INTEGER');
     },
   },
+  {
+    version: 20,
+    beschreibung: 'Kriterienauswahl im Bereich „Bewertung“ je Buch (REQ-164)',
+    // Wiederholbar wie Migration 19: Spalte nur anlegen, wenn sie fehlt. JSON { reihenfolge, ausgeblendet };
+    // NULL = keine eigene Auswahl (alle 14 Kriterien in Standardreihenfolge). Bewertungswerte bleiben unberührt.
+    anweisungen: [],
+    daten: async (db) => {
+      const spalten = new Set((await db.abfragen<{ name: string }>('PRAGMA table_info(buch)')).map((s) => String(s.name)));
+      if (!spalten.has('kriterien_auswahl')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN kriterien_auswahl TEXT');
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */

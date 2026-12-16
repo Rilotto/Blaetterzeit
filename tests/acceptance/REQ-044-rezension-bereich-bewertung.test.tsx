@@ -82,18 +82,27 @@ describe('REQ-044 Bereich „Bewertung“', () => {
     }
   });
 
-  it('[REQ-044/AK-4] Filtersymbol antippen: Kriterien, Reihenfolge, Bewertungen unverändert, kein Menü/Fenster, nichts gespeichert', async () => {
+  // Mini-Änderung 2026-12-16 (REQ-164): das Filtersymbol öffnet das Blatt „Bewertungskriterien“.
+  it('[REQ-044/AK-4] Filtersymbol antippen öffnet das Blatt „Bewertungskriterien“; ohne Speichern bleibt der Bereich unverändert', async () => {
     const b = buch({ bewertungen: { sterne: 3, spice: 1 } } as Partial<Buch>);
     const { d, repo } = await zeige(b);
     const vorher = zustand(d);
     const spy = vi.spyOn(repo, 'save');
     await tippe(bereich(d).querySelector('[data-bewertung-filter]')!);
-    await tippe(bereich(d).querySelector('[data-bewertung-filter]')!);
+    const blatt = screen.getByRole('dialog', { name: 'Bewertungskriterien' });
+    expect(blatt).toBeInTheDocument();
+    await tippe(blatt.querySelector('[role="checkbox"][aria-checked="true"]:not([aria-disabled])')!);
+    await tippe(screen.getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(zustand(d)).toEqual(vorher);
     expect(namen(d)).toEqual(NAMEN);
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('menu')).toBeNull();
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('[REQ-044/AK-2] Buch mit eigener Kriterienauswahl (REQ-164): Standardreihenfolge gilt nur ohne eigene Auswahl', async () => {
+    const ids = ['sterne', 'dialoge', 'tempo', 'weltenbau', 'spice', 'spannung', 'action', 'hauptfiguren', 'nebenfiguren', 'plotTwist', 'traenen', 'romantik', 'humor', 'grusel'];
+    const { d } = await zeige(buch({ kriterienAuswahl: { reihenfolge: ids, ausgeblendet: ['spice'] } } as Partial<Buch>));
+    expect(namen(d)).toEqual(['Sterne', 'Dialoge', ...NAMEN.slice(1, -1).filter((n) => n !== 'Spice')]);
   });
 
   // Mini-Änderung 2026-12-07 (Nacharbeit 0.16.1, Punkt 4). jsdom berechnet kein Layout: geprüft werden die zentral

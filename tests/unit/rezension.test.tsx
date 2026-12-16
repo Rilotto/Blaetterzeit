@@ -127,9 +127,11 @@ describe('Reiterleiste und Reiter „Rezension“ in den Buchdetails', () => {
     expect(zeile('sterne').querySelector('[data-stufentext]')).toBeNull();
     await act(async () => {});
     expect((await repo.get(ID))?.bewertungen).toBeUndefined();
-    await tippe(document.querySelector('[data-bewertung-filter]')!);
     await tippe(document.querySelector('[data-rezension-teilen]')!);
     expect(screen.queryByRole('dialog')).toBeNull();
+    // Seit 0.17.3 öffnet das Filtersymbol das Blatt „Bewertungskriterien“ (REQ-164).
+    await tippe(document.querySelector('[data-bewertung-filter]')!);
+    expect(screen.getByRole('dialog', { name: 'Bewertungskriterien' })).toBeInTheDocument();
   });
 
   it('Schreibfenster: leer sichern bewirkt nichts, Sichern speichert, X verwirft', async () => {
