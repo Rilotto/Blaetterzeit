@@ -1,7 +1,7 @@
 ---
 id: REQ-161
 titel: „Bei Thalia ansehen“ – Thalia-Suche im externen Browser aus dem Auswahlmenü der Buchdetails und aus dem Reiter „Foto“ der Bearbeitungsleiste
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

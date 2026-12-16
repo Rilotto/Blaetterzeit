@@ -1,7 +1,7 @@
 ---
 id: REQ-162
 titel: Sammelbibliothek „Alle Bücher“ – enthält automatisch alle Bücher, neue Bücher unten rechts mit kurzem Leuchten, bearbeitbar, nicht löschbar
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

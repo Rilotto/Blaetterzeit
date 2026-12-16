@@ -1,7 +1,7 @@
 ---
 id: REQ-163
 titel: Bearbeitungsleiste – Reiter „Farbe“: eigene Buchfarbe für alle Flächen ohne Foto, überall wirksam, Standard aus dem App-Design, Lieblingsplätze
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
