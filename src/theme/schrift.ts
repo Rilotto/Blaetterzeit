@@ -33,7 +33,7 @@ export interface Schrift {
 export const schriften: Record<SchriftId, Schrift> = {
   system: { name: 'Systemschrift', folge: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", ueberschriftFaktor: 1 },
   fraunces: { name: 'Fraunces', folge: "'Fraunces Variable', Fraunces, Georgia, serif", ueberschriftFaktor: 1 },
-  greatvibes: { name: 'Great Vibes', folge: "'Great Vibes', cursive", ueberschriftFaktor: 1.3, ohneVersalien: true },
+  greatvibes: { name: 'Great Vibes', folge: "'Great Vibes', cursive", ueberschriftFaktor: 1.7, ohneVersalien: true },
   worksans: { name: 'Work Sans', folge: "'Work Sans Variable', 'Work Sans', sans-serif", ueberschriftFaktor: 1 },
   ebgaramond: { name: 'EB Garamond', folge: "'EB Garamond Variable', 'EB Garamond', Garamond, serif", ueberschriftFaktor: 1 },
 };

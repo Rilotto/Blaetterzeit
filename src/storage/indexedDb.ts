@@ -132,6 +132,10 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
       cursor.continue();
     };
   },
+  // Version 15: Buchfarbe als optionales Feld im Buchobjekt (REQ-163) und Kennzeichnung `sammel` der Sammelbibliothek
+  // als optionales Feld der Liste (REQ-162). Vorhandene Datensätze bleiben gültig (Buchfarbe „Standard“, keine
+  // Sammelbibliothek); angelegt bzw. übernommen wird sie beim ersten Start über die Repository-Schnittstellen.
+  () => {},
 ];
 
 export const SCHEMA_VERSION = MIGRATIONEN.length;

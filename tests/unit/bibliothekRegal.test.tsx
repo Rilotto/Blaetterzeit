@@ -52,23 +52,37 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function starte(buecher: Buch[] = []) {
+/**
+ * Seit 0.17.2 gibt es immer die Sammelbibliothek mit allen Büchern (REQ-162). Damit die Tests eine leere Bibliothek
+ * bearbeiten, legt `starte` eine normale, gewählte Bibliothek „Meine Bibliothek“ an (außer `nurSammel`).
+ */
+async function starte(buecher: Buch[] = [], nurSammel = false) {
   const repo = new InMemoryBookRepository();
   for (const b of buecher) await repo.save(b);
   const listen = new InMemoryListenRepository();
   const regale = new InMemoryRegalRepository();
   const einstellungen = new InMemoryEinstellungRepository();
+  if (!nurSammel) {
+    const meine = { id: crypto.randomUUID(), art: 'bibliothek' as const, name: 'Meine Bibliothek' };
+    await listen.listeSpeichern(meine);
+    await einstellungen.speichern('bibliothekZuletzt', meine.id);
+  }
   const ui = () => render(<BibliothekRegal repository={repo} listenRepository={listen} regalRepository={regale} bildspeicher={bilder} einstellungRepository={einstellungen} />);
   ui();
   await warte(40);
   return { repo, listen, regale, einstellungen, ui };
 }
 
+async function meinRegal(w: { listen: InMemoryListenRepository; regale: InMemoryRegalRepository }) {
+  const id = (await w.listen.listen()).find((l) => l.name === 'Meine Bibliothek')!.id;
+  return (await w.regale.regal(id))!;
+}
+
 describe('Reiter „Bibliothek“ (REQ-131 bis REQ-139), Grundgerüst der Oberfläche', () => {
-  it('legt „Meine Bibliothek“ mit zwei Brettern an, zeigt Kopf, Header-Brett und Wand', async () => {
-    const w = await starte();
-    expect((await w.listen.listen()).map((l) => [l.art, l.name])).toEqual([['bibliothek', 'Meine Bibliothek']]);
-    expect(q('[data-regal-name]')).toHaveTextContent('Meine Bibliothek');
+  it('legt die Sammelbibliothek „Alle Bücher“ mit zwei Brettern an, zeigt Kopf, Header-Brett und Wand', async () => {
+    const w = await starte([], true);
+    expect((await w.listen.listen()).map((l) => [l.art, l.name, l.sammel])).toEqual([['bibliothek', 'Alle Bücher', true]]);
+    expect(q('[data-regal-name]')).toHaveTextContent('Alle Bücher');
     expect(q('[data-regal-anzahl]')).toHaveTextContent('0 Bücher');
     expect(alle('[data-brett]')).toHaveLength(2);
     expect(q('[data-header-brett]')).not.toBeNull();
@@ -92,7 +106,7 @@ describe('Reiter „Bibliothek“ (REQ-131 bis REQ-139), Grundgerüst der Oberfl
     expect(alle('[data-brett]')).toHaveLength(3);
     await tippe(q('[data-editor-fertig]'));
     await warte(40);
-    const r = (await w.regale.regale())[0];
+    const r = (await meinRegal(w));
     expect(r.bretter).toHaveLength(3);
     expect(q('[data-plus-brett]')).toBeNull();
   });
@@ -116,7 +130,8 @@ describe('Reiter „Bibliothek“ (REQ-131 bis REQ-139), Grundgerüst der Oberfl
     expect(q('[data-rueckfrage-fenster="verwerfen"]')).toHaveTextContent('Änderungen verwerfen?');
     await tippe(q('[data-verwerfen]'));
     expect(q(`[data-regal-buch="${a.id}"]`)).toBeNull();
-    expect(await w.listen.zugehoerigkeiten()).toEqual([]);
+    const meineId = (await meinRegal(w)).listeId;
+    expect((await w.listen.zugehoerigkeiten()).filter((z) => z.listeId === meineId)).toEqual([]);
   });
 
   it('Auswählen, Lage wechseln, greifen und auf ein anderes Brett ziehen', async () => {
@@ -151,8 +166,9 @@ describe('Reiter „Bibliothek“ (REQ-131 bis REQ-139), Grundgerüst der Oberfl
     expect(neu).toHaveAttribute('data-ausgewaehlt');
     await tippe(q('[data-editor-fertig]'));
     await warte(40);
-    expect((await w.regale.regale())[0].objekte[0]).toMatchObject({ buchId: a.id, xCm: 18.5 });
-    expect(await w.listen.zugehoerigkeiten()).toHaveLength(1);
+    expect((await meinRegal(w)).objekte[0]).toMatchObject({ buchId: a.id, xCm: 18.5 });
+    const meineId = (await meinRegal(w)).listeId;
+    expect((await w.listen.zugehoerigkeiten()).filter((z) => z.listeId === meineId)).toHaveLength(1);
   });
 
   it('Brettabstand-Regler stoppt beim Mindestwert mit Hinweis', async () => {
@@ -185,6 +201,6 @@ describe('Reiter „Bibliothek“ (REQ-131 bis REQ-139), Grundgerüst der Oberfl
     expect(q('[data-regal-name]')).toHaveTextContent('Urlaub');
     expect(await w.einstellungen.lesen('bibliothekZuletzt')).toBe((await w.listen.listen()).find((l) => l.name === 'Urlaub')!.id);
     await tippe(q('[data-regal-titel]'));
-    expect(alle('[data-bibliothek-eintrag]').map((e) => e.textContent)).toEqual(['Meine Bibliothek · 0 Bücher', 'Urlaub · 0 Bücher']);
+    expect(alle('[data-bibliothek-eintrag]').map((e) => e.textContent)).toEqual(['Alle Bücher · 0 Bücher', 'Meine Bibliothek · 0 Bücher', 'Urlaub · 0 Bücher']);
   });
 });

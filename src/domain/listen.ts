@@ -47,7 +47,15 @@ export interface Liste {
   id: string;
   art: ListenArt;
   name: string;
+  /**
+   * Interne Kennzeichnung der Sammelbibliothek (REQ-162): nur bei genau einer Bibliothek `true`, sonst fehlend.
+   * Erkannt wird sie hieran, nicht am Namen.
+   */
+  sammel?: true;
 }
+
+/** Ist die Liste die Sammelbibliothek (REQ-162)? */
+export const istSammelbibliothek = (l: Pick<Liste, 'art' | 'sammel'> | undefined): boolean => !!l && l.art === 'bibliothek' && l.sammel === true;
 
 /**
  * Ein Buch in einer Liste (REQ-095). Seit REQ-112 gehört die Bandnummer zum Buch (`Buch.bandnummer`), nicht mehr
@@ -75,7 +83,9 @@ export function neueListe(art: ListenArt, name: string): Liste {
 export function listeAusDaten(daten: unknown): Liste | undefined {
   const e = (daten ?? {}) as Record<string, unknown>;
   if (typeof e.id !== 'string' || !istListenArt(e.art) || typeof e.name !== 'string' || e.name.trim() === '') return undefined;
-  return { id: e.id, art: e.art, name: e.name };
+  const liste: Liste = { id: e.id, art: e.art, name: e.name };
+  if (e.art === 'bibliothek' && (e.sammel === true || e.sammel === 1)) liste.sammel = true;
+  return liste;
 }
 
 /** Zugehörigkeit aus gespeicherten Daten; ungültig → undefined. Eine alte Bandnummer je Zugehörigkeit wird ignoriert (REQ-112). */

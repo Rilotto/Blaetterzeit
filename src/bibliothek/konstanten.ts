@@ -68,7 +68,6 @@ export const HINWEISE = {
 export type HinweisSchluessel = keyof typeof HINWEISE;
 
 export const VERWERFEN_FRAGE = 'Änderungen verwerfen?';
-export const MEINE_BIBLIOTHEK = 'Meine Bibliothek';
 export const NEUE_BIBLIOTHEK = 'Neue Bibliothek';
 
 /** „1 Buch“, „<n> Bücher“ (wie REQ-036). */

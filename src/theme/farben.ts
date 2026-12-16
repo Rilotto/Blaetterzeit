@@ -1142,6 +1142,34 @@ export const seitenmusterFarben: Record<SeitenmusterFarbrolle, Farbrubrik> = {
   linie: { name: "Seiten Linie", wert: "#E2D6C2" },
 };
 
+/**
+ * Kontrastfarben für Schrift und Herz-Icon auf einer vom Nutzer gesetzten Buchfarbe (REQ-163, Auslegung): hell auf
+ * dunkler, dunkel auf heller Buchfarbe. Feste Werte (die Buchfarbe ist ebenfalls designunabhängig), auf Zuruf.
+ */
+export type BuchfarbeKontrastRolle = "hell" | "dunkel";
+export const buchfarbeKontrastFarben: Record<BuchfarbeKontrastRolle, Farbrubrik> = {
+  hell: { name: "Kontrast hell", wert: "#FBF7F0" },
+  dunkel: { name: "Kontrast dunkel", wert: "#2B211C" },
+};
+/**
+ * Grenze hell/dunkel als relative Leuchtdichte (WCAG) der Buchfarbe: darüber dunkle, sonst helle Kontrastfarbe.
+ * 0,179 ≈ Punkt gleichen Kontrasts zu Weiß und Schwarz. Zentral, auf Zuruf änderbar.
+ */
+export const BUCHFARBE_KONTRAST_GRENZE = 0.179;
+
+/**
+ * Feste Farben des Farbwählers im Reiter „Farbe“ (REQ-163): Regenbogen-Spur des Farbton-Reglers (0°–360°), Verläufe
+ * des Farbfelds (Weiß → Farbton waagerecht, Schwarz von unten) und die Marke im Farbfeld. Designunabhängig.
+ */
+export const farbwaehlerFarben = {
+  regenbogen:
+    "linear-gradient(to right, #FF0000 0%, #FFFF00 16.67%, #00FF00 33.33%, #00FFFF 50%, #0000FF 66.67%, #FF00FF 83.33%, #FF0000 100%)",
+  feldWeiss: "#FFFFFF",
+  feldSchwarz: "#000000",
+  markeRahmen: "#FFFFFF",
+  markeSchatten: "0 0 0 1px rgba(0, 0, 0, 0.4)",
+} as const;
+
 /** Farbwert einer Farbrolle des Seitenmusters (unabhängig vom aktiven Farbdesign). */
 export const seitenmusterFarbe = (rolle: SeitenmusterFarbrolle): string =>
   seitenmusterFarben[rolle].wert;

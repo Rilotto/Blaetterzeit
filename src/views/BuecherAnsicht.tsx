@@ -330,6 +330,8 @@ export default function BuecherAnsicht({
         jetzt={jetzt}
         coverSuche={coverSucheAktiv}
         einstellungRepository={einstellungen}
+        listenRepository={listenRepo}
+        sammelEinstellungRepository={einstellungRepository}
         onZurueck={() => zurueck(false)}
         onAngelegt={(buch) => {
           // Danach die Buchdetails des neuen Buches (REQ-031, AK-7); die Liste lädt neu.

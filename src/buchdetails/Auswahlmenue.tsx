@@ -4,9 +4,10 @@ import iconKamera from '@/assets/icons/icon-kamera.png';
 import iconLupe from '@/assets/icons/icon-lupe.png';
 import iconX from '@/assets/icons/icon-x.png';
 import Icon from '@/components/Icon';
+import { THALIA_TEXT } from '@/domain/thalia';
 import { auswahlmenueFlaeche, auswahlmenueSchatten, buchdetailsFarbe, textstufe, abstand, bildschirmrand, stilRolle } from '@/theme';
 
-export type MenueAktion = 'scannen' | 'galerie' | 'online' | 'galerie-speichern' | 'entfernen';
+export type MenueAktion = 'scannen' | 'galerie' | 'online' | 'thalia' | 'galerie-speichern' | 'entfernen';
 
 interface Props {
   /** Oberkante des Menüs in px, relativ zum Fenster „Buchdetails“ (unter der Buchdarstellung). */
@@ -16,6 +17,8 @@ interface Props {
   mitOnline?: boolean;
   /** „Cover in Galerie speichern“ direkt über „Foto entfernen“: nur Bereich „Cover“ mit Frontcover (REQ-129); Standard nein. */
   mitGalerieSpeichern?: boolean;
+  /** „Bei Thalia ansehen“ nach „Aus Galerie auswählen“ bzw. „Cover online suchen“ (REQ-161, nur Buchdetails); Standard nein. */
+  mitThalia?: boolean;
   onAktion: (aktion: MenueAktion) => void;
   onSchliessen: () => void;
 }
@@ -32,6 +35,7 @@ const EINTRAEGE: Eintrag[] = [
   { aktion: 'galerie', text: 'Aus Galerie auswählen', datei: 'icon-galerie.png', url: iconGalerie },
   { aktion: 'online', text: 'Cover online suchen', datei: 'icon-lupe.png', url: iconLupe },
 ];
+const THALIA: Eintrag = { aktion: 'thalia', text: THALIA_TEXT, datei: 'icon-lupe.png', url: iconLupe };
 const GALERIE_SPEICHERN: Eintrag = { aktion: 'galerie-speichern', text: 'Cover in Galerie speichern', datei: 'icon-galerie.png', url: iconGalerie };
 const ENTFERNEN: Eintrag = { aktion: 'entfernen', text: 'Foto entfernen', datei: 'icon-x.png', url: iconX };
 
@@ -106,10 +110,10 @@ const textStil: CSSProperties = {
   overflowWrap: 'break-word',
 };
 
-/** Auswahlmenü eines Bereichs (REQ-015, REQ-118, REQ-129). Schließt sich beim Tippen außerhalb. */
-export default function Auswahlmenue({ oben, mitEntfernen, mitOnline = true, mitGalerieSpeichern = false, onAktion, onSchliessen }: Props) {
+/** Auswahlmenü eines Bereichs (REQ-015, REQ-118, REQ-129, REQ-161). Schließt sich beim Tippen außerhalb. */
+export default function Auswahlmenue({ oben, mitEntfernen, mitOnline = true, mitGalerieSpeichern = false, mitThalia = false, onAktion, onSchliessen }: Props) {
   const quellen = mitOnline ? EINTRAEGE : EINTRAEGE.filter((e) => e.aktion !== 'online');
-  const eintraege = [...quellen, ...(mitGalerieSpeichern ? [GALERIE_SPEICHERN] : []), ...(mitEntfernen ? [ENTFERNEN] : [])];
+  const eintraege = [...quellen, ...(mitThalia ? [THALIA] : []), ...(mitGalerieSpeichern ? [GALERIE_SPEICHERN] : []), ...(mitEntfernen ? [ENTFERNEN] : [])];
   return (
     <>
       <div data-menue-hintergrund="" onClick={onSchliessen} style={hintergrundStil} />

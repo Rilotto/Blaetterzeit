@@ -40,10 +40,11 @@ describe('Migration Ausstellungsregal (REQ-132, Qualitätsanforderung)', () => {
   it('SQLite v13 → v14: bestehende Bibliotheken und Zugehörigkeiten bleiben, noch kein Regal gespeichert', async () => {
     const db = await nodeSqlite();
     await migrieren(db, MIGRATIONEN.filter((m) => m.version <= 13));
-    const listen = new SqliteListenRepository(db);
-    await listen.listeSpeichern({ id: 'b1', art: 'bibliothek', name: 'Zuhause' });
-    await listen.zuordnen({ listeId: 'b1', buchId: 'x' });
+    // Altbestand direkt im Schema v13 (das aktuelle Repository kennt schon spätere Spalten, z. B. `sammel`).
+    await db.ausfuehren("INSERT INTO liste (id, art, name, geaendert) VALUES ('b1', 'bibliothek', 'Zuhause', '2026-01-01T00:00:00.000Z')");
+    await db.ausfuehren("INSERT INTO liste_buch (liste_id, buch_id, geaendert) VALUES ('b1', 'x', '2026-01-01T00:00:00.000Z')");
     expect(await migrieren(db)).toBe(MIGRATIONEN[MIGRATIONEN.length - 1].version);
+    const listen = new SqliteListenRepository(db);
     expect(await listen.listen()).toEqual([{ id: 'b1', art: 'bibliothek', name: 'Zuhause' }]);
     expect(await listen.zugehoerigkeiten()).toEqual([{ listeId: 'b1', buchId: 'x' }]);
     expect(await new SqliteRegalRepository(db).regal('b1')).toBeUndefined();

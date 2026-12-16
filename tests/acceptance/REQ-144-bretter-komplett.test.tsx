@@ -1,3 +1,4 @@
+import type { Regal as RegalTyp } from '@/domain/regal';
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -209,7 +210,7 @@ const linie = () => q('[data-einfuegelinie]');
 const reiter = (id: string) => q(`[data-bearbeitungsleiste] [data-leiste-reiter="${id}"]`);
 const lageKnopf = (l: string) => q(`[data-bearbeitungsleiste] [data-lage="${l}"]`);
 async function gespeichert(w: Welt) {
-  return (await w.regale.regale())[0];
+  return (await regaleOhneSammel(w))[0];
 }
 /** Objekt eines Buches im gespeicherten Regal und das Buch, auf dem es liegt. */
 function objekt(r: Regal, b: Buch) {
@@ -283,6 +284,12 @@ async function benenne(nr: number, name: string) {
     fireEvent.keyDown(feld, { key: 'Enter' });
     await schlaf(20);
   });
+}
+
+/** Gespeicherte Regale ohne das der Sammelbibliothek (REQ-162, seit 0.17.2 immer vorhanden). */
+async function regaleOhneSammel(w: { listen: { listen(): Promise<{ id: string; sammel?: true }[]> }; regale: { regale(): Promise<RegalTyp[]> } }): Promise<RegalTyp[]> {
+  const sammel = new Set((await w.listen.listen()).filter((l) => l.sammel).map((l) => l.id));
+  return (await w.regale.regale()).filter((r) => !sammel.has(r.listeId));
 }
 
 describe('REQ-144 Bretter komplett – Logik', () => {
@@ -435,7 +442,7 @@ describe('REQ-144 Bretter komplett – Oberfläche', () => {
     expect(q(`[data-brett-namensschild="${brettId(1)}"]`)).toBeNull();
     await tippe(q('[data-editor-fertig]'));
     await warte(80);
-    expect((await w.regale.regale())[0].bretter[0].name).toBe('');
+    expect((await regaleOhneSammel(w))[0].bretter[0].name).toBe('');
   });
 
   it('[REQ-144/AK-3] Tipp daneben (blur) übernimmt den Namen', async () => {
@@ -607,7 +614,7 @@ describe('REQ-144 Bretter komplett – Oberfläche', () => {
     await tippe(q('[data-verwerfen]'));
     await warte(50);
     expect(bretterReihenfolge()).toEqual(vorher);
-    const r = (await w.regale.regale())[0];
+    const r = (await regaleOhneSammel(w))[0];
     expect(r.bretter.map((b) => [b.name, b.gesperrt])).toEqual([['', false], ['', false], ['', false]]);
   });
 });

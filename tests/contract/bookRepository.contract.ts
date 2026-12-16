@@ -190,6 +190,15 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
       expect(await nachher.get(voll.id)).toEqual({ id: voll.id, titel: 'Maße', status: 'gelesen' });
     });
 
+    it('speichert die Buchfarbe (REQ-163), auch nach einem Neustart; „Standard“ entfernt sie', async () => {
+      const b = { ...neuesBuch({ titel: 'Farbe', status: 'ungelesen' }), buchfarbe: '#1A6B3C' };
+      await repo.save(b);
+      const nachher = neustart ? await neustart() : repo;
+      expect(await nachher.get(b.id)).toEqual(b);
+      await nachher.save({ id: b.id, titel: 'Farbe', status: 'ungelesen' });
+      expect((await nachher.get(b.id))?.buchfarbe).toBeUndefined();
+    });
+
     it('liefert die Bücher in der Reihenfolge des Anlegens, auch nach dem Überschreiben', async () => {
       const a = neuesBuch({ titel: 'A', status: 'ungelesen' });
       const b = neuesBuch({ titel: 'B', status: 'ungelesen' });

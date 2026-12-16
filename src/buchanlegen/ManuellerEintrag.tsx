@@ -6,7 +6,8 @@ import { verhaeltnisGleich } from '@/bild/mittigerAusschnitt';
 import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import type { Ecken } from '@/bild/entzerren';
 import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
-import { standardRepository } from '@/buecher/buchQuelle';
+import { regalRepositoryFuer, standardEinstellungRepository, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
+import { neuesBuchInSammelbibliothek } from '@/bibliothek/sammelbibliothek';
 import { onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
 import { autorText } from '@/domain/autor';
@@ -25,7 +26,7 @@ import { datumText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Buch } from '@/domain/buch';
 import { findeDuplikat } from '@/domain/duplikat';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
-import type { BookRepository, EinstellungRepository, ImageStore } from '@/storage';
+import type { BookRepository, EinstellungRepository, ImageStore, ListenRepository, RegalRepository } from '@/storage';
 import { buchAnlegenFarbe, detailsFarbe, textstufe, bildschirmrandPx, pillenhoehe, kartenSchatten, abstand, stilRolle } from '@/theme';
 import {
   buchAusEingaben,
@@ -63,6 +64,13 @@ export interface ManuellerEintragProps {
   coverSuche?: CoverSuche;
   /** Speicher der Sprachauswahl (REQ-119); ohne Angabe der des DesignAnbieters bzw. flüchtig. In Tests ersetzbar. */
   einstellungRepository?: EinstellungRepository;
+  /**
+   * Speicher für die Sammelbibliothek (REQ-162): jedes angelegte Buch kommt automatisch hinein. Ohne Angabe die der App
+   * (Regale gekoppelt an den Listenspeicher; Einstellungen: `sammelEinstellungRepository`, sonst die der App).
+   */
+  listenRepository?: ListenRepository;
+  regalRepository?: RegalRepository;
+  sammelEinstellungRepository?: EinstellungRepository;
 }
 
 /** Blätter über dem Manuellen Eintrag für die Zeilen der Karte „Ausgabe“ (REQ-060). */
@@ -339,6 +347,9 @@ export default function ManuellerEintrag({
   vorbelegung,
   coverSuche,
   einstellungRepository,
+  listenRepository,
+  regalRepository,
+  sammelEinstellungRepository,
 }: ManuellerEintragProps) {
   const [coverSucheAktiv] = useState(() => coverSuche ?? standardCoverSuche());
   // Fenster „Cover online suchen“ (REQ-118) mit der Vorbelegung beim Öffnen.
@@ -491,6 +502,14 @@ export default function ManuellerEintrag({
   /** Legt das Buch samt vorgemerktem Cover an (REQ-031, REQ-032), danach weiter zu den Buchdetails. */
   const anlegen = async (buch: Buch, repo: BookRepository) => {
     await repo.save(buch);
+    // Jedes neue Buch kommt automatisch in die Sammelbibliothek (REQ-162), ohne Hinweis; Fehler halten das Anlegen nicht auf.
+    const listen = listenRepository ?? standardListenRepository();
+    await neuesBuchInSammelbibliothek(buch.id, {
+      buecher: repo,
+      listen,
+      regale: regalRepository ?? regalRepositoryFuer(listen),
+      einstellungen: sammelEinstellungRepository ?? standardEinstellungRepository(),
+    }).catch((fehler: unknown) => console.warn('Buch nicht in die Sammelbibliothek aufgenommen:', fehler));
     // Noch nicht passend zugeschnittenes Cover vor dem Speichern zuschneiden (REQ-115, AK-7).
     const coverBild = cover && !coverPasst ? await mittigZuschneiden(cover, zielVerhaeltnis).catch(() => cover) : cover;
     if (coverBild) {

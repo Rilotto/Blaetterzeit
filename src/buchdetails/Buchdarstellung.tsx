@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { BILDBEREICHE, type Bildbereich } from '@/storage/ImageStore';
 import { buchdetailsFarbe, textformatAlleAnsehen, textstufe, abstand } from '@/theme';
+import { buchfarbeAnzeige, buchfarbeAttr, type BuchfarbeAnzeige } from '@/components/buchfarbeAnzeige';
 import { buchFormAttr, buchFormPx } from '@/components/coverFlaeche';
 import { useDesign } from '@/design/designwahl';
 import { BEREICH_ABSTAND, bereichName, darstellungsMasse, type MassQuelle } from './masse';
@@ -12,6 +13,8 @@ interface Props {
   bilder: Bilder;
   /** Maße des Buches (REQ-073); fehlende Werte = Standardmaße. */
   masse?: MassQuelle;
+  /** Buchfarbe (REQ-163): Bereich „Cover“ ohne Bild in dieser Farbe, Titel in Kontrastfarbe; fehlend = „Primär“. */
+  buchfarbe?: string;
   onAntippen: (bereich: Bildbereich) => void;
 }
 
@@ -97,11 +100,11 @@ const beschriftungStil: CSSProperties = {
   color: buchdetailsFarbe('bereichsbeschriftung'),
 };
 
-function Inhalt({ bereich, titel, bild }: { bereich: Bildbereich; titel: string; bild?: string }) {
+function Inhalt({ bereich, titel, bild, farbe }: { bereich: Bildbereich; titel: string; bild?: string; farbe?: BuchfarbeAnzeige }) {
   if (bild) return <img data-bereich-bild="" src={bild} alt="" style={bildStil} />;
   if (bereich === 'cover')
     return (
-      <span data-cover-titel="" style={coverTitelStil}>
+      <span data-cover-titel="" style={farbe ? { ...coverTitelStil, color: farbe.kontrast } : coverTitelStil}>
         {titel}
       </span>
     );
@@ -113,8 +116,9 @@ function Inhalt({ bereich, titel, bild }: { bereich: Bildbereich; titel: string;
 }
 
 /** Buchdarstellung aus Buchrücken, Cover und Schnitt (REQ-014), Proportionen aus den Maßen (REQ-073). */
-export default function Buchdarstellung({ titel, bilder, masse, onAntippen }: Props) {
+export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, onAntippen }: Props) {
   const d = darstellungsMasse(masse);
+  const farbe = buchfarbeAnzeige(buchfarbe);
   // Ecken als fester px-Wert aus der Einstellung „Buchschatten“ (REQ-157); ohne Anbieter der Standard.
   const { ecken } = useDesign().buchschatten;
   return (
@@ -123,17 +127,20 @@ export default function Buchdarstellung({ titel, bilder, masse, onAntippen }: Pr
         const bild = bilder[bereich];
         const breite = flaechenBreite(bereich, d);
         const mitForm = bild !== undefined || bereich === 'cover';
+        // Nur der Bereich „Cover“ ohne Bild nimmt die Buchfarbe an; „Buchrücken +“ und „Schnitt +“ bleiben (REQ-163).
+        const coverFarbe = bereich === 'cover' && !bild ? farbe : undefined;
         return (
           <button
             key={bereich}
             type="button"
             data-bereich={bereich}
             {...(mitForm ? buchFormAttr(breite) : {})}
+            {...(coverFarbe ? buchfarbeAttr(buchfarbe) : {})}
             aria-label={bereichName[bereich]}
             onClick={() => onAntippen(bereich)}
-            style={{ ...grundStil(bereich, d), ...(bild ? mitBildStil(breite, ecken) : ohneBildStil(bereich, breite, ecken)) }}
+            style={{ ...grundStil(bereich, d), ...(bild ? mitBildStil(breite, ecken) : ohneBildStil(bereich, breite, ecken)), ...(coverFarbe ? { backgroundColor: coverFarbe.flaeche } : {}) }}
           >
-            <Inhalt bereich={bereich} titel={titel} bild={bild} />
+            <Inhalt bereich={bereich} titel={titel} bild={bild} farbe={coverFarbe} />
           </button>
         );
       })}

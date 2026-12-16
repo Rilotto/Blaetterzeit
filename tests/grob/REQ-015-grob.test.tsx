@@ -52,14 +52,14 @@ it('[REQ-015/GROB] Auswahlmenü je Bereich, „Foto entfernen“ nur bei Bild, B
   const s = speicher({ [`${MOMO.id}|cover`]: PNG.rot });
   const { q } = await zeige(s);
   for (const b of ['ruecken', 'schnitt']) {
-    expect(namen(await menue(b))).toEqual(['Scannen', 'Aus Galerie auswählen']);
+    expect(namen(await menue(b))).toEqual(['Scannen', 'Aus Galerie auswählen', 'Bei Thalia ansehen']);
     const h = document.querySelector<HTMLElement>('[data-menue-hintergrund]')!;
     fireEvent.pointerDown(h);
     fireEvent.click(h);
     await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   }
   const m = await menue('cover');
-  expect(namen(m)).toEqual(['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Cover in Galerie speichern', 'Foto entfernen']);
+  expect(namen(m)).toEqual(['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Bei Thalia ansehen', 'Cover in Galerie speichern', 'Foto entfernen']);
   fireEvent.click(within(m).getByRole('menuitem', { name: 'Cover online suchen' }));
   expect(await screen.findByRole('dialog', { name: 'Cover online suchen' })).toBeInTheDocument();
   expect(q.scannen).not.toHaveBeenCalled();

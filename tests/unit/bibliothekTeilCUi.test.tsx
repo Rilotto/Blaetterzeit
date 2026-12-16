@@ -86,6 +86,12 @@ const editor = async (werkzeug: string) => {
   await tippe(q(`[data-werkzeug="${werkzeug}"]`));
 };
 
+/** Gespeicherte Regale ohne das der Sammelbibliothek (REQ-162, seit 0.17.2 immer vorhanden). */
+async function regaleOhneSammel(w: { listen: { listen(): Promise<{ id: string; sammel?: true }[]> }; regale: { regale(): Promise<Regal[]> } }): Promise<Regal[]> {
+  const sammel = new Set((await w.listen.listen()).filter((l) => l.sammel).map((l) => l.id));
+  return (await w.regale.regale()).filter((r) => !sammel.has(r.listeId));
+}
+
 describe('Werkzeug „Funkeln“ (REQ-145, REQ-146)', () => {
   it('Leiste, Einräumen nach Höhe, Entwurf bis „Fertig“', async () => {
     const a = buch('A', [15, 20, 3]);
@@ -102,10 +108,10 @@ describe('Werkzeug „Funkeln“ (REQ-145, REQ-146)', () => {
     await tippe(q('[data-einraeumen-sortierung="hoehe"]'));
     await warte(20);
     expect([x(b), x(a)]).toEqual(['0.00', '4.00']);
-    expect((await w.regale.regale())[0].objekte.find((o) => o.buchId === a.id)!.xCm).toBe(10);
+    expect((await regaleOhneSammel(w))[0].objekte.find((o) => o.buchId === a.id)!.xCm).toBe(10);
     await tippe(q('[data-editor-fertig]'));
     await warte(40);
-    const r = (await w.regale.regale())[0];
+    const r = (await regaleOhneSammel(w))[0];
     const von = (bb: Buch) => r.objekte.find((o) => o.buchId === bb.id)!;
     expect([a, b].map((bb) => [von(bb).brettId, von(bb).xCm, von(bb).lage])).toEqual([
       [w.bretter[0].id, 4, 'ruecken'],
@@ -206,7 +212,7 @@ describe('Werkzeug „Palette“ (REQ-147)', () => {
     expect(q('[data-brett-nr="1"] [data-regal-winkel="filigran"]')).not.toBeNull();
     await tippe(q('[data-editor-fertig]'));
     await warte(40);
-    expect((await w.regale.regale())[0].einstellungen.brett).toBe('filigran');
+    expect((await regaleOhneSammel(w))[0].einstellungen.brett).toBe('filigran');
   });
 
   it('Eigenes Bild: Galerie, Zuschnitt, Sichern, Fertig legt das Bild ab; Abbrechen ändert nichts', async () => {
@@ -228,7 +234,7 @@ describe('Werkzeug „Palette“ (REQ-147)', () => {
     expect(q('[data-wand]')).toHaveAttribute('data-wand', 'eigenes-bild');
     await tippe(q('[data-editor-fertig]'));
     await warte(40);
-    const r = (await w.regale.regale())[0];
+    const r = (await regaleOhneSammel(w))[0];
     expect(r.einstellungen.wand).toBe('eigenes-bild');
     expect(await w.speicher.get(r.einstellungen.wandBild!, 'cover')).toBe(bild);
   });
@@ -242,7 +248,7 @@ describe('Werkzeug „Palette“ (REQ-147)', () => {
     expect(q('[data-verwerfen]')).not.toBeNull();
     await tippe(q('[data-verwerfen]'));
     expect(q('[data-brett-nr="1"]')).toHaveAttribute('data-brett-variante', 'schlicht');
-    expect((await w.regale.regale())[0].einstellungen.brett).toBe('walnuss');
+    expect((await regaleOhneSammel(w))[0].einstellungen.brett).toBe('walnuss');
   });
 });
 
@@ -254,7 +260,7 @@ describe('Standard-Aussehen neuer Bibliotheken (REQ-148)', () => {
     await tippe(q('[data-regal-titel]'));
     await tippe(q('[data-bibliothek-neu]'));
     await warte(40);
-    const neu = (await w.regale.regale()).find((r) => r.listeId !== w.liste.id)!;
+    const neu = (await regaleOhneSammel(w)).find((r) => r.listeId !== w.liste.id)!;
     expect(neu.einstellungen).toMatchObject({ wand: 'helles-holz', brett: 'filigran' });
     expect((await w.regale.regal(w.liste.id))!.einstellungen.brett).toBe('walnuss');
   });

@@ -8,7 +8,10 @@ import type { Liste, Zugehoerigkeit } from '../domain/listen';
  * SqliteListenRepository (Android, Migration 10). Jede muss tests/contract/listenRepository.contract.ts bestehen.
  */
 export interface ListenRepository {
-  /** Alle Listen (Reihenfolge ohne Bedeutung). */
+  /**
+   * Alle Listen. Soweit der Speicher es kennt, in Anlegereihenfolge (SQLite, Arbeitsspeicher); sonst ohne Bedeutung
+   * (IndexedDB: nach Schlüssel). Die Kennzeichnung `sammel` (REQ-162) bleibt beim Speichern und Lesen erhalten.
+   */
   listen(): Promise<Liste[]>;
   /** Legt eine Liste an oder überschreibt sie (Upsert anhand der id, z. B. Umbenennen). */
   listeSpeichern(liste: Liste): Promise<void>;

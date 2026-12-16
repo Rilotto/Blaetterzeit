@@ -127,7 +127,7 @@ export default function BlattBuecherWaehlen({ liste, zug, buecher, frontcover, r
                   {bild ? (
                     <img src={bild} alt="" {...buchFormAttr(MINI_BREITE)} style={coverStil} />
                   ) : (
-                    <CoverPlatzhalter breite={MINI_BREITE} hoehe={MINI_HOEHE} />
+                    <CoverPlatzhalter breite={MINI_BREITE} hoehe={MINI_HOEHE} buchfarbe={b.buchfarbe} />
                   )}
                   <span data-buch-auswahl-titel="" style={titelStil}>
                     {b.titel}

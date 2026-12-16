@@ -55,6 +55,8 @@ import {
   type ListenRepository,
   type ZitatRepository,
 } from '@/storage';
+import { externOeffnen, type ExternerBrowser } from '@/plattform/externerBrowser';
+import { thaliaAdresse } from '@/domain/thalia';
 import { ansicht3dFarbe, ansicht3dSchatten, buchdetailsFarbe, fortschrittFarbe, listenFarbe, textstufe, abstand, bildschirmrand, stilRolle } from '@/theme';
 
 export interface BuchDetailsProps {
@@ -85,6 +87,8 @@ export interface BuchDetailsProps {
   galerieSpeicher?: GalerieSpeicher;
   /** Speicher der Sprachauswahl (REQ-119); ohne Angabe der des DesignAnbieters bzw. flüchtig. In Tests ersetzbar. */
   einstellungRepository?: EinstellungRepository;
+  /** Externer Browser für „Bei Thalia ansehen“ (REQ-161); ohne Angabe der des Geräts. In Tests ersetzbar. */
+  externerBrowser?: ExternerBrowser;
   /** Zurück zur Seite „Bücher“. */
   onZurueck: () => void;
   /**
@@ -235,6 +239,7 @@ export default function BuchDetails({
   coverSuche,
   galerieSpeicher,
   einstellungRepository,
+  externerBrowser,
   onZurueck,
   onGeloescht,
 }: BuchDetailsProps) {
@@ -611,6 +616,11 @@ export default function BuchDetails({
         setMenue(null);
         if (bereich === 'cover') setCoverSucheText(coverSuchtext(buch ? { ...buch, autor: autorTextIn(buch, STANDARD_AUTORFORMAT) } : {}));
         return;
+      case 'thalia':
+        // „Bei Thalia ansehen“ (REQ-161): Menü zu, Thalia-Suche im externen Browser; am Buch ändert sich nichts.
+        setMenue(null);
+        if (buch) void Promise.resolve((externerBrowser ?? externOeffnen)(thaliaAdresse(buch))).catch(() => undefined);
+        return;
       case 'galerie-speichern': {
         // REQ-129: gespeichertes Frontcover in voller Auflösung; Buch und Cover bleiben unverändert.
         setMenue(null);
@@ -697,7 +707,7 @@ export default function BuchDetails({
       />
       {buch ? (
         <>
-          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} onAntippen={bereichAntippen} />
+          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} onAntippen={bereichAntippen} />
           <h1 data-buchdetails-titel="" {...stilRolle('seitentitel', 'buchtitel')} onClick={() => setBlatt('titel')} style={{ ...titelStil, ...antippbar }}>
             {buch.titel}
           </h1>
@@ -841,6 +851,7 @@ export default function BuchDetails({
           mitEntfernen={Boolean(bilder[menue])}
           mitOnline={menue === 'cover'}
           mitGalerieSpeichern={menue === 'cover' && Boolean(bilder.cover)}
+          mitThalia
           onAktion={(a) => void aktion(a)}
           onSchliessen={() => setMenue(null)}
         />

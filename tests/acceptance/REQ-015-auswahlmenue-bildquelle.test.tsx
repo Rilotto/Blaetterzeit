@@ -36,7 +36,8 @@ const PNG = {
 };
 type Bereich = 'ruecken' | 'cover' | 'schnitt';
 const BEREICHE: Bereich[] = ['ruecken', 'cover', 'schnitt'];
-const OPTIONEN = ['Scannen', 'Aus Galerie auswählen', 'Cover online suchen'];
+// Seit 0.17.2 in allen drei Bereichen „Bei Thalia ansehen“, beim Cover direkt unter „Cover online suchen“ (REQ-161).
+const OPTIONEN = ['Scannen', 'Aus Galerie auswählen', 'Cover online suchen', 'Bei Thalia ansehen'];
 /** Optionen je Bereich: „Cover online suchen“ nur beim Cover (REQ-015 AK-1, REQ-118). */
 const optionen = (b: Bereich) => (b === 'cover' ? OPTIONEN : OPTIONEN.filter((o) => o !== 'Cover online suchen'));
 /** Cover-Suche, die nie antwortet (kein Netz im Test). */

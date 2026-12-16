@@ -380,17 +380,16 @@ export function Marke({ aktiv }: { aktiv: boolean }) {
   );
 }
 
-/** Feste Beispielbücher der Vorschau (REQ-159, Auslegung): nicht aus dem Bestand des Nutzers. */
+/** Festes Beispielbuch der Vorschau (REQ-159, Auslegung; seit 0.17.2 genau eins): nicht aus dem Bestand des Nutzers. */
 const VORSCHAU_BUECHER: readonly { titel: string; autor: string; prozent: number; cover: string }[] = [
   { titel: "Die Bücherdiebin", autor: "Markus Zusak", prozent: 62, cover: rubrikFarbe("primaer") },
-  { titel: "Der Name des Windes", autor: "Patrick Rothfuss", prozent: 28, cover: rubrikFarbe("tertiaer") },
 ];
 
 /** Feste Filter der Vorschau (nicht antippbar, REQ-159); „Alle“ ist aktiv. */
 const VORSCHAU_FILTER: readonly string[] = ["Alle", "Lese ich", "Gelesen"];
 
 /**
- * Fixierte Live-Vorschau (REQ-159): Seitentitel „Bücher“, Filter, Abschnittstitel „Gerade am Lesen“ und zwei Bücher
+ * Fixierte Live-Vorschau (REQ-159): Seitentitel „Bücher“, Filter, Abschnittstitel „Gerade am Lesen“ und ein Buch
  * mit Cover (Buchschatten, REQ-157), Titel, Autor, Fortschrittsbalken und Prozentangabe.
  */
 function Vorschau() {
