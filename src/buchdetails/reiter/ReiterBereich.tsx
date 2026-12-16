@@ -14,6 +14,8 @@ interface Props {
   reiter: ReiterId;
   buch: Buch;
   onBewertungAntippen: (kriterium: KriteriumId, n: number) => void;
+  /** Filtersymbol im Bereich „Bewertung“ (REQ-164). */
+  onBewertungFilter?: () => void;
   onSchreiben: () => void;
   /** Reiter „Details“: Zeilen „Seiten“, „Format/Exemplar/Sonderausgabe“, „Preis“ (REQ-057 bis REQ-059). */
   onSeiten: () => void;
@@ -59,7 +61,7 @@ const buchLoeschenStil: CSSProperties = {
 };
 
 /** Inhalt des aktiven Reiters (REQ-043). Notizbuch: Zitate (REQ-105). Figuren & Orte: „under construction :)“. */
-export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, listen, notizbuch, onLoeschen }: Props) {
+export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBewertungFilter, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, listen, notizbuch, onLoeschen }: Props) {
   if (reiter === 'details') {
     return (
       <div role="tabpanel" aria-label="Details" data-reiter-bereich="details">
@@ -88,7 +90,7 @@ export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onSch
   if (reiter === 'rezension') {
     return (
       <div role="tabpanel" aria-label="Rezension" data-reiter-bereich="rezension">
-        <Bewertung bewertungen={buch.bewertungen} onAntippen={onBewertungAntippen} />
+        <Bewertung bewertungen={buch.bewertungen} auswahl={buch.kriterienAuswahl} onAntippen={onBewertungAntippen} onFilter={onBewertungFilter} />
         <DeineRezension rezension={buch.rezension} onSchreiben={onSchreiben} />
       </div>
     );

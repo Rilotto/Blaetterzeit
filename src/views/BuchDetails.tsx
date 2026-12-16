@@ -25,6 +25,7 @@ import { bilderNeuZuschneiden, geaenderteBereiche } from '@/buchdetails/automati
 import { KOPF_ICON, KOPF_SCHALTFLAECHE, RAND, darstellungsMasse, seitenverhaeltnis } from '@/buchdetails/masse';
 import BlattMasse from '@/buchdetails/BlattMasse';
 import Notizbuch from '@/buchdetails/reiter/Notizbuch';
+import BlattBewertungskriterien from '@/buchdetails/reiter/BlattBewertungskriterien';
 import ReiterBereich from '@/buchdetails/reiter/ReiterBereich';
 import Reiterleiste from '@/buchdetails/reiter/Reiterleiste';
 import { START_REITER, type ReiterId } from '@/buchdetails/reiter/rezension';
@@ -43,7 +44,7 @@ import BlattZuListe from '@/listen/BlattZuListe';
 import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher } from '@/bild/galerie';
 import { useListen } from '@/listen/gemeinsam';
 import ListenNavigation, { type ListenZiel } from '@/listen/ListenNavigation';
-import { bewertungAntippen, rezensionSichern, type KriteriumId } from '@/domain/bewertung';
+import { bewertungAntippen, kriterienAuswahlSetzen, rezensionSichern, type KriterienAuswahl, type KriteriumId } from '@/domain/bewertung';
 import { bandnummerSetzen, statusSetzen, type Buch, type Fortschrittsmodus, type LesestatusId } from '@/domain/buch';
 import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
 import {
@@ -102,6 +103,7 @@ export interface BuchDetailsProps {
 export const AUTOR_PLATZHALTER = 'unbekannter Autor';
 
 type Blatt =
+  | 'kriterien'
   | 'buchlaenge'
   | 'aktuelleSeite'
   | 'rezension'
@@ -417,6 +419,13 @@ export default function BuchDetails({
   const bewerten = (kriterium: KriteriumId, n: number) => {
     if (!buch) return;
     speichern(bewertungAntippen(buch, kriterium, n));
+  };
+
+  // Kriterienauswahl des Buches speichern (REQ-164); Bewertungswerte bleiben unverändert.
+  const kriterienSpeichern = (auswahl: KriterienAuswahl) => {
+    setBlatt(null);
+    if (!buch) return;
+    speichern(kriterienAuswahlSetzen(buch, auswahl));
   };
 
   // Feld im Menü „Aktuelle Seite“ geleert: Fortschritt entfernen, keine Sitzung (REQ-024 AK-8, REQ-093 AK-7).
@@ -741,6 +750,7 @@ export default function BuchDetails({
             reiter={reiter}
             buch={buch}
             onBewertungAntippen={bewerten}
+            onBewertungFilter={() => setBlatt('kriterien')}
             onSchreiben={() => setBlatt('rezension')}
             onSeiten={() => setBlatt('seiten')}
             onFormat={() => setBlatt('format')}
@@ -777,6 +787,9 @@ export default function BuchDetails({
           sitzungstage={sitzungstage(buch)}
           onSchliessen={() => setBlatt(null)}
         />
+      ) : null}
+      {buch && blatt === 'kriterien' ? (
+        <BlattBewertungskriterien auswahl={buch.kriterienAuswahl} onSpeichern={kriterienSpeichern} onSchliessen={() => setBlatt(null)} />
       ) : null}
       {buch && blatt === 'rezension' ? (
         <Schreibfenster

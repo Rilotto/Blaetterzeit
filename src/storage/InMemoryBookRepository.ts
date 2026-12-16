@@ -9,6 +9,7 @@ const kopie = (b: Buch): Buch => {
   if (b.genres) k.genres = [...b.genres];
   if (b.tropes) k.tropes = [...b.tropes];
   if (b.inhaltswarnungen) k.inhaltswarnungen = [...b.inhaltswarnungen];
+  if (b.kriterienAuswahl) k.kriterienAuswahl = { reihenfolge: [...b.kriterienAuswahl.reihenfolge], ausgeblendet: [...b.kriterienAuswahl.ausgeblendet] };
   return k;
 };
 

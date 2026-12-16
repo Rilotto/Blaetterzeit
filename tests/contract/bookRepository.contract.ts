@@ -199,6 +199,30 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
       expect((await nachher.get(b.id))?.buchfarbe).toBeUndefined();
     });
 
+    it('speichert die Kriterienauswahl je Buch (REQ-164), auch nach einem Neustart; Bewertungen bleiben unberührt', async () => {
+      const reihenfolge = ['sterne', 'dialoge', 'tempo', 'weltenbau', 'spice', 'spannung', 'action', 'hauptfiguren', 'nebenfiguren', 'plotTwist', 'traenen', 'romantik', 'humor', 'grusel'] as const;
+      const a = {
+        ...neuesBuch({ titel: 'A', status: 'gelesen' }),
+        bewertungen: { spice: 4 as const },
+        kriterienAuswahl: { reihenfolge: [...reihenfolge], ausgeblendet: ['spice' as const] },
+      };
+      const b = neuesBuch({ titel: 'B', status: 'gelesen' });
+      await repo.save(a);
+      await repo.save(b);
+      const nachher = neustart ? await neustart() : repo;
+      expect(await nachher.get(a.id)).toEqual(a);
+      expect((await nachher.get(b.id))?.kriterienAuswahl).toBeUndefined();
+      const kopie = (await nachher.get(a.id))!;
+      kopie.kriterienAuswahl!.ausgeblendet.push('tempo');
+      expect((await nachher.get(a.id))?.kriterienAuswahl?.ausgeblendet).toEqual(['spice']);
+      await nachher.save({ ...a, kriterienAuswahl: { reihenfolge: [...reihenfolge], ausgeblendet: [] } });
+      expect(await nachher.get(a.id)).toEqual({ ...a, kriterienAuswahl: { reihenfolge: [...reihenfolge], ausgeblendet: [] } });
+      const { kriterienAuswahl: _k, ...ohne } = a;
+      void _k;
+      await nachher.save(ohne);
+      expect(await nachher.get(a.id)).toEqual(ohne);
+    });
+
     it('liefert die Bücher in der Reihenfolge des Anlegens, auch nach dem Überschreiben', async () => {
       const a = neuesBuch({ titel: 'A', status: 'ungelesen' });
       const b = neuesBuch({ titel: 'B', status: 'ungelesen' });

@@ -16,7 +16,7 @@ import {
   type UnterformatId,
 } from './ausgabe';
 import { autorAufteilen, autorBereinigt } from './autor';
-import { bewertungenAusDaten, type Bewertungen } from './bewertung';
+import { bewertungenAusDaten, kriterienAuswahlAusDaten, type Bewertungen, type KriterienAuswahl } from './bewertung';
 import { istBuchfarbe } from './buchfarbe';
 
 /**
@@ -120,6 +120,11 @@ export interface Buch {
    * jeweiligen Stelle, folgt Designwechseln).
    */
   buchfarbe?: string;
+  /**
+   * Kriterienauswahl im Bereich „Bewertung“ (REQ-164): Reihenfolge und ausgeblendete Kriterien; fehlend = alle 14 in
+   * der Standardreihenfolge (REQ-044).
+   */
+  kriterienAuswahl?: KriterienAuswahl;
 }
 
 export type Fortschrittsmodus = 'seite' | 'prozent';
@@ -193,6 +198,7 @@ export const OPTIONALE_BUCHFELDER = [
   'beendetAm',
   'bandnummer',
   'buchfarbe',
+  'kriterienAuswahl',
 ] as const;
 
 export interface NeuesBuch {
@@ -319,5 +325,7 @@ export function buchAusDaten(daten: unknown): Buch {
   if (istKalendertag(e.beendetAm)) buch.beendetAm = e.beendetAm;
   if (istBandnummer(e.bandnummer)) buch.bandnummer = bandNormal(e.bandnummer);
   if (istBuchfarbe(e.buchfarbe)) buch.buchfarbe = e.buchfarbe;
+  const auswahl = kriterienAuswahlAusDaten(e.kriterienAuswahl);
+  if (auswahl) buch.kriterienAuswahl = auswahl;
   return buch;
 }
