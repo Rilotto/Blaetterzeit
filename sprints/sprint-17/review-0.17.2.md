@@ -3,7 +3,7 @@
 Stand 2026-12-16 · Branch `fix/0.17.2`
 
 ## Ergebnis
-- CI `verify` (volle Suite) grün, `update-test` grün. `android-build` scheiterte zweimal an Maven Central (HTTP 429 „Too Many Requests“), kein Codefehler; wird wiederholt.
+- CI komplett grün (verify mit voller Suite, android-build, update-test). `android-build` brauchte mehrere Anläufe wegen Maven Central (HTTP 429), kein Codefehler.
 - REQ-161, 162, 163 auf „Implementiert“. Testbericht: `testbericht-0.17.2.md` (Gegenprobe 5/5 erkannt).
 - Prototyp: „Blätterzeit 0.17.2 Prototyp (Entwurf)“.
 
