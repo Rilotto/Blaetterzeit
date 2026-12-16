@@ -1,7 +1,7 @@
 ---
 id: REQ-164
 titel: Bereich „Bewertung“ – Blatt „Bewertungskriterien“ über das Filtersymbol, Kriterien je Buch ein-/ausblenden und ordnen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
