@@ -224,10 +224,10 @@ async function waehleBibliothek(listeId: string) {
   await vi.waitFor(() => expect(alle('[data-brett]').length).toBeGreaterThan(0), W);
   await warte(60);
 }
-async function neustartApp() {
+async function neustartApp(name = 'Alle Bücher') {
   cleanup();
   const w = await welt();
-  await appStart(w);
+  await appStart(w, name);
   cleanup();
   return w;
 }
@@ -637,7 +637,7 @@ describe('REQ-162 Sammelbibliothek „Alle Bücher“', () => {
       cleanup();
       await oeffneListe(w, 'Mein Bestand');
       expect((await bearbeitenBlatt('Mein Bestand'))[2]).toBe(false);
-      const w2 = await neustartApp();
+      const w2 = await neustartApp('Mein Bestand');
       expect((await bibliotheken(w2)).map((l) => [l.id, l.name])).toEqual([[s.id, 'Mein Bestand']]);
     }, LANG);
   });
@@ -672,7 +672,7 @@ describe('REQ-162 Sammelbibliothek „Alle Bücher“', () => {
         fireEvent.keyDown(feld, { key: 'Enter', code: 'Enter' });
         await schlaf(100);
       });
-      const w2 = await neustartApp();
+      const w2 = await neustartApp('Mein Bestand');
       await zeigeRegal(w2, s.id);
       expect(norm(q('[data-regal-name]')?.textContent)).toBe('Mein Bestand');
       expect(buchEl(neu)!.dataset.lage).toBe('cover');
@@ -800,7 +800,11 @@ describe('REQ-162 Sammelbibliothek „Alle Bücher“', () => {
       const BD = w.BD;
       render(<BD buchId={mittel.id} repository={w.repo} bildspeicher={bilder} onZurueck={() => {}} />);
       const det = await screen.findByRole('region', { name: 'Buchdetails' }, W);
-      const r = within(det).queryByRole('tab', { name: 'Details' }) ?? within(det).getAllByRole('button', { name: 'Details' })[0];
+      const r = await vi.waitFor(() => {
+        const k = within(det).queryByRole('tab', { name: 'Details' }) ?? within(det).queryAllByRole('button', { name: 'Details' })[0];
+        expect(k, 'Reiter „Details“').toBeTruthy();
+        return k!;
+      }, W);
       await tippe(r);
       await vi.waitFor(() => expect(q('[data-buch-loeschen]')).not.toBeNull(), W);
       await tippe(q('[data-buch-loeschen]'));

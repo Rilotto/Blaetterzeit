@@ -188,12 +188,6 @@ async function nodeSqlite(): Promise<SqlVerbindung> {
   };
 }
 
-/** Gespeicherte Regale ohne das der Sammelbibliothek (REQ-162, seit 0.17.2 immer vorhanden). */
-async function regaleOhneSammel(w: { listen: { listen(): Promise<{ id: string; sammel?: true }[]> }; regale: { regale(): Promise<Regal[]> } }): Promise<Regal[]> {
-  const sammel = new Set((await w.listen.listen()).filter((l) => l.sammel).map((l) => l.id));
-  return (await w.regale.regale()).filter((r) => !sammel.has(r.listeId));
-}
-
 describe('REQ-151 Kopfschrift „Hell“/„Dunkel“', () => {
   describe('AK-1 Bereich „Kopfschrift“', () => {
     it('[REQ-151/AK-1] ohne gespeicherte Wahl: unter „Regalbrett“ der Bereich „Kopfschrift“ mit „Dunkel“ (markiert) und „Hell“', async () => {
@@ -371,7 +365,10 @@ describe('REQ-151 Kopfschrift „Hell“/„Dunkel“', () => {
       const w = await welt();
       await zeige(w);
       expect(kopf()).toBe('dunkel');
-      const r = (await regaleOhneSammel(w))[0];
+      // Seit 0.17.2 ist die automatisch angelegte erste Bibliothek die Sammelbibliothek (REQ-131, REQ-162): genau ihr Regal prüfen.
+      const regale = await w.regale.regale();
+      expect(regale).toHaveLength(1);
+      const r = regale[0];
       expect(r.einstellungen.kopfschrift ?? 'dunkel').toBe('dunkel');
     });
 
