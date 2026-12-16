@@ -29,6 +29,7 @@ Vom CEO bereitgestelltes Icon (2026-11-09): [referenzen/icons/icon-herz.png](ref
 - Das System darf als Buchcover-Platzhalter-Icon ausschließlich das vom CEO bereitgestellte Herz-Icon verwenden; weder ein selbst erfundenes Icon noch ein Icon aus einer externen Bibliothek.
 - Das System muss den Cover-Platzhalter als wiederverwendbare Einheit bereitstellen, die überall eingesetzt werden kann, wo ein Buchcover dargestellt wird, auch ohne darunterstehenden Buchtitel (Verwendung in REQ-012).
 - Das System muss alle Farben des Cover-Platzhalters über Farbrollen aus zentralen Farbrubriken beziehen. Konkrete Farbwerte sind kein Akzeptanzkriterium.
+- Seit 0.17.2: Hat das Buch eine gesetzte Buchfarbe, ist die Fläche in der Buchfarbe und das Herz-Icon in Kontrastfarbe (REQ-163). Ohne gesetzte Buchfarbe gilt das Bisherige.
 
 | Farbrolle | Element | Farbrubrik | Aussage des CEO |
 |---|---|---|---|
@@ -98,3 +99,4 @@ Vom CEO bereitgestelltes Icon (2026-11-09): [referenzen/icons/icon-herz.png](ref
 |---|---|---|
 | 2026-11-09 | Erstellt (Entwurf aus der CEO-Vorgabe „Noch zu lesen“, Abschnitt 5) | Anforderungsmanager |
 | 2026-11-09 | CEO-Antworten eingearbeitet: F2 Herz-Icon des CEO, bordeaux eingefärbt. F6 Fläche Ghost, Herz Primär (AK-5 präzisiert, neu AK-6). Wiederverwendbarkeit ohne Titel für REQ-012 ergänzt. F7 Must. Vom CEO bestätigt 2026-11-09, Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Bei gesetzter Buchfarbe Fläche in Buchfarbe, Herz in Kontrastfarbe (REQ-163). AKs unverändert (gelten ohne gesetzte Buchfarbe). Status unverändert | Anforderungsmanager |

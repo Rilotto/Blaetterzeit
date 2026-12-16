@@ -30,6 +30,7 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 - Das System muss auf dem Schnitt (der dem Rücken gegenüberliegenden Seitenfläche) das hinterlegte Schnittbild zeigen; ohne Bild das Seitenmuster.
 - Das System muss Ober- und Unterkante des Buchblocks mit dem Seitenmuster darstellen.
 - Das System muss die Farbe „Primär“ aus der zentralen Farbrubrik beziehen, sodass ein anderes Farbdesign (REQ-068) sie mitändert.
+- Seit 0.17.2: „Primär“ gilt für Vorderseite, Rücken und Rückseite ohne Bild nur, solange die Buchfarbe „Standard“ ist. Hat der Nutzer eine Buchfarbe gesetzt, zeigen diese Flächen sie (REQ-163); das Seitenmuster bleibt unverändert.
 - Das System muss das Seitenmuster (Schnitt ohne Bild, Ober- und Unterkante) immer in einem warmen Weißton mit etwas dunkleren Linien darstellen, unabhängig von Farbdesign (REQ-068) und Stil (REQ-071).
 - Das System muss beide Werte aus einer eigenen zentralen Farbrolle „Buchseiten“ beziehen, die kein Farbdesign überschreibt. Die Standardwerte sind auf Zuruf änderbar und kein Akzeptanzkriterium.
 
@@ -108,3 +109,4 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 |---|---|---|
 | 2026-11-21 | Erstellt aus CEO-Beschreibung und CEO-Antworten (über den Scrum Master); Inhalt vom CEO bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-22 | CEO (wörtlich): „Egal welcher Stil oder welche Farbe eingestellt ist, die Buchseiten im 3D-Modell sollen bitte immer in einem warmen weiß-ton sein!“ Seitenmuster immer warmweiß mit dunkleren Linien aus eigener Farbrolle „Buchseiten“ (Standardwerte auf Zuruf). Neu AK-8. Status unverändert | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Flächen ohne Bild zeigen eine gesetzte Buchfarbe statt „Primär“ (REQ-163). AKs unverändert (gelten für Buchfarbe „Standard“). Status unverändert | Anforderungsmanager |

@@ -50,6 +50,7 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkt 5: Filter, Suche, Sortierung u
 - Wenn der Nutzer den Stift antippt, muss das System ein Blatt nach dem Muster „Verlag“ (REQ-063) mit dem Namen im Feld, der Pille „Sichern“ und darunter „Liste löschen“ anzeigen.
 - „Sichern“ speichert den neuen Namen dauerhaft. Er gilt überall, auch in den Buchdetails (REQ-095, REQ-099). Ein leerer Name wird nicht gesichert, das Feld wird hervorgehoben wie in REQ-063.
 - Wenn der Nutzer „Liste löschen“ antippt, muss das System eine Rückfrage anzeigen. Bestätigt er, löscht das System die Liste samt Zugehörigkeiten, die Bücher bleiben erhalten und behalten ihre Bandnummer (REQ-112). Danach zeigt es die Listenübersicht dieser Art (**Auslegung**). Verneint er, bleibt alles unverändert.
+- Ausnahme: Bei der Sammelbibliothek (REQ-162) zeigt das Blatt kein „Liste löschen“; Umbenennen bleibt möglich.
 
 ## Akzeptanzkriterien
 
@@ -150,3 +151,4 @@ Vom CEO am 2026-11-23 bestätigtes Konzept, Punkt 5: Filter, Suche, Sortierung u
 | 2026-11-25 | Fehler (High): Raster zeigte nur 2 Bücher mit großer Lücke. Raster immer dreispaltig wie REQ-037 (AK-10 neu). CEO (wörtlich): „Es sollen immer drei Bücher nebeneinander passen in den Listen. Hier muss das aber dynamisch an das Handy anpassbar sein, falls jemand ein schmaleres Handy haben sollte.“ | Anforderungsmanager |
 | 2026-11-25 | An REQ-112 angepasst (eine Bandnummer je Buch, CEO-Entscheidung „a“): Hinzufügen/Herausnehmen ändert die Bandnummer nicht, Sortierung nach der Bandnummer des Buches, Löschen der Saga behält die Bandnummer (Anforderung, AK-11 neu). CEO (wörtlich): „Der Band soll aus dem ISBN Code auch ausgelesen werden, sofern er hinterlegt ist“. Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-01 | Abhängigkeit zu REQ-132 (Bibliothek = Liste und Regal, Sprint 16 Teil A) ergänzt. Verhalten dieses REQ und AKs unverändert. Grundlage: Konzept „Bibliothek“, vom CEO am 2026-12-01 blockweise entschieden; Beauftragt (wörtlich): „setze teil a bitte um“. Status unverändert | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Die Sammelbibliothek „Alle Bücher“ (REQ-162) ist nicht löschbar, im Blatt fehlt dort „Liste löschen“ (AK dazu in REQ-162 AK-7). AKs unverändert. Status unverändert | Anforderungsmanager |

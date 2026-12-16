@@ -21,7 +21,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 **Zielansicht**
 - Das System muss als Zielansicht des Menüpunkts „Bibliothek“ (REQ-002) das Ausstellungsregal der aktuellen Bibliothek anzeigen. Die Listenübersicht „Bibliotheken“ (REQ-097) ist dort nicht mehr die Zielansicht.
 - Das System muss beim Öffnen des Reiters die zuletzt gewählte Bibliothek anzeigen, auch nach einem Neustart (**Auslegung**: „Standardmäßig öffnen“ aus der Referenz ist nicht Teil A).
-- Gibt es noch keine Bibliothek, muss das System beim ersten Öffnen des Reiters eine leere Bibliothek mit dem Namen „Meine Bibliothek“ anlegen und anzeigen (**Auslegung**: Ein Regal braucht eine Bibliothek; der Name ist umbenennbar, REQ-133).
+- Gibt es noch keine Bibliothek, muss das System beim ersten Öffnen des Reiters eine leere Bibliothek mit dem Namen „Meine Bibliothek“ anlegen und anzeigen (**Auslegung**: Ein Regal braucht eine Bibliothek; der Name ist umbenennbar, REQ-133). Seit 0.17.2 gibt es immer die Sammelbibliothek (REQ-162); „Meine Bibliothek“ wird daher nicht mehr angelegt, und bei einer Neuinstallation zeigt der Reiter zuerst die Sammelbibliothek.
 
 **Maßstab und Maße (zentrale Werte)**
 - Das System muss alle Größen im Regal maßstabsgetreu darstellen: 1 cm entspricht 5,9 dp (Maßstab). Der Maßstab ist zentral definiert.
@@ -52,7 +52,7 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | Schnitt vorn | Dicke | Höhe | Schnitt |
 | Liegend | Höhe | Dicke | Buchrücken, um 90° gedreht (**Auslegung**) |
 
-- Ist für die sichtbare Fläche ein Foto hinterlegt (Buchrücken, Frontcover bzw. Schnitt, REQ-019/REQ-020), muss das System das Foto zeigen. Sonst muss es die Fläche so darstellen wie im 3D-Modell (REQ-076).
+- Ist für die sichtbare Fläche ein Foto hinterlegt (Buchrücken, Frontcover bzw. Schnitt, REQ-019/REQ-020), muss das System das Foto zeigen. Sonst muss es die Fläche so darstellen wie im 3D-Modell (REQ-076), also seit 0.17.2 in der Buchfarbe (REQ-163).
 
 **Sicherer Bereich am unteren Rand** (Nacharbeit 0.16.1, Punkt 8)
 - Das System muss alle Fenster und Leisten am unteren Rand des Reiters „Bibliothek“ vollständig oberhalb der System-Navigationsleiste des Geräts (sicherer Bereich, z. B. Android-/Samsung-Systemtasten) darstellen, so wie die übrigen Fenster der App. Das gilt für: Bücherauswahl (REQ-137), Bearbeitungsleiste (REQ-138), Werkzeugleiste mit Hinweis (REQ-134), Aussehen (REQ-147), Einräumen (REQ-145), Bretter (REQ-139, REQ-144), Bibliotheksmenü (REQ-133) und die Rückfrage „Änderungen verwerfen?“ (REQ-134).
@@ -66,10 +66,10 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 - **Dann** zeigt der Inhaltsbereich das Ausstellungsregal von „Zuhause“ mit Header-Brett
 - **Und** weder die Listenübersicht „Bibliotheken“ noch „under construction :)“ erscheint
 
-### AK-2 Erste Bibliothek wird angelegt
-- **Gegeben** es gibt keine Bibliothek
+### AK-2 Erste Bibliothek ist die Sammelbibliothek
+- **Gegeben** eine neu installierte App ohne Bücher
 - **Wenn** der Nutzer den Menüpunkt „Bibliothek“ antippt
-- **Dann** gibt es genau eine Bibliothek „Meine Bibliothek“, sie wird mit Header-Brett und zwei leeren Brettern angezeigt
+- **Dann** gibt es genau eine Bibliothek, die Sammelbibliothek „Alle Bücher“ (REQ-162); sie wird mit Header-Brett und zwei leeren Brettern angezeigt
 - **Und** sie erscheint auch in der Listenübersicht „Bibliotheken“ der Buchdetails (REQ-097)
 
 ### AK-3 Zuletzt gewählte Bibliothek
@@ -151,3 +151,4 @@ Quelle: Konzept „Bibliothek“ (Projekt-Dokument `claude/konzept-bibliothek.md
 | 2026-12-01 | Anpassung für Teil B (Auftrag „starte mit teil B“): Bücher können auf anderen Büchern aufliegen (REQ-140), Brettname sichtbar (REQ-144); Abgrenzung „Teil B“ ersetzt. AKs unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-02 | Anpassung für Teil C (CEO: „starte bitte mit Teil C“): Wand pro Bibliothek wählbar, „Helles Holz“ ist Standard (REQ-147, REQ-148); Abgrenzung angepasst. AKs unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-07 | Nacharbeit 0.16.1, Punkt 8 (Fehler: „Hinzufügen“ unter den Systemtasten). Der sichere Bereich war in keinem Bibliothek-REQ ausdrücklich gefordert. Anforderung „Sicherer Bereich am unteren Rand“ und AK-10 ergänzt. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |
+| 2026-12-16 | Folge-Mini-Änderung (0.17.2): Es gibt immer die Sammelbibliothek (REQ-162), „Meine Bibliothek“ wird nicht mehr angelegt (Anforderung, AK-2 angepasst). Flächen ohne Foto in der Buchfarbe (REQ-163). Status unverändert | Anforderungsmanager |
