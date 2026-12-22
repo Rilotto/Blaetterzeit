@@ -25,20 +25,20 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 ## Anforderung (Satzschablone)
 
 **Öffnen und Schließen**
-- Wenn der Nutzer in den Buchdetails einen der Bereiche „Buchrücken“, „Cover“ oder „Schnitt“ (REQ-014) antippt, muss das System ein Auswahlmenü für diesen Bereich anzeigen.
-- Beim Bereich „Cover“ muss das System das Auswahlmenü erst nach der Doppeltipp-Wartezeit aus REQ-074 (Standardwert etwa 0,3 s, auf Zuruf änderbar) öffnen, sofern kein zweiter Tipp folgt. Ein Doppeltipp öffnet stattdessen die 3D-Ansicht (REQ-074) bzw. den Hinweis bei Hörbüchern (REQ-078). Buchrücken und Schnitt öffnen das Menü weiterhin sofort.
+- Wenn der Nutzer in den Buchdetails einen der Bereiche „Buchrücken“, „Cover“ oder „Schnitt“ (REQ-014) oder die Rückseite (REQ-168) antippt, muss das System ein Auswahlmenü für diesen Bereich anzeigen.
+- Beim Bereich „Cover“ und bei der Rückseite muss das System das Auswahlmenü erst nach der Doppeltipp-Wartezeit aus REQ-074 (Standardwert etwa 0,3 s, auf Zuruf änderbar) öffnen, sofern kein zweiter Tipp folgt. Ein Doppeltipp öffnet stattdessen die 3D-Ansicht (REQ-074) bzw. den Hinweis bei Hörbüchern (REQ-078). Buchrücken und Schnitt öffnen das Menü weiterhin sofort.
 - Das System muss das Auswahlmenü auch dann anzeigen, wenn für den Bereich bereits ein Bild hinterlegt ist („jederzeit … neu gestaltbar“).
 - Wenn der Nutzer außerhalb des Auswahlmenüs tippt, muss das System das Auswahlmenü schließen, ohne den Bereich zu verändern.
 
 **Optionen**
 - Das System muss im Auswahlmenü die Option „Scannen“ anbieten.
 - Das System muss im Auswahlmenü die Option „Aus Galerie auswählen“ anbieten.
-- Das System muss im Auswahlmenü des Bereichs „Cover“ die Option „Cover online suchen“ darstellen. In den Auswahlmenüs der Bereiche „Buchrücken“ und „Schnitt“ entfällt sie (**Auslegung** 2026-11-26, siehe REQ-118).
+- Das System muss im Auswahlmenü des Bereichs „Cover“ die Option „Cover online suchen“ darstellen. In den Auswahlmenüs der Bereiche „Buchrücken“ und „Schnitt“ entfällt sie (**Auslegung** 2026-11-26, siehe REQ-118), ebenso bei der Rückseite (REQ-168).
 - Wenn der Nutzer „Cover online suchen“ antippt, muss das System das Auswahlmenü schließen und das Fenster „Cover online suchen“ öffnen (REQ-118). (Bis 2026-11-25: „ohne Funktion“.)
 - Wenn für den Bereich ein Bild hinterlegt ist, muss das System im Auswahlmenü zusätzlich die Option „Foto entfernen“ mit einem X-Icon anbieten.
 - Wenn für den Bereich kein Bild hinterlegt ist, darf das System die Option „Foto entfernen“ nicht darstellen.
 - Im Bereich „Cover“ mit hinterlegtem Frontcover zusätzlich „Cover in Galerie speichern“ direkt über „Foto entfernen“ (REQ-129).
-- In allen drei Bereichen zusätzlich „Bei Thalia ansehen“ mit Lupen-Icon (REQ-161): bei „Buchrücken“ und „Schnitt“ nach „Aus Galerie auswählen“, bei „Cover“ direkt unter „Cover online suchen“.
+- In allen drei Bereichen und bei der Rückseite zusätzlich „Bei Thalia ansehen“ mit Lupen-Icon (REQ-161): bei „Buchrücken“, „Schnitt“ und Rückseite nach „Aus Galerie auswählen“, bei „Cover“ direkt unter „Cover online suchen“.
 
 **Wirkung der Optionen**
 - Wenn der Nutzer „Scannen“ wählt, muss das System die Kameraansicht starten (REQ-016) und das Auswahlmenü schließen.
@@ -141,3 +141,4 @@ Referenzbild: [referenzen/REF-buchdetails-02-auswahlmenue.png](referenzen/REF-bu
 | 2026-11-26 | „Cover online suchen“ bekommt Funktion (REQ-118): AK-5 geändert (öffnet das Cover-Suchfenster statt „ohne Funktion“). **Auslegung:** Option nur noch im Menü des Bereichs „Cover“, bei Buchrücken und Schnitt entfällt sie (AK-1 geändert). Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
 | 2026-11-30 | S15-6: Option „Cover in Galerie speichern“ ergänzt (Verweis REQ-129). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-16 | Folge-Mini-Änderung (0.17.2): Option „Bei Thalia ansehen“ in allen drei Menüs ergänzt (Verweis REQ-161), AK-1 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Auswahlmenü auch für die Rückseite, mit Doppeltipp-Wartezeit wie beim Cover (REQ-168). AKs unverändert. Status unverändert | Anforderungsmanager |

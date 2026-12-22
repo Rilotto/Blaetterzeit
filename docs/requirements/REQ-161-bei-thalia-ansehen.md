@@ -19,7 +19,7 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 ## Anforderung (Satzschablone)
 
 **Auswahlmenü der Buchdetails (REQ-015)**
-- Das System muss im Auswahlmenü der Bereiche „Buchrücken“ und „Schnitt“ die Optionen in dieser Reihenfolge anbieten: „Scannen“, „Aus Galerie auswählen“, „Bei Thalia ansehen“; bei hinterlegtem Bild danach „Foto entfernen“ (REQ-015).
+- Das System muss im Auswahlmenü der Bereiche „Buchrücken“ und „Schnitt“ sowie der Rückseite (seit 0.18.2, REQ-168) die Optionen in dieser Reihenfolge anbieten: „Scannen“, „Aus Galerie auswählen“, „Bei Thalia ansehen“; bei hinterlegtem Bild danach „Foto entfernen“ (REQ-015).
 - Das System muss im Auswahlmenü des Bereichs „Cover“ zusätzlich zu „Cover online suchen“ die Option „Bei Thalia ansehen“ anbieten, direkt unter „Cover online suchen“ (**Auslegung**: Reihenfolge). Reihenfolge damit: „Scannen“, „Aus Galerie auswählen“, „Cover online suchen“, „Bei Thalia ansehen“, ggf. „Cover in Galerie speichern“ (REQ-129), ggf. „Foto entfernen“.
 - Neben „Bei Thalia ansehen“ steht das Lupen-Icon, im Cover-Menü ebenfalls (**Auslegung**: dasselbe Icon wie bei „Cover online suchen“, CEO-Vorgabe „Lupen-Icon“).
 
@@ -102,3 +102,4 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-16 | Erstellt aus CEO-Feedback 0.17.2 (`feedback-0.17.2.md`, Punkt 3), vom CEO im Chat entschieden, Umsetzung am 2026-12-16 freigegeben. Auslegungen markiert (Platz im Cover-Menü, Lupen-Icon auch im Cover-Menü, Reiter „Foto“ nur mit diesem Eintrag, wirkt bei „Stapel“ auf das Einzelbuch, Web-App neuer Tab, Suchbegriff-Regel wie REQ-118, ISBN ohne Bindestriche, Adresse zentral, Leiste bleibt offen, kein Internet-Check). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): „Bei Thalia ansehen“ auch im Auswahlmenü der Rückseite (REQ-168). AKs unverändert. Status unverändert | Anforderungsmanager |

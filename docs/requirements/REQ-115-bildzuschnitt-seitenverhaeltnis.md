@@ -14,7 +14,7 @@ freigegeben_in:
 
 Als **Nutzer** möchte ich **dass Cover-Bilder genau zum Seitenverhältnis meines Buches passen**, damit **das Cover in den Buchdetails nicht abgeschnitten wirkt**.
 
-Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil Bilder, deren Seitenverhältnis nicht zu den Buchmaßen passt, randlos eingepasst werden (REQ-073). Vorgabe: Online-Cover werden beim Übernehmen einmal automatisch auf das Seitenverhältnis des Buches zugeschnitten. Ändert der Nutzer später Format oder Maße, wird das gespeicherte Cover automatisch neu zugeschnitten. Dem CEO wurde gesagt, dass Abgeschnittenes dann verloren ist; er wählte trotzdem „automatisch neu zuschneiden“.
+Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil Bilder, deren Seitenverhältnis nicht zu den Buchmaßen passt, randlos eingepasst werden (REQ-073). Vorgabe: Online-Cover werden beim Übernehmen einmal automatisch auf das Seitenverhältnis des Buches zugeschnitten. Ändert der Nutzer später Format oder Maße, wird das gespeicherte Cover automatisch neu zugeschnitten. Dem CEO wurde gesagt, dass Abgeschnittenes dann verloren ist; er wählte trotzdem „automatisch neu zuschneiden“. Seit 0.18.2 gilt das nur noch für Bilder ohne Ausgangsbild (REQ-169).
 
 ## Anforderung (Satzschablone)
 
@@ -30,7 +30,8 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 - Wenn sich durch eine gesicherte Änderung von Format, Maßen oder Seitenzahl das maßgebliche Seitenverhältnis eines Bereichs eines Buches ändert, muss das System das dort gespeicherte Bild automatisch mittig auf das neue Seitenverhältnis zuschneiden und das Ergebnis anstelle des bisherigen Bildes speichern. Das gilt auch im Blatt „Manueller Eintrag“ vor „Hinzufügen“.
   - Gilt für Cover, Buchrücken und Schnitt gleichermaßen, unabhängig davon, ob das Bild online übernommen oder vom Nutzer aufgenommen wurde (**Auslegung**).
   - Seitenzahl zählt mit, weil sie ohne hinterlegte Dicke die geschätzte Dicke und damit Rücken und Schnitt bestimmt (**Auslegung**).
-- Abgeschnittene Bildteile sind danach verloren; ein späteres Zurückändern der Maße stellt sie nicht wieder her (CEO-Entscheidung).
+- Seit 0.18.2: Hat das Bild ein Ausgangsbild, entsteht es stattdessen neu daraus (REQ-169). Der mittige Zuschnitt des gespeicherten Bildes gilt nur noch für Bilder ohne Ausgangsbild; nur bei ihnen sind abgeschnittene Bildteile danach verloren und kommen durch Zurückändern der Maße nicht wieder.
+- Die Rückseite (REQ-168) wird wie das Cover behandelt (Breite : Höhe).
 - Bilder, die vor Einführung dieses REQ gespeichert wurden, schneidet das System erst bei der nächsten solchen Änderung zu (**Auslegung**: keine Änderung gespeicherter Daten ohne Aktion des Nutzers).
 
 ## Akzeptanzkriterien
@@ -52,18 +53,18 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 - **Dann** ist das gesamte gespeicherte Cover-Bild sichtbar, ohne dass beim Einpassen Teile abgeschnitten werden
 
 ### AK-4 Formatwechsel schneidet das Cover neu zu
-- **Gegeben** ein Buch ohne Maße mit „Print · Taschenbuch“ und gespeichertem Cover im Seitenverhältnis 12,0 : 19,0
+- **Gegeben** ein Buch ohne Maße mit „Print · Taschenbuch“ und gespeichertem Cover ohne Ausgangsbild im Seitenverhältnis 12,0 : 19,0
 - **Wenn** der Nutzer das Format auf „Print · Kleinformat“ ändert und sichert
 - **Dann** ist das gespeicherte Cover mittig auf 10,5 : 14,8 zugeschnitten
 
 ### AK-5 Maßänderung schneidet Rücken und Schnitt neu zu
-- **Gegeben** ein Buch mit Maßen 12 × 18 × 2 und gespeicherten Bildern für Cover, Rücken und Schnitt in diesen Proportionen
+- **Gegeben** ein Buch mit Maßen 12 × 18 × 2 und gespeicherten Bildern ohne Ausgangsbild für Cover, Rücken und Schnitt in diesen Proportionen
 - **Wenn** der Nutzer die Dicke auf 4 ändert und sichert
 - **Dann** sind Rücken und Schnitt mittig auf 4 : 18 zugeschnitten gespeichert
 - **Und** das Cover ist unverändert, weil sich Breite : Höhe nicht geändert hat
 
-### AK-6 Zurückändern stellt nichts wieder her
-- **Gegeben** das Buch aus AK-4 nach dem Zuschnitt
+### AK-6 Ohne Ausgangsbild stellt Zurückändern nichts wieder her
+- **Gegeben** das Buch aus AK-4 (Cover ohne Ausgangsbild) nach dem Zuschnitt
 - **Wenn** der Nutzer das Format wieder auf „Print · Taschenbuch“ ändert und sichert
 - **Dann** wird das gespeicherte (bereits beschnittene) Cover mittig auf 12,0 : 19,0 zugeschnitten; die beim ersten Zuschnitt entfernten Teile sind nicht wieder enthalten
 
@@ -85,7 +86,7 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 
 ## Abhängigkeiten
 
-- REQ-062 (Barcode-Übernahme), REQ-117 („Online suchen“), REQ-072 (Maße), REQ-058 (Format), REQ-025 (Seitenzahl), REQ-073 (Proportionen, Einpassen), REQ-077 (Standardmaße), REQ-030/REQ-060 (Manueller Eintrag).
+- REQ-062 (Barcode-Übernahme), REQ-117 („Online suchen“), REQ-072 (Maße), REQ-058 (Format), REQ-025 (Seitenzahl), REQ-073 (Proportionen, Einpassen), REQ-077 (Standardmaße), REQ-030/REQ-060 (Manueller Eintrag), REQ-168 (Rückseite), REQ-169 (Ausgangsbild).
 
 ## Offene Fragen
 
@@ -97,3 +98,4 @@ Fehlerbild (CEO 2026-11-25): Cover werden in den Buchdetails abgeschnitten, weil
 |---|---|---|
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Beispielwerte (AK mit „Print · Taschenbuch“ ohne Maße) von 13,8 : 21,8 auf 12,0 : 19,0 (neue Taschenbuch-Standardmaße, REQ-077, S14-3); Verhalten unverändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Bilder mit Ausgangsbild entstehen neu daraus (REQ-169); AK-4, AK-5, AK-6 und der Satz über verlorene Bildteile gelten nur noch für Bilder ohne Ausgangsbild. Rückseite wie Cover (REQ-168). Status unverändert | Anforderungsmanager |

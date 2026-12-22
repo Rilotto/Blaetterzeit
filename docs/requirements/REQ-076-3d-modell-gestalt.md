@@ -26,7 +26,7 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 **Flächen**
 - Das System muss auf der Vorderseite das hinterlegte Coverbild (REQ-014, REQ-019) zeigen; ohne Coverbild eine Fläche in „Primär“ mit dem Buchtitel wie im Bereich „Cover“ der Buchdarstellung (REQ-014).
 - Das System muss auf dem Buchrücken das hinterlegte Rückenbild zeigen; ohne Bild eine Fläche in „Primär“.
-- Das System muss die Rückseite als Fläche in „Primär“ darstellen.
+- Das System muss auf der Rückseite das hinterlegte Rückseitenfoto zeigen (seit 0.18.2, REQ-168); ohne Foto eine Fläche in „Primär“.
 - Das System muss auf dem Schnitt (der dem Rücken gegenüberliegenden Seitenfläche) das hinterlegte Schnittbild zeigen; ohne Bild das Seitenmuster.
 - Das System muss Ober- und Unterkante des Buchblocks mit dem Seitenmuster darstellen.
 - Das System muss die Farbe „Primär“ aus der zentralen Farbrubrik beziehen, sodass ein anderes Farbdesign (REQ-068) sie mitändert.
@@ -51,7 +51,7 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 - **Dann** entsprechen die Proportionen den Standardmaßen für Kleinformat und 300 Seiten nach REQ-077
 
 ### AK-3 Bilder auf den Flächen
-- **Gegeben** ein Buch mit Bildern für Cover, Buchrücken und Schnitt
+- **Gegeben** ein Buch mit Bildern für Cover, Buchrücken und Schnitt, ohne Foto der Rückseite
 - **Wenn** das Modell gedreht wird
 - **Dann** zeigen Vorderseite, Rücken und Schnitt das jeweilige Bild
 - **Und** Rückseite ist „Primär“, Ober- und Unterkante zeigen das Seitenmuster
@@ -88,7 +88,7 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Hörbücher (REQ-078, To-do-Liste).
-- Bild der Rückseite (es gibt kein solches Bild).
+- Hinterlegen des Rückseitenfotos (REQ-168).
 - Konkrete Gestaltung des Seitenmusters über „Linien, welche die Seiten imitieren“ hinaus; der CEO prüft sie im Prototyp.
 
 ## Qualitätsanforderungen
@@ -110,3 +110,4 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 | 2026-11-21 | Erstellt aus CEO-Beschreibung und CEO-Antworten (über den Scrum Master); Inhalt vom CEO bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-22 | CEO (wörtlich): „Egal welcher Stil oder welche Farbe eingestellt ist, die Buchseiten im 3D-Modell sollen bitte immer in einem warmen weiß-ton sein!“ Seitenmuster immer warmweiß mit dunkleren Linien aus eigener Farbrolle „Buchseiten“ (Standardwerte auf Zuruf). Neu AK-8. Status unverändert | Anforderungsmanager |
 | 2026-12-16 | Folge-Mini-Änderung (0.17.2): Flächen ohne Bild zeigen eine gesetzte Buchfarbe statt „Primär“ (REQ-163). AKs unverändert (gelten für Buchfarbe „Standard“). Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Rückseite zeigt das hinterlegte Foto (REQ-168); AK-3 auf „ohne Foto der Rückseite“ präzisiert, Abgrenzung angepasst. Status unverändert | Anforderungsmanager |

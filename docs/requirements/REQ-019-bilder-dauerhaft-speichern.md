@@ -20,10 +20,11 @@ Priorität „Must“ aus der Aussage des CEO „zwingend“.
 
 ## Anforderung (Satzschablone)
 
-- Wenn der Nutzer für einen Bereich eines Buches („Buchrücken“, „Cover“, „Schnitt“) ein Bild hinterlegt (REQ-017), muss das System dieses Bild und seine Zuordnung zu Buch und Bereich dauerhaft speichern.
+- Wenn der Nutzer für einen Bereich eines Buches („Buchrücken“, „Cover“, „Schnitt“, seit 0.18.2 Rückseite, REQ-168) ein Bild hinterlegt (REQ-017), muss das System dieses Bild und seine Zuordnung zu Buch und Bereich dauerhaft speichern.
 - Das System muss gespeicherte Bilder nach einem Neustart der App unverändert dem jeweiligen Buch und Bereich zugeordnet anzeigen.
 - Wenn der Nutzer ein Bild durch ein neues ersetzt (REQ-017), muss das System dauerhaft nur noch das neue Bild für diesen Bereich führen.
 - Wenn der Nutzer ein Bild über „Foto entfernen“ (REQ-015) löscht, muss das System es auch aus der dauerhaften Speicherung entfernen, sodass es nach einem Neustart nicht wieder erscheint.
+- Seit 0.18.2 gehört zu jedem neu hinterlegten Bild ein Ausgangsbild (REQ-169); beim Ersetzen und Entfernen gelten die beiden vorigen Sätze auch dafür.
 - Das System muss Bilder ausschließlich über die Repository-Schnittstelle speichern und laden (ADR-0002).
 
 ## Randbedingungen
@@ -85,3 +86,4 @@ Priorität „Must“ aus der Aussage des CEO „zwingend“.
 |---|---|---|
 | 2026-11-09 | Erstellt aus CEO-Antwort 6 (Sprint 03) | Anforderungsmanager |
 | 2026-11-09 | Priorität Must vom CEO bestätigt. Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Speicherung auch für die Rückseite (REQ-168) und das Ausgangsbild (REQ-169). AKs unverändert. Status unverändert | Anforderungsmanager |
