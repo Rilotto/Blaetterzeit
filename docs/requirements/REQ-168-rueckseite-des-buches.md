@@ -19,7 +19,7 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 ## Anforderung (Satzschablone)
 
 **Seitenanzeige und Wechsel**
-- Das System muss in den Buchdetails unter dem Cover mittig zwei Markierungen als Seitenanzeige darstellen: links für das Cover, rechts für die Rückseite. Die aktive Markierung ist eine längliche Pille, die andere ein kleiner Punkt.
+- Das System muss in den Buchdetails unter dem Cover mittig zwei Markierungen als Seitenanzeige darstellen: links für das Cover, rechts für die Rückseite. Die aktive Markierung ist eine längliche Pille, die andere ein kleiner Punkt. Der Punkt muss in hellen Farbdesigns deutlich erkennbar sein, mindestens 3 : 1 Kontrast zum Hintergrund (**Auslegung**: Maß).
 - Beim Öffnen der Buchdetails muss das System das Cover zeigen (**Auslegung**).
 - Wenn der Nutzer im Cover nach links wischt, muss das System die Rückseite zeigen; beim Wischen nach rechts wieder das Cover. Buchrücken und Schnitt bleiben dabei stehen.
 - Das System muss auch beim Antippen einer Markierung zur zugehörigen Seite wechseln (**Auslegung**).
@@ -45,6 +45,7 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 - **Wenn** die Buchdetails erneut geöffnet werden
 - **Dann** ist das Cover zu sehen, darunter stehen mittig zwei Markierungen
 - **Und** die linke ist eine längliche Pille (aktiv), die rechte ein kleiner Punkt
+- **Und** der Punkt hat in jedem hellen Farbdesign mindestens 3 : 1 Kontrast zum Hintergrund
 
 ### AK-2 Wechsel durch Wischen oder Antippen der Markierung
 - **Gegeben** die Buchdetails zeigen das Cover
@@ -122,3 +123,4 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.2), vom CEO bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Priorität „Should“ (Festlegung Anforderungsmanager wie REQ-167). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-22 | AK-2 präzisiert: Wischschwelle 40 px, waagerechter Weg größer als senkrechter (**Auslegung**, Vorgabe Scrum Master, vom CEO noch nicht gesehen). Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung 0.18.3, Kleinigkeit 4: inaktiver Punkt in hellen Farbdesigns deutlicher (Anforderung, AK-1). Status unverändert | Anforderungsmanager |

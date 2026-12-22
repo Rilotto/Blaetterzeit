@@ -33,6 +33,7 @@ Referenzbilder: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-0
 - Wenn der Nutzer im Abschnitt „Noch zu lesen“ den Buchtitel eines Bucheintrags antippt, muss das System das Fenster „Buchdetails“ zu genau diesem Buch anzeigen.
 - Dasselbe gilt für Cover und Titel im Abschnitt „Alle Bücher“ (REQ-035) und in den Übersichten (REQ-036).
 - Während das Fenster „Buchdetails“ angezeigt wird, muss das System die Hauptnavigation (REQ-002) weiterhin anzeigen und den Menüpunkt „Bücher“ als aktiven Menüpunkt darstellen.
+- Das System muss die Buchdetails bei jedem Öffnen ganz oben beginnend anzeigen, auch wenn die vorherige Ansicht gescrollt war.
 
 **Kopfzeile**
 - Das System muss in den Buchdetails oben links einen dezenten Zurück-Pfeil darstellen.
@@ -108,6 +109,11 @@ Referenzbilder: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-0
 - **Wenn** der Nutzer den Zurück-Pfeil antippt
 - **Dann** wird wieder diese Übersicht angezeigt
 
+### AK-12 Buchdetails beginnen oben
+- **Gegeben** eine nach unten gescrollte Übersicht (REQ-036)
+- **Wenn** der Nutzer dort ein Buch antippt
+- **Dann** stehen die Buchdetails ganz oben (Scrollposition 0), Kopfzeile und Buch sind zu sehen
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Aufruf der Buchdetails aus den Übersichten (REQ-036). Aufruf aus weiteren Listen (CEO: „das fügen wir aber nachträglich mit ein, wenn es relevant wird“).
@@ -144,3 +150,4 @@ Referenzbilder: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-0
 | 2026-11-09 | CEO-Antworten eingearbeitet: drei Punkte ohne Funktion (neu AK-8), Zurück-Pfeil und drei Punkte in Tertiär wie „Deine Bücher“, auch in Kameraansicht und Zuschnitt (neu AK-9, AK-10), Priorität Must. Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort F7 zu REQ-036 („der Zurückpfeil in den Buchdetails geht dann aber zurück auf die Übersichtsliste davor“): Ausnahme im Rückweg, neu AK-11. REQ nicht eingefroren; Statuswechsel durch den Scrum Master | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort Runde 3, F3: Aufruf auch aus Abschnitt „Alle Bücher“ (Rückweg zur Seite „Bücher“) | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung 0.18.3, Kleinigkeit 1: Buchdetails beginnen immer oben (Anforderung, neu AK-12). Status unverändert | Anforderungsmanager |
