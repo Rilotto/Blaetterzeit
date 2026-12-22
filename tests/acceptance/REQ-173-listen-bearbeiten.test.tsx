@@ -369,10 +369,10 @@ describe('REQ-173 Listen bearbeiten', () => {
     const vorher = await katalog(w, 'genres');
 
     const drama = await loesche(bf, 'Drama', 'Abbrechen');
-    expect(drama).toContain('‚Drama‘ wirklich löschen?');
+    expect(drama).toContain('„Drama“ wirklich löschen?');
     expect(drama).not.toMatch(/entfernt/);
     const frage = await loesche(bf, 'Chick-Lit', 'Abbrechen');
-    expect(frage).toMatch(/‚Chick-Lit‘ wirklich löschen\? ?Das Genre wird auch bei 4 Büchern entfernt\./);
+    expect(frage).toMatch(/„Chick-Lit“ wirklich löschen\? ?Das Genre wird auch bei 4 Büchern entfernt\./);
     expect(await katalog(w, 'genres')).toEqual(vorher);
     expect((await w.repo.get(vier[3].id))!.genres).toEqual(['Chick-Lit']);
 
@@ -404,6 +404,34 @@ describe('REQ-173 Listen bearbeiten', () => {
     expect((await w.repo.get(b.id))![art as 'tropes'] ?? []).toEqual([]);
   });
 
+  it.each([
+    ['zweites Buch nicht speicherbar', 'buch'],
+    ['Liste nicht speicherbar', 'liste'],
+  ])('[REQ-173/AK-6] Fehlerfall %s: nichts ist halb gelöscht, ein zweiter Versuch gelingt', async (_n, was) => {
+    const dabei = mal(3, { genres: ['Krimi', 'Chick-Lit'] });
+    const w = await welt(...dabei);
+    await katalogSetzen(w, 'genres', (k) => ({ ...k, favoriten: ['Chick-Lit'] }));
+    const vorher = await katalog(w, 'genres');
+    const bf = await bearbeiten(await zeige(w, dabei[0].id, 'genres'));
+    const echt = w.repo.save.bind(w.repo);
+    let nr = 0;
+    if (was === 'buch') vi.spyOn(w.repo, 'save').mockImplementation((b) => (++nr === 2 ? Promise.reject(new Error('voll')) : echt(b)));
+    else vi.spyOn(w.einst, 'speichern').mockRejectedValueOnce(new Error('voll'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await tippe(knopf(bf, 'Chick-Lit löschen'));
+    await tippe(within(loeschFrage()!).getByRole('button', { name: 'Löschen' }));
+    await warte(80);
+    for (const b of dabei) expect((await w.repo.get(b.id))!.genres).toEqual(['Krimi', 'Chick-Lit']);
+    expect(await katalog(w, 'genres')).toEqual(vorher);
+    expect(zeilenNamen(bf)).toContain('Chick-Lit');
+    vi.restoreAllMocks();
+    if (loeschFrage()) await tippe(within(loeschFrage()!).getByRole('button', { name: 'Löschen' }));
+    else await loesche(bf, 'Chick-Lit');
+    await warte(80);
+    for (const b of dabei) expect((await w.repo.get(b.id))!.genres).toEqual(['Krimi']);
+    expect(await alleNamen(w, 'genres')).not.toContain('Chick-Lit');
+  });
+
   // =========================================================================== AK-7
   it('[REQ-173/AK-7] Abschnitt „Western“ gelöscht: „Cowboy“ in „Allgemein“, Buch und Favorit behalten ihn', async () => {
     const b = buch({ tropes: ['Cowboy'] });
@@ -413,7 +441,7 @@ describe('REQ-173 Listen bearbeiten', () => {
     await w.einst.speichern('katalogTropes', katalogAlsText({ ...k, favoriten: ['Cowboy'] }));
     const bf = await bearbeiten(await zeige(w, b.id, 'tropes'));
     const text = await loesche(bf, 'Western', 'Löschen', 'abschnitt');
-    expect(text).toMatch(/‚Western‘ wirklich löschen\? ?Seine Einträge kommen nach ‚Allgemein‘\./);
+    expect(text).toMatch(/„Western“ wirklich löschen\? ?Seine Einträge kommen nach „Allgemein“\./);
     expect(bAbschnitt(bf, 'Western')).toBeUndefined();
     expect(await inhalt(w, 'tropes', 'Western')).toBeUndefined();
     expect(await inhalt(w, 'tropes', 'Allgemein')).toContain('Cowboy');
@@ -507,6 +535,30 @@ describe('REQ-173 Listen bearbeiten', () => {
       expect(g.bewertungen).toMatchObject({ sterne: 4, tempo: 3 });
       await reiter('details');
       expect(detailPillen('genres').gefuellt).toEqual(soll);
+    });
+
+    it.each(['umbenennen', 'löschen'] as const)('[REQ-173/AK-9] Änderung, während das %s noch läuft: neuer Stand und Änderung bleiben', async (was) => {
+      const b = buch({ genres: ['Krimi', 'Chick-Lit'] });
+      const w: Welt = { repo: new Langsam(700), einst: new InMemoryEinstellungRepository() };
+      await w.repo.save(b);
+      const bf = await bearbeiten(await zeige(w, b.id, 'genres'));
+      if (was === 'umbenennen') {
+        await tippe(knopf(bf, 'Chick-Lit umbenennen'));
+        const f = await formular('Genre ändern');
+        await tippeText(feld(f, 'Name'), 'Frauenroman');
+        await tippe(knopf(f, 'Sichern'));
+      } else {
+        await tippe(knopf(bf, 'Chick-Lit löschen'));
+        await tippe(within(loeschFrage()!).getByRole('button', { name: 'Löschen' }));
+      }
+      // Umbau läuft noch: Der Speicher hat den alten Stand, die Buchdetails auch.
+      await stern('Sterne', 4);
+      expect((await w.repo.get(b.id))!.genres).toEqual(['Krimi', 'Chick-Lit']);
+      await warte(1800);
+      const soll = was === 'umbenennen' ? ['Krimi', 'Frauenroman'] : ['Krimi'];
+      const g = (await w.repo.get(b.id))!;
+      expect(g.genres).toEqual(soll);
+      expect(g.bewertungen).toMatchObject({ sterne: 4 });
     });
   });
 

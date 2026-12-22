@@ -158,7 +158,7 @@ const hinzuZeile = (d: HTMLElement) => {
   const z = d.querySelector<HTMLElement>('[data-auswahl-hinzufuegen]');
   return sichtbar(z) ? z : null;
 };
-/** Gibt `text` ins Suchfeld ein und tippt in der Zeile „‚…‘ hinzufügen“ auf „+“. */
+/** Gibt `text` ins Suchfeld ein und tippt in der Zeile „… hinzufügen“ auf „+“. */
 async function hinzufuegen(d: HTMLElement, text: string) {
   await tippeText(suchfeld(d), text);
   const z = hinzuZeile(d);
@@ -185,12 +185,12 @@ const zu = (titel: string) => vi.waitFor(() => expect(screen.queryByRole('dialog
 
 describe('REQ-171 Eigene Einträge', () => {
   // =========================================================================== AK-1
-  it('[REQ-171/AK-1] „ test “: Zeile „‚test‘ hinzufügen“, „+“ legt an und wählt aus, kein weiteres Fenster', async () => {
+  it('[REQ-171/AK-1] „ test “: Zeile zum Hinzufügen von „test“, „+“ legt an und wählt aus, kein weiteres Fenster', async () => {
     const b = buch({ genres: ['Krimi'] });
     const w = await welt(b);
     const d = await zeige(w, b.id, 'genres');
     await tippeText(suchfeld(d), ' test ');
-    expect(norm(hinzuZeile(d)?.textContent)).toContain('‚test‘ hinzufügen');
+    expect(norm(hinzuZeile(d)?.textContent)).toContain('„test“ hinzufügen');
     const dialoge = document.querySelectorAll('[role="dialog"]').length;
     await hinzufuegen(d, ' test ');
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(dialoge);
@@ -222,7 +222,7 @@ describe('REQ-171 Eigene Einträge', () => {
     const d = await zeige(await welt(b), b.id, 'tropes');
     await tippeText(suchfeld(d), 'Slow');
     expect(namen(d).sort()).toEqual(['Slow burn', 'Slow paced']);
-    expect(norm(hinzuZeile(d)?.textContent)).toContain('‚Slow‘ hinzufügen');
+    expect(norm(hinzuZeile(d)?.textContent)).toContain('„Slow“ hinzufügen');
   });
 
   it('[REQ-171/AK-2] Listen getrennt geprüft und eigene Einträge zählen mit', async () => {

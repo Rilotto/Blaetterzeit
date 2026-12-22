@@ -174,7 +174,7 @@ const hinzuZeile = (d: HTMLElement) => {
   const z = d.querySelector<HTMLElement>('[data-auswahl-hinzufuegen]');
   return sichtbar(z) ? z : null;
 };
-/** Gibt `text` ins Suchfeld ein und tippt in der Zeile „‚…‘ hinzufügen“ auf „+“. */
+/** Gibt `text` ins Suchfeld ein und tippt in der Zeile „… hinzufügen“ auf „+“. */
 async function hinzufuegen(d: HTMLElement, text: string) {
   await tippeText(suchfeld(d), text);
   const z = hinzuZeile(d);
