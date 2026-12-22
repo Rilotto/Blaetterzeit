@@ -22,6 +22,7 @@ CEO (2026-11-18, wörtlich): „Farben gibt mir eine Übersicht, welche der bish
 
 - Das System muss Farbdesigns an genau einer zentralen Stelle definieren. Jedes Farbdesign hat einen Namen und legt einen Wert für jede Farbrubrik fest (siehe Glossar „Farbrubrik“).
 - Das System muss genau die Farbdesigns nach REQ-160 bereitstellen (Sprint 17: „Klassisch“ heißt „Pergament“, „Salbei“ heißt „Salbeigarten“, „Nachtlektüre“ ist durch „Nachtwald“ ersetzt, neu „Teerose“, „Elfenbein“, „Rauchquarz“, „Gothic Romance“).
+- Ausnahme vom gewählten Farbdesign: Das Update-Fenster (REQ-165) erscheint immer in den Farben von „Pergament“.
 - Das System muss jedes Farbdesign an der zentralen Stelle als genau eines von „hell“ oder „dunkel“ einordnen:
   - hell: Pergament, Salbeigarten, Raureif, Minztraube, Teerose, Elfenbein
   - dunkel: Nachtwald, Polarnacht, Traubennacht, Gothic Romance, Rauchquarz
@@ -111,3 +112,4 @@ Die übrigen Farbrubriken (Ghost und GhostFrame, soweit nicht oben vorgegeben, K
 | 2026-11-18 | Farbrubrik „Kartenfläche“ (REQ-065) mit Standardwerten je Design in die Tabelle aufgenommen (Klassisch #FFFDF8, Salbei #FBFCF8, Nachtlektüre #362D28). Begründung: CEO-Wunsch nach hellerer Kartenfläche „wie bei Buchdetails -> Ausgabe“, nachdem die Körnung entfällt. Status unverändert | Anforderungsmanager |
 | 2026-11-18 | Erstellt aus der CEO-Anforderung, dem angenommenen Mockup und den CEO-Antworten (Start-Designs, Ablösung von REQ-001). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-160): Namen, Liste, Einordnung und Standard „Pergament“ nach REQ-160; Werte der neuen/geänderten Designs nur noch in REQ-160. Titel, Anforderung, Tabelle, AK-1 bis AK-4 angepasst; Mechanik unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Ausnahme Update-Fenster, immer in „Pergament“ (REQ-165). AKs unverändert. Status unverändert | Anforderungsmanager |

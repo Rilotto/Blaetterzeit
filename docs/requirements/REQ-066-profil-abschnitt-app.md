@@ -33,7 +33,7 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
 - **Dann** erscheint die Überschrift „App“ in der Stufe „Label“ und darunter eine Karte mit genau den Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113), in dieser Reihenfolge
 - **Und** „under construction :)“ wird nicht angezeigt
-- **Und** die Karte verwendet für Fläche, Zeilen, Trennlinien und Pfeil (bei „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“ und „Autorennamen“, nicht bei „Versionsinfo“) dieselben Farbrollen und dieselbe Gestaltung wie die Karte „Ausgabe“ (REQ-056); ihre Fläche hebt sich hell vom Hintergrund ab
+- **Und** die Karte verwendet für Fläche, Zeilen, Trennlinien und Pfeil (bei allen Zeilen) dieselben Farbrollen und dieselbe Gestaltung wie die Karte „Ausgabe“ (REQ-056); ihre Fläche hebt sich hell vom Hintergrund ab
 
 ### AK-2 Aktuelle Wahl in der Zeile
 - **Gegeben** das Farbdesign „Salbeigarten“ und die Schrift „Systemschrift“ (Überschriften und Text) sind gewählt
@@ -83,3 +83,4 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 | 2026-12-08 | Mini-Änderung (0.16.1): Reihenfolge an REQ-156 angeglichen, „Autorennamen“ zwischen „Logo“ und „Versionsinfo“ (**Auslegung**, abgeleitet aus REQ-156). Anforderung, AK-1 und Abgrenzung angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-157): Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“ ergänzt. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158, REQ-160): Beispiel „Klassisch“ → „Pergament“, „Salbei“ → „Salbeigarten“, Schriftformat bei zwei Schriften. Anforderung und AK angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Zeile „Versionsinfo“ hat jetzt einen Pfeil (REQ-166). AK-1 angepasst. Status unverändert | Anforderungsmanager |

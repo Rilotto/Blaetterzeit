@@ -21,7 +21,7 @@ CEO (2026-11-26, im Chat festgelegt): Im Reiter „Profil“ ein neuer Abschnitt
 **Ort und Gestaltung**
 - Das System muss auf der Seite „Profil“ einen Abschnitt mit der Überschrift „Deine Bibliothek“ im selben Stil wie die Überschrift „App“ (REQ-066) anzeigen.
 - Der Abschnitt steht zwischen den Abschnitten „Du“ (REQ-107) und „App“ (REQ-066) (**Auslegung**: „oberhalb von App“ unmittelbar darüber).
-- Das System muss darunter eine Karte im Stil der Karte „App“ mit den Zeilen „Aktueller Wert“ und darunter „Jahresziel <laufendes Jahr>“ anzeigen. „Aktueller Wert“ ist gestaltet wie die Zeile „Versionsinfo“ (REQ-113): ohne Pfeil.
+- Das System muss darunter eine Karte im Stil der Karte „App“ mit den Zeilen „Aktueller Wert“ und darunter „Jahresziel <laufendes Jahr>“ anzeigen. „Aktueller Wert“ ist gestaltet wie die übrigen Zeilen, aber ohne Pfeil und nur Anzeige.
 
 **Jahresziel** (CEO 2026-11-30)
 - Das System muss in der Zeile „Jahresziel <laufendes Jahr>“ (z. B. „Jahresziel 2026“) rechts das gespeicherte Ziel als „<Y> Bücher ›“ bzw. bei 1 „1 Buch ›“ anzeigen, ohne Ziel „Nicht festgelegt ›“ (**Auslegung**: Bezeichnung und Wertformat).
@@ -105,3 +105,4 @@ CEO (2026-11-26, im Chat festgelegt): Im Reiter „Profil“ ein neuer Abschnitt
 |---|---|---|
 | 2026-11-26 | Erstellt. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert (Position zwischen „Du“ und „App“, Format mit Tausenderpunkt, Bücher ohne Preis zählen nicht, „0,00 €“, *abgebrochen* zählt, Exemplar egal, sofortige Aktualisierung, nicht antippbar). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | S14-4: zweite Zeile „Jahresziel <Jahr>“ mit Wert bzw. „Nicht festgelegt“ und Pfeil, öffnet das Blatt aus REQ-104 (Auslegung: Bezeichnung, Wertformat). Anforderung, AK-1 geändert, AK-7 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Verweis auf „Versionsinfo“ als Vorbild ohne Pfeil entfernt, da diese jetzt einen Pfeil hat (REQ-166). Verhalten und AKs unverändert. Status unverändert | Anforderungsmanager |

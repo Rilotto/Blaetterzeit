@@ -37,3 +37,12 @@
 - Erlaubt: TT.MM.JJJJ, MM.JJJJ (= 01. des Monats), JJJJ (= 01.01.), leer (kein Datum). Ungültig oder in der Zukunft: Feld hervorgehoben, Fenster bleibt offen, nichts gespeichert.
 - „Beendet am“ schon vorhanden: bleibt stehen, keine Abfrage.
 - Status und 100 % gelten sofort mit der Statuswahl. Wird die Abfrage ohne Antwort geschlossen, bleibt das Buch *gelesen* ohne Datum.
+
+## Schnittstellen-Absprache Entwickler / Tester
+- `src/domain/aenderungen.ts`: `interface Aenderung { stichwort: string; text: string }`, `interface VersionsAenderungen { version: string; punkte: Aenderung[] }`, `AENDERUNGEN: VersionsAenderungen[]` (neueste zuerst), `versionVergleichen(a, b): number`, `aenderungenSeit(gesehen: string | undefined, aktuell: string, liste = AENDERUNGEN): VersionsAenderungen[]` (undefined = alle bis `aktuell`).
+- Zuletzt gesehene Version: Einstellungsspeicher (vorhandene Repository-Schnittstelle), Schlüssel `zuletztGeseheneVersion`, Wert z. B. „0.18.1“.
+- Update-Fenster: `[data-update-fenster]` (role=dialog), Überschrift `[data-update-titel]`, je Version `[data-update-version="0.18.1"]`, Punkt `[data-update-punkt]` mit `[data-update-stichwort]`, scrollbarer Bereich `[data-update-inhalt]`, Knopf „Alles klar“.
+- Komponente `src/aenderungen/UpdateFenster.tsx`, Props `{ name?: string; versionen: VersionsAenderungen[]; onSchliessen(): void }`. In der App erscheint sie nach dem Laden über der ersten Seite.
+- Versionsinfo: `BlattUnten` „Versionsinfo“, Inhalt mit denselben `data-update-version`/`-punkt`/`-stichwort`-Kennungen (gemeinsame Listen-Komponente).
+- `src/domain/buch.ts`: `statusSetzen(buch, status)` setzt kein Datum mehr; `ungefaehresDatum(text: string, jetzt: Date): { ok: true; datum?: string } | { ok: false }` (Datum „JJJJ-MM-TT“).
+- Abfrage: `[data-rueckfrage-fenster="beendet-heute"]` (Knöpfe „Ja“, „Nein“) und `[data-rueckfrage-fenster="beendet-ungefaehr"]` (Textfeld mit Beschriftung = Frage, `aria-invalid="true"` bei Fehler, Knopf „Sichern“).
