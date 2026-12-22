@@ -220,7 +220,8 @@ export const breiteFlaecheStil = (an: boolean): CSSProperties => ({
   fontWeight: 600,
   lineHeight: 1.3,
   color: auswahlFarbe(an ? 'pilleGewaehltSchrift' : 'pilleSchrift'),
-  ...(an ? { backgroundColor: auswahlFarbe('pilleGewaehltFlaeche'), borderColor: auswahlFarbe('pilleGewaehltFlaeche') } : {}),
+  border: `1.5px solid ${auswahlFarbe(an ? 'pilleGewaehltFlaeche' : 'feldRahmen')}`,
+  backgroundColor: auswahlFarbe(an ? 'pilleGewaehltFlaeche' : 'feldFlaeche'),
 });
 
 /** Gestrichelte Pille „+ Neuer Abschnitt“. */

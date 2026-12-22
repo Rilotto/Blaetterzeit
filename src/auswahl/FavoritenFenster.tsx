@@ -30,6 +30,7 @@ export default function FavoritenFenster({ art, katalog, onSichern, onSchliessen
       nurInhaltScrollt
       hoch
       ohneAbdunklung
+      ebene={1}
       attribute={{ 'data-favoriten-fenster': '' }}
       oben={
         <>

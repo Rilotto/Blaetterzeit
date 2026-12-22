@@ -320,7 +320,7 @@ export default function BuchDetails({
   // Buchdetails beginnen immer oben, auch aus einer gescrollten Liste (REQ-013, AK-12).
   useLayoutEffect(() => {
     const bereich = wurzel.current?.closest('main');
-    if (!bereich) return;
+    if (!bereich || bereich.scrollTop === 0) return;
     scrollVorher.current = bereich.scrollTop;
     bereich.scrollTop = 0;
   }, [buchId]);

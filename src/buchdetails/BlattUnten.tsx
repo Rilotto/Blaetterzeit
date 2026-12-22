@@ -22,6 +22,8 @@ interface Props {
   hoch?: boolean;
   /** Ohne sichtbare Abdunklung, wenn das Blatt genau über einem gleich hohen Blatt liegt; Tippen darauf schließt trotzdem. */
   ohneAbdunklung?: boolean;
+  /** Stapelhöhe, wenn das Blatt über einem anderen liegt: 1 über dem ersten Blatt, 2 über diesem usw. */
+  ebene?: number;
   /** Zusätzliche data-Attribute des Dialogs. */
   attribute?: Record<`data-${string}`, string>;
 }
@@ -69,6 +71,7 @@ const HOHES_BLATT = 'calc(100vh - 60px - var(--safe-area-inset-top, env(safe-are
 const hochStil: CSSProperties = { height: HOHES_BLATT, maxHeight: HOHES_BLATT };
 /** Unterer Rand des Inhalts läuft vor dem festen Fuß weich aus. */
 const auslaufStil: CSSProperties = {
+  scrollPaddingBottom: `calc(2 * ${abstand('xl')})`,
   paddingBottom: abstand('xl'),
   maskImage: `linear-gradient(to bottom, black calc(100% - ${abstand('xl')}), transparent)`,
   WebkitMaskImage: `linear-gradient(to bottom, black calc(100% - ${abstand('xl')}), transparent)`,
@@ -174,7 +177,7 @@ export const sichernStil: CSSProperties = {
 };
 
 /** Blatt von unten mit Abdunklung der Buchdetails, Ziehgriff (nur optisch), Überschrift und X (REQ-024, REQ-025). */
-export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, attribute }: Props) {
+export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, ebene = 0, attribute }: Props) {
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
   // Android-Zurück-Taste schließt das Blatt ohne Speichern (REQ-059 AK-4, REQ-063 AK-6).
@@ -215,7 +218,7 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
     : {};
   return (
     <>
-      <div data-blatt-hintergrund="" onClick={schliessen} style={ohneAbdunklung ? { ...hintergrundStil, backgroundColor: 'transparent' } : hintergrundStil} />
+      <div data-blatt-hintergrund="" onClick={schliessen} style={{ ...hintergrundStil, zIndex: 30 + 2 * ebene, ...(ohneAbdunklung ? { backgroundColor: 'transparent' } : {}) }} />
       <div
         role="dialog"
         aria-modal="true"
@@ -223,7 +226,7 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
         data-blatt-unten=""
         {...attribute}
         {...stilRolle('blatt')}
-        style={{ ...blattStil, ...(nurInhaltScrollt ? blattFestStil : {}), ...(hoch ? hochStil : {}), ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
+        style={{ ...blattStil, zIndex: 31 + 2 * ebene, ...(nurInhaltScrollt ? blattFestStil : {}), ...(hoch ? hochStil : {}), ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
       >
         <div {...ziehen} style={{ ...griffBereichStil, ...(ziehbar ? { touchAction: 'none', cursor: 'grab' } : {}) }}>
           <div data-ziehgriff="" style={griffStil} />

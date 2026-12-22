@@ -26,6 +26,8 @@ interface Props {
   /** Speichert; `false` = fehlgeschlagen, das Fenster bleibt offen. Der Aufrufer schließt bei Erfolg. */
   onFertig: (angaben: EintragAngaben) => Promise<boolean>;
   onSchliessen: () => void;
+  /** Stapelhöhe über den anderen Blättern (siehe BlattUnten). */
+  ebene: number;
 }
 
 const BELEGT = 'Gibt es schon';
@@ -55,7 +57,7 @@ function Feld({ beschriftung, wert, fehler, fokus, onWert }: { beschriftung: str
         }}
       />
       {fehler ? (
-        <p role="alert" style={{ ...blattHinweisStil, color: fortschrittFarbe('eingabeFehler') }}>
+        <p role="alert" ref={(p) => p?.scrollIntoView?.({ block: 'nearest' })} style={{ ...blattHinweisStil, color: fortschrittFarbe('eingabeFehler') }}>
           {BELEGT}
         </p>
       ) : null}
@@ -64,7 +66,7 @@ function Feld({ beschriftung, wert, fehler, fokus, onWert }: { beschriftung: str
 }
 
 /** Fenster zum Anlegen und Ändern von Einträgen und Abschnitten (REQ-171, REQ-173). */
-export default function EintragFenster({ titel, knopf, startName, abschnitte, startAbschnitt, mitFokus, nameBelegt, abschnittBelegt, onFertig, onSchliessen }: Props) {
+export default function EintragFenster({ titel, knopf, startName, abschnitte, startAbschnitt, mitFokus, nameBelegt, abschnittBelegt, onFertig, onSchliessen, ebene }: Props) {
   const [name, setName] = useState(() => eingabeBegrenzen(startName));
   const [abschnitt, setAbschnitt] = useState(startAbschnitt);
   const [mitNeuem, setMitNeuem] = useState(false);
@@ -102,6 +104,7 @@ export default function EintragFenster({ titel, knopf, startName, abschnitte, st
       titel={titel}
       onSchliessen={onSchliessen}
       nurInhaltScrollt
+      ebene={ebene}
       attribute={{ 'data-eintrag-fenster': '' }}
       fuss={<Fuss knopf={knopf} gesperrt={unvollstaendig} onAntippen={() => void fertig()} />}
     >

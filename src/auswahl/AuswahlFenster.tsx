@@ -316,6 +316,7 @@ export default function AuswahlFenster({ art, buch, einstellungen, buecherLaden,
       ) : null}
       {fenster === 'neu' ? (
         <EintragFenster
+          ebene={1}
           titel={texte.neu}
           knopf="Hinzufügen"
           startName={neuerName}

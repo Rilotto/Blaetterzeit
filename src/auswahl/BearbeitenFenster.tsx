@@ -33,8 +33,8 @@ const iconKnopfStil: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '40px',
-  height: '40px',
+  width: '44px',
+  height: '44px',
   margin: 0,
   padding: 0,
   border: 'none',
@@ -56,11 +56,11 @@ const zeileStil: CSSProperties = {
 /** Stift und Papierkorb am rechten Rand einer Zeile. */
 function Werkzeuge({ name, onStift, onPapierkorb }: { name: string; onStift: () => void; onPapierkorb: () => void }) {
   return (
-    <span style={{ display: 'flex', flex: '0 0 auto', marginRight: `calc(-1 * ${abstand('s')})` }}>
+    <span style={{ display: 'flex', flex: '0 0 auto' }}>
       <button type="button" aria-label={`${name} umbenennen`} onClick={onStift} style={iconKnopfStil}>
         <Linie name="stift" groesse={20} stil={{ strokeWidth: 1.9 }} />
       </button>
-      <button type="button" aria-label={`${name} löschen`} onClick={onPapierkorb} style={iconKnopfStil}>
+      <button type="button" aria-label={`${name} löschen`} onClick={onPapierkorb} style={{ ...iconKnopfStil, justifyContent: 'flex-end' }}>
         <Linie name="muell" groesse={20} stil={{ strokeWidth: 1.9 }} />
       </button>
     </span>
@@ -117,6 +117,7 @@ export default function BearbeitenFenster(p: Props) {
         nurInhaltScrollt
         hoch
         ohneAbdunklung
+        ebene={1}
         attribute={{ 'data-bearbeiten-fenster': '' }}
         oben={<Suchfeld beschriftung={`${texte.einzahl} suchen`} wert={suche} onWert={setSuche} />}
       >
@@ -130,7 +131,7 @@ export default function BearbeitenFenster(p: Props) {
               const auf = offen.has(a.id);
               return (
                 <section key={a.id} data-bearbeiten-abschnitt={a.id} style={auf ? { paddingBottom: abstand('m') } : undefined}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: abstand('s'), minHeight: '40px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: abstand('s'), minHeight: '44px' }}>
                     <AbschnittKnopf
                       name={a.name}
                       anzahl={a.eintraege.length}
@@ -159,6 +160,7 @@ export default function BearbeitenFenster(p: Props) {
       </BlattUnten>
       {dialog?.art === 'eintrag' ? (
         <EintragFenster
+          ebene={2}
           titel={`${texte.einzahl} ändern`}
           knopf="Sichern"
           startName={dialog.name}
@@ -172,6 +174,7 @@ export default function BearbeitenFenster(p: Props) {
       ) : null}
       {dialog?.art === 'abschnitt' && abschnittZumDialog ? (
         <EintragFenster
+          ebene={2}
           titel="Abschnitt ändern"
           knopf="Sichern"
           startName={abschnittZumDialog.name}
@@ -182,6 +185,7 @@ export default function BearbeitenFenster(p: Props) {
       ) : null}
       {dialog?.art === 'abschnitt-neu' ? (
         <EintragFenster
+          ebene={2}
           titel="Neuer Abschnitt"
           knopf="Hinzufügen"
           startName=""
