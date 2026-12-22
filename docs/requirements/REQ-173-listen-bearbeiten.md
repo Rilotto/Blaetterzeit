@@ -1,7 +1,7 @@
 ---
 id: REQ-173
 titel: Genres, Tropes und Inhaltswarnungen bearbeiten – umbenennen, verschieben, löschen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
@@ -121,3 +121,4 @@ Bilder: [Genres bearbeiten](referenzen/KONZEPT-018-3-3_Genres_bearbeiten.png) (d
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.3), Konzept bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-22 | Umgesetzt und getestet (Testbericht 0.18.3), Status „Implementiert“ | Scrum Master |

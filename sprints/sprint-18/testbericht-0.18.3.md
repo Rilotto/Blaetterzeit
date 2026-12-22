@@ -42,3 +42,6 @@ Beide sind nicht durch einen Test in der Suite belegt.
 ## Risiken
 
 - Tastatur, Scrollen, übereinanderliegende Blätter und der Stil „Feuilleton“ sind in jsdom nicht beurteilbar; in der APK ansehen.
+
+## Nachtrag Scrum Master
+Fehler 1 und 2 sind mit e4b89d3 behoben, je ein Unit-Test. Beim Umbenennen prüft „Gibt es schon“ nur noch die gespeicherte Liste.

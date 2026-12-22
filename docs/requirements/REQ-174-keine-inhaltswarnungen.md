@@ -1,7 +1,7 @@
 ---
 id: REQ-174
 titel: Inhaltswarnungen – „Nichts, wovor zu warnen ist“
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
@@ -83,3 +83,4 @@ Bild: [Inhaltswarnungen](referenzen/KONZEPT-018-3-9_Inhaltswarnungen.png).
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.3), Konzept bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-22 | Umgesetzt und getestet (Testbericht 0.18.3), Status „Implementiert“ | Scrum Master |

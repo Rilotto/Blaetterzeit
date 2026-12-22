@@ -1,7 +1,7 @@
 ---
 id: REQ-171
 titel: Eigene Genres, Tropes, Inhaltswarnungen und Abschnitte anlegen, mit Duplikatsprüfung
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
@@ -115,3 +115,4 @@ Bilder: [Zeile „hinzufügen“](referenzen/REF-auswahl-02-hinzufuegen.png) (oh
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.3), Konzept bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-22 | Umgesetzt und getestet (Testbericht 0.18.3), Status „Implementiert“ | Scrum Master |
