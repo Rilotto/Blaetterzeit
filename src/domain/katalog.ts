@@ -4,6 +4,7 @@
  * die Namen der Einträge, nicht IDs.
  */
 import type { Buch } from './buch';
+import vorlagen from './katalogVorlagen.json';
 
 export type KatalogArt = 'genres' | 'tropes' | 'inhaltswarnungen';
 
@@ -31,72 +32,8 @@ export const OBERGRENZE: Record<KatalogArt, number | undefined> = { genres: 10, 
 /** Höchstlänge der Namen von Einträgen und Abschnitten (REQ-171). */
 export const NAME_MAX = 40;
 
-const abschnitt = (id: string, name: string, eintraege: string): KatalogAbschnitt => ({
-  id,
-  name,
-  eintraege: eintraege ? eintraege.split(', ') : [],
-});
-
-const VORLAGEN: Record<KatalogArt, readonly KatalogAbschnitt[]> = {
-  genres: [
-    abschnitt(
-      ALLGEMEIN_ID,
-      'Allgemein',
-      'Romanze, Romantasy, Dark Romance, Romantische Komödie, Sports Romance, Historischer Liebesroman, New Adult, Chick-Lit, Fantasy, Cozy Fantasy, Paranormal, Science-Fiction, Dystopie, Thriller, Psychothriller, Krimi, Cozy Crime, Horror, Gothic, Belletristik, Literarische Fiktion, Zeitgenössisch, Historisch, Young Adult, LGBTQ+, Klassiker, Drama, Lyrik, Comics & Manga, Sachbuch, Memoiren, Ratgeber, True Crime',
-    ),
-  ],
-  tropes: [
-    abschnitt(
-      'romanze',
-      'Romanze',
-      'Enemies to lovers, Friends to lovers, Slow burn, Forced proximity, Only one bed, Fake dating, Marriage of convenience, Second chance, Forbidden love, Grumpy × sunshine, Age gap, Love triangle, He falls first, Touch her and die, Morally grey, Secret identity, Why choose, Small town, Workplace romance, Single parent',
-    ),
-    abschnitt('ton', 'Ton', 'Dark, Spicy, Cozy, Tearjerker, Funny, Slow paced, Fast paced'),
-    abschnitt(
-      'fantasy',
-      'Fantasy',
-      'Found family, Chosen one, Dragons, Fae, Magic academy, Tournament, Heist, Quest, Hidden royalty, Portal, Dark academia, Vampires, Witches, Retelling, Villain romance',
-    ),
-    abschnitt(
-      'science-fiction',
-      'Science-Fiction',
-      'Space opera, First contact, Aliens, Alien romance, Alien invasion, Artificial intelligence, Robots & androids, Clones, Cyberpunk, Time loop, Multiverse, Generation ship, Space colonization, Post-apocalyptic, Rebellion, Hard sci-fi',
-    ),
-    abschnitt(
-      'horror',
-      'Horror',
-      'Haunted house, Small town evil, Cursed object, Isolation, Descent into madness, Cosmic horror, Body horror, Possession, Final girl, Childhood friends',
-    ),
-    abschnitt(
-      'thriller-krimi',
-      'Thriller & Krimi',
-      'Unreliable narrator, Twist ending, Cat and mouse, Serial killer, Locked room, Missing person, Cold case, Domestic thriller, Revenge, Captivity',
-    ),
-    abschnitt(
-      ALLGEMEIN_ID,
-      'Allgemein',
-      'Coming of age, Family saga, Dual timeline, Multiple POV, Grief, Road trip, Time travel, Survival, War, Epistolary',
-    ),
-  ],
-  inhaltswarnungen: [
-    abschnitt('sexuelle-inhalte', 'Sexuelle Inhalte', 'Sexual violence, Dubious consent, Non-consent, Trafficking'),
-    abschnitt('missbrauch', 'Missbrauch', 'Domestic abuse, Emotional abuse, Child abuse, Stalking, Kidnapping, Cheating'),
-    abschnitt('gewalt', 'Gewalt', 'Violence, Blood and injury, Torture, Murder, Gun violence, War, Genocide'),
-    abschnitt(
-      'tod-und-krankheit',
-      'Tod und Krankheit',
-      'Death of a parent, Death of a child, Pregnancy loss, Abortion, Infertility, Terminal illness',
-    ),
-    abschnitt(
-      'psychische-gesundheit',
-      'Psychische Gesundheit',
-      'Suicide, Suicidal thoughts, Self-harm, Eating disorder, Addiction, Depression',
-    ),
-    abschnitt('hass', 'Hass', 'Racism, Homophobia, Transphobia, Misogyny, Ableism, Slavery'),
-    abschnitt('tiere', 'Tiere', 'Animal death, Animal cruelty'),
-    abschnitt(ALLGEMEIN_ID, 'Allgemein', ''),
-  ],
-};
+/** Mitgelieferte Begriffe als reine Daten: Als Zeichenkette im Code gälte „Fantasy“ als Schriftfamilie (Prüfung REQ-003 AK-2). */
+const VORLAGEN: Record<KatalogArt, readonly KatalogAbschnitt[]> = vorlagen;
 
 const kopie = (k: Katalog): Katalog => ({
   abschnitte: k.abschnitte.map((a) => ({ ...a, eintraege: [...a.eintraege] })),
