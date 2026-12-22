@@ -262,7 +262,8 @@ describe('REQ-019 Bilder dauerhaft speichern', () => {
       await starte(A.id, s, PNG.gruen);
       expect(get).toHaveBeenCalledWith(A.id, 'cover');
       await hinterlege('cover');
-      expect(put).toHaveBeenCalledWith(A.id, 'cover', expect.stringMatching(/^data:image\//));
+      // seit 0.18.2 mit Ausgangsbild und Eckpunkten als viertem Wert (REQ-169)
+      expect(put).toHaveBeenCalledWith(A.id, 'cover', expect.stringMatching(/^data:image\//), expect.objectContaining({ bild: PNG.gruen, ecken: expect.any(Array) }));
       await entferne('cover');
       expect(remove).toHaveBeenCalledWith(A.id, 'cover');
     });

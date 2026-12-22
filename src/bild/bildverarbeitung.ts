@@ -52,6 +52,20 @@ export async function bildBegrenzen(dataUrl: string, maxKante = MAX_KANTE): Prom
 }
 
 /**
+ * Ausgangsbild eines Zuschnitts (REQ-169): höchstens MAX_KANTE Pixel. Kleinere Bilder bleiben unverändert (keine
+ * erneute JPEG-Kompression), ebenso nicht ladbare.
+ */
+export async function ausgangsbild(dataUrl: string): Promise<string> {
+  if (!canvasVerfuegbar()) return dataUrl;
+  try {
+    const img = await bildLaden(dataUrl);
+    return begrenzungsfaktor(img.naturalWidth, img.naturalHeight, MAX_KANTE) < 1 ? await bildBegrenzen(dataUrl) : dataUrl;
+  } catch {
+    return dataUrl;
+  }
+}
+
+/**
  * Zuschnitt bestätigen (REQ-017): Inhalt zwischen den vier Ecken (normiert 0…1) geradeziehen,
  * im Seitenverhältnis des Zielbereichs (Breite/Höhe). Ohne Canvas (Testumgebung) bleibt das Bild unverändert.
  */

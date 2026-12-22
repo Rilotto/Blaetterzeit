@@ -88,11 +88,11 @@ export function quader(
   });
 }
 
-/** Inhalte der sechs logischen Buchflächen (REQ-076, AK-3/AK-4). */
+/** Inhalte der sechs logischen Buchflächen (REQ-076, AK-3/AK-4); Rückseite mit Foto (REQ-168). */
 export function flaechenInhalte(titel: string, bilder: Bilder): Record<Seite, Inhalt> {
   return {
     vorne: bilder.cover ? { art: 'bild', bild: bilder.cover } : { art: 'primaer', titel },
-    hinten: { art: 'primaer' },
+    hinten: bilder.rueckseite ? { art: 'bild', bild: bilder.rueckseite } : { art: 'primaer' },
     ruecken: bilder.ruecken ? { art: 'bild', bild: bilder.ruecken } : { art: 'primaer' },
     schnitt: bilder.schnitt ? { art: 'bild', bild: bilder.schnitt } : { art: 'muster', linien: 'senkrecht' },
     oben: { art: 'muster', linien: 'waagerecht' },

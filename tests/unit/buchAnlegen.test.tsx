@@ -11,6 +11,7 @@ import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 import BuecherAnsicht from '@/views/BuecherAnsicht';
 
 vi.mock('@/bild/bildverarbeitung', () => ({
+  ausgangsbild: async (bild: string) => bild,
   zuschneiden: async (bild: string) => bild,
   bildBegrenzen: async (bild: string) => bild,
   mittigZuschneiden: async (bild: string) => bild,

@@ -5,6 +5,8 @@
  *  - @/buchdetails/automatischerZuschnitt: onlineCoverZuschneiden, geaenderteBereiche, bilderNeuZuschneiden
  *  - Canvas fehlt in jsdom: mittigZuschneiden wird partiell gemockt und markiert das Bild mit „|<verhältnis>“.
  *    So ist im Bildspeicher ablesbar, auf welche Verhältnisse (in welcher Reihenfolge) zugeschnitten wurde.
+ *  - Seit 0.18.2 (REQ-169) gelten AK-4 bis AK-6 nur für Bilder ohne Ausgangsbild: Die Startbilder hier haben keins
+ *    (getVorlage liefert undefined). Bilder mit Ausgangsbild prüft REQ-169.
  */
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -14,7 +16,7 @@ import { ausschnittNoetig, mittigerAusschnitt, verhaeltnisGleich } from '@/bild/
 import { bilderNeuZuschneiden, geaenderteBereiche, onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
 import type { Treffer } from '@/barcode/treffer';
 import type { Buch } from '@/domain/buch';
-import type { BookRepository, ImageStore } from '@/storage';
+import type { BookRepository, Bildvorlage, ImageStore } from '@/storage';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import BuchDetails from '@/views/BuchDetails';
 import BuecherAnsicht from '@/views/BuecherAnsicht';
@@ -45,11 +47,23 @@ const nah = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 function speicherFake(start: Record<string, string> = {}) {
   const daten = new Map(Object.entries(start));
+  // Startbilder sind Altbilder ohne Ausgangsbild; ein Ausgangsbild gibt es nur, wenn es mit `put` übergeben wurde (REQ-169).
+  const vorlagen = new Map<string, Bildvorlage>();
   const s = {
     daten,
+    vorlagen,
+    getVorlage: vi.fn(async (id: string, b: string) => vorlagen.get(`${id}|${b}`)),
     get: vi.fn(async (id: string, b: string) => daten.get(`${id}|${b}`)),
-    put: vi.fn(async (id: string, b: string, d: string) => void daten.set(`${id}|${b}`, d)),
-    remove: vi.fn(async (id: string, b: string) => void daten.delete(`${id}|${b}`)),
+    put: vi.fn(async (id: string, b: string, d: string, vorlage?: Bildvorlage | 'behalten') => {
+      daten.set(`${id}|${b}`, d);
+      if (vorlage === 'behalten') return;
+      if (vorlage) vorlagen.set(`${id}|${b}`, vorlage);
+      else vorlagen.delete(`${id}|${b}`);
+    }),
+    remove: vi.fn(async (id: string, b: string) => {
+      daten.delete(`${id}|${b}`);
+      vorlagen.delete(`${id}|${b}`);
+    }),
   };
   return s as typeof s & ImageStore;
 }
@@ -141,7 +155,7 @@ describe('REQ-115 Fachfunktionen', () => {
   });
 
   it.each([
-    ['Format Taschenbuch → Kleinformat', { format: 'print', unterformat: 'taschenbuch' }, { format: 'print', unterformat: 'kleinformat' }, ['ruecken', 'cover', 'schnitt']],
+    ['Format Taschenbuch → Kleinformat', { format: 'print', unterformat: 'taschenbuch' }, { format: 'print', unterformat: 'kleinformat' }, ['ruecken', 'cover', 'schnitt', 'rueckseite']],
     ['Dicke 2 → 4', { breiteMm: 120, hoeheMm: 180, dickeMm: 20 }, { breiteMm: 120, hoeheMm: 180, dickeMm: 40 }, ['ruecken', 'schnitt']],
     ['Seitenzahl ohne Dicke 200 → 600', { format: 'print', unterformat: 'taschenbuch', seitenanzahl: 200 }, { format: 'print', unterformat: 'taschenbuch', seitenanzahl: 600 }, ['ruecken', 'schnitt']],
     ['Seitenzahl mit hinterlegter Dicke', { dickeMm: 30, seitenanzahl: 200 }, { dickeMm: 30, seitenanzahl: 600 }, []],
@@ -354,7 +368,7 @@ describe('REQ-115 Buchdetails', () => {
     await vi.waitFor(() => expect(s.daten.get(`${id}|ruecken`)).toBe(`R|${40 / 180}`), W);
     expect(s.daten.get(`${id}|schnitt`)).toBe(`S|${40 / 180}`);
     expect(s.daten.get(`${id}|cover`)).toBe('C');
-    expect(s.put).not.toHaveBeenCalledWith(id, 'cover', expect.anything());
+    expect(s.put.mock.calls.filter((c) => c[1] === 'cover')).toEqual([]);
   });
 
   it('[REQ-115/AK-4] Taschenbuch → Paperback gesichert: Cover mittig auf 13,8 : 21,8 zugeschnitten', async () => {
@@ -375,5 +389,7 @@ describe('REQ-115 Buchdetails', () => {
     expect(kette.map((v, i) => nah(v, [TB, KF, TB][i]))).toEqual([true, true, true]);
     const letzterAufruf = vi.mocked(mittigZuschneiden).mock.calls.at(-1)!;
     expect(letzterAufruf[0]).toBe(`${PNG}|${TB}|${KF}`);
+    // Das beschnittene Altbild wird dabei nicht zum Ausgangsbild (REQ-169 AK-5).
+    expect(s.vorlagen.size).toBe(0);
   });
 });

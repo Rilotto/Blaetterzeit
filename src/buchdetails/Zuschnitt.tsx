@@ -4,7 +4,7 @@ import type { Bildbereich } from '@/storage/ImageStore';
 import { buchdetailsFarbe, textstufe, abstand, zuschnittLupeSchatten } from '@/theme';
 import Kopfzeile from './Kopfzeile';
 import { FEINJUSTIERUNG, LUPE, feinjustiert, lupenSeite } from './feinjustierung';
-import { RAND, seitenverhaeltnis, type MassQuelle } from './masse';
+import { RAND, imCoverformat, seitenverhaeltnis, type MassQuelle } from './masse';
 
 interface Props {
   bild: string;
@@ -272,7 +272,7 @@ export default function Zuschnitt({ bild, bereich, onBestaetigen, onZurueck, mas
   };
 
   return (
-    <section aria-label="Zuschnitt" data-startformat={bereich === 'cover' ? 'cover' : 'schmal'} data-bereich-zuschnitt={bereich} style={ansichtStil}>
+    <section aria-label="Zuschnitt" data-startformat={imCoverformat(bereich) ? 'cover' : 'schmal'} data-bereich-zuschnitt={bereich} style={ansichtStil}>
       <Kopfzeile onZurueck={onZurueck} />
       <div ref={flaecheRef} data-zuschnitt-flaeche="" style={flaecheStil}>
         {lupe ? <Lupe bild={bild} ecken={ecken} zustand={lupe} /> : null}

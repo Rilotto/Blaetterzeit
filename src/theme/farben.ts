@@ -466,6 +466,8 @@ export type BuchdetailsFarbrolle =
   | "bereichsflaeche"
   | "bereichsrahmen"
   | "bereichsbeschriftung"
+  | "seitenanzeigeAktiv"
+  | "seitenanzeigeInaktiv"
   | "titel"
   | "auswahlmenueFlaeche"
   | "auswahlmenueSchrift"
@@ -494,6 +496,8 @@ export const buchdetailsFarbrollen: Record<BuchdetailsFarbrolle, FarbrubrikId> =
     bereichsflaeche: "ghost",
     bereichsrahmen: "ghostframe",
     bereichsbeschriftung: "primaer",
+    seitenanzeigeAktiv: "primaer",
+    seitenanzeigeInaktiv: "tertiaer",
     titel: "tertiaer",
     auswahlmenueFlaeche: "hintergrund",
     auswahlmenueSchrift: "dunkelbraun",
@@ -766,6 +770,9 @@ export const buecherFarbe = (rolle: BuecherFarbrolle): string =>
 /** CSS-Ausdruck einer Farbrolle der Buchdetails, z. B. `var(--bz-farbe-tertiaer)`. */
 export const buchdetailsFarbe = (rolle: BuchdetailsFarbrolle): string =>
   rubrikFarbe(buchdetailsFarbrollen[rolle]);
+
+/** Inaktiver Punkt der Seitenanzeige unter dem Buch (REQ-168): Rolle `seitenanzeigeInaktiv` abgeschwächt, klar schwächer als die Pille. */
+export const seitenanzeigePunkt = `color-mix(in srgb, ${rubrikFarbe(buchdetailsFarbrollen.seitenanzeigeInaktiv)} 55%, transparent)`;
 
 /** CSS-Ausdruck einer Farbrolle „Lesestatus und Fortschritt“, z. B. `var(--bz-farbe-primaer)`. */
 export const fortschrittFarbe = (rolle: FortschrittFarbrolle): string =>

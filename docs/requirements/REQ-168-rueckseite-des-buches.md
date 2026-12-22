@@ -1,7 +1,7 @@
 ---
 id: REQ-168
 titel: Buchdetails – Rückseite des Buches mit Foto, Wischen und Seitenanzeige
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -51,6 +51,7 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 - **Wenn** der Nutzer im Cover nach links wischt, im zweiten Durchlauf die rechte Markierung antippt
 - **Dann** ist statt des Covers die Rückseite zu sehen, die rechte Markierung ist die Pille, Buchrücken und Schnitt sind unverändert
 - **Und** nach einem Wischen nach rechts bzw. Antippen der linken Markierung ist wieder das Cover zu sehen und die linke Markierung die Pille
+- **Und** gewendet wird ab 40 px waagerechtem Weg, wenn der waagerechte Weg größer ist als der senkrechte; eine kürzere Bewegung wendet nicht (**Auslegung**)
 
 ### AK-3 Wischen und Scrollen lösen nichts anderes aus
 - **Gegeben** die Buchdetails zeigen das Cover, im zweiten Durchlauf die Rückseite
@@ -120,3 +121,4 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.2), vom CEO bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Priorität „Should“ (Festlegung Anforderungsmanager wie REQ-167). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-22 | AK-2 präzisiert: Wischschwelle 40 px, waagerechter Weg größer als senkrechter (**Auslegung**, Vorgabe Scrum Master, vom CEO noch nicht gesehen). Status unverändert | Anforderungsmanager |

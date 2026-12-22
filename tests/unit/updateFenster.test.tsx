@@ -88,8 +88,9 @@ describe('Update-Fenster in der App', () => {
       await q.standardProfilRepository().nameSpeichern('Christine');
     });
     expect(fenster()!.querySelector('[data-update-titel]')).toHaveTextContent('Hey Christine, das ist neu:');
-    expect([...fenster()!.querySelectorAll('[data-update-stichwort]')].map((s) => s.textContent)).toEqual(['Update-Fenster:', 'Versionsinfo:', 'Gelesen:', 'Beendet am:']);
-    expect(fenster()!.querySelector('[data-update-punkt]')).toHaveTextContent('Update-Fenster: Nach jedem Update siehst du hier kurz, was sich geändert hat.');
+    expect([...fenster()!.querySelectorAll('[data-update-version="0.18.1"] [data-update-stichwort]')].map((s) => s.textContent)).toEqual(['Update-Fenster:', 'Versionsinfo:', 'Gelesen:', 'Beendet am:']);
+    expect(fenster()!.querySelector('[data-update-version]')).toHaveAttribute('data-update-version', '0.18.2');
+    expect(fenster()!.querySelector('[data-update-version="0.18.1"] [data-update-punkt]')).toHaveTextContent('Update-Fenster: Nach jedem Update siehst du hier kurz, was sich geändert hat.');
     expect(await einst.lesen('zuletztGeseheneVersion')).toBeUndefined();
     fireEvent.click(fenster()!.querySelector('[data-update-schliessen]')!);
     await warte();

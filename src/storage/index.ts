@@ -40,7 +40,7 @@ export { EINSTELLUNG_SCHLUESSEL } from './EinstellungRepository';
 export { InMemoryEinstellungRepository } from './InMemoryEinstellungRepository';
 export type { Uebersichtsansicht } from './AnsichtRepository';
 export { InMemoryAnsichtRepository } from './InMemoryAnsichtRepository';
-export type { Bildbereich } from './ImageStore';
+export type { Bildbereich, Bildvorlage } from './ImageStore';
 export { BILDBEREICHE } from './ImageStore';
 
 /**

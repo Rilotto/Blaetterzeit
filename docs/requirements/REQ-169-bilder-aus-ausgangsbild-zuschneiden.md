@@ -1,7 +1,7 @@
 ---
 id: REQ-169
 titel: Bilder nach Maßänderung aus dem Ausgangsbild neu zuschneiden
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
