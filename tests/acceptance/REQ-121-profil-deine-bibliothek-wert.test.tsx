@@ -16,6 +16,13 @@ import { betragText, bibliothekswertCent } from '@/domain/bibliothekswert';
 import { InMemoryProfilRepository } from '@/storage';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import ProfilAnsicht from '@/views/ProfilAnsicht';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => {
@@ -88,7 +95,7 @@ async function starteApp(eintraege: Eintrag[]): Promise<AppWelt> {
   for (const e of eintraege) await repo.save(buch(e));
   const st = await import('@/storage');
   const App = (await import('@/App')).default as unknown as ComponentType<Record<string, unknown>>;
-  render(<App einstellungRepository={new st.InMemoryEinstellungRepository()} />);
+  render(<App einstellungRepository={gesehen(new st.InMemoryEinstellungRepository())} />);
   await warte();
   return { App };
 }

@@ -30,6 +30,7 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 - Wenn für das Buch eine Seitenanzahl gespeichert ist, muss das System unter der Statuspille einen Lesefortschrittsbalken darstellen.
 - Annahme (nicht blockierend, vom CEO im Prototyp zu prüfen): Ist eine Seitenanzahl, aber noch kein Fortschritt gespeichert (Menü „Buchlänge“ gesichert, „Aktuelle Seite“ ohne Sichern geschlossen), zeigt das System den leeren Balken mit „0 / <Seitenanzahl>“ (ohne gespeicherten Modus gilt „Seite“).
 - Das System muss den Balken im Fortschrittsmodus „Seite“ (REQ-024) im Anteil „aktuelle Seite / Seitenanzahl“ und im Fortschrittsmodus „%“ im Anteil „Prozentwert / 100“ seiner Gesamtlänge füllen.
+- Ausnahme: Bei Status *gelesen* zeigt das System statt des gespeicherten Fortschritts 100 % (voller Balken, „400 / 400“ bzw. „100 %“, REQ-167). AK-2 bis AK-4 und AK-8 gelten für Bücher mit anderem Status.
 - Das System muss den ungefüllten Teil des Balkens in Farbrubrik „GhostFrame“ und die Füllung in Farbrubrik „Primär“ darstellen.
 - Das System muss unter dem Balken im Fortschrittsmodus „Seite“ die Angabe „<aktuelle Seite> / <Seitenanzahl>“ (Beispiel „42 / 400“) und im Fortschrittsmodus „%“ die Angabe „<Prozentwert> %“ (Beispiel „5 %“) in Farbrubrik „Dunkelbraun“ darstellen.
 - Das System darf im Fortschrittsmodus „Seite“ keine Prozentangabe und in keinem Modus den Punkt am Balkenanfang aus dem Referenzbild darstellen.
@@ -110,3 +111,4 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 | 2026-11-10 | Erstellt (Entwurf aus CEO-Beschreibung, Erweiterung 2) | Anforderungsmanager |
 | 2026-11-10 | CEO-Antworten eingearbeitet: F3/F4 Fortschrittsmodus „%“ (Balken auch ohne Seitenanzahl, Anzeige „5 %“, neu AK-4), Herz nur ohne Seitenanzahl und Prozentwert (AK-1); F8 Farben (neu AK-6); AK-3 auf CEO-Beispiel 50/200 geändert. Priorität Must. Status „Abgestimmt“ (CEO 2026-11-10) | Anforderungsmanager |
 | 2026-11-10 | Seitenanzahl ist jetzt immer Voraussetzung (CEO: „Ja, auch beim %-Modus muss ich die Seitenanzahl angeben.“). Entfallen: „Balken bei Seitenanzahl ODER Prozentwert“. Herz, solange keine Seitenanzahl hinterlegt ist; Herz öffnet Menü „Buchlänge“ (REQ-025). Geändert: AK-1, AK-4 (mit Seitenanzahl 400), AK-7; neu AK-8 (Annahme „0 / 400“). Status „Abgestimmt“ (CEO 2026-11-10) | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Ausnahme für Bücher mit Status *gelesen*: 100 % (REQ-167). AKs unverändert, sie gelten für Bücher mit anderem Status. Status unverändert | Anforderungsmanager |

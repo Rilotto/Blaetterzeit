@@ -25,6 +25,7 @@ import type { Liste } from '@/domain/listen';
 import type { Lage, Regal } from '@/domain/regal';
 import type { EinstellungSchluessel } from '@/storage';
 import { farbdesigns } from '@/theme';
+import { APP_VERSION } from '@/plattform/version';
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => {
@@ -32,6 +33,8 @@ beforeEach(() => {
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.stubGlobal('IDBKeyRange', IDBKeyRange);
 });
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+beforeEach(() => localStorage.setItem('blaetterzeit.einstellung.zuletztGeseheneVersion', APP_VERSION));
 afterEach(async () => {
   cleanup();
   vi.useRealTimers();

@@ -1,7 +1,7 @@
 /**
- * Akzeptanztests REQ-085 – Buchfeld „Beendet am“: automatisch beim Status *gelesen*, überschreibbar im Reiter „Details“.
+ * Akzeptanztests REQ-085 – Buchfeld „Beendet am“: Abfrage beim Status *gelesen* (REQ-167), überschreibbar im Reiter „Details“.
  * Abgeleitet aus dem REQ-Text. Schnittstellen laut Entwickler (Sprint 09): Buch.beendetAm („JJJJ-MM-TT“),
- * statusSetzen(buch, status, jetzt); Zeile [data-ausgabe-zeile="beendet"], Blattfeld [data-blatt-feld="beendet"],
+ * Abfrage [data-rueckfrage-fenster="beendet-heute"] mit „Ja“ (0.18.1, REQ-167); Zeile [data-ausgabe-zeile="beendet"], Blattfeld [data-blatt-feld="beendet"],
  * Sichern [data-blatt-sichern="beendet"]; Statusmenü wie REQ-022 (Rolle „menu“, Name „Status wählen“).
  * Neustart = neue Modulinstanz auf derselben (Fake-)IndexedDB.
  */
@@ -10,7 +10,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { statusSetzen, type Buch } from '@/domain/buch';
+import type { Buch } from '@/domain/buch';
 import type { BookRepository, ImageStore } from '@/storage';
 import { InMemoryEinstellungRepository } from '@/storage';
 
@@ -99,11 +99,20 @@ async function statusWaehlen(d: HTMLElement, name: string) {
   await tippe(within(m).getAllByRole('menuitem').find((e) => norm(e.textContent) === name)!);
   await warte(60);
 }
+const abfrage = () => document.querySelector<HTMLElement>('[data-rueckfrage-fenster="beendet-heute"]');
+/** Status *gelesen* wählen und die Abfrage (REQ-167) mit „Ja“ beantworten. */
+async function gelesenMitJa(d: HTMLElement) {
+  await statusWaehlen(d, 'gelesen');
+  await waitFor(() => expect(abfrage()).not.toBeNull(), W);
+  await tippe(within(abfrage()!).getByRole('button', { name: 'Ja' }));
+  await warte(60);
+  expect(abfrage()).toBeNull();
+}
 
 describe('REQ-085 „Beendet am“', () => {
-  it('[REQ-085/AK-1] *am lesen* ohne „Beendet am“, heute 22.11.2026, Status auf *gelesen* → „Beendet am“ 22.11.2026, auch nach Neustart', async () => {
+  it('[REQ-085/AK-1] *am lesen* ohne „Beendet am“, heute 22.11.2026, Status auf *gelesen* und Abfrage mit „Ja“ → „Beendet am“ 22.11.2026, auch nach Neustart', async () => {
     const { d, id } = await mitBuch(buch(), false);
-    await statusWaehlen(d, 'gelesen');
+    await gelesenMitJa(d);
     const b = await gespeichert(id);
     expect(b?.status).toBe('gelesen');
     expect(b?.beendetAm).toBe('2026-11-22');
@@ -119,20 +128,37 @@ describe('REQ-085 „Beendet am“', () => {
     [um(2026, 11, 22, 0, 5), '2026-11-22'],
     [um(2026, 11, 22, 23, 55), '2026-11-22'],
     [um(2026, 12, 31, 23, 59), '2026-12-31'],
-  ])('[REQ-085/AK-1] Tag nach lokaler Gerätezeit (%s → %s)', (zeit, erwartet) => {
-    expect(statusSetzen(buch(), 'gelesen', zeit).beendetAm).toBe(erwartet);
+  ])('[REQ-085/AK-1] Tag nach lokaler Gerätezeit (%s → %s)', async (zeit, erwartet) => {
+    const { d, id } = await mitBuch(buch(), false, () => zeit);
+    await gelesenMitJa(d);
+    expect((await gespeichert(id))?.beendetAm).toBe(erwartet);
   });
 
-  it.each(['ungelesen', 'abgebrochen', 'wunschliste'] as const)('[REQ-085/AK-1] Wechsel von *%s* auf *gelesen* setzt ebenfalls heute', (von) => {
-    expect(statusSetzen(buch({ status: von }), 'gelesen', HEUTE).beendetAm).toBe('2026-11-22');
+  it.each(['ungelesen', 'abgebrochen', 'wunschliste'] as const)('[REQ-085/AK-1] Wechsel von *%s* auf *gelesen*, „Ja“ setzt ebenfalls heute', async (von) => {
+    const { d, id } = await mitBuch(buch({ status: von }), false);
+    await gelesenMitJa(d);
+    expect((await gespeichert(id))?.beendetAm).toBe('2026-11-22');
   });
 
-  it('[REQ-085/AK-1] erneuter Wechsel auf *gelesen* überschreibt ein früheres Datum; andere Wechsel lassen es stehen', () => {
-    const b = buch({ status: 'gelesen', beendetAm: '2019-03-14' });
-    const weg = statusSetzen(b, 'am_lesen', HEUTE);
-    expect(weg.beendetAm).toBe('2019-03-14');
-    expect(statusSetzen(weg, 'gelesen', HEUTE).beendetAm).toBe('2026-11-22');
-    expect(statusSetzen(buch(), 'abgebrochen', HEUTE).beendetAm).toBeUndefined();
+  it('[REQ-085/AK-1] ohne Rückfrage wird kein Datum gesetzt: vor der Antwort und bei anderem Status bleibt „Beendet am“ leer', async () => {
+    const { w, d, id } = await mitBuch(buch(), false);
+    await statusWaehlen(d, 'abgebrochen');
+    expect(abfrage()).toBeNull();
+    expect((await w.repo.get(id))?.beendetAm).toBeUndefined();
+    await statusWaehlen(d, 'gelesen');
+    expect(abfrage()).not.toBeNull();
+    const b = await gespeichert(id);
+    expect(b?.status).toBe('gelesen');
+    expect(b?.beendetAm).toBeUndefined();
+  });
+
+  it('[REQ-085/AK-1] ein vorhandenes Datum bleibt bei jedem Wechsel stehen, auch beim erneuten Wechsel auf *gelesen*', async () => {
+    const { w, d, id } = await mitBuch(buch({ status: 'gelesen', beendetAm: '2019-03-14' }), false);
+    await statusWaehlen(d, 'am lesen');
+    expect(await w.repo.get(id)).toMatchObject({ status: 'am_lesen', beendetAm: '2019-03-14' });
+    await statusWaehlen(d, 'gelesen');
+    expect(abfrage()).toBeNull();
+    expect(await gespeichert(id)).toMatchObject({ status: 'gelesen', beendetAm: '2019-03-14' });
   });
 
   it('[REQ-085/AK-1] Zeile „Beendet am“ direkt unter „Hinzugefügt“; ohne Datum ohne Wert, Blatt leer', async () => {

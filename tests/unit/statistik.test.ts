@@ -124,10 +124,11 @@ describe('Vergleich, Balken, Lesetage, Serie, Kalender', () => {
 });
 
 describe('Beendet am (REQ-085) und gemerkte Pille (REQ-079)', () => {
-  it('Statuswechsel auf gelesen setzt heute, Texte und Einlesen', () => {
-    const b = statusSetzen(buch({ beendetAm: '2019-03-14' }), 'gelesen', HEUTE);
-    expect(b.beendetAm).toBe('2026-11-22');
-    expect(statusSetzen(b, 'abgebrochen', HEUTE).beendetAm).toBe('2026-11-22');
+  it('Statuswechsel lässt „Beendet am“ stehen (REQ-167), Texte und Einlesen', () => {
+    const b = statusSetzen(buch({ beendetAm: '2019-03-14' }), 'gelesen');
+    expect(b.beendetAm).toBe('2019-03-14');
+    expect(statusSetzen(b, 'abgebrochen').beendetAm).toBe('2019-03-14');
+    expect(statusSetzen(buch({}), 'gelesen')).not.toHaveProperty('beendetAm');
     expect(beendetAusText('14.03.2019')).toBe('2019-03-14');
     expect(beendetDatumText('2019-03-14')).toBe('14.03.2019');
     expect(beendetText('2019-03-14')).toBe('März 2019');

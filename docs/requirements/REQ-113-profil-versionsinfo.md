@@ -1,6 +1,6 @@
 ---
 id: REQ-113
-titel: Seite „Profil“ – Zeile „Versionsinfo“ im Abschnitt „App“, nur Anzeige, aus einer einzigen Versionsquelle
+titel: Seite „Profil“ – Zeile „Versionsinfo“ im Abschnitt „App“, Version nicht änderbar, aus einer einzigen Versionsquelle
 status: Implementiert
 prioritaet: Should
 art: funktional
@@ -20,14 +20,14 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 ## Anforderung (Satzschablone)
 
-- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Autorennamen“ (REQ-156), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Hintergrundbild, Regalbretter, Logo, Autorennamen, Versionsinfo; CEO 2026-11-30, **Auslegung**: „Autorennamen“ an REQ-156 angeglichen). Sie ist gestaltet wie die übrigen Zeilen der Karte, aber ohne Pfeil.
+- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Autorennamen“ (REQ-156), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Hintergrundbild, Regalbretter, Logo, Autorennamen, Versionsinfo; CEO 2026-11-30, **Auslegung**: „Autorennamen“ an REQ-156 angeglichen). Sie ist gestaltet wie die übrigen Zeilen der Karte, mit Pfeil „›“ hinter der Version (REQ-166).
 - Das System muss in der Zeile rechts die Version der laufenden App anzeigen.
-- Die Zeile dient nur der Anzeige. Wenn der Nutzer sie antippt, darf das System nichts öffnen und nichts verändern. Der Nutzer kann die Version in der App nicht ändern.
+- Wenn der Nutzer die Zeile antippt, muss das System das Fenster „Versionsinfo“ mit den Änderungen öffnen (REQ-166). Der Nutzer kann die Version in der App nicht ändern.
 - Anzeigeformat (**Auslegung**): „<Hauptversion>.<Nebenversion>“, z. B. „0.11“. Die dritte Stelle (Patch) wird nur angezeigt, wenn sie größer als 0 ist, z. B. „0.11.2“.
 
 **Randbedingung: eine einzige Versionsquelle (Auslegung)**
 - Die Version wird an genau einer Stelle im Projekt gepflegt: im Feld `version` der `package.json`. Die angezeigte Version, der `versionName` der Android-APK und das Release-Tag werden daraus abgeleitet, damit sie nie auseinanderlaufen.
-- Aktueller Stand: 0.17.3, angezeigt „0.17.3“.
+- Aktueller Stand: 0.18.1, angezeigt „0.18.1“.
 
 ## Akzeptanzkriterien
 
@@ -35,22 +35,22 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
 - **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“
-- **Und** die Zeile „Versionsinfo“ hat keinen Pfeil „›“
+- **Und** die Zeile „Versionsinfo“ hat einen Pfeil „›“
 
-### AK-2 Aktuelle Version 0.17.3
-- **Gegeben** die zentrale Versionsquelle enthält 0.17.3
+### AK-2 Aktuelle Version 0.18.1
+- **Gegeben** die zentrale Versionsquelle enthält 0.18.1
 - **Wenn** die Seite „Profil“ angezeigt wird
-- **Dann** zeigt die Zeile „Versionsinfo“ rechts genau „0.17.3“
+- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.18.1“
 
 ### AK-3 Anzeigeformat
 - **Gegeben** die zentrale Versionsquelle enthält 0.12.0 bzw. 0.11.2 bzw. 1.0.0
 - **Wenn** die Seite „Profil“ angezeigt wird
 - **Dann** zeigt die Zeile „0.12“ bzw. „0.11.2“ bzw. „1.0“
 
-### AK-4 Nur Anzeige
+### AK-4 Version nicht änderbar
 - **Gegeben** die Seite „Profil“ ist geöffnet
 - **Wenn** der Nutzer die Zeile „Versionsinfo“ antippt
-- **Dann** öffnet sich kein Blatt, kein Fenster und kein Eingabefeld, und nichts ändert sich
+- **Dann** öffnet sich das Fenster „Versionsinfo“ (REQ-166) ohne Eingabefeld, und die Version ändert sich nicht
 
 ### AK-5 Eine einzige Quelle
 - **Gegeben** das Projekt
@@ -60,7 +60,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Build-Nummer, Datum oder Änderungsprotokoll in der App.
+- Build-Nummer oder Datum in der App. Die Änderungen je Version regeln REQ-165 und REQ-166.
 - Prüfung auf neuere Versionen.
 
 ## Qualitätsanforderungen
@@ -91,3 +91,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-12-09 | Version 0.17.1. Mini-Änderung: aktueller Stand und AK-2 auf 0.17.1 (Anzeige nach AK-3 „0.17.1“). AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-16 | Version 0.17.2. Mini-Änderung: aktueller Stand und AK-2 auf 0.17.2 (Anzeige nach AK-3 „0.17.2“). AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-16 | Version 0.17.3. Mini-Änderung: aktueller Stand und AK-2 auf 0.17.3 (Anzeige nach AK-3 „0.17.3“). AK-3 unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Zeile mit Pfeil, Antippen öffnet die Änderungen (REQ-166); aktueller Stand und AK-2 auf 0.18.1 (Anzeige „0.18.1“). Titel, Anforderung, AK-1, AK-2, AK-4 und Abgrenzung angepasst, AK-3 und AK-5 unverändert. CEO 2026-12-22: „alles perfekt“, „ja bitte!“. Status unverändert | Anforderungsmanager |

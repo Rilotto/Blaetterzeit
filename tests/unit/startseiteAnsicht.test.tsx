@@ -201,17 +201,20 @@ describe('Standard-Zitat (REQ-106, AK-1/AK-6/AK-7)', () => {
 });
 
 describe('Profil › App › Versionsinfo (REQ-113)', () => {
-  it('letzte Zeile unter „Logo“ (REQ-122), ohne Pfeil, nur Anzeige; aktuelle Version', async () => {
+  it('letzte Zeile unter „Logo“ (REQ-122), mit Pfeil, öffnet die Änderungen (REQ-166); aktuelle Version', async () => {
     render(<ProfilAnsicht profilRepository={new InMemoryProfilRepository()} />);
     await warte();
     const zeilen = [...document.querySelectorAll('[data-profil-karte] [data-profil-zeile]')].map((z) => z.getAttribute('data-profil-zeile'));
     expect(zeilen[0]).toBe('design');
     expect(zeilen.slice(-2)).toEqual(['autorennamen', 'versionsinfo']);
     const zeile = q('[data-profil-zeile="versionsinfo"]')!;
-    expect(zeile.tagName).not.toBe('BUTTON');
-    expect(zeile.querySelector('[data-zeile-pfeil]')).toBeNull();
-    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.17.3');
+    expect(zeile.querySelector('[data-zeile-pfeil]')!.textContent).toBe('›');
+    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.18.1');
     await tippe(zeile);
+    const fenster = document.querySelector('[role="dialog"][aria-label="Versionsinfo"]')!;
+    expect(fenster.querySelector('input')).toBeNull();
+    expect(fenster.querySelectorAll('[data-update-version="0.18.1"] [data-update-punkt]')).toHaveLength(4);
+    await tippe(fenster.querySelector('[aria-label="Schließen"]')!);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     cleanup();
     render(<ProfilAnsicht profilRepository={new InMemoryProfilRepository()} appVersion="0.11.2" />);

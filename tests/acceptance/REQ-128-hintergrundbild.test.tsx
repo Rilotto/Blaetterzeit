@@ -20,6 +20,13 @@ import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 import { rubrikFarbe } from '@/theme';
 import ProfilAnsicht from '@/views/ProfilAnsicht';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 const T = vi.hoisted(() => ({
   buecher: [{ id: '12800000-0000-4000-8000-000000000001', titel: 'Hintergrund-Testbuch', status: 'ungelesen' as const }],
@@ -101,7 +108,7 @@ async function reglerAuf(wert: number) {
 }
 
 async function vorbelegt(bilder: [string, string][], aktiv?: string, abdeckung?: number) {
-  const einst = new InMemoryEinstellungRepository();
+  const einst = gesehen(new InMemoryEinstellungRepository());
   const ablage = new InMemoryImageStore();
   const s = new HintergrundSteuerung(einst, ablage);
   for (const [id, url] of bilder) await s.hinzufuegen(url, id);
@@ -110,7 +117,7 @@ async function vorbelegt(bilder: [string, string][], aktiv?: string, abdeckung?:
   return { einst, ablage };
 }
 
-async function appProfil(einst = new InMemoryEinstellungRepository(), ablage = new InMemoryImageStore()) {
+async function appProfil(einst = gesehen(new InMemoryEinstellungRepository()), ablage = new InMemoryImageStore()) {
   render(<App einstellungRepository={einst} bildspeicher={ablage} />);
   await menue('Profil');
   await vi.waitFor(() => expect(zeile()).not.toBeNull(), W);
@@ -118,7 +125,7 @@ async function appProfil(einst = new InMemoryEinstellungRepository(), ablage = n
   return { einst, ablage };
 }
 
-function profilAnsicht(galerie: () => Promise<string | null>, einst = new InMemoryEinstellungRepository(), ablage = new InMemoryImageStore()) {
+function profilAnsicht(galerie: () => Promise<string | null>, einst = gesehen(new InMemoryEinstellungRepository()), ablage = new InMemoryImageStore()) {
   render(
     <ProfilAnsicht
       einstellungRepository={einst}
@@ -187,7 +194,7 @@ describe('AK-1 Zeile und Reihenfolge', () => {
   });
 
   it('[REQ-128/AK-1] Fehlerfall: gespeicherte aktive Wahl verweist auf fehlende Bilddatei → „Kein Bild“, kein Hintergrund', async () => {
-    const einst = new InMemoryEinstellungRepository();
+    const einst = gesehen(new InMemoryEinstellungRepository());
     await einst.speichern('hintergrundBilder', JSON.stringify([ID_A]));
     await einst.speichern('hintergrundBild', ID_A);
     await appProfil(einst, new InMemoryImageStore());
@@ -717,7 +724,7 @@ describe('AK-6 Palettenwechsel und ohne Bild', () => {
   });
 
   it('[REQ-128/AK-6] ohne je ein Bild: kein Hintergrundbild, Inhalt einfarbig (unverändert)', async () => {
-    render(<App einstellungRepository={new InMemoryEinstellungRepository()} bildspeicher={new InMemoryImageStore()} />);
+    render(<App einstellungRepository={gesehen(new InMemoryEinstellungRepository())} bildspeicher={new InMemoryImageStore()} />);
     await warte(50);
     expect(ebene()).toBeNull();
     expect(main().style.backgroundColor).toBe(rubrikFarbe('hintergrund'));

@@ -36,6 +36,7 @@ export { InMemoryZitatRepository } from './InMemoryZitatRepository';
 export { InMemoryProfilRepository } from './InMemoryProfilRepository';
 export { InMemoryListenRepository } from './InMemoryListenRepository';
 export type { EinstellungSchluessel } from './EinstellungRepository';
+export { EINSTELLUNG_SCHLUESSEL } from './EinstellungRepository';
 export { InMemoryEinstellungRepository } from './InMemoryEinstellungRepository';
 export type { Uebersichtsansicht } from './AnsichtRepository';
 export { InMemoryAnsichtRepository } from './InMemoryAnsichtRepository';

@@ -12,6 +12,8 @@ interface Props {
   children: ReactNode;
   /** Herunterziehen am Ziehgriff schließt ohne Speichern (z. B. Blatt „Maße“, REQ-072 AK-6); sonst nur optisch. */
   ziehbar?: boolean;
+  /** Nur der Inhalt scrollt, Titel und X bleiben sichtbar (Fenster „Versionsinfo“, REQ-166); sonst scrollt das ganze Blatt. */
+  nurInhaltScrollt?: boolean;
 }
 
 /** Ab dieser Zugstrecke nach unten schließt ein ziehbares Blatt (wie der Manuelle Eintrag, REQ-030 AK-11). */
@@ -48,10 +50,14 @@ const blattStil: CSSProperties = {
   animation: 'bz-blatt-ein 220ms ease-out',
 };
 
+const blattFestStil: CSSProperties = { display: 'flex', flexDirection: 'column', overflowY: 'hidden' };
+const scrollInhaltStil: CSSProperties = { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', marginTop: abstand('m') };
+
 const griffBereichStil: CSSProperties = {
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
+  flexShrink: 0,
   height: '28px',
 };
 
@@ -67,6 +73,7 @@ const kopfStil: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  flexShrink: 0,
   height: '44px',
 };
 
@@ -146,7 +153,7 @@ export const sichernStil: CSSProperties = {
 };
 
 /** Blatt von unten mit Abdunklung der Buchdetails, Ziehgriff (nur optisch), Überschrift und X (REQ-024, REQ-025). */
-export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false }: Props) {
+export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false, nurInhaltScrollt = false }: Props) {
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
   // Android-Zurück-Taste schließt das Blatt ohne Speichern (REQ-059 AK-4, REQ-063 AK-6).
@@ -194,7 +201,7 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
         aria-label={titel}
         data-blatt-unten=""
         {...stilRolle('blatt')}
-        style={{ ...blattStil, ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
+        style={{ ...blattStil, ...(nurInhaltScrollt ? blattFestStil : {}), ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
       >
         <div {...ziehen} style={{ ...griffBereichStil, ...(ziehbar ? { touchAction: 'none', cursor: 'grab' } : {}) }}>
           <div data-ziehgriff="" style={griffStil} />
@@ -205,7 +212,13 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
             <Icon datei="icon-x.png" url={iconX} farbe={fortschrittFarbe('schliessenIcon')} groesse={16} />
           </button>
         </div>
-        {children}
+        {nurInhaltScrollt ? (
+          <div data-blatt-inhalt="" style={scrollInhaltStil}>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </div>
     </>
   );

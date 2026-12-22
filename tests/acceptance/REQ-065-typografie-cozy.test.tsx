@@ -18,6 +18,13 @@ import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import { farbVariablen, schriften, schriftstufen, typografieVariablen } from '@/theme';
 import BuchDetails from '@/views/BuchDetails';
 import BuecherAnsicht from '@/views/BuecherAnsicht';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => localStorage.clear());
@@ -101,7 +108,7 @@ async function reiterDetails(d: HTMLElement) {
 }
 /** App mit Profil und geöffnetem Fenster „Design“. */
 async function ansichtProfil() {
-  render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
+  render(<App einstellungRepository={gesehen(new InMemoryEinstellungRepository())} />);
   await tippe(within(nav()).getByRole('button', { name: 'Profil' }));
   const z = await vi.waitFor(() => {
     const e = document.querySelector<HTMLElement>('[data-profil-zeile="design"]');
@@ -142,7 +149,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
   describe('AK-1 App-Schrift Fraunces, lokal ausgeliefert', () => {
     // Sprint 17 (REQ-158): Fraunces gilt nur nach ausdrücklicher Wahl für Überschriften und Text.
     it('[REQ-065/AK-1] mit gewählter Fraunces (Überschriften und Text) beginnt die App-Schrift mit Fraunces; Navigation und Seite „Bücher“ in Fraunces', async () => {
-      const einst = new InMemoryEinstellungRepository();
+      const einst = gesehen(new InMemoryEinstellungRepository());
       await einst.speichern('schriftUeberschrift', 'fraunces');
       await einst.speichern('schriftText', 'fraunces');
       render(<App einstellungRepository={einst} />);
@@ -194,7 +201,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
   describe('AK-3 Schrift an genau einer Stelle', () => {
     // Sprint 17 (REQ-158): ohne Wahl Systemschrift; Fraunces nur nach ausdrücklicher Wahl.
     it('[REQ-065/AK-3] --bz-schrift beginnt mit gewählter Fraunces und endet mit einer generischen Ersatzschrift', async () => {
-      const einst = new InMemoryEinstellungRepository();
+      const einst = gesehen(new InMemoryEinstellungRepository());
       await einst.speichern('schriftText', 'fraunces');
       render(<App einstellungRepository={einst} />);
       await waitFor(() => expect(wurzel().style.getPropertyValue('--bz-schrift')).toMatch(/^['"]?Fraunces/), W);
@@ -271,7 +278,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
     const alt = schriftstufen.text.px;
     schriftstufen.text.px = alt + 4;
     try {
-      render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
+      render(<App einstellungRepository={gesehen(new InMemoryEinstellungRepository())} />);
       await vi.waitFor(() => expect(document.documentElement.style.getPropertyValue('--bz-schriftgroesse-text')).toBe(`${alt + 4}px`), W);
       expect(wurzel().style.getPropertyValue('--bz-schriftgroesse-text')).toBe(`${alt + 4}px`);
       // Texte der Stufe verweisen auf die Variable (kein fester Wert am Element)
@@ -418,7 +425,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
 
   describe('AK-11 Einfarbiger Hintergrund, weiche Schatten, Zeilenabstand', () => {
     it('[REQ-065/AK-11] Hintergrund der App einfarbig in der Farbrubrik „Hintergrund“, ohne Körnung oder Textur', () => {
-      render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
+      render(<App einstellungRepository={gesehen(new InMemoryEinstellungRepository())} />);
       const main = screen.getByRole('main');
       for (const el of [wurzel(), main]) {
         expect(el.style.backgroundColor).toBe('var(--bz-farbe-hintergrund)');
@@ -452,7 +459,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
     });
 
     it('[REQ-065/AK-11] Fließtext mit Zeilenabstand von etwa dem 1,5-Fachen', async () => {
-      render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
+      render(<App einstellungRepository={gesehen(new InMemoryEinstellungRepository())} />);
       expect(wurzel().style.lineHeight).toBe('var(--bz-zeilenabstand)');
       const z = Number(vars()['--bz-zeilenabstand']);
       expect(z).toBeGreaterThanOrEqual(1.4);
@@ -478,7 +485,7 @@ describe('REQ-065 Typografie und Proportionen', () => {
     });
 
     it('[REQ-065/AK-12] Karte „App“ (Profil) hat die Fläche „Kartenfläche“', async () => {
-      render(<App einstellungRepository={new InMemoryEinstellungRepository()} />);
+      render(<App einstellungRepository={gesehen(new InMemoryEinstellungRepository())} />);
       await tippe(within(nav()).getByRole('button', { name: 'Profil' }));
       const k = await vi.waitFor(() => {
         const e = document.querySelector<HTMLElement>('[data-profil-karte]');

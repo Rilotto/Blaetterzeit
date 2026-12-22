@@ -34,7 +34,7 @@ CEO-Antworten (wörtlich, 2026-11-23), Runde 2:
 - Maße (REQ-072), je Einzelwert Breite, Höhe und Dicke: Der Einzelwert gilt als nicht hinterlegt (REQ-072/REQ-077).
 - Hinzugefügt (REQ-064): Das Buch hat kein Eintragungsdatum, und die Zeile ist rechts leer (Regel für Zeilen ohne Wert, REQ-056). Im Abschnitt „Alle Bücher“ (REQ-035) steht ein Buch ohne Eintragungsdatum an erster Stelle, also dort, wo sonst das zuletzt eingetragene Buch steht (CEO, wörtlich: „ganz oben.“). Mehrere Bücher ohne Eintragungsdatum stehen untereinander A–Z nach Titel (CEO, wörtlich: „erstmal A-Z.“). Die Übersicht „Alle Bücher“ sortiert weiter A–Z und ist nicht betroffen.
 - Beendet am (REQ-085): Das Buch hat kein „Beendet am“, und die Zeile ist rechts leer (REQ-056). Für die Statistik gilt das Buch dann als Buch ohne „Beendet am“ (REQ-081, REQ-084). Wechselt der Status später erneut auf *gelesen*, gilt REQ-085.
-- Aktuelle Seite bzw. Prozentwert (Menü „Aktuelle Seite“, REQ-024): Das Buch hat keinen gespeicherten Fortschritt, und der Lesefortschritt wird wie ohne Fortschritt angezeigt (REQ-023). Das Leeren erhöht den Fortschritt nicht und erzeugt deshalb keine Sitzung (REQ-024, REQ-026). Bereits gespeicherte Sitzungen bleiben unverändert.
+- Aktuelle Seite bzw. Prozentwert (Menü „Aktuelle Seite“, REQ-024): Das Buch hat keinen gespeicherten Fortschritt, und der Lesefortschritt wird wie ohne Fortschritt angezeigt (REQ-023; bei Status *gelesen* bleibt die Anzeige 100 %, REQ-167). Das Leeren erhöht den Fortschritt nicht und erzeugt deshalb keine Sitzung (REQ-024, REQ-026). Bereits gespeicherte Sitzungen bleiben unverändert.
 - Eigene Rezension (Schreibfenster, REQ-049): Das Buch hat keine eigene Rezension, und „Deine Rezension“ zeigt den Zustand ohne Rezension nach REQ-047 („Wie fandest du es?“ mit Stift-Symbol).
 - Erschienen: geregelt in REQ-092.
 - Autor: Das Bearbeiten und Leeren ist in REQ-094 geregelt (Blatt wie „Verlag“). Danach steht in den Buchdetails der Platzhalter „unbekannter Autor“.
@@ -85,7 +85,7 @@ CEO-Antworten (wörtlich, 2026-11-23), Runde 2:
 - **Dann** hat das Buch kein „Beendet am“, die Zeile ist rechts leer, und der Status bleibt *gelesen*
 
 ### AK-7 Aktuelle Seite leeren
-- **Gegeben** ein Buch mit 400 Seiten und aktueller Seite 120
+- **Gegeben** ein Buch *am lesen* mit 400 Seiten und aktueller Seite 120
 - **Wenn** der Nutzer im Menü „Aktuelle Seite“ (Modus „Seite“ bzw. im zweiten Durchlauf Modus „%“) das Feld leert und „Sichern“ antippt
 - **Dann** hat das Buch keinen gespeicherten Fortschritt, und der Lesefortschritt wird wie bei einem Buch ohne Fortschritt angezeigt (REQ-023)
 - **Und** es ist keine neue Sitzung entstanden, und die bisherigen Sitzungen sind unverändert
@@ -139,3 +139,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. All
 | 2026-11-23 | CEO: „erstmal A-Z.“ Mehrere Bücher ohne Eintragungsdatum stehen untereinander A–Z (AK-12 neu). Autor nach dem Leeren mit Platzhalter (REQ-094). Keine offenen Fragen. Status Entwurf | Anforderungsmanager |
 | 2026-11-23 | Vom CEO bestätigt (wörtlich): „okay, freigegeben. Starte mit dem nächsten Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-23 | Widerspruch zu REQ-047 behoben (Befund des Testers): Nach dem Leeren der Rezension zeigt das Schreibfeld den Zustand ohne Rezension nach REQ-047 („Wie fandest du es?“ mit Stift-Symbol), nicht „Noch nicht geschrieben“ (Anforderung, AK-8). Abgeleitet aus der CEO-Absicht „Rezension leerbar, danach gilt ‚keine Rezension‘“, keine Verhaltensänderung gegenüber der Abstimmung. Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): AK-7 auf Bücher mit anderem Status als *gelesen* eingegrenzt (REQ-167: *gelesen* zeigt 100 %). Status unverändert | Anforderungsmanager |

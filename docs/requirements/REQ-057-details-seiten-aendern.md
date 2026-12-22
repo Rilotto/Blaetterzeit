@@ -43,7 +43,7 @@ Vorgabe des CEO (wörtlich, 2026-11-15): „Wenn ich auf "Seiten" klicke, öffne
 - **Dann** bleibt die Seitenanzahl 608
 
 ### AK-4 Fortschritt folgt der neuen Seitenanzahl
-- **Gegeben** ein Buch im Modus „Seite“ mit aktueller Seite 100 und Seitenanzahl 400
+- **Gegeben** ein Buch *am lesen* im Modus „Seite“ mit aktueller Seite 100 und Seitenanzahl 400
 - **Wenn** die Seitenanzahl auf 200 geändert wird
 - **Dann** zeigt der Lesefortschritt „100 / 200“ und die Statistik-Pille „50 %“
 
@@ -76,3 +76,4 @@ Vorgabe des CEO (wörtlich, 2026-11-15): „Wenn ich auf "Seiten" klicke, öffne
 | 2026-11-15 | Erstellt aus CEO-Vorgabe „Reiter Details“ | Anforderungsmanager |
 | 2026-11-15 | CEO-Antwort 6: Seitenanzahl kleiner als aktuelle Seite nicht sicherbar (Auslegung: Sichern ohne Wirkung), neu AK-5 | Anforderungsmanager |
 | 2026-11-15 | Verweis auf REQ-025-seitenanzahl-abfragen.md ergänzt; Verhalten an REQ-025 AK-4 angelehnt. Status „Abgestimmt“ (CEO 2026-11-15: „Der Rest ist in Ordnung.“) | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): AK-4 auf Bücher mit anderem Status als *gelesen* eingegrenzt (REQ-167: *gelesen* zeigt 100 %). Status unverändert | Anforderungsmanager |

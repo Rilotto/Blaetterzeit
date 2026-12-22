@@ -1,6 +1,6 @@
 ---
 id: REQ-085
-titel: Buchfeld „Beendet am“ – automatisch beim Status *gelesen*, überschreibbar im Reiter „Details“
+titel: Buchfeld „Beendet am“ – Abfrage beim Status *gelesen*, überschreibbar im Reiter „Details“
 status: Implementiert
 prioritaet: Should
 art: funktional
@@ -19,16 +19,16 @@ CEO (2026-11-22): Neues Buchfeld „Beendet am“; wird automatisch gesetzt, wen
 ## Anforderung (Satzschablone)
 
 - Das System muss je Buch optional ein Datum „Beendet am“ dauerhaft über die Repository-Schnittstelle speichern (ADR-0002).
-- Wenn der Lesestatus eines Buches auf *gelesen* wechselt (REQ-022), muss das System „Beendet am“ auf das heutige Datum (lokale Gerätezeit) setzen.
+- Wenn der Lesestatus eines Buches auf *gelesen* wechselt (REQ-022) und kein „Beendet am“ gespeichert ist, muss das System das Datum nach REQ-167 abfragen. Es wird nicht mehr ohne Rückfrage gesetzt (CEO 2026-12-22, löst die Festlegung vom 2026-11-22 ab).
 - Das System muss in der Karte „Ausgabe“ des Reiters „Details“ (REQ-056) eine Zeile „Beendet am“ anzeigen, direkt unter „Hinzugefügt“ (Auslegung des Anforderungsmanagers). Mit Datum zeigt sie es im selben Format wie „Hinzugefügt“ (REQ-064); ohne Datum zeigt sie keinen Wert (Auslegung).
 - Wenn der Nutzer die Zeile „Beendet am“ antippt, muss das System ein Datumsblatt mit demselben Verhalten wie das Blatt „Hinzugefügt“ (REQ-064) anzeigen: Feld TT.MM.JJJJ, vorbefüllt mit dem gespeicherten Datum (ohne Datum: leer), Pille „Sichern“, kein Datum in der Zukunft, ungültige Eingabe hervorgehoben ohne Speichern, Schließen ohne „Sichern“ verwirft.
-- Ein überschriebenes „Beendet am“ bleibt erhalten, bis der Nutzer es erneut überschreibt oder der Status erneut auf *gelesen* wechselt.
+- Ein überschriebenes „Beendet am“ bleibt erhalten, bis der Nutzer es erneut überschreibt oder leert (REQ-093), auch wenn der Status erneut auf *gelesen* wechselt.
 
 ## Akzeptanzkriterien
 
-### AK-1 Automatisch beim Wechsel auf *gelesen*
+### AK-1 Abfrage beim Wechsel auf *gelesen*
 - **Gegeben** ein Buch mit Status *am lesen* ohne „Beendet am“, heute ist der 22.11.2026
-- **Wenn** der Nutzer den Status auf *gelesen* setzt
+- **Wenn** der Nutzer den Status auf *gelesen* setzt und die Abfrage (REQ-167) mit „Ja“ beantwortet
 - **Dann** ist „Beendet am“ 22.11.2026, auch nach Neustart
 
 ### AK-2 Überschreiben
@@ -72,3 +72,4 @@ CEO (2026-11-22): Neues Buchfeld „Beendet am“; wird automatisch gesetzt, wen
 |---|---|---|
 | 2026-11-22 | Erstellt aus CEO-Festlegungen; Status „Abgestimmt“. Position der Zeile und Anzeige ohne Datum als Auslegung gekennzeichnet | Anforderungsmanager |
 | 2026-11-23 | An REQ-093 angepasst (Abgestimmt, CEO: „okay, freigegeben. Starte mit dem nächsten Prototypen“): Leeren ist jetzt festgelegt (Abgrenzung). AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Automatisches Setzen durch die Abfrage nach REQ-167 abgelöst, vorhandenes Datum bleibt beim Statuswechsel stehen. Titel, Anforderung und AK-1 angepasst. CEO 2026-12-22: „alles perfekt“, „ja bitte!“. Status unverändert | Anforderungsmanager |

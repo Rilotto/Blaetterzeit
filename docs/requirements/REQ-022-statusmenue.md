@@ -29,6 +29,7 @@ Antworten des CEO (wörtlich, 2026-11-10):
 - Das System muss im Statusmenü links neben jedem Status das Icon dieses Status aus der zentralen Zuordnung (REQ-021) darstellen; bis eigene Icons vorliegen, das Herz-Icon.
 - Das System muss das Statusmenü mit denselben Farbrollen (Fläche, Schrift, Icons) und derselben Schrift darstellen wie das Auswahlmenü der Buchdarstellung (REQ-015).
 - Wenn der Nutzer im Statusmenü einen Status antippt, muss das System diesen Status für das Buch übernehmen, ihn in der Statuspille anzeigen und das Statusmenü schließen.
+- Wechselt der Status auf *gelesen* und hat das Buch kein „Beendet am“, folgt nach dem Schließen des Statusmenüs die Abfrage nach REQ-167. Der Status gilt davon unabhängig sofort.
 - Das System muss den gewählten Status dauerhaft über die Repository-Schnittstelle speichern (ADR-0002), auch über Neustarts hinweg.
 - Das System muss einen geänderten Status sofort in allen Buchlisten berücksichtigen, die vom Lesestatus abhängen (z. B. Abschnitt „Noch zu lesen“, REQ-009).
 - Wenn der Nutzer außerhalb des Statusmenüs tippt, muss das System das Statusmenü schließen, ohne den Status zu ändern.
@@ -105,3 +106,4 @@ Antworten des CEO (wörtlich, 2026-11-10):
 |---|---|---|
 | 2026-11-10 | Erstellt (Entwurf aus CEO-Beschreibung, Erweiterung 1) | Anforderungsmanager |
 | 2026-11-10 | CEO-Antworten eingearbeitet: F1 Namen und Reihenfolge (AK-1); F2 dauerhafte Speicherung und sofortige Wirkung auf Listen (neu AK-6, AK-7); F8 Gestaltung wie REQ-015 (neu AK-8). Priorität Must. Status „Abgestimmt“ (CEO 2026-11-10) | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Wechsel auf *gelesen* kann die Abfrage „Beendet am“ öffnen (REQ-167). AKs unverändert. Status unverändert | Anforderungsmanager |

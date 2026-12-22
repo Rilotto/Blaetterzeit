@@ -14,6 +14,7 @@ import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
 import { BlattAutor, BlattBand, BlattBeendet, BlattErschienen, BlattHinzugefuegt, BlattIsbn, BlattTitel, BlattVerlag } from '@/buchdetails/BlattFeld';
 import BlattPreis from '@/buchdetails/BlattPreis';
+import BeendetAbfrage, { type BeendetSchritt } from '@/buchdetails/BeendetAbfrage';
 import Buchdarstellung, { type Bilder } from '@/buchdetails/Buchdarstellung';
 import Fortschritt from '@/buchdetails/Fortschritt';
 import KameraAnsicht from '@/buchdetails/KameraAnsicht';
@@ -45,7 +46,7 @@ import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher 
 import { useListen } from '@/listen/gemeinsam';
 import ListenNavigation, { type ListenZiel } from '@/listen/ListenNavigation';
 import { bewertungAntippen, kriterienAuswahlSetzen, rezensionSichern, type KriterienAuswahl, type KriteriumId } from '@/domain/bewertung';
-import { bandnummerSetzen, statusSetzen, type Buch, type Fortschrittsmodus, type LesestatusId } from '@/domain/buch';
+import { bandnummerSetzen, kalendertag, statusSetzen, type Buch, type Fortschrittsmodus, type LesestatusId } from '@/domain/buch';
 import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
 import {
   BILDBEREICHE,
@@ -281,6 +282,8 @@ export default function BuchDetails({
   // Rückfrage „‚<Titel>‘ wirklich löschen?“ (REQ-127); nach dem Löschen wird nichts mehr gespeichert.
   const [loeschFrage, setLoeschFrage] = useState(false);
   const geloescht = useRef(false);
+  // Abfrage „Beendet am“ nach dem Wechsel auf *gelesen* (REQ-167).
+  const [beendetFrage, setBeendetFrage] = useState<BeendetSchritt | null>(null);
 
   useEffect(() => {
     aktiv.current = true;
@@ -368,8 +371,15 @@ export default function BuchDetails({
 
   const statusWaehlen = (status: LesestatusId) => {
     if (!buch || buch.status === status) return;
-    // Wechsel auf *gelesen* setzt „Beendet am“ auf heute (REQ-085).
-    speichern(statusSetzen(buch, status, jetzt()));
+    // Der Status gilt sofort; ohne „Beendet am“ folgt beim Wechsel auf *gelesen* die Abfrage (REQ-167).
+    speichern(statusSetzen(buch, status));
+    if (status === 'gelesen' && buch.beendetAm === undefined) setBeendetFrage('heute');
+  };
+
+  // Antwort der Abfrage (REQ-167): baut auf dem aktuellen Stand mit dem neuen Status auf; ohne Datum nichts speichern.
+  const beendetAntwort = (datum: string | undefined) => {
+    setBeendetFrage(null);
+    if (buch && datum !== undefined) speichern({ ...buch, beendetAm: datum });
   };
 
   // Herz bzw. Fortschritt antippen: ohne Seitenanzahl zuerst „Buchlänge“ (REQ-025), sonst „Aktuelle Seite“ (REQ-024).
@@ -893,6 +903,16 @@ export default function BuchDetails({
           Abbrechen
         </button>
       </Rueckfragefenster>
+    ) : null}
+    {buch && beendetFrage !== null ? (
+      <BeendetAbfrage
+        schritt={beendetFrage}
+        jetzt={jetzt}
+        onHeute={() => beendetAntwort(kalendertag(jetzt()))}
+        onNein={() => setBeendetFrage('ungefaehr')}
+        onDatum={beendetAntwort}
+        onSchliessen={() => setBeendetFrage(null)}
+      />
     ) : null}
     {hinweis3d ? (
       <p role="status" data-hinweis-3d="" style={hinweisStil}>

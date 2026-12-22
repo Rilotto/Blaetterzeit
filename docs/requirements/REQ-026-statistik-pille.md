@@ -30,6 +30,7 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 - Das System muss im linken Teil die Flamme mit der Streak-Zahl (REQ-027, REQ-109) und darunter den Text „Längste Serie“ darstellen (REQ-109, früher „Tage in Folge“).
 - Das System muss im mittleren Teil den Lesefortschritt des Buches als ganze Prozentzahl mit „%“ und darunter den Text „gelesen“ darstellen (statt der Lesezeit aus dem Referenzbild).
 - Das System muss den Prozentwert im Fortschrittsmodus „Seite“ als aktuelle Seite / Seitenanzahl × 100, kaufmännisch auf eine ganze Zahl gerundet, und im Fortschrittsmodus „%“ als gespeicherten Prozentwert ermitteln; ohne Seitenanzahl oder ohne gespeicherten Fortschritt zeigt es „0 %“.
+- Ausnahme: Bei Status *gelesen* zeigt der mittlere Teil immer „100 %“, auch ohne Seitenanzahl (REQ-167). AK-3 bis AK-5 gelten für Bücher mit anderem Status.
 - Das System muss im rechten Teil die Anzahl der Sitzungen des Buches (REQ-024) und darunter den Text „Sitzungen“ darstellen.
 - Das System darf unter der Statistik-Pille kein Zitat darstellen.
 
@@ -105,3 +106,4 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 | 2026-11-25 | An REQ-109 angepasst (Abgestimmt, CEO: „beide punkte passen für mich.“): Beschriftung „Längster Streak für dieses Buch“ statt „Tage in Folge“ (Anforderung, AK-1, AK-2). Status unverändert | Anforderungsmanager |
 | 2026-11-25 | Beschriftung an REQ-109 angepasst (CEO: „Ändern wir den Text bitte unter der Flamme zu Längste Serie“): „Längste Serie“ statt „Längster Streak für dieses Buch“ (Anforderung, AK-1, AK-2, Abhängigkeiten). Status unverändert | Anforderungsmanager |
 | 2026-11-26 | Abhängigkeits-Hinweis auf gültigen Stand gebracht (CEO: „Req-109 löst 026 und 087 entsprechend als fix ab.“): Beschriftung und Rekord der Flamme in den Buchdetails gelten nach REQ-109. AKs und Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung (0.18.1): Bei Status *gelesen* immer „100 %“ (REQ-167). AKs unverändert, sie gelten für Bücher mit anderem Status. Status unverändert | Anforderungsmanager |

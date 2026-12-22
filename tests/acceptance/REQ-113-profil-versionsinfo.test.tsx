@@ -1,5 +1,5 @@
 /**
- * Akzeptanztests REQ-113 – Profil › App: Zeile „Versionsinfo“, nur Anzeige, aus einer einzigen Versionsquelle.
+ * Akzeptanztests REQ-113 – Profil › App: Zeile „Versionsinfo“ mit Pfeil (REQ-166), Version nicht änderbar, aus einer einzigen Versionsquelle.
  * Abgeleitet aus dem REQ-Text. Die Zeile wird über ihren Text in der Karte [data-profil-karte] (REQ-066) gefunden.
  * Versionsquelle: Feld „version“ der package.json (gelesen über das Dateisystem, wie REQ-002/003/004).
  */
@@ -59,7 +59,8 @@ function versionsZeile(karte: HTMLElement): HTMLElement {
   expect(z, 'Zeile „Versionsinfo“').toBeDefined();
   return z!;
 }
-const versionsWert = (karte: HTMLElement) => norm(norm(versionsZeile(karte).textContent).replace(/^Versionsinfo/, ''));
+/** Angezeigte Version: Text der Zeile ohne Bezeichnung und ohne den Pfeil „›“ (REQ-166). */
+const versionsWert = (karte: HTMLElement) => norm(norm(versionsZeile(karte).textContent).replace(/^Versionsinfo/, '').replace(/›$/, ''));
 /** Erwartete Anzeige laut REQ: „<Haupt>.<Neben>“, Patch nur wenn > 0. */
 const anzeigeLautReq = (v: string) => {
   const [a, b, c] = v.split('.').map(Number);
@@ -88,11 +89,11 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
       expect(namen).toEqual(soll);
     });
 
-    it('[REQ-113/AK-1] die Zeile „Versionsinfo“ hat keinen Pfeil „›“', async () => {
+    it('[REQ-113/AK-1] die Zeile „Versionsinfo“ hat einen Pfeil „›“ hinter der Version', async () => {
       const karte = await profil();
       const zeile = versionsZeile(karte);
-      expect(zeile.textContent).not.toContain('›');
-      expect(zeile.querySelector('[data-zeile-pfeil]')).toBeNull();
+      expect(norm(zeile.textContent)).toMatch(/\d ?›$/);
+      expect(norm(zeile.querySelector('[data-zeile-pfeil]')?.textContent)).toBe('›');
     });
 
     // Trennlinien stehen nur zwischen Zeilen (Muster der Karte „Ausgabe“); verglichen wird daher ohne Rahmenangaben.
@@ -114,14 +115,14 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
     });
   });
 
-  describe('AK-2 Aktuelle Version 0.17.3', () => {
-    it('[REQ-113/AK-2] die Versionsquelle enthält 0.17.3', () => {
-      expect(PAKET_VERSION).toBe('0.17.3');
+  describe('AK-2 Aktuelle Version 0.18.1', () => {
+    it('[REQ-113/AK-2] die Versionsquelle enthält 0.18.1', () => {
+      expect(PAKET_VERSION).toBe('0.18.1');
     });
 
-    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.17.3“', async () => {
+    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.18.1“', async () => {
       const karte = await profil();
-      expect(versionsWert(karte)).toBe('0.17.3');
+      expect(versionsWert(karte)).toBe('0.18.1');
     });
   });
 
@@ -158,29 +159,27 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
     });
   });
 
-  describe('AK-4 Nur Anzeige', () => {
-    it('[REQ-113/AK-4] Antippen öffnet kein Blatt, kein Fenster, kein Eingabefeld; nichts ändert sich', async () => {
+  describe('AK-4 Version nicht änderbar', () => {
+    it('[REQ-113/AK-4] Antippen öffnet das Fenster „Versionsinfo“ ohne Eingabefeld; die Version ändert sich nicht', async () => {
       const karte = await profil();
-      const main = screen.getByRole('main');
-      const vorher = { html: main.innerHTML, dialoge: screen.queryAllByRole('dialog').length, felder: document.querySelectorAll('input, textarea, select').length, ls: JSON.stringify({ ...localStorage }) };
+      const vorher = { wert: versionsWert(karte), felder: document.querySelectorAll('input, textarea, select').length, ls: JSON.stringify({ ...localStorage }) };
+      expect(screen.queryByRole('dialog', { name: 'Versionsinfo' })).toBeNull();
       await tippe(versionsZeile(karte));
-      await tippe(versionsZeile(karte).parentElement!);
-      expect(screen.queryAllByRole('dialog')).toHaveLength(vorher.dialoge);
+      const fenster = await screen.findByRole('dialog', { name: 'Versionsinfo' }, W);
+      expect(fenster.querySelectorAll('input, textarea, select, [contenteditable="true"]')).toHaveLength(0);
       expect(document.querySelectorAll('input, textarea, select')).toHaveLength(vorher.felder);
-      expect(main.innerHTML).toBe(vorher.html);
+      expect(versionsWert(karte)).toBe(vorher.wert);
+      await tippe(within(fenster).getByRole('button', { name: 'Schließen' }));
+      await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Versionsinfo' })).toBeNull(), W);
+      expect(versionsWert(karte)).toBe(vorher.wert);
       expect(JSON.stringify({ ...localStorage })).toBe(vorher.ls);
     });
 
-    it('[REQ-113/AK-4] die Zeile ist kein Bedienelement (kein Button/Link, nicht fokussierbar)', async () => {
+    it('[REQ-113/AK-4] die Zeile selbst enthält kein Eingabefeld', async () => {
       const karte = await profil();
       const zeile = versionsZeile(karte);
-      for (let n: HTMLElement | null = zeile; n && n !== karte; n = n.parentElement) {
-        expect(n.tagName).not.toMatch(/^(BUTTON|A|INPUT)$/);
-        expect(n.getAttribute('role')).not.toBe('button');
-        expect(n.getAttribute('contenteditable')).not.toBe('true');
-      }
-      expect(within(zeile).queryAllByRole('button')).toHaveLength(0);
-      expect(within(zeile).queryAllByRole('textbox')).toHaveLength(0);
+      expect(zeile.querySelectorAll('input, textarea, select')).toHaveLength(0);
+      for (let n: HTMLElement | null = zeile; n && n !== karte; n = n.parentElement) expect(n.getAttribute('contenteditable')).not.toBe('true');
     });
   });
 
@@ -204,8 +203,9 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
       const v = PAKET_VERSION.replace(/\./g, '\\.');
       const kurz = anzeigeLautReq(PAKET_VERSION).replace(/\./g, '\\.');
       const re = new RegExp(`['"\`](${v}|${kurz})['"\`]`);
+      // Die Änderungseinträge (REQ-165) nennen Versionen als Inhalt; sie sind nicht die angezeigte App-Version.
       const funde = walk(new URL('src/', ROOT))
-        .filter((u) => /\.(ts|tsx|js|jsx)$/.test(u.pathname))
+        .filter((u) => /\.(ts|tsx|js|jsx)$/.test(u.pathname) && !u.pathname.endsWith('/src/domain/aenderungen.ts'))
         .filter((u) => re.test(fs.readFileSync(u, 'utf8')))
         .map((u) => u.pathname);
       expect(funde).toEqual([]);

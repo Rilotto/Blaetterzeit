@@ -24,6 +24,7 @@ import type { Liste } from '@/domain/listen';
 import type { Lage, Regal, RegalBrett, RegalObjekt } from '@/domain/regal';
 import type { BookRepository, EinstellungRepository, ImageStore, ListenRepository, RegalRepository } from '@/storage';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
+import { APP_VERSION } from '@/plattform/version';
 
 // ----------------------------------------------------------------------------- gemeinsamer Kopf Regal (REQ-131 ff.)
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
@@ -81,6 +82,8 @@ let bilder: ImageStore = new InMemoryImageStore();
 beforeEach(() => {
   bilder = new InMemoryImageStore();
 });
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+beforeEach(() => localStorage.setItem('blaetterzeit.einstellung.zuletztGeseheneVersion', APP_VERSION));
 async function welt(): Promise<Welt> {
   vi.resetModules();
   const st = (await import('@/storage')) as typeof import('@/storage');

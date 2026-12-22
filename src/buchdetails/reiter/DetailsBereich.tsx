@@ -353,7 +353,7 @@ export function KartenZeile({
   /** Trennlinie über statt unter der Zeile (Zeile „Beendet am“, REQ-085). */
   trennlinieOben?: boolean;
   onAntippen?: () => void;
-  /** Nur Anzeige ohne Schaltfläche (z. B. „Versionsinfo“, REQ-113): Zeile ist ein div, kein Antippen. */
+  /** Nur Anzeige ohne Schaltfläche (z. B. „Aktueller Wert“, REQ-121): Zeile ist ein div, kein Antippen. */
   nurAnzeige?: boolean;
 }) {
   const wertUndPfeil = (
