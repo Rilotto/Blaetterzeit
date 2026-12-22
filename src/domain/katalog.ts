@@ -297,5 +297,6 @@ export function buchEintragErsetzen(buch: Buch, art: KatalogArt, alt: string, ne
   const namen = bisher.flatMap((n) => (gleich(n, alt) ? (neu === undefined ? [] : [neu]) : [n]));
   const { [art]: _alt, ...rest } = buch;
   void _alt;
-  return namen.length > 0 ? { ...rest, [art]: [...new Set(namen)] } : rest;
+  const eindeutig = namen.filter((n, i) => namen.findIndex((m) => gleich(m, n)) === i);
+  return eindeutig.length > 0 ? { ...rest, [art]: eindeutig } : rest;
 }

@@ -108,6 +108,37 @@ describe('Auswahlfenster in den Buchdetails', () => {
     expect(q('[data-bearbeiten-zeile="Chick-Lit"]')).toHaveTextContent('in 2 Büchern');
   });
 
+  it('abgebrochenes Umbenennen (ein Buch schon geändert, Liste noch nicht) lässt sich wiederholen', async () => {
+    const { repo, einstellungen } = await oeffne();
+    await repo.save({ ...B, genres: ['Frauenroman', 'Krimi'] });
+    await tippe(q('[data-details-bearbeiten="genres"]')!);
+    await tippe(knopf('[data-auswahl-fenster]', 'Bearbeiten'));
+    await tippe(knopf('[data-bearbeiten-fenster]', 'Chick-Lit umbenennen'));
+    const name = within(q('[data-eintrag-fenster]')!).getByLabelText('Name');
+    // Ein Name der gespeicherten Liste bleibt ein Duplikat.
+    fireEvent.change(name, { target: { value: 'krimi' } });
+    await tippe(knopf('[data-eintrag-fenster]', 'Sichern'));
+    expect(q('[data-eintrag-fenster]')).toHaveTextContent('Gibt es schon');
+    fireEvent.change(name, { target: { value: 'Frauenroman' } });
+    await tippe(knopf('[data-eintrag-fenster]', 'Sichern'));
+    await warte(20);
+    expect(q('[data-eintrag-fenster]')).toBeNull();
+    expect((await repo.list()).map((b) => b.genres)).toEqual([['Drama', 'Frauenroman'], ['Frauenroman', 'Krimi']]);
+    expect(await einstellungen.lesen('katalogGenres')).toContain('Frauenroman');
+    expect(document.querySelectorAll('[data-bearbeiten-zeile="Frauenroman"]')).toHaveLength(1);
+    expect(q('[data-bearbeiten-zeile="Chick-Lit"]')).toBeNull();
+  });
+
+  it('„A–Z“ schnell doppelt angetippt ist wieder aus, auch gespeichert', async () => {
+    const { einstellungen } = await oeffne();
+    await tippe(q('[data-details-bearbeiten="genres"]')!);
+    fireEvent.click(q('[data-auswahl-az]')!);
+    fireEvent.click(q('[data-auswahl-az]')!);
+    await warte(20);
+    expect(q('[data-auswahl-az]')).toHaveAttribute('aria-pressed', 'false');
+    expect(JSON.parse((await einstellungen.lesen('katalogGenres'))!).az).toBe(false);
+  });
+
   it('Android-Zurück schließt nur das oberste von drei Fenstern, die Auswahl bleibt', async () => {
     await oeffne();
     await tippe(q('[data-details-bearbeiten="genres"]')!);

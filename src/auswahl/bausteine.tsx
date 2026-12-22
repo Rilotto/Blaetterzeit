@@ -140,7 +140,7 @@ export function AbschnittKnopf({ name, anzahl, offen, onUmschalten }: { name: st
         alignItems: 'center',
         gap: abstand('m'),
         minWidth: 0,
-        minHeight: '32px',
+        minHeight: '40px',
         padding: 0,
         border: 'none',
         background: 'none',

@@ -11,6 +11,8 @@ import { AUSWAHL_TEXTE, abschnittLoeschenText, eintragLoeschenText, verwendungTe
 interface Props {
   art: KatalogArt;
   katalog: Katalog;
+  /** Gespeicherte Liste ohne die nur bei Büchern vorhandenen Einträge. */
+  liste: Katalog;
   /** Anzahl der Bücher je Eintrag (Schlüssel: Vergleichsform). */
   anzahl: ReadonlyMap<string, number>;
   /** Die Rückgabe `false` bedeutet: nicht gespeichert, nichts geändert. */
@@ -69,7 +71,7 @@ function Werkzeuge({ name, onStift, onPapierkorb }: { name: string; onStift: () 
 
 /** Fenster „Genres/Tropes/Inhaltswarnungen bearbeiten“ (REQ-173): Änderungen gelten sofort. */
 export default function BearbeitenFenster(p: Props) {
-  const { art, katalog, anzahl } = p;
+  const { art, katalog, liste, anzahl } = p;
   const [suche, setSuche] = useState('');
   const [offen, setOffen] = useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -166,7 +168,9 @@ export default function BearbeitenFenster(p: Props) {
           startName={dialog.name}
           abschnitte={texte.mitAbschnitten ? katalog.abschnitte : undefined}
           startAbschnitt={abschnittVon(katalog, dialog.name)}
-          nameBelegt={(n) => ![undefined, dialog.name].includes(findeEintrag(katalog, n))}
+          // Nur die gespeicherte Liste zählt: Steht der neue Name bloß bei Büchern, stammt er z. B. aus einem durch
+          // Beenden der App abgebrochenen Umbenennen, das so zu Ende geführt wird.
+          nameBelegt={(n) => ![undefined, dialog.name].includes(findeEintrag(liste, n))}
           abschnittBelegt={(n) => findeAbschnitt(katalog, n) !== undefined}
           onFertig={(a) => ausfuehren(p.onEintragAendern(dialog.name, a))}
           onSchliessen={schliessen}

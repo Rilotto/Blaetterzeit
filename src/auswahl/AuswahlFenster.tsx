@@ -133,7 +133,7 @@ export default function AuswahlFenster({ art, buch, einstellungen, buecherLaden,
     }
     setListe(k);
     setBuecher((bs) => bs.map(aendern));
-    setAuswahl((namen) => namen.flatMap((n) => (n !== alt ? [n] : neu === undefined ? [] : [neu])));
+    setAuswahl((namen) => [...new Set(namen.flatMap((n) => (n !== alt ? [n] : neu === undefined ? [] : [neu])))]);
     return true;
   };
 
@@ -170,6 +170,13 @@ export default function AuswahlFenster({ art, buch, einstellungen, buecherLaden,
     const verschoben = texte.mitAbschnitten ? eintragVerschieben(mitAbschnitt, alt, id) : mitAbschnitt;
     const k = eintragUmbenennen(verschoben, alt, angaben.name);
     return angaben.name === alt ? listeAendern(k) : ueberallErsetzen(alt, angaben.name, k);
+  };
+
+  // Sofort anzeigen, damit ein schneller zweiter Tipp vom neuen Stand ausgeht.
+  const azUmschalten = () => {
+    const k = { ...liste, az: !liste.az };
+    setListe(k);
+    void listeSpeichern(k).catch((fehler: unknown) => console.warn('Liste konnte nicht gespeichert werden:', fehler));
   };
 
   const antippen = (name: string) => {
@@ -251,7 +258,7 @@ export default function AuswahlFenster({ art, buch, einstellungen, buecherLaden,
               <div style={kopfzeileStil}>
                 <h3 style={ueberschriftStil}>Alle</h3>
                 <span style={{ display: 'flex', alignItems: 'center', gap: abstand('l') }}>
-                  <Pille an={katalog.az} attribute={{ 'data-auswahl-az': '' }} onAntippen={() => void listeAendern({ ...liste, az: !liste.az })}>
+                  <Pille an={katalog.az} attribute={{ 'data-auswahl-az': '' }} onAntippen={azUmschalten}>
                     <span style={textstufe('meta')}>A–Z</span>
                   </Pille>
                   <button type="button" onClick={() => setFenster('bearbeiten')} style={textKnopfStil}>
@@ -305,6 +312,7 @@ export default function AuswahlFenster({ art, buch, einstellungen, buecherLaden,
         <BearbeitenFenster
           art={art}
           katalog={katalog}
+          liste={liste}
           anzahl={anzahl}
           onEintragAendern={eintragAendern}
           onEintragLoeschen={(name) => ueberallErsetzen(name, undefined, eintragLoeschen(liste, name))}
