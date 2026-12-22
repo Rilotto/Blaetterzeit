@@ -16,7 +16,9 @@
  * REQ-163: vier Lieblingsplätze der Buchfarbe als JSON-Liste, z. B. ["#RRGGBB",null,null,null],
  * REQ-162: neu in die Sammelbibliothek aufgenommene, noch nicht angezeigte Bücher (Leuchtrahmen) als JSON-Liste der
  *          Buch-UUIDs in Reihenfolge des Aufnehmens,
- * REQ-165: zuletzt gesehene Version (Update-Fenster), dreistellig.
+ * REQ-165: zuletzt gesehene Version (Update-Fenster), dreistellig,
+ * REQ-170: Listen der Genres, Tropes und Inhaltswarnungen mit Abschnitten, Favoriten und Stellung von „A–Z“ als JSON
+ *          (src/domain/katalog.ts); fehlend = mitgelieferte Liste.
  */
 export const EINSTELLUNG_SCHLUESSEL = [
   'farbdesign',
@@ -42,6 +44,9 @@ export const EINSTELLUNG_SCHLUESSEL = [
   'buchfarbeLieblingsplaetze',
   'sammelbibliothekNeu',
   'zuletztGeseheneVersion',
+  'katalogGenres',
+  'katalogTropes',
+  'katalogInhaltswarnungen',
 ] as const;
 
 export type EinstellungSchluessel = (typeof EINSTELLUNG_SCHLUESSEL)[number];

@@ -337,6 +337,17 @@ export const MIGRATIONEN: readonly Migration[] = [
       )`);
     },
   },
+  {
+    version: 22,
+    beschreibung: 'Angabe „Nichts, wovor zu warnen ist“ je Buch (REQ-174)',
+    // Wiederholbar wie Migration 20: Spalte nur anlegen, wenn sie fehlt. 1 = keine Warnungen; NULL = keine Angabe
+    // (alle bestehenden Bücher).
+    anweisungen: [],
+    daten: async (db) => {
+      const spalten = new Set((await db.abfragen<{ name: string }>('PRAGMA table_info(buch)')).map((s) => String(s.name)));
+      if (!spalten.has('keine_warnungen')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN keine_warnungen INTEGER');
+    },
+  },
 ];
 
 /**

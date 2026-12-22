@@ -86,6 +86,8 @@ export interface Buch {
   genres?: string[];
   tropes?: string[];
   inhaltswarnungen?: string[];
+  /** „Nichts, wovor zu warnen ist“ (REQ-174); nie zusammen mit `inhaltswarnungen`, fehlend = keine Angabe. */
+  keineWarnungen?: true;
   /** Ausgabe (REQ-058): Format, Unterformat (nur Print), Sonderausgabe (nur Print), Exemplar; fehlend = nicht gewählt. */
   format?: FormatId;
   unterformat?: UnterformatId;
@@ -196,6 +198,7 @@ export const OPTIONALE_BUCHFELDER = [
   'genres',
   'tropes',
   'inhaltswarnungen',
+  'keineWarnungen',
   'format',
   'unterformat',
   'sonderausgabe',
@@ -320,6 +323,7 @@ export function buchAusDaten(daten: unknown): Buch {
   if (tropes) buch.tropes = tropes;
   const warnungen = namenListeAusDaten(e.inhaltswarnungen);
   if (warnungen) buch.inhaltswarnungen = warnungen;
+  else if (e.keineWarnungen === true) buch.keineWarnungen = true;
   if (istFormatId(e.format)) buch.format = e.format;
   if (istUnterformatId(e.unterformat)) buch.unterformat = e.unterformat;
   // Entfallenes Unterformat „Weiß ich nicht“ → „Print“ ohne Unterformat (REQ-058, AK-11); dauerhaft über die

@@ -1,0 +1,24 @@
+{
+  "genres": [
+    {"id": "allgemein", "name": "Allgemein", "eintraege": ["Romanze", "Romantasy", "Dark Romance", "Romantische Komödie", "Sports Romance", "Historischer Liebesroman", "New Adult", "Chick-Lit", "Fantasy", "Cozy Fantasy", "Paranormal", "Science-Fiction", "Dystopie", "Thriller", "Psychothriller", "Krimi", "Cozy Crime", "Horror", "Gothic", "Belletristik", "Literarische Fiktion", "Zeitgenössisch", "Historisch", "Young Adult", "LGBTQ+", "Klassiker", "Drama", "Lyrik", "Comics & Manga", "Sachbuch", "Memoiren", "Ratgeber", "True Crime"]}
+  ],
+  "tropes": [
+    {"id": "romanze", "name": "Romanze", "eintraege": ["Enemies to lovers", "Friends to lovers", "Slow burn", "Forced proximity", "Only one bed", "Fake dating", "Marriage of convenience", "Second chance", "Forbidden love", "Grumpy × sunshine", "Age gap", "Love triangle", "He falls first", "Touch her and die", "Morally grey", "Secret identity", "Why choose", "Small town", "Workplace romance", "Single parent"]},
+    {"id": "ton", "name": "Ton", "eintraege": ["Dark", "Spicy", "Cozy", "Tearjerker", "Funny", "Slow paced", "Fast paced"]},
+    {"id": "fantasy", "name": "Fantasy", "eintraege": ["Found family", "Chosen one", "Dragons", "Fae", "Magic academy", "Tournament", "Heist", "Quest", "Hidden royalty", "Portal", "Dark academia", "Vampires", "Witches", "Retelling", "Villain romance"]},
+    {"id": "science-fiction", "name": "Science-Fiction", "eintraege": ["Space opera", "First contact", "Aliens", "Alien romance", "Alien invasion", "Artificial intelligence", "Robots & androids", "Clones", "Cyberpunk", "Time loop", "Multiverse", "Generation ship", "Space colonization", "Post-apocalyptic", "Rebellion", "Hard sci-fi"]},
+    {"id": "horror", "name": "Horror", "eintraege": ["Haunted house", "Small town evil", "Cursed object", "Isolation", "Descent into madness", "Cosmic horror", "Body horror", "Possession", "Final girl", "Childhood friends"]},
+    {"id": "thriller-krimi", "name": "Thriller & Krimi", "eintraege": ["Unreliable narrator", "Twist ending", "Cat and mouse", "Serial killer", "Locked room", "Missing person", "Cold case", "Domestic thriller", "Revenge", "Captivity"]},
+    {"id": "allgemein", "name": "Allgemein", "eintraege": ["Coming of age", "Family saga", "Dual timeline", "Multiple POV", "Grief", "Road trip", "Time travel", "Survival", "War", "Epistolary"]}
+  ],
+  "inhaltswarnungen": [
+    {"id": "sexuelle-inhalte", "name": "Sexuelle Inhalte", "eintraege": ["Sexual violence", "Dubious consent", "Non-consent", "Trafficking"]},
+    {"id": "missbrauch", "name": "Missbrauch", "eintraege": ["Domestic abuse", "Emotional abuse", "Child abuse", "Stalking", "Kidnapping", "Cheating"]},
+    {"id": "gewalt", "name": "Gewalt", "eintraege": ["Violence", "Blood and injury", "Torture", "Murder", "Gun violence", "War", "Genocide"]},
+    {"id": "tod-und-krankheit", "name": "Tod und Krankheit", "eintraege": ["Death of a parent", "Death of a child", "Pregnancy loss", "Abortion", "Infertility", "Terminal illness"]},
+    {"id": "psychische-gesundheit", "name": "Psychische Gesundheit", "eintraege": ["Suicide", "Suicidal thoughts", "Self-harm", "Eating disorder", "Addiction", "Depression"]},
+    {"id": "hass", "name": "Hass", "eintraege": ["Racism", "Homophobia", "Transphobia", "Misogyny", "Ableism", "Slavery"]},
+    {"id": "tiere", "name": "Tiere", "eintraege": ["Animal death", "Animal cruelty"]},
+    {"id": "allgemein", "name": "Allgemein", "eintraege": []}
+  ]
+}

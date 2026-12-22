@@ -36,7 +36,7 @@ Priorität: Must (vom CEO bestätigt, 2026-11-10).
 **Ungültiges Jahr**
 CEO (wörtlich, 2026-11-10, zur Frage, was bei „Hinzufügen“ mit nur 1–3 Ziffern im Feld „JAHR“ passiert): „Das Feld soll einfach nur in Bordeauxrot aufleuchten, um zu signalisieren, dass hier die Eingabe falsch ist. Mehr erstmal nicht.“
 - Eine Eingabe im Feld „JAHR“ ist ungültig, wenn sie aus einer bis drei Ziffern besteht. Ein leeres Feld „JAHR“ ist gültig (optional).
-- Wenn der Nutzer „Hinzufügen“ antippt und die Eingabe im Feld „JAHR“ ungültig ist, muss das System das Feld „JAHR“ in der Farbrubrik „Primär“ hervorheben.
+- Wenn der Nutzer „Hinzufügen“ antippt und die Eingabe im Feld „JAHR“ ungültig ist, muss das System das Feld „JAHR“ in der Farbrubrik „Primär“ hervorheben. In dunklen Farbdesigns gilt statt „Primär“ die Fehlerfarbe nach REQ-064, hier und in allen REQs, die auf diese Hervorhebung verweisen (**Auslegung**).
 - Das System darf in diesem Fall keinen Hinweistext anzeigen.
 - Sobald der Nutzer danach etwas im Feld „JAHR“ ändert, muss das System die Hervorhebung des Feldes „JAHR“ entfernen (CEO, wörtlich, 2026-11-10: „wenn ich etwas im Feld Jahr ändere“).
 - Solange die Eingabe im Feld „JAHR“ ungültig ist, darf das System beim Antippen von „Hinzufügen“ kein Buch anlegen und muss das Blatt geöffnet lassen, ohne Eingaben zu verändern (CEO am 2026-11-10 ausdrücklich darauf hingewiesen – „Sag Bescheid, falls es trotzdem angelegt werden soll“ –, kein Widerspruch; damit bestätigt).
@@ -163,3 +163,4 @@ CEO (wörtlich, 2026-11-10, zur Frage, was bei „Hinzufügen“ mit nur 1–3 Z
 | 2026-11-10 | CEO zum Ende der Hervorhebung von „JAHR“: „wenn ich etwas im Feld Jahr ändere“ (neu AK-14). Annahme zu AK-13 (kein Anlegen bei ungültigem Jahr) gilt als bestätigt: Der CEO wurde ausdrücklich darauf hingewiesen und hat nicht widersprochen; Annahme-Vermerk entfernt. Status bleibt „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-16 | Hinweis auf REQ-060 (Seitenzahl wird Pflicht) ergänzt; Inhalt unverändert | Anforderungsmanager |
 | 2026-11-23 | An REQ-060 und REQ-092 angepasst (REQ-092 Abgestimmt, CEO: „okay, freigegeben. Starte mit dem nächsten Prototypen“): Seitenzahl Pflicht (AK-2, AK-5, AK-9). Prüfung und Hervorhebung von „JAHR“ gehen auf „Erschienen“ über (AK-12 bis AK-14). Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung 0.18.3, Kleinigkeit 3: in dunklen Farbdesigns Fehlerfarbe nach REQ-064. AKs unverändert (gelten im Standarddesign). Status unverändert | Anforderungsmanager |

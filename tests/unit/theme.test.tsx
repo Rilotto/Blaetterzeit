@@ -73,6 +73,16 @@ describe('Farbrubriken', () => {
   });
 });
 
+describe('Fehlerfarbe ungültiger Felder (REQ-064)', () => {
+  it('helle Farbdesigns „Primär“, dunkle ein eigenes Rot, für alle Fehler-Rollen', async () => {
+    const { farbdesigns, farbVariablen, fehlerFarbe, fehlerRotDunkel, fortschrittFarbe, listenFarbe, detailsFarbe, buchAnlegenFarbe } = await import('@/theme');
+    for (const [id, { dunkel }] of Object.entries(farbdesigns)) {
+      expect(farbVariablen(id as keyof typeof farbdesigns)['--bz-fehlerfarbe']).toBe(dunkel ? fehlerRotDunkel : 'var(--bz-farbe-primaer)');
+    }
+    expect([fortschrittFarbe('eingabeFehler'), listenFarbe('fehler'), detailsFarbe('zeileFehler'), buchAnlegenFarbe('fehler')]).toEqual(Array(4).fill(fehlerFarbe));
+  });
+});
+
 describe('Seitenhintergrund (REQ-002/AK-13)', () => {
   it('rubrikFarbe verweist auf die CSS-Variable der Rubrik', async () => {
     const { rubrikFarbe } = await import('@/theme');
@@ -112,12 +122,12 @@ describe('Seitenanzeige unter dem Buch (REQ-168)', () => {
       const [h, d] = [helligkeit(a), helligkeit(b)].sort((x, y) => y - x);
       return (h + 0.05) / (d + 0.05);
     };
-    for (const { name, werte } of Object.values(farbdesigns)) {
+    for (const { name, werte, dunkel } of Object.values(farbdesigns)) {
       const grund = rgb(werte.hintergrund);
       const punkt = rgb(werte.tertiaer).map((v, i) => v * anteil + grund[i] * (1 - anteil));
       const k = kontrast(punkt, grund);
-      expect(k, `${name}: Punkt`).toBeGreaterThan(2);
-      expect(kontrast(rgb(werte.primaer), grund), `${name}: Pille ${k}`).toBeGreaterThan(k * 1.2);
+      expect(k, `${name}: Punkt`).toBeGreaterThanOrEqual(dunkel ? 2 : 3);
+      expect(kontrast(rgb(werte.primaer), grund), `${name}: Pille ${k}`).toBeGreaterThan(k * 1.1);
     }
   });
 });

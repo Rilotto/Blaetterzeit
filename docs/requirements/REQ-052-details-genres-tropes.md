@@ -24,7 +24,7 @@ Referenzbild: [referenzen/REF-details-01-uebersicht.png](referenzen/REF-details-
 - Das System muss unter „Genres“ jedes festgelegte Genre als gefüllte Pille mit seinem Namen darstellen.
 - Wenn für ein Buch kein Genre festgelegt ist, muss das System unter „Genres“ eine gestrichelte Pille mit dem Text „+ Genres hinzufügen“ darstellen.
 - Das System muss unter „Tropes“ jeden festgelegten Trope als gefüllte Pille darstellen; ist keiner festgelegt, eine gestrichelte Pille mit dem Text „+ Tropes hinzufügen“.
-- Wenn der Nutzer eine gestrichelte Pille antippt, darf das System nichts verändern (Auswahlfenster: REQ-054, Could).
+- Wenn der Nutzer eine gestrichelte oder gefüllte Pille antippt, muss das System das Auswahlfenster dieser Liste öffnen (REQ-170).
 - Das System muss die Pillen farblich wie im Referenzbild darstellen, mit Farben aus zentralen Farbrubriken.
 
 ## Akzeptanzkriterien
@@ -46,14 +46,14 @@ Referenzbild: [referenzen/REF-details-01-uebersicht.png](referenzen/REF-details-
 - **Wenn** der Reiter „Details“ angezeigt wird
 - **Dann** steht unter „Tropes“ dessen gefüllte Pille und keine gestrichelte Pille
 
-### AK-4 Gestrichelte Pillen ohne Funktion
-- **Gegeben** die gestrichelten Pillen werden angezeigt
+### AK-4 Pillen öffnen das Auswahlfenster
+- **Gegeben** unter „Genres“ und „Tropes“ stehen gestrichelte, im zweiten Durchlauf gefüllte Pillen
 - **Wenn** der Nutzer eine davon antippt
-- **Dann** öffnet sich kein Fenster und nichts ändert sich
+- **Dann** öffnet sich das Auswahlfenster „Genres“ bzw. „Tropes“ (REQ-170), am Buch ändert sich dadurch nichts
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Auswählen von Genres und Tropes (REQ-054, Could, To-do-Liste). Bis dahin hat kein Buch in der App festgelegte Genres oder Tropes; gefüllte Pillen entstehen nur über Testdaten.
+- Auswählen von Genres und Tropes (REQ-170 bis REQ-173).
 
 ## Qualitätsanforderungen
 
@@ -61,7 +61,7 @@ Referenzbild: [referenzen/REF-details-01-uebersicht.png](referenzen/REF-details-
 
 ## Abhängigkeiten
 
-- **REQ-051, REQ-054.** **REQ-008:** Buchdaten.
+- **REQ-051, REQ-170.** **REQ-008:** Buchdaten.
 
 ## Offene Fragen
 
@@ -73,3 +73,4 @@ Referenzbild: [referenzen/REF-details-01-uebersicht.png](referenzen/REF-details-
 |---|---|---|
 | 2026-11-15 | Erstellt aus CEO-Vorgabe „Reiter Details“ | Anforderungsmanager |
 | 2026-11-15 | Status „Abgestimmt“ (CEO 2026-11-15, über den Scrum Master: „Der Rest ist in Ordnung.“) | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung 0.18.3 (CEO: „1. ja 2. ja“): gestrichelte und gefüllte Pillen öffnen das Auswahlfenster (REQ-170), Anforderung, AK-4 und Abgrenzung. Status unverändert | Anforderungsmanager |

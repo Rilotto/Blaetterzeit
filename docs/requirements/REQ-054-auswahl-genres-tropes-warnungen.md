@@ -6,9 +6,11 @@ prioritaet: Could
 art: funktional
 quelle: CEO
 ersetzt: []
-ersetzt_durch:
+ersetzt_durch: REQ-170
 freigegeben_in:
 ---
+
+> **Abgelöst (2026-12-22), nicht umsetzen.** Nachfolger: REQ-170 (Auswahlfenster), dazu REQ-171 bis REQ-174. Der Status bleibt „Entwurf“, weil „Ersetzt“ nur das Release-Skript setzt.
 
 ## Ziel / Nutzen
 
@@ -38,10 +40,11 @@ Vorgabe des CEO (wörtlich, 2026-11-15): „Hier soll man später reinklicken k�
 
 ## Offene Fragen
 
-- Inhalt und Ablauf der Fenster – wird erhoben, wenn der CEO die Funktion angeht (nicht Teil der aktuellen Fragerunde).
+- Keine. (Inhalt und Ablauf der Fenster: REQ-170 bis REQ-174.)
 
 ## Änderungshistorie
 
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-15 | Erstellt als Platzhalter-REQ (Could) aus CEO-Vorgabe „Reiter Details“ | Anforderungsmanager |
+| 2026-12-22 | Als abgelöst gekennzeichnet, `ersetzt_durch: REQ-170` (Plan 0.18.3, CEO: „1. ja 2. ja“) | Anforderungsmanager |

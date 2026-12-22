@@ -18,6 +18,7 @@ import type { Buch } from '@/domain/buch';
 import { createImageStore, InMemoryListenRepository, InMemoryZitatRepository, type Bildbereich, type ImageStore } from '@/storage';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
+import { farbdesigns, type FarbrubrikId } from '@/theme';
 import BuchDetails from '@/views/BuchDetails';
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
@@ -188,6 +189,21 @@ describe('REQ-168 Seitenanzeige und Wechsel', () => {
       expect(rechts.b).toBeCloseTo(rechts.h, 1);
       expect(rechts.b).toBeLessThan(links.b);
       for (const f of [links, rechts]) expect(f.rund).toBeGreaterThanOrEqual(f.h / 2);
+    });
+
+    it('[REQ-168/AK-1] Punkt in jedem hellen Farbdesign mindestens 3 : 1 zum Hintergrund', async () => {
+      await oeffne(await welt());
+      const farbe = q('[data-markierung="punkt"]')!.style.backgroundColor;
+      const m = /var\(--bz-farbe-(\w+)\) (\d+)%, transparent/.exec(farbe)!;
+      expect(m, farbe).not.toBeNull();
+      const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+      const hell = (c: number[]) => c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      for (const { name, werte } of Object.values(farbdesigns).filter((x) => !x.dunkel)) {
+        const grund = rgb(werte.hintergrund);
+        const anteil = Number(m[2]) / 100;
+        const punkt = rgb(werte[m[1] as FarbrubrikId]).map((v, i) => v * anteil + grund[i] * (1 - anteil));
+        expect((hell(grund) + 0.05) / (hell(punkt) + 0.05), name).toBeGreaterThanOrEqual(3);
+      }
     });
 
     it('[REQ-168/AK-1] nach dem Wechsel sind Pille und Punkt vertauscht', async () => {

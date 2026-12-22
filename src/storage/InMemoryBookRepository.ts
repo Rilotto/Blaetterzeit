@@ -9,6 +9,8 @@ const kopie = (b: Buch): Buch => {
   if (b.genres) k.genres = [...b.genres];
   if (b.tropes) k.tropes = [...b.tropes];
   if (b.inhaltswarnungen) k.inhaltswarnungen = [...b.inhaltswarnungen];
+  // Nie zusammen mit Inhaltswarnungen (REQ-174), wie buchAusDaten in den dauerhaften Speichern.
+  if (b.inhaltswarnungen?.length || !b.keineWarnungen) delete k.keineWarnungen;
   if (b.kriterienAuswahl) k.kriterienAuswahl = { reihenfolge: [...b.kriterienAuswahl.reihenfolge], ausgeblendet: [...b.kriterienAuswahl.ausgeblendet] };
   return k;
 };

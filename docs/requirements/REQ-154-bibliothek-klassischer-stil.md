@@ -25,6 +25,7 @@ Quelle: Nacharbeit 0.16.1, Punkt 9 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 - Darunter stehen die fünf Werkzeuge, je mit Icon und Beschriftung, in dieser Reihenfolge: „Verschieben“ (bisher Hand), „Einräumen“ (bisher Funkeln), „Deko“ (bisher Blatt), „Aussehen“ (bisher Palette), „Bretter“. Funktion und Reihenfolge bleiben wie in REQ-134 (**Auslegung**: Zuordnung der Beschriftungen).
 - Das aktive Werkzeug steht in einer Sekundär-Pille, genau wie der aktive Menüpunkt (z. B. „Start“) in der Hauptnavigation (REQ-002). Beim Betreten ist „Verschieben“ aktiv.
 - **Auslegung:** Die Sekundär-Pille gilt nur für die Werkzeuge, deren Leiste unterhalb der Werkzeugleiste erscheint: „Verschieben“, „Einräumen“, „Deko“ und „Bretter“. „Aussehen“ ist ein eigenes Fenster mit „Sichern“ und „✕“ (REQ-147). Solange es offen ist, ist die Werkzeugleiste ausgeblendet. Nach dem Schließen ist sie wieder sichtbar und „Verschieben“ aktiv.
+- Zwischen „Verschieben“ und „Einräumen“ muss ein sichtbarer Abstand bleiben, mindestens die kleinste Stufe des Abstandsrasters (REQ-065), auch wenn eines davon in der Sekundär-Pille steht (**Auslegung**: Maß).
 - Der Hinweistext der Werkzeugleiste steht in einer Ghost-Karte (Fläche „Ghost“, Rahmen „GhostFrame“) mit gut lesbarer Schrift.
 - **Auslegung:** Die Schriftgröße des Hinweises ist mindestens die des Fließtexts der übrigen Reiter, die Schriftfarbe hat mindestens ein Kontrastverhältnis von 4,5 : 1 zur Ghost-Fläche.
 
@@ -51,6 +52,7 @@ Quelle: Nacharbeit 0.16.1, Punkt 9 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 - **Dann** ist sie eine abgerundete Karte mit Schatten, gebaut aus denselben Bausteinen und Farbrollen wie die Karten der Startseite
 - **Und** oben steht die Pille „+ Bücher hinzufügen“ mit Hintergrund „Primär“ und Schrift „Hintergrund“
 - **Und** darunter stehen „Verschieben“, „Einräumen“, „Deko“, „Aussehen“, „Bretter“ in dieser Reihenfolge, je mit Icon und sichtbarer Beschriftung
+- **Und** zwischen „Verschieben“ und „Einräumen“ ist ein Abstand von mindestens der kleinsten Stufe des Abstandsrasters
 
 ### AK-2 Aktives Werkzeug als Sekundär-Pille
 - **Gegeben** der Editor-Modus wurde gerade betreten
@@ -116,3 +118,4 @@ Quelle: Nacharbeit 0.16.1, Punkt 9 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 |---|---|---|
 | 2026-12-07 | Erstellt aus Nacharbeit 0.16.1, Punkt 9. CEO (2026-12-07): klassischer Stil der übrigen Reiter, schmal, Feuilleton nicht Maßstab, Vorgabe Werkzeugleiste angenommen, keine vorherige Abgleich-Liste. Beauftragt (wörtlich): „starte komplett mit der Umsetzung“. Auslegungen markiert (Bausteine der Karten, Pille unabhängig vom Werkzeug, Zuordnung der Beschriftungen, Schriftgröße und Kontrast des Hinweises, klassische Formen in jedem Stil, keine festen Farbwerte, höchstens 25 % Höhe). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-08 | Mini-Änderung AK-2 (Entscheidung Scrum Master, als Auslegung markiert): Sekundär-Pille nur für Werkzeuge mit Leiste unter der Werkzeugleiste (Verschieben, Einräumen, Deko, Bretter); „Aussehen“ ist eigenes Fenster, Werkzeugleiste währenddessen ausgeblendet, danach wieder sichtbar mit „Verschieben“ aktiv. AK-2 prüft den Wechsel nun mit „Einräumen“. | Anforderungsmanager |
+| 2026-12-22 | Mini-Änderung 0.18.3, Kleinigkeit 2: Abstand zwischen „Verschieben“ und „Einräumen“ (Anforderung, AK-1). Status unverändert | Anforderungsmanager |

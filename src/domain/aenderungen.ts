@@ -18,6 +18,15 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.18.3',
+    punkte: [
+      { stichwort: 'Genres', text: 'Tippe in den Buchdetails auf „Genres hinzufügen“ und wähle aus.' },
+      { stichwort: 'Tropes', text: '88 Tropes in Abschnitten, eigene kannst du ergänzen.' },
+      { stichwort: 'Inhaltswarnungen', text: 'Markiere, wovor ein Buch warnen sollte.' },
+      { stichwort: 'Favoriten', text: 'Deine liebsten Einträge stehen auf Wunsch ganz oben.' },
+    ],
+  },
+  {
     version: '0.18.2',
     punkte: [
       { stichwort: 'Rückseite', text: 'Wische über das Cover, um dein Buch umzudrehen.' },

@@ -115,12 +115,18 @@ describe('REQ-052 Genres und Tropes', () => {
     expect(gestrichelt(d, 'genres')).toHaveLength(1);
   });
 
-  it.each(['genres', 'tropes'])('[REQ-052/AK-4] gestrichelte Pille „%s“ antippen: kein Fenster, nichts ändert sich', async (id) => {
-    const b = buch();
+  it.each([
+    ['genres', 'gestrichelte', {}],
+    ['tropes', 'gestrichelte', {}],
+    ['genres', 'gefüllte', { genres: ['Fantasy'] }],
+    ['tropes', 'gefüllte', { tropes: ['Dragons'] }],
+  ])('[REQ-052/AK-4] „%s“, %s Pille antippen: Auswahlfenster dieser Liste, am Buch ändert sich nichts', async (id, _art, felder) => {
+    const b = buch(felder);
     const { w, d } = await mitBuch(b);
     const vorher = await zustand(w, d, b.id);
-    await tippe(gestrichelt(d, id)[0]!);
+    await tippe(pillen(d, id).querySelector('button')!);
     await warte(60);
-    expect(await zustand(w, d, b.id)).toEqual(vorher);
+    expect([...document.querySelectorAll('[data-auswahl-fenster]')].map((f) => f.getAttribute('data-auswahl-fenster'))).toEqual([id]);
+    expect(await zustand(w, d, b.id)).toEqual({ ...vorher, dialoge: 1 });
   });
 });
