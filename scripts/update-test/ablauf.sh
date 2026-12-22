@@ -3,10 +3,14 @@
 #
 # Ablauf:
 #  1. Basis-APK installieren und einmal starten: Die alte App legt ihre SQLite-Datei an und migriert sie.
-#  2. Datei per run-as holen, Testdaten (Buch mit Sitzung, Liste, Zitat) mit den Repositories der BASIS-Quellen
-#     eintragen (node:sqlite, scripts/update-test/updatetest.ts), Datei zurückspielen.
+#  2. Datei per run-as holen, Testdaten (Buch mit Sitzung, Bewertung und Rezension, Listen, Regalplatz, Zitat, Bilder)
+#     mit den Repositories der BASIS-Quellen eintragen (node:sqlite, scripts/update-test/updatetest.ts), Datei und
+#     Bilddateien zurückspielen. Dazu eine Einstellung (Farbdesign) in der WebView der Basisversion setzen.
 #  3. Neue APK mit `adb install -r` darüber installieren und starten: Die neue App öffnet und migriert die Datei.
-#  4. Datei erneut holen und mit den Repositories der AKTUELLEN Quellen prüfen (Schemaversion + alle Daten).
+#  4. Datei und Bilddateien erneut holen und mit den Repositories der AKTUELLEN Quellen prüfen (Schemaversion + alle
+#     Daten, Bilder bytegleich). Ein Fehler hier beendet den Test sofort.
+#  5. Sichtteil (sicht.mjs): App bedienen, Update-Fenster, Liste, Cover und Rückseite prüfen, Bildschirmfotos nach
+#     $UPDATE_TEST_BILDER legen. Läuft erst nach den Datenprüfungen, damit er sie nicht verdrängt.
 #
 # Aufruf: ablauf.sh <basis.apk> <neu.apk> <basis-src-Ordner>
 set -euo pipefail
@@ -18,6 +22,13 @@ PKG="de.blaetterzeit"
 DB="databases/blaetterzeitSQLite.db"
 ARBEIT="$(mktemp -d)"
 WURZEL="$(cd "$(dirname "$0")/../.." && pwd)"
+BILDER="${UPDATE_TEST_BILDER:-$ARBEIT/bildschirmfotos}"
+mkdir -p "$BILDER"
+SICHT_FEHLER=0
+
+version() { node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).version' "$1/package.json"; }
+BASIS_VERSION="$(version "$BASIS_SRC/..")"
+NEU_VERSION="$(version "$WURZEL")"
 
 log() { echo "== $*"; }
 
@@ -136,14 +147,86 @@ zurueckspielen() {
   adb shell rm -f /data/local/tmp/bz.db
 }
 
+# Bilddateien liegen auf dem Gerät in files/bilder (GeraeteImageStore, @capacitor/filesystem, Verzeichnis „Data“).
+bilder_zurueckspielen() {
+  local datei name
+  adb shell run-as "$PKG" mkdir -p files/bilder
+  for datei in "$ARBEIT"/files/bilder/*; do
+    name="$(basename "$datei")"
+    adb push "$datei" "/data/local/tmp/$name" >/dev/null
+    adb shell "run-as $PKG sh -c 'cat > files/bilder/$name' < /data/local/tmp/$name"
+    adb shell rm -f "/data/local/tmp/$name"
+  done
+}
+
+# Holt vom Gerät, was dort in files/bilder liegt. Fehlende Dateien meldet danach die Prüfung.
+bilder_holen() {
+  local name
+  rm -rf "$ARBEIT/files"
+  mkdir -p "$ARBEIT/files/bilder"
+  for name in $(adb shell run-as "$PKG" ls files/bilder | tr -d '\r'); do
+    adb exec-out run-as "$PKG" cat "files/bilder/$name" >"$ARBEIT/files/bilder/$name"
+  done
+}
+
 daten() { # $1 = anlegen|pruefen, $2 = src-Ordner
   (cd "$WURZEL" && UPDATE_TEST_MODUS="$1" UPDATE_TEST_DB="$ARBEIT/bz.db" UPDATE_TEST_SRC="$2" \
+    UPDATE_TEST_DATEIEN="$ARBEIT/files" UPDATE_TEST_ERWARTUNG="$ARBEIT/erwartung" \
     npx vitest run --config scripts/update-test/vitest.config.mts --reporter=verbose)
 }
+
+sicht() { # $1 = Schritt von sicht.mjs
+  SICHT_PAKET="$PKG" SICHT_BILDER="$BILDER" SICHT_ARBEIT="$ARBEIT" SICHT_BASIS_VERSION="$BASIS_VERSION" \
+    SICHT_NEU_VERSION="$NEU_VERSION" timeout 420 node "$WURZEL/scripts/update-test/sicht.mjs" "$1"
+}
+
+# Einstellung in der Basisversion setzen. Chromium schreibt localStorage verzögert auf die Platte: nach dem Setzen
+# warten, neu starten und nachsehen; höchstens drei Anläufe. (In if/|| gilt set -e nicht, daher „|| continue“.)
+einstellung_setzen() {
+  local _
+  for _ in 1 2 3; do
+    starten || continue
+    sicht einstellung-setzen || continue
+    sleep 10
+    beenden || continue
+    starten || continue
+    if sicht einstellung-pruefen; then
+      beenden
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Sichtteil mit höchstens zwei Anläufen (der Emulator beendet Apps gelegentlich, siehe laeuft()). Ein Absturz der App
+# ist sofort ein Fehler.
+sichtteil() {
+  local _
+  for _ in 1 2; do
+    starten || continue
+    if sicht ablauf; then
+      laeuft 30
+      return
+    fi
+    if [ "$(absturz_zahl)" -gt "$ABSTURZ_BASIS" ]; then
+      echo "App $PKG ist im Sichtteil abgestürzt"
+      return 1
+    fi
+    echo "Hinweis: Sichtteil fehlgeschlagen"
+  done
+  return 1
+}
+
+log "Update-Test: Basisversion $BASIS_VERSION -> neue Version $NEU_VERSION"
+mkdir -p "$ARBEIT/files" "$ARBEIT/erwartung"
 
 log "Sauberer Ausgangszustand"
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb logcat -c || true
+# Bildschirm an, keine Systemdialoge („… reagiert nicht“) über der App: Der Sichtteil tippt auf den Bildschirm.
+adb shell svc power stayon true || true
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell wm dismiss-keyguard || true
 
 log "1. Basisversion installieren und starten"
 adb install "$BASIS_APK"
@@ -156,11 +239,19 @@ log "2. Testdaten mit der Basisversion anlegen"
 holen
 daten anlegen "$BASIS_SRC"
 zurueckspielen
+bilder_zurueckspielen
 
 log "Kontrollstart der Basisversion mit den Testdaten"
 starten
 sleep 8
 laeuft
+beenden
+
+log "Einstellung in der Basisversion setzen"
+if ! einstellung_setzen; then
+  echo "Einstellung ließ sich nicht setzen; die Datenprüfungen laufen weiter, der Test gilt am Ende als fehlgeschlagen"
+  SICHT_FEHLER=1
+fi
 beenden
 
 log "3. Update: neue Version mit adb install -r darüber installieren"
@@ -172,6 +263,16 @@ beenden
 
 log "4. Daten nach dem Update prüfen"
 holen
+bilder_holen
 daten pruefen "$WURZEL/src"
+log "Datenprüfung bestanden: Alle Daten und Bilder sind nach dem Update erhalten"
 
-log "Update-Test bestanden: Buch, Sitzung, Liste und Zitat sind nach dem Update erhalten"
+log "5. Sichtteil: App bedienen und Bildschirmfotos machen"
+if ! sichtteil; then SICHT_FEHLER=1; fi
+
+if [ "$SICHT_FEHLER" -ne 0 ]; then
+  diagnose
+  log "Update-Test FEHLGESCHLAGEN: Daten sind erhalten, aber Einstellung oder Sichtteil nicht (siehe oben)"
+  exit 1
+fi
+log "Update-Test bestanden: Daten, Bilder und Einstellung erhalten, Bedienung nach dem Update geprüft"
