@@ -7,6 +7,8 @@ import { hatMasse, masseText, type FormatId, type Masse, type UnterformatId } fr
 // Höhe der Darstellung ≈ 787 px im Referenzbild REF-buchdetails-01.png (≈ 2,81 px je dp). Orientierungswerte,
 // kein Akzeptanzkriterium.
 export const BUCH_HOEHE = 280;
+/** Höhe der Seitenanzeige direkt unter dem Buch (REQ-168). */
+export const SEITENANZEIGE_HOEHE = 28;
 export const BEREICH_ABSTAND = 12; // = Rasterabstand m (REQ-065)
 /** Größte Gesamtbreite aus Rücken, Cover, Schnitt und Abständen; breitere Bücher werden kleiner dargestellt. */
 export const BUCH_GESAMTBREITE_MAX = 340;
@@ -136,10 +138,13 @@ export function darstellungsMasse(m: MassQuelle = {}): { hoehe: number; cover: n
   return { hoehe, ...b };
 }
 
+/** Bereiche im Coverformat: Cover und Rückseite (REQ-168); Rücken und Schnitt sind so breit wie die Dicke. */
+export const imCoverformat = (bereich: Bildbereich): boolean => bereich === 'cover' || bereich === 'rueckseite';
+
 /** Breite eines Bereichs in px. */
 export const bereichBreite = (bereich: Bildbereich, m: MassQuelle = {}): number => {
   const d = darstellungsMasse(m);
-  return bereich === 'cover' ? d.cover : d.schmal;
+  return imCoverformat(bereich) ? d.cover : d.schmal;
 };
 
 /**
@@ -148,7 +153,7 @@ export const bereichBreite = (bereich: Bildbereich, m: MassQuelle = {}): number 
  */
 export const seitenverhaeltnis = (bereich: Bildbereich, m: MassQuelle = {}): number => {
   const v = vollstaendigeMasse(m);
-  return (bereich === 'cover' ? v.breite : v.dicke) / v.hoehe;
+  return (imCoverformat(bereich) ? v.breite : v.dicke) / v.hoehe;
 };
 
 /** Anzeigenamen der Bereiche (aria-label). */
@@ -156,6 +161,7 @@ export const bereichName: Record<Bildbereich, string> = {
   ruecken: 'Buchrücken',
   cover: 'Cover',
   schnitt: 'Schnitt',
+  rueckseite: 'Rückseite',
 };
 
 /** Seitenrand der Buchdetails: zentraler Bildschirmrand (REQ-065). */

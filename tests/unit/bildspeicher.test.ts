@@ -32,7 +32,7 @@ describe('SQLite-Migrationen', () => {
     expect(reihenfolge).toEqual([2]);
   });
 
-  it('erlaubt in buch_bild nur die drei Bereiche', async () => {
+  it('erlaubt in buch_bild nur die vier Bereiche', async () => {
     const db = await nodeSqlite();
     await migrieren(db);
     await expect(
@@ -55,6 +55,55 @@ describe('GeraeteImageStore', () => {
     expect([...ablage.dateien.values()]).toEqual(['BBBB']);
     await store.remove(BUCH, 'cover');
     expect(ablage.dateien.size).toBe(0);
+  });
+
+  it('Vorlagen (REQ-169): Ersetzen, Behalten und Entfernen hinterlassen keine verwaisten Dateien', async () => {
+    const db = await nodeSqlite();
+    await migrieren(db);
+    const ablage = speicherDateiablage();
+    const store = new GeraeteImageStore(db, ablage);
+    const inhalte = () => [...ablage.dateien.values()].sort();
+    const url = (d: string) => `data:image/jpeg;base64,${d}`;
+    await store.put(BUCH, 'cover', url('B1'), { bild: url('V1') });
+    expect(inhalte()).toEqual(['B1', 'V1']);
+    await store.put(BUCH, 'cover', url('B2'), 'behalten');
+    expect(inhalte()).toEqual(['B2', 'V1']);
+    await store.put(BUCH, 'cover', url('B3'), { bild: url('V3') });
+    expect(inhalte()).toEqual(['B3', 'V3']);
+    await store.put(BUCH, 'cover', url('B4'));
+    expect(inhalte()).toEqual(['B4']);
+    await store.put(BUCH, 'cover', url('B5'), { bild: url('V5') });
+    await store.remove(BUCH, 'cover');
+    expect(inhalte()).toEqual([]);
+  });
+
+  it('Fehler an jeder Stelle des Ersetzens: keine verwaiste Datei, nie eine fremde Vorlage', async () => {
+    const url = (d: string) => `data:image/jpeg;base64,${d}`;
+    let fertig = false;
+    for (let n = 1; !fertig; n++) {
+      const db = await nodeSqlite();
+      await migrieren(db);
+      const ablage = speicherDateiablage();
+      await new GeraeteImageStore(db, ablage).put(BUCH, 'cover', url('ALT'), { bild: url('VALT') });
+      let schritt = 0;
+      const pruefen = () => {
+        if (++schritt === n) throw new Error('voll');
+      };
+      const store = new GeraeteImageStore(
+        { ausfuehren: async (s, p) => (pruefen(), db.ausfuehren(s, p)), abfragen: (s, p) => db.abfragen(s, p) },
+        { ...ablage, schreiben: async (pfad, d, b) => (await ablage.schreiben(pfad, d, b), pruefen()) },
+      );
+      fertig = await store.put(BUCH, 'cover', url('NEU'), { bild: url('VNEU') }).then(
+        () => true,
+        () => false,
+      );
+      const bild = await store.get(BUCH, 'cover');
+      const vorlage = await store.getVorlage(BUCH, 'cover');
+      expect([url('ALT'), url('NEU')]).toContain(bild);
+      if (vorlage) expect(vorlage.bild).toBe(bild === url('ALT') ? url('VALT') : url('VNEU'));
+      expect(ablage.dateien.size).toBe(vorlage ? 2 : 1);
+      if (fertig) expect(schritt).toBe(5);
+    }
   });
 
   it('meldet einen Bereich ohne Bild, wenn die Datei fehlt', async () => {

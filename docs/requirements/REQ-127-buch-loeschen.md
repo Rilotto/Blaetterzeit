@@ -26,7 +26,7 @@ CEO (2026-11-30, im Chat festgelegt): In den Buchdetails ganz unten „Buch lös
 - „Abbrechen“, Antippen außerhalb des Fensters und Android-Zurück schließen nur das Fenster; am Buch ändert sich nichts (**Auslegung**: Schließwege).
 
 **Löschen**
-- Wenn der Nutzer „Löschen“ antippt, muss das System das Buch über die Repository-Schnittstelle (ADR-0002) dauerhaft entfernen: alle Buchdaten, Frontcover, Rücken- und Schnittbild sowie alle zum Buch gehörenden Daten (Rezension, Notizbuch/Zitate, Lesefortschritt) (**Auslegung**: „alles“ umfasst auch diese).
+- Wenn der Nutzer „Löschen“ antippt, muss das System das Buch über die Repository-Schnittstelle (ADR-0002) dauerhaft entfernen: alle Buchdaten, Frontcover, Rücken-, Schnitt- und Rückseitenbild (REQ-168) samt Ausgangsbildern (REQ-169) sowie alle zum Buch gehörenden Daten (Rezension, Notizbuch/Zitate, Lesefortschritt) (**Auslegung**: „alles“ umfasst auch diese).
 - Das Buch erscheint danach nirgends mehr: nicht in Buchlisten, Übersichten, Suche, Listen, Sagas, Sammlungen, Startseite, Regal (REQ-124) und Übersicht „Gelesene Bücher“ (REQ-123). Listen selbst bleiben bestehen, auch wenn sie leer werden (**Auslegung**).
 - Alle Zählungen und Auswertungen ergeben sich danach aus den verbleibenden Büchern, insbesondere die Jahresziel-Zählung (REQ-104) und die Statistik (**Auslegung**: auch Statistik und Streaks).
 - Danach muss das System die Seite anzeigen, von der aus die Buchdetails geöffnet wurden (z. B. „Bücher“, eine Übersicht, eine Liste, Startseite), in aktuellem Stand. Wurden die Buchdetails aus einer Ansicht dieses Buches geöffnet (z. B. 3D-Ansicht), führt das System zu der Seite darunter (**Auslegung**).
@@ -85,3 +85,4 @@ CEO (2026-11-30, im Chat festgelegt): In den Buchdetails ganz unten „Buch lös
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-30 | Erstellt (S15-2). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Reiter „Details“, beide Stile, Schließwege, Umfang inkl. Rezension/Zitate/Lesefortschritt, leere Listen bleiben, Statistik/Streaks neu berechnet, Rückweg aus 3D-Ansicht). Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Rückseitenfoto und Ausgangsbilder werden mitgelöscht (REQ-168, REQ-169). AKs unverändert. Status unverändert | Anforderungsmanager |

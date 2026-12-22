@@ -119,6 +119,30 @@ button::before,
   transform: translate(-50%, -50%);
 }
 
+/* Umdrehen des Buches in den Buchdetails (REQ-168): die neue Seite endet vorn, die alte liegt auf der Rückseite.
+   Zur Rückseite folgt die rechte Kante dem Wischen nach links, zurück umgekehrt. */
+@keyframes bz-wenden-vor {
+  from {
+    transform: rotateY(180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes bz-wenden-zurueck {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-wendung] {
+    animation: none !important;
+  }
+}
+
 /* Leuchtrahmen neu platzierter Bücher im Regal (REQ-137): golden, pulsierend. Farben aus bibliothekFesteFarben. */
 @keyframes bz-leuchten {
   from {

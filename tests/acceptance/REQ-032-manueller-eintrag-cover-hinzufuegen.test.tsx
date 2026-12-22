@@ -360,7 +360,8 @@ describe('REQ-032 Cover beim manuellen Eintrag', () => {
       const [b] = neue(repo);
       expect(b).toBeDefined();
       expect(s.put).toHaveBeenCalledTimes(1);
-      expect(s.put).toHaveBeenCalledWith(b.id, 'cover', bild);
+      // seit 0.18.2 mit Ausgangsbild und Eckpunkten als viertem Wert (REQ-169)
+      expect(s.put).toHaveBeenCalledWith(b.id, 'cover', bild, expect.objectContaining({ bild: PNG.rot, ecken: expect.any(Array) }));
       const details = await screen.findByRole('region', { name: 'Buchdetails' });
       await vi.waitFor(() => expect(details.querySelector('[data-bereich="cover"] img')?.getAttribute('src')).toBe(bild));
       expect(details.querySelector('[data-bereich="ruecken"] img')).toBeNull();

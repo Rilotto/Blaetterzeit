@@ -48,6 +48,7 @@ function speicherFake() {
     get: vi.fn(async (id: string, b: string) => daten.get(`${id}|${b}`)),
     put: vi.fn(async (id: string, b: string, d: string) => void daten.set(`${id}|${b}`, d)),
     remove: vi.fn(async (id: string, b: string) => void daten.delete(`${id}|${b}`)),
+    getVorlage: vi.fn(async () => undefined),
   } as ImageStore;
 }
 function isbn13(n: number) {

@@ -96,3 +96,28 @@ describe('Seitenhintergrund (REQ-002/AK-13)', () => {
     expect(getComputedStyle(main).backgroundColor).toBe(rgb(farbrubriken.hintergrund.wert));
   });
 });
+
+describe('Seitenanzeige unter dem Buch (REQ-168)', () => {
+  it('inaktiver Punkt in jedem Farbdesign sichtbar, aber schwächer als die Pille', async () => {
+    const { farbdesigns, seitenanzeigePunkt, buchdetailsFarbe } = await import('@/theme');
+    expect(buchdetailsFarbe('seitenanzeigeAktiv')).toBe('var(--bz-farbe-primaer)');
+    const m = /^color-mix\(in srgb, var\(--bz-farbe-tertiaer\) (\d+)%, transparent\)$/.exec(seitenanzeigePunkt);
+    const anteil = Number(m?.[1]) / 100;
+    const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+    const helligkeit = (c: number[]) => {
+      const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const kontrast = (a: number[], b: number[]) => {
+      const [h, d] = [helligkeit(a), helligkeit(b)].sort((x, y) => y - x);
+      return (h + 0.05) / (d + 0.05);
+    };
+    for (const { name, werte } of Object.values(farbdesigns)) {
+      const grund = rgb(werte.hintergrund);
+      const punkt = rgb(werte.tertiaer).map((v, i) => v * anteil + grund[i] * (1 - anteil));
+      const k = kontrast(punkt, grund);
+      expect(k, `${name}: Punkt`).toBeGreaterThan(2);
+      expect(kontrast(rgb(werte.primaer), grund), `${name}: Pille ${k}`).toBeGreaterThan(k * 1.2);
+    }
+  });
+});

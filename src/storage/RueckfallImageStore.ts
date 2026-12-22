@@ -1,5 +1,5 @@
 import { InMemoryImageStore } from './InMemoryImageStore';
-import type { Bildbereich, ImageStore } from './ImageStore';
+import type { Bildbereich, Bildvorlage, ImageStore } from './ImageStore';
 
 /**
  * Wartet auf einen dauerhaften Speicher. Lässt er sich nicht einrichten (z. B. IndexedDB im
@@ -24,8 +24,12 @@ export class RueckfallImageStore implements ImageStore {
     return (await this.ziel).get(buchId, bereich);
   }
 
-  async put(buchId: string, bereich: Bildbereich, dataUrl: string) {
-    return (await this.ziel).put(buchId, bereich, dataUrl);
+  async put(buchId: string, bereich: Bildbereich, dataUrl: string, vorlage?: Bildvorlage | 'behalten') {
+    return (await this.ziel).put(buchId, bereich, dataUrl, vorlage);
+  }
+
+  async getVorlage(buchId: string, bereich: Bildbereich) {
+    return (await this.ziel).getVorlage(buchId, bereich);
   }
 
   async remove(buchId: string, bereich: Bildbereich) {

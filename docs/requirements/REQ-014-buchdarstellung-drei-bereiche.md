@@ -26,6 +26,7 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 
 **Anordnung und Seitenverhältnis**
 - Das System muss im Fenster „Buchdetails“ (REQ-013) die Buchdarstellung aus drei Bereichen in Form abgerundeter Rechtecke darstellen: links den Bereich „Buchrücken“, in der Mitte den Bereich „Cover“, rechts den Bereich „Schnitt“.
+- Seit 0.18.2: In der Mitte steht nach dem Umdrehen statt des Covers die Rückseite (REQ-168). Die Aussagen dieses REQ zum Bereich „Cover“ gelten, solange das Cover zu sehen ist (Zustand beim Öffnen).
 - Das System muss die drei Bereiche nebeneinander und gleich hoch darstellen; „Buchrücken“ und „Schnitt“ schmaler als „Cover“.
 - Das System muss den Bereich „Cover“ im Seitenverhältnis eines normalen Buches hochformatig darstellen (CEO: „wie ein normales Buch eben“). Orientierung aus dem Referenzbild: Cover ca. 525 × 787 px (≈ 2:3), Buchrücken und Schnitt je ca. 98 × 787 px; kein Akzeptanzkriterium.
 
@@ -142,3 +143,4 @@ Referenzbild: [referenzen/REF-buchdetails-01.png](referenzen/REF-buchdetails-01.
 | 2026-11-09 | CEO-Antworten 5 und 7 eingearbeitet: Seitenverhältnis wie ein Buch (Orientierung Referenzbild), normale Schreibweise, Bild ersetzt Beschriftung/Titel (AK-7), langer Titel vollständig im Cover-Rechteck (neu AK-5), Farben Primär / Ghost / GhostFrame (neu AK-6). Offen: Priorität | Anforderungsmanager |
 | 2026-11-09 | Priorität Must (CEO). Hinweis: Der CEO nennt den Bereich „Schnitt“ auch „Farbschnitt“ (Synonym, Glossar). Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
 | 2026-12-16 | Folge-Mini-Änderung (0.17.2): Bereich „Cover“ ohne Bild in gesetzter Buchfarbe mit Titel in Kontrastfarbe (REQ-163). AKs unverändert (gelten ohne gesetzte Buchfarbe). Status unverändert | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Mitte kann statt des Covers die Rückseite zeigen (Verweis REQ-168). AKs unverändert. Status unverändert | Anforderungsmanager |

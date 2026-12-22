@@ -29,7 +29,7 @@ Weitere Antworten des CEO (2026-11-09):
 - Nachdem der Nutzer ein Bild aufgenommen oder ausgewählt hat (REQ-016), muss das System das Zuschnitt-Fenster mit dem Bild und genau vier Eckpunkten anzeigen, je einen pro Buchecke.
 - Das System muss die vier Eckpunkte zu Beginn in Form eines Rechtecks anordnen (CEO: „in einem Rechteck wie ein Buch“), dessen Seitenverhältnis vom Zielbereich abhängt:
   - Zielbereich „Buchrücken“ oder „Schnitt“: schmales, hochformatiges Rechteck im Seitenverhältnis dieser schmalen Bereiche (REQ-014) (CEO: „soll der Rahmen zum schmalen Rücken passen“).
-  - Zielbereich „Cover“: breites Rechteck im Seitenverhältnis des Bereichs „Cover“ (REQ-014) (CEO: „der breite Rahmen passend zu einem Cover-Format“).
+  - Zielbereich „Cover“ und seit 0.18.2 Rückseite (REQ-168): breites Rechteck im Seitenverhältnis des Bereichs „Cover“ (REQ-014) (CEO: „der breite Rahmen passend zu einem Cover-Format“).
 - Das System muss die Eckpunkte als runde Markierungen in der Farbrubrik „Primär“ darstellen (CEO: „optisch rund und im Bordeauxton“).
 - Das System muss dem Nutzer die Möglichkeit bieten, jeden der vier Eckpunkte einzeln und unabhängig von den anderen frei zu verschieben, sodass die Eckpunkte auch ein beliebiges Viereck (z. B. Trapez) bilden können.
 
@@ -38,6 +38,7 @@ Weitere Antworten des CEO (2026-11-09):
 - Wenn der Nutzer den Ausschnitt bestätigt, muss das System den Bildinhalt innerhalb der vier Eckpunkte perspektivisch entzerren („geradeziehen“), sodass er die rechteckige Form des Zielbereichs (REQ-014) ausfüllt.
 - Das System muss das Ergebnis als Bild des Bereichs hinterlegen, für den das Auswahlmenü geöffnet wurde (REQ-015), und die Buchdetails mit diesem Bild anzeigen (REQ-014).
 - Das System muss ein zuvor hinterlegtes Bild dieses Bereichs dabei ersetzen.
+- Seit 0.18.2 speichert das System zusätzlich Ausgangsbild und Eckpunkte (REQ-169).
 
 **Zurück-Pfeil**
 - Das System muss im Zuschnitt-Fenster oben links denselben Zurück-Pfeil wie in den Buchdetails (REQ-013) darstellen, in der Farbrubrik „Tertiär“ wie dort.
@@ -131,3 +132,4 @@ Weitere Antworten des CEO (2026-11-09):
 | 2026-11-09 | Erstellt (Entwurf aus der CEO-Beschreibung „Buchdetails“ Teil 1) | Anforderungsmanager |
 | 2026-11-09 | CEO-Antworten 4 und 5 eingearbeitet: Trapezfunktion/Geradeziehen (neu AK-4), Startposition Rechteck (neu AK-2), runde Eckpunkte in Primär (AK-1), Zurück-Pfeil (neu AK-6). Titel angepasst. Offen: Ziel des Zurück-Pfeils, Startrechteck bei Buchrücken/Schnitt, Priorität | Anforderungsmanager |
 | 2026-11-09 | CEO-Antworten eingearbeitet: Startrahmen je Zielbereich schmal bzw. Cover-Format (neu AK-7, AK-8), Zurück-Pfeil führt zu den Buchdetails ohne Bildübernahme (AK-6 ergänzt), Farbe Tertiär (neu AK-9), Priorität Must. Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
+| 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Rückseite als Zielbereich im Cover-Format (REQ-168), Ausgangsbild und Eckpunkte werden gespeichert (REQ-169). AKs unverändert. Status unverändert | Anforderungsmanager |

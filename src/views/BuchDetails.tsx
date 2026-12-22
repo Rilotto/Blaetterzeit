@@ -2,10 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import Ansicht3d, { UNSCHAERFE, backdropUnterstuetzt } from '@/buchdetails/ansicht3d/Ansicht3d';
 import { doppeltippErkennen, type Doppeltipp } from '@/buchdetails/doppeltipp';
 import iconMehr from '@/assets/icons/icon-mehr.png';
-import { zuschneiden } from '@/bild/bildverarbeitung';
+import { ausgangsbild, zuschneiden } from '@/bild/bildverarbeitung';
 import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
-import { onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
 import type { Ecken } from '@/bild/entzerren';
 import { standardBildspeicher, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
@@ -15,6 +14,7 @@ import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
 import { BlattAutor, BlattBand, BlattBeendet, BlattErschienen, BlattHinzugefuegt, BlattIsbn, BlattTitel, BlattVerlag } from '@/buchdetails/BlattFeld';
 import BlattPreis from '@/buchdetails/BlattPreis';
 import BeendetAbfrage, { type BeendetSchritt } from '@/buchdetails/BeendetAbfrage';
+import { bildAenderungEinreihen } from '@/buchdetails/bildWarteschlange';
 import Buchdarstellung, { type Bilder } from '@/buchdetails/Buchdarstellung';
 import Fortschritt from '@/buchdetails/Fortschritt';
 import KameraAnsicht from '@/buchdetails/KameraAnsicht';
@@ -22,8 +22,9 @@ import Kopfzeile from '@/buchdetails/Kopfzeile';
 import Statistik from '@/buchdetails/Statistik';
 import Statuspille from '@/buchdetails/Statuspille';
 import { kopfSchaltflaecheStil } from '@/buchdetails/stile';
-import { bilderNeuZuschneiden, geaenderteBereiche } from '@/buchdetails/automatischerZuschnitt';
-import { KOPF_ICON, KOPF_SCHALTFLAECHE, RAND, darstellungsMasse, seitenverhaeltnis } from '@/buchdetails/masse';
+import { bilderNeuZuschneiden, geaenderteBereiche, onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
+import type { Buchseite } from '@/buchdetails/wenden';
+import { KOPF_ICON, KOPF_SCHALTFLAECHE, RAND, SEITENANZEIGE_HOEHE, darstellungsMasse, seitenverhaeltnis } from '@/buchdetails/masse';
 import BlattMasse from '@/buchdetails/BlattMasse';
 import Notizbuch from '@/buchdetails/reiter/Notizbuch';
 import BlattBewertungskriterien from '@/buchdetails/reiter/BlattBewertungskriterien';
@@ -52,6 +53,7 @@ import {
   BILDBEREICHE,
   type BookRepository,
   type Bildbereich,
+  type Bildvorlage,
   type EinstellungRepository,
   type ImageStore,
   type ListenRepository,
@@ -134,8 +136,9 @@ const ansichtStil: CSSProperties = {
   paddingBottom: abstand('xl'),
 };
 
-// Kopfzeile (8 + 40) + Abstand (10) + Buch + 8 px: Oberkante des Auswahlmenüs (Referenzbild: direkt unter dem Buch).
-const menueOben = (buchHoehe: number) => 8 + KOPF_SCHALTFLAECHE + 10 + buchHoehe + 8;
+// Kopfzeile (8 + 40) + Abstand (10) + Buch + Seitenanzeige (REQ-168) + 8 px: Oberkante des Auswahlmenüs
+// (Referenzbild: direkt unter dem Buch).
+const menueOben = (buchHoehe: number) => 8 + KOPF_SCHALTFLAECHE + 10 + buchHoehe + SEITENANZEIGE_HOEHE + 8;
 
 // Buchtitel unter der Buchdarstellung (REQ-018): mittig, höchstens zwei Zeilen mit „…“.
 const titelStil: CSSProperties = {
@@ -267,6 +270,8 @@ export default function BuchDetails({
   const [reiter, setReiter] = useState<ReiterId>(startReiter);
   const ausstehend = useRef<Promise<void> | null>(null);
   const [bilder, setBilder] = useState<Bilder>({});
+  // Sichtbare Seite des Buches (REQ-168); beim Öffnen immer das Cover.
+  const [seite, setSeite] = useState<Buchseite>('cover');
   const [menue, setMenue] = useState<Bildbereich | null>(null);
   const [schritt, setSchritt] = useState<Schritt>({ art: 'details' });
   const aktiv = useRef(true);
@@ -278,6 +283,7 @@ export default function BuchDetails({
   const [galerieHinweis, setGalerieHinweis] = useState<string | null>(null);
   const [backdrop] = useState(backdropUnterstuetzt);
   const doppeltipp = useRef<Doppeltipp | null>(null);
+  const tippBereich = useRef<Bildbereich>('cover');
   const buchRef = useRef<Buch | undefined>(undefined);
   // Rückfrage „‚<Titel>‘ wirklich löschen?“ (REQ-127); nach dem Löschen wird nichts mehr gespeichert.
   const [loeschFrage, setLoeschFrage] = useState(false);
@@ -388,13 +394,35 @@ export default function BuchDetails({
     setBlatt(hatSeitenanzahl(buch) ? 'aktuelleSeite' : 'buchlaenge');
   };
 
-  // Cover: Einfachtipp öffnet nach der Wartezeit das Auswahlmenü, Doppeltipp die 3D-Ansicht (REQ-074) bzw. bei
+  /**
+   * Bild ersetzen oder entfernen: nach ausstehenden Speichervorgängen dieser Ansicht und in der gemeinsamen
+   * Warteschlange des Buches, damit kein Neuzuschnitt (REQ-169), auch aus einer anderen Ansicht, das neue Bild
+   * überschreibt. „Zurück“ und „Löschen“ warten auch darauf. Das Einreihen erst nach `ausstehend` ist wichtig: Dort kann
+   * ein Neuzuschnitt stecken, der selbst noch in die Warteschlange muss.
+   */
+  const bildAendern = async (aenderung: () => Promise<void>): Promise<void> => {
+    const lauf = (ausstehend.current ?? Promise.resolve()).then(() =>
+      geloescht.current ? undefined : bildAenderungEinreihen(speicher, buchId, aenderung),
+    );
+    const ruhig = lauf.catch(() => undefined);
+    ausstehend.current = ruhig;
+    void ruhig.then(() => {
+      if (ausstehend.current === ruhig) ausstehend.current = null;
+    });
+    await lauf;
+  };
+
+  /** Gespeicherter Stand des Buches (Maße können in einer anderen Ansicht geändert worden sein), sonst der angezeigte. */
+  const gespeicherterStand = async (): Promise<Buch | undefined> =>
+    (await (repository ?? (await standardRepository())).get(buchId).catch(() => undefined)) ?? buchRef.current;
+
+  // Cover und Rückseite (REQ-168): Einfachtipp öffnet nach der Wartezeit das Auswahlmenü, Doppeltipp die 3D-Ansicht (REQ-074) bzw. bei
   // Hörbüchern den Hinweis (REQ-078). Rücken und Schnitt öffnen das Auswahlmenü sofort (REQ-015).
   buchRef.current = buch;
   if (doppeltipp.current === null) {
     doppeltipp.current = doppeltippErkennen(
       () => {
-        if (aktiv.current) setMenue('cover');
+        if (aktiv.current) setMenue(tippBereich.current);
       },
       () => {
         const b = buchRef.current;
@@ -405,8 +433,15 @@ export default function BuchDetails({
     );
   }
   const bereichAntippen = (bereich: Bildbereich) => {
-    if (bereich === 'cover') doppeltipp.current?.tipp();
-    else setMenue(bereich);
+    if (bereich === 'cover' || bereich === 'rueckseite') {
+      tippBereich.current = bereich;
+      doppeltipp.current?.tipp();
+    } else setMenue(bereich);
+  };
+  // Seite wechseln (REQ-168): ein ausstehender Tipp auf die bisherige Seite verfällt.
+  const seiteWechseln = (neu: Buchseite) => {
+    doppeltipp.current?.abbrechen();
+    setSeite(neu);
   };
 
   const buchlaengeSichern = (seitenanzahl: number) => {
@@ -650,7 +685,7 @@ export default function BuchDetails({
         return;
       }
       case 'entfernen':
-        await speicher.remove(buchId, bereich);
+        await bildAendern(() => speicher.remove(buchId, bereich));
         if (!aktiv.current) return;
         setBilder((alt) => {
           const neu = { ...alt };
@@ -666,15 +701,25 @@ export default function BuchDetails({
   // als Frontcover speichern (ersetzt ein vorhandenes); sonst bleibt das Buch unverändert.
   const onlineCoverUebernehmen = async (cover: string) => {
     setCoverSucheText(null);
-    const bild = await onlineCoverZuschneiden(cover, buchRef.current ?? buch);
-    await speicher.put(buchId, 'cover', bild);
+    // Ausgangsbild ohne Eckpunkte mitspeichern (REQ-169).
+    const vorlage: Bildvorlage = { bild: await ausgangsbild(cover) };
+    let bild = cover;
+    await bildAendern(async () => {
+      bild = await onlineCoverZuschneiden(vorlage.bild, await gespeicherterStand());
+      await speicher.put(buchId, 'cover', bild, vorlage);
+    });
     if (!aktiv.current) return;
     setBilder((alt) => ({ ...alt, cover: bild }));
   };
 
   const zuschnittBestaetigen = async (bild: string, bereich: Bildbereich, ecken: Ecken) => {
-    const ergebnis = await zuschneiden(bild, ecken, seitenverhaeltnis(bereich, buch)).catch(() => bild);
-    await speicher.put(buchId, bereich, ergebnis);
+    // Ausgangsbild und Eckpunkte mitspeichern (REQ-169).
+    const vorlage: Bildvorlage = { bild: await ausgangsbild(bild), ecken };
+    let ergebnis = vorlage.bild;
+    await bildAendern(async () => {
+      ergebnis = await zuschneiden(vorlage.bild, ecken, seitenverhaeltnis(bereich, await gespeicherterStand())).catch(() => vorlage.bild);
+      await speicher.put(buchId, bereich, ergebnis, vorlage);
+    });
     if (!aktiv.current) return;
     setBilder((alt) => ({ ...alt, [bereich]: ergebnis }));
     setSchritt({ art: 'details' });
@@ -726,7 +771,7 @@ export default function BuchDetails({
       />
       {buch ? (
         <>
-          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} onAntippen={bereichAntippen} />
+          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} onAntippen={bereichAntippen} seite={seite} onSeite={seiteWechseln} />
           <h1 data-buchdetails-titel="" {...stilRolle('seitentitel', 'buchtitel')} onClick={() => setBlatt('titel')} style={{ ...titelStil, ...antippbar }}>
             {buch.titel}
           </h1>

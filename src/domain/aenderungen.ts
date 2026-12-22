@@ -18,6 +18,15 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.18.2',
+    punkte: [
+      { stichwort: 'Rückseite', text: 'Wische über das Cover, um dein Buch umzudrehen.' },
+      { stichwort: 'Rückseitenfoto', text: 'Tippe auf die Rückseite, um ein Foto hinzuzufügen. In 3D siehst du es auch.' },
+      { stichwort: 'Buchmaße', text: 'Neue Bilder passen sich automatisch an, wenn du die Maße änderst.' },
+      { stichwort: 'Verzogene Bilder', text: 'Füge ältere Bilder einmal neu hinzu, dann klappt es auch bei ihnen.' },
+    ],
+  },
+  {
     version: '0.18.1',
     punkte: [
       { stichwort: 'Update-Fenster', text: 'Nach jedem Update siehst du hier kurz, was sich geändert hat.' },

@@ -317,7 +317,68 @@ export const MIGRATIONEN: readonly Migration[] = [
       if (!spalten.has('kriterien_auswahl')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN kriterien_auswahl TEXT');
     },
   },
+  {
+    version: 21,
+    beschreibung: 'Rückseite als Bildbereich (REQ-168) und Ausgangsbilder mit Eckpunkten (REQ-169)',
+    anweisungen: [],
+    daten: async (db) => {
+      await rueckseiteZulassen(db);
+      // Ohne CHECK auf bereich, damit ein weiterer Bereich hier keinen Umbau braucht. ecken: JSON-Liste mit vier
+      // Punkten { x, y } (0…1); NULL = mittiger Zuschnitt.
+      await db.ausfuehren(`CREATE TABLE IF NOT EXISTS buch_bild_vorlage (
+        buch_id TEXT NOT NULL,
+        bereich TEXT NOT NULL,
+        datei TEXT NOT NULL,
+        kopf TEXT NOT NULL,
+        base64 INTEGER NOT NULL,
+        ecken TEXT,
+        geaendert TEXT NOT NULL,
+        PRIMARY KEY (buch_id, bereich)
+      )`);
+    },
+  },
 ];
+
+/**
+ * Baut `buch_bild` mit erweitertem CHECK neu auf (SQLite kann ihn nicht ändern), Teil von Migration 21. Läuft ohne
+ * Transaktion und ist nach einem Abbruch an jeder Stelle wiederholbar:
+ *  - `buch_bild` vorhanden, alte Fassung: maßgeblich; eine angefangene Kopie wird verworfen und neu erstellt.
+ *  - `buch_bild` fehlt, `buch_bild_neu` vorhanden: Abbruch zwischen DROP und RENAME. Die Kopie ist vollständig
+ *    (vor dem DROP geprüft) und wird nur noch umbenannt.
+ *  - `buch_bild` in neuer Fassung: fertig.
+ */
+async function rueckseiteZulassen(db: SqlVerbindung): Promise<void> {
+  const tabellen = new Map(
+    (
+      await db.abfragen<{ name: string; sql: string }>(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name IN ('buch_bild', 'buch_bild_neu')",
+      )
+    ).map((t) => [String(t.name), String(t.sql)]),
+  );
+  const alt = tabellen.get('buch_bild');
+  if (alt?.includes("'rueckseite'")) return;
+  if (alt !== undefined || !tabellen.has('buch_bild_neu')) {
+    await db.ausfuehren('DROP TABLE IF EXISTS buch_bild_neu');
+    await db.ausfuehren(`CREATE TABLE buch_bild_neu (
+      buch_id TEXT NOT NULL,
+      bereich TEXT NOT NULL CHECK (bereich IN ('ruecken', 'cover', 'schnitt', 'rueckseite')),
+      datei TEXT NOT NULL,
+      kopf TEXT NOT NULL,
+      base64 INTEGER NOT NULL,
+      geaendert TEXT NOT NULL,
+      PRIMARY KEY (buch_id, bereich)
+    )`);
+  }
+  if (alt !== undefined) {
+    await db.ausfuehren(
+      'INSERT INTO buch_bild_neu (buch_id, bereich, datei, kopf, base64, geaendert) SELECT buch_id, bereich, datei, kopf, base64, geaendert FROM buch_bild',
+    );
+    const anzahl = async (tabelle: string) => Number((await db.abfragen<{ n: number }>(`SELECT COUNT(*) AS n FROM ${tabelle}`))[0]?.n);
+    if ((await anzahl('buch_bild')) !== (await anzahl('buch_bild_neu'))) throw new Error('Migration 21: Bilder unvollständig kopiert');
+    await db.ausfuehren('DROP TABLE buch_bild');
+  }
+  await db.ausfuehren('ALTER TABLE buch_bild_neu RENAME TO buch_bild');
+}
 
 /** Aktuelle Schemaversion der Datenbank (0 = leer). */
 export async function schemaVersion(db: SqlVerbindung): Promise<number> {

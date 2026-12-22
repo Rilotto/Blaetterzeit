@@ -141,9 +141,11 @@ describe('REQ-014 Buchdarstellung mit Buchrücken, Cover und Schnitt', () => {
         expect(bereich(b).tagName).toBe('BUTTON');
         expect(bereich(b)).toHaveAccessibleName(NAME[b]);
       }
-      // nebeneinander: gemeinsamer Elterncontainer als Zeile
-      const eltern = els[0].parentElement!;
-      expect(els.every((e) => e.parentElement === eltern)).toBe(true);
+      // nebeneinander: gemeinsamer Container als Zeile mit genau einem Feld je Bereich in dieser Reihenfolge
+      // (seit 0.18.2 liegt das Cover in der Wischfläche, REQ-168, also nicht mehr zwingend als direktes Kind)
+      const eltern = d.querySelector<HTMLElement>('[data-buchdarstellung]')!;
+      expect(eltern.children).toHaveLength(3);
+      els.forEach((e, i) => expect(eltern.children[i].contains(e)).toBe(true));
       const cs = getComputedStyle(eltern);
       expect(cs.display).toMatch(/flex|grid/);
       if (/flex/.test(cs.display)) expect(cs.flexDirection).toMatch(/^(|row)$/);

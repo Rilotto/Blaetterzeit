@@ -6,6 +6,7 @@ import { bilderNeuZuschneiden, geaenderteBereiche, onlineCoverZuschneiden } from
 import ManuellerEintrag from '@/buchanlegen/ManuellerEintrag';
 import BuchDetails from '@/views/BuchDetails';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
+import type { Bildvorlage } from '@/storage/ImageStore';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 
 // Canvas fehlt in jsdom: Zuschnitt als Markierung „bild|verhältnis“ nachbilden.
@@ -15,6 +16,10 @@ vi.mock('@/bild/bildverarbeitung', async (original) => ({
   mittigZuschneiden: async (bild: string, v: number) => {
     zuschnitte.push(v);
     return `${bild.split('|')[0]}|${v.toFixed(4)}`;
+  },
+  zuschneiden: async (bild: string, ecken: { x: number }[], v: number) => {
+    if (bild === 'KAPUTT') throw new Error('kaputt');
+    return `${bild}#${ecken[0].x}|${v.toFixed(4)}`;
   },
 }));
 
@@ -47,11 +52,12 @@ describe('REQ-115 mittiger Ausschnitt (rein)', () => {
 });
 
 describe('REQ-115 Zuschnitt nach Änderung', () => {
-  it('Formatwechsel betrifft Cover, Rücken und Schnitt', () => {
+  it('Formatwechsel betrifft alle Bereiche', () => {
     expect(geaenderteBereiche({ format: 'print', unterformat: 'taschenbuch' }, { format: 'print', unterformat: 'kleinformat' })).toEqual([
       'ruecken',
       'cover',
       'schnitt',
+      'rueckseite',
     ]);
   });
   it('Dicke ändern: Cover bleibt, Rücken und Schnitt neu', async () => {
@@ -65,6 +71,31 @@ describe('REQ-115 Zuschnitt nach Änderung', () => {
     expect(Object.keys(erg).sort()).toEqual(['ruecken', 'schnitt']);
     expect(await s.get('b', 'cover')).toBe('C');
     expect(await s.get('b', 'ruecken')).toBe(`R|${(40 / 180).toFixed(4)}`);
+  });
+  it('mit Vorlage: aus dem Ausgangsbild mit Eckpunkten, Vorlage bleibt, Zurückändern stellt wieder her (REQ-169)', async () => {
+    const alt = { breiteMm: 120, hoeheMm: 180, dickeMm: 20 };
+    const neu = { ...alt, breiteMm: 140 };
+    const p = (x: number, y: number) => ({ x, y });
+    const vorlage: Bildvorlage = { bild: 'V', ecken: [p(0.1, 0), p(1, 0), p(1, 1), p(0, 1)] };
+    const s = new InMemoryImageStore();
+    const vorher = `V#0.1|${(120 / 180).toFixed(4)}`;
+    await s.put('b', 'rueckseite', vorher, vorlage);
+    await s.put('b', 'cover', 'C', { bild: 'O' });
+    await bilderNeuZuschneiden(s, 'b', alt, neu);
+    expect(await s.get('b', 'rueckseite')).toBe(`V#0.1|${(140 / 180).toFixed(4)}`);
+    expect(await s.get('b', 'cover')).toBe(`O|${(140 / 180).toFixed(4)}`);
+    expect(await s.getVorlage('b', 'rueckseite')).toEqual(vorlage);
+    await bilderNeuZuschneiden(s, 'b', neu, alt);
+    expect(await s.get('b', 'rueckseite')).toBe(vorher);
+  });
+  it('schlägt das Entzerren fehl, bleibt das alte Bild (REQ-169)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const s = new InMemoryImageStore();
+    const e = { x: 0, y: 0 };
+    await s.put('b', 'cover', 'C', { bild: 'KAPUTT', ecken: [e, e, e, e] });
+    expect(await bilderNeuZuschneiden(s, 'b', { breiteMm: 120 }, { breiteMm: 140 })).toEqual({});
+    expect(await s.get('b', 'cover')).toBe('C');
+    warn.mockRestore();
   });
   it('Seitenzahl ohne Dicke zählt, mit Dicke nicht', () => {
     expect(geaenderteBereiche({ seitenanzahl: 100 }, { seitenanzahl: 500 })).toEqual(['ruecken', 'schnitt']);
@@ -99,6 +130,7 @@ describe('REQ-115 Manueller Eintrag', () => {
     await waitFor(() => expect(angelegt).toHaveBeenCalled());
     const buch = angelegt.mock.calls[0][0] as { id: string };
     expect(await bilder.get(buch.id, 'cover')).toBe(`data:image/png;base64,AA|${HC.toFixed(4)}`);
+    expect(await bilder.getVorlage(buch.id, 'cover')).toEqual({ bild: 'data:image/png;base64,AA' });
   });
 });
 

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import iconKamera from '@/assets/icons/icon-kamera.png';
 import iconX from '@/assets/icons/icon-x.png';
-import { mittigZuschneiden, zuschneiden } from '@/bild/bildverarbeitung';
+import { ausgangsbild, zuschneiden } from '@/bild/bildverarbeitung';
 import { verhaeltnisGleich } from '@/bild/mittigerAusschnitt';
 import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import type { Ecken } from '@/bild/entzerren';
 import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
 import { regalRepositoryFuer, standardEinstellungRepository, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { neuesBuchInSammelbibliothek } from '@/bibliothek/sammelbibliothek';
-import { onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
+import { bildAenderungEinreihen } from '@/buchdetails/bildWarteschlange';
+import { ausVorlage, onlineCoverZuschneiden } from '@/buchdetails/automatischerZuschnitt';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
 import { autorText } from '@/domain/autor';
 import Auswahlmenue, { type MenueAktion } from '@/buchdetails/Auswahlmenue';
@@ -26,7 +27,7 @@ import { datumText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Buch } from '@/domain/buch';
 import { findeDuplikat } from '@/domain/duplikat';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
-import type { BookRepository, EinstellungRepository, ImageStore, ListenRepository, RegalRepository } from '@/storage';
+import type { BookRepository, Bildvorlage, EinstellungRepository, ImageStore, ListenRepository, RegalRepository } from '@/storage';
 import { buchAnlegenFarbe, detailsFarbe, textstufe, bildschirmrandPx, pillenhoehe, kartenSchatten, abstand, stilRolle } from '@/theme';
 import {
   buchAusEingaben,
@@ -359,6 +360,8 @@ export default function ManuellerEintrag({
   const [seitenFehler, setSeitenFehler] = useState(false);
   const [unterblatt, setUnterblatt] = useState<Unterblatt>(null);
   const [cover, setCover] = useState<string | null>(vorbelegung?.cover ?? null);
+  // Ausgangsbild des vorgemerkten Covers, aus Kamera/Galerie mit Eckpunkten (REQ-169).
+  const [vorlage, setVorlage] = useState<Bildvorlage | null>(vorbelegung?.cover ? { bild: vorbelegung.cover } : null);
   // Seitenverhältnis, auf das das Cover zugeschnitten ist; null = noch nicht (übernommenes Online-Cover, REQ-115).
   const [coverVerhaeltnis, setCoverVerhaeltnis] = useState<number | null>(null);
   const [menue, setMenue] = useState(false);
@@ -443,11 +446,12 @@ export default function ManuellerEintrag({
   const zielVerhaeltnis = seitenverhaeltnis('cover', massQuelle);
   const coverPasst = coverVerhaeltnis !== null && verhaeltnisGleich(coverVerhaeltnis, zielVerhaeltnis);
 
-  // Online-Cover einmal zuschneiden und nach Änderung von Format oder Maßen neu zuschneiden (REQ-115, AK-1/AK-7).
+  // Online-Cover einmal zuschneiden; nach Änderung von Format oder Maßen das Cover neu aus dem Ausgangsbild erzeugen
+  // (REQ-115 AK-1/AK-7, REQ-169 AK-8).
   useEffect(() => {
-    if (!cover || coverPasst) return;
+    if (!cover || !vorlage || coverPasst) return;
     let laeuft = true;
-    void mittigZuschneiden(cover, zielVerhaeltnis)
+    void ausVorlage(vorlage, zielVerhaeltnis)
       .catch(() => cover)
       .then((neu) => {
         if (!laeuft || !aktiv.current) return;
@@ -457,7 +461,7 @@ export default function ManuellerEintrag({
     return () => {
       laeuft = false;
     };
-  }, [cover, coverPasst, zielVerhaeltnis]);
+  }, [cover, vorlage, coverPasst, zielVerhaeltnis]);
 
   const masseSetzen = (m: Masse) => ausgabeSetzen(m, ['breiteMm', 'hoeheMm', 'dickeMm']);
 
@@ -511,9 +515,10 @@ export default function ManuellerEintrag({
       einstellungen: sammelEinstellungRepository ?? standardEinstellungRepository(),
     }).catch((fehler: unknown) => console.warn('Buch nicht in die Sammelbibliothek aufgenommen:', fehler));
     // Noch nicht passend zugeschnittenes Cover vor dem Speichern zuschneiden (REQ-115, AK-7).
-    const coverBild = cover && !coverPasst ? await mittigZuschneiden(cover, zielVerhaeltnis).catch(() => cover) : cover;
+    const coverBild = cover && vorlage && !coverPasst ? await ausVorlage(vorlage, zielVerhaeltnis).catch(() => cover) : cover;
     if (coverBild) {
-      await bildspeicher.put(buch.id, 'cover', coverBild).catch((fehler: unknown) => {
+      const mitVorlage = vorlage ? { ...vorlage, bild: await ausgangsbild(vorlage.bild) } : undefined;
+      await bildAenderungEinreihen(bildspeicher, buch.id, () => bildspeicher.put(buch.id, 'cover', coverBild, mitVorlage)).catch((fehler: unknown) => {
         console.warn('Cover konnte nicht gespeichert werden:', fehler);
       });
     }
@@ -582,6 +587,7 @@ export default function ManuellerEintrag({
         return;
       case 'entfernen':
         setCover(null);
+        setVorlage(null);
         setMenue(false);
         return;
     }
@@ -593,6 +599,7 @@ export default function ManuellerEintrag({
     const verhaeltnis = zielVerhaeltnis;
     const ergebnis = await onlineCoverZuschneiden(bild, massQuelle);
     if (!aktiv.current) return;
+    setVorlage({ bild });
     setCoverVerhaeltnis(verhaeltnis);
     setCover(ergebnis);
   };
@@ -601,6 +608,7 @@ export default function ManuellerEintrag({
     const ergebnis = await zuschneiden(bild, ecken, zielVerhaeltnis).catch(() => bild);
     setCoverVerhaeltnis(zielVerhaeltnis);
     if (!aktiv.current) return;
+    setVorlage({ bild, ecken });
     setCover(ergebnis);
     setSchritt({ art: 'blatt' });
   };
