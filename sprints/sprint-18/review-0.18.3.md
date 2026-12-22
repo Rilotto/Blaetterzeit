@@ -4,7 +4,7 @@ Stand 2026-12-22 · Branch `sprint-18/teil-c`
 
 ## Ergebnis
 - REQ-170 bis REQ-174 auf „Implementiert“, Folgeänderungen REQ-051 bis 053, vier Kleinigkeiten (REQ-013, 064, 154, 168) erledigt. Testbericht `testbericht-0.18.3.md`; beide gemeldeten Fehler behoben.
-- Sichtprüfung im Browser (Pergament, Nachtwald) entspricht den Konzeptbildern. Die danach erhöhten Abschnittszeilen (40 px) wurden nicht erneut angesehen.
+- Sichtprüfung im Browser (Pergament, Nachtwald) entspricht den Konzeptbildern. Endstand im Browser durchgespielt: Trope mit neuem Abschnitt anlegen, umbenennen und löschen über zwei Bücher, „Keine Warnungen“, jeweils nach Neuladen, ohne Fehler.
 - Kein Prototyp, keine APK (nicht angefordert).
 
 ## Auslegungen des Entwicklers

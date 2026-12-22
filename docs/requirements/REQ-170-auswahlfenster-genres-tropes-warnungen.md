@@ -43,9 +43,11 @@ Bilder (maßgeblich): [Genres](referenzen/KONZEPT-018-3-1_Genres.png), [Tropes](
 
 **Suche**
 - Steht Text im Suchfeld, erscheinen die Treffer aus allen Abschnitten als eine Pillenliste; die übrigen Bereiche sind ausgeblendet (**Auslegung SM (neu)**). Ein Eintrag ist Treffer, wenn er den Text enthält, ohne Unterschied bei Groß-/Kleinschreibung, Leerzeichen und Bindestrichen (**Auslegung**, wie REQ-171).
+- „✕“ im Suchfeld leert es; das Fenster bleibt offen, die Auswahl erhalten (**Auslegung**, Entwickler).
 
 **Einträge außerhalb der Liste**
-- Hat ein Buch einen Eintrag, der in der Liste fehlt, erscheint er trotzdem: bei Genres am Ende, sonst in „Allgemein“ (**Auslegung SM (neu)**).
+- Hat ein Buch einen Eintrag, der in der Liste fehlt, erscheint er trotzdem: bei Genres am Ende, sonst in „Allgemein“ (**Auslegung SM (neu)**). Das gilt auch, wenn nur ein anderes Buch ihn hat (**Auslegung**, Entwickler).
+- Steht ein Eintrag beim Buch in anderer Schreibweise als in der Liste (Vergleich wie REQ-171), gilt er als derselbe Eintrag; die Schreibweise wird beim nächsten „Sichern“ an die Liste angeglichen (**Auslegung**, Entwickler).
 
 ### Mitgelieferte Begriffe (in dieser Reihenfolge)
 
@@ -154,4 +156,5 @@ Bilder (maßgeblich): [Genres](referenzen/KONZEPT-018-3-1_Genres.png), [Tropes](
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.3), Konzept bestätigt und beauftragt („1. ja 2. ja“). Ersetzt REQ-054. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-22 | Auslegungen des Entwicklers ergänzt: Einträge anderer Bücher, Angleichen der Schreibweise, „✕“ im Suchfeld. AKs unverändert | Anforderungsmanager |
 | 2026-12-22 | Umgesetzt und getestet (Testbericht 0.18.3), Status „Implementiert“ | Scrum Master |

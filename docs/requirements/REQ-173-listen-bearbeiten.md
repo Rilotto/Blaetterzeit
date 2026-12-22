@@ -31,6 +31,7 @@ Bilder: [Genres bearbeiten](referenzen/KONZEPT-018-3-3_Genres_bearbeiten.png) (d
 - Der Stift muss ein Fenster zum Ändern des Namens öffnen, bei Tropes und Inhaltswarnungen auch zum Wechsel des Abschnitts, bei Abschnitten nur für den Namen. Titel „Genre ändern“, „Trope ändern“, „Warnung ändern“, „Abschnitt ändern“, Knopf „Sichern“ (**Auslegung**: Texte). „+ Neuer Abschnitt“ gibt es auch dort (**Auslegung**, wie REQ-171).
 - Der neue Name muss bei allen Büchern und bei den Favoriten gelten, an derselben Stelle der Reihenfolge (**Auslegung**).
 - Duplikate (Vergleich wie REQ-171) muss das System mit „Gibt es schon“ ablehnen. Der eigene bisherige Name zählt nicht als Duplikat, „chick lit“ → „Chick-Lit“ ist also möglich (**Auslegung**). Für Namen gelten die Regeln aus REQ-171.
+- „Gibt es schon“ prüft beim Umbenennen nur die gespeicherte Liste. Steht der neue Name nur bei Büchern (REQ-170, „Einträge außerhalb der Liste“), werden beide zusammengeführt (**Auslegung**, Entwickler).
 
 **Papierkorb**
 - Bei einem Eintrag muss die Rückfrage „‚Chick-Lit‘ wirklich löschen?“ mit „Löschen“ und „Abbrechen“ erscheinen, bei Verwendung mit dem Zusatz „Das Genre wird auch bei 4 Büchern entfernt.“ Bei Tropes beginnt er mit „Der Trope“, bei Inhaltswarnungen mit „Die Warnung“, bei einem Buch heißt es „bei 1 Buch“ (**Auslegung**). „Löschen“ entfernt den Eintrag aus Liste, Büchern und Favoriten.
@@ -39,6 +40,7 @@ Bilder: [Genres bearbeiten](referenzen/KONZEPT-018-3-3_Genres_bearbeiten.png) (d
 **Wirkung**
 - Änderungen müssen sofort und dauerhaft gelten; „✕“ im Auswahlfenster macht sie nicht rückgängig.
 - Die laufende, ungesicherte Auswahl im Auswahlfenster muss mitziehen: Umbenanntes bleibt unter dem neuen Namen gewählt, Gelöschtes entfällt.
+- Schlägt das Speichern einer Änderung fehl, muss das System „Konnte nicht gespeichert werden“ bzw. beim Löschen „Konnte nicht gelöscht werden“ zeigen und alles zurücksetzen: Liste, Favoriten und Bücher sind wie vorher (**Auslegung**, Entwickler).
 - Ein bereits laufendes oder späteres Speichern der geöffneten Buchdetails darf den alten Namen bzw. den gelöschten Eintrag nicht wiederherstellen.
 - Die Listen sind unabhängig: Änderungen am Trope „War“ betreffen nicht die Inhaltswarnung „War“.
 
@@ -121,4 +123,5 @@ Bilder: [Genres bearbeiten](referenzen/KONZEPT-018-3-3_Genres_bearbeiten.png) (d
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.3), Konzept bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-22 | Auslegungen des Entwicklers ergänzt: Hinweise und Zurücksetzen bei Speicherfehlern, Zusammenführen beim Umbenennen. AKs unverändert | Anforderungsmanager |
 | 2026-12-22 | Umgesetzt und getestet (Testbericht 0.18.3), Status „Implementiert“ | Scrum Master |
