@@ -112,7 +112,6 @@ describe('Reiter „Details“', () => {
     expect(wert('sonderausgabe')).toBe('Keins');
     expect(wert('preis')).toBe('Trag ein, was du bezahlt hast');
     await tippe(q('[data-ausgabe-zeile="fotos"]')!);
-    await tippe(q('[data-details-bearbeiten="genres"]')!);
     expect(q('[role="dialog"]')).toBeNull();
     // Drei gestrichelte Listen-Pillen untereinander (REQ-095).
     expect([...document.querySelectorAll('[data-listen-pille]')].map((p) => p.textContent)).toEqual([

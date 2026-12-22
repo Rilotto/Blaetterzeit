@@ -763,6 +763,13 @@ export const rubrikVariable = (id: FarbrubrikId): string => `--bz-farbe-${id}`;
 export const rubrikFarbe = (id: FarbrubrikId): string =>
   `var(${rubrikVariable(id)})`;
 
+/**
+ * Hervorhebung ungültiger Felder (REQ-064): helle Farbdesigns „Primär“, dunkle ein eigenes Rot, weil „Primär“ dort wie
+ * normale Schrift wirkt. Mindestens 3 : 1 zu jeder dunklen Feldfläche. Gesetzt in `farbVariablen`.
+ */
+export const fehlerRotDunkel = "#F2685E";
+export const fehlerFarbe = `var(--bz-fehlerfarbe, ${rubrikFarbe("primaer")})`;
+
 /** CSS-Ausdruck einer Farbrolle der Seite „Bücher“, z. B. `var(--bz-farbe-tertiaer)`. */
 export const buecherFarbe = (rolle: BuecherFarbrolle): string =>
   rubrikFarbe(buecherFarbrollen[rolle]);
@@ -771,12 +778,15 @@ export const buecherFarbe = (rolle: BuecherFarbrolle): string =>
 export const buchdetailsFarbe = (rolle: BuchdetailsFarbrolle): string =>
   rubrikFarbe(buchdetailsFarbrollen[rolle]);
 
-/** Inaktiver Punkt der Seitenanzeige unter dem Buch (REQ-168): Rolle `seitenanzeigeInaktiv` abgeschwächt, klar schwächer als die Pille. */
-export const seitenanzeigePunkt = `color-mix(in srgb, ${rubrikFarbe(buchdetailsFarbrollen.seitenanzeigeInaktiv)} 55%, transparent)`;
+/**
+ * Inaktiver Punkt der Seitenanzeige unter dem Buch (REQ-168): Rolle `seitenanzeigeInaktiv` abgeschwächt, schwächer als
+ * die Pille, in jedem hellen Farbdesign mindestens 3 : 1 zum Hintergrund.
+ */
+export const seitenanzeigePunkt = `color-mix(in srgb, ${rubrikFarbe(buchdetailsFarbrollen.seitenanzeigeInaktiv)} 75%, transparent)`;
 
 /** CSS-Ausdruck einer Farbrolle „Lesestatus und Fortschritt“, z. B. `var(--bz-farbe-primaer)`. */
 export const fortschrittFarbe = (rolle: FortschrittFarbrolle): string =>
-  rubrikFarbe(fortschrittFarbrollen[rolle]);
+  rolle === "eingabeFehler" ? fehlerFarbe : rubrikFarbe(fortschrittFarbrollen[rolle]);
 
 /** Gedeckte Zahl „0“ in der Flamme bei Streak 0 (REQ-027), aus der Rolle `flammeZahlInaktiv` abgeschwächt. */
 export const flammeZahlGedeckt = `color-mix(in srgb, ${rubrikFarbe(fortschrittFarbrollen.flammeZahlInaktiv)} 55%, transparent)`;
@@ -786,7 +796,7 @@ export const sichernKante = `0 4px 0 color-mix(in srgb, ${rubrikFarbe("primaer")
 
 /** CSS-Ausdruck einer Farbrolle „Buch anlegen“, z. B. `var(--bz-farbe-ghost)`. */
 export const buchAnlegenFarbe = (rolle: BuchAnlegenFarbrolle): string =>
-  rubrikFarbe(buchAnlegenFarbrollen[rolle]);
+  rolle === "fehler" ? fehlerFarbe : rubrikFarbe(buchAnlegenFarbrollen[rolle]);
 
 /**
  * Abdunklung hinter Menüs (Menü „Buch hinzufügen“, REQ-029; Vorbild Menü „Aktuelle Seite“, REQ-024).
@@ -858,6 +868,7 @@ export function farbVariablen(
   vars["--bz-schattenfarbe"] = dunkel
     ? `color-mix(in srgb, var(${rubrikVariable("hintergrund")}) 35%, black)`
     : `var(${rubrikVariable("dunkelbraun")})`;
+  vars["--bz-fehlerfarbe"] = dunkel ? fehlerRotDunkel : `var(${rubrikVariable("primaer")})`;
   return vars;
 }
 
@@ -1045,7 +1056,7 @@ export const detailsFarbrollen: Record<DetailsFarbrolle, FarbrubrikId> = {
 
 /** CSS-Ausdruck einer Farbrolle des Reiters „Details“ bzw. des Fensters „Format“. */
 export const detailsFarbe = (rolle: DetailsFarbrolle): string =>
-  rubrikFarbe(detailsFarbrollen[rolle]);
+  rolle === "zeileFehler" ? fehlerFarbe : rubrikFarbe(detailsFarbrollen[rolle]);
 
 /** Blasse Fläche einer gewählten Sonderausgabe (Referenzbild), aus „Primär“ und „Hintergrund“ gemischt. */
 export const sonderPilleGewaehltFlaeche = `color-mix(in srgb, ${rubrikFarbe("primaer")} 14%, ${rubrikFarbe("hintergrund")})`;
@@ -1362,7 +1373,7 @@ export const listenFarbrollen: Record<ListenFarbrolle, FarbrubrikId> = {
 
 /** CSS-Ausdruck einer Farbrolle der Listen. */
 export const listenFarbe = (rolle: ListenFarbrolle): string =>
-  rubrikFarbe(listenFarbrollen[rolle]);
+  rolle === "fehler" ? fehlerFarbe : rubrikFarbe(listenFarbrollen[rolle]);
 
 /** Farbrollen der Startseite (REQ-101 bis REQ-104, REQ-106). */
 export type StartFarbrolle =
@@ -1474,6 +1485,53 @@ export const rueckfrageFarbrollen: Record<RueckfrageFarbrolle, FarbrubrikId> = {
 /** CSS-Ausdruck einer Farbrolle der Rückfragefenster (REQ-126, REQ-127). */
 export const rueckfrageFarbe = (rolle: RueckfrageFarbrolle): string =>
   rubrikFarbe(rueckfrageFarbrollen[rolle]);
+
+/** Farbrollen der Auswahlfenster für Genres, Tropes und Inhaltswarnungen (REQ-170 bis REQ-174). */
+export type AuswahlFarbrolle =
+  | "feldFlaeche"
+  | "feldRahmen"
+  | "feldIcon"
+  | "feldPlatzhalter"
+  | "feldSchrift"
+  | "ueberschrift"
+  | "aktion"
+  | "pilleFlaeche"
+  | "pilleRahmen"
+  | "pilleSchrift"
+  | "pilleGewaehltFlaeche"
+  | "pilleGewaehltSchrift"
+  | "neuRahmen"
+  | "neuSchrift"
+  | "zaehler"
+  | "zeileName"
+  | "zeileVerwendung"
+  | "trennlinie";
+
+export const auswahlFarbrollen: Record<AuswahlFarbrolle, FarbrubrikId> = {
+  feldFlaeche: "kartenflaeche",
+  feldRahmen: "sekundaer",
+  feldIcon: "tertiaer",
+  feldPlatzhalter: "tertiaer",
+  feldSchrift: "dunkelbraun",
+  ueberschrift: "tertiaer",
+  aktion: "primaer",
+  pilleFlaeche: "kartenflaeche",
+  pilleRahmen: "sekundaer",
+  pilleSchrift: "dunkelbraun",
+  // Gewählt: vollfarbig wie die gefüllten Pillen der Buchdetails.
+  pilleGewaehltFlaeche: "primaer",
+  pilleGewaehltSchrift: "hintergrund",
+  neuRahmen: "tertiaer",
+  neuSchrift: "tertiaer",
+  zaehler: "tertiaer",
+  zeileName: "dunkelbraun",
+  zeileVerwendung: "tertiaer",
+  trennlinie: "ghostframe",
+};
+
+/** CSS-Ausdruck einer Farbrolle der Auswahlfenster. */
+export const auswahlFarbe = (rolle: AuswahlFarbrolle): string =>
+  rubrikFarbe(auswahlFarbrollen[rolle]);
 
 /**
  * Farbrollen des Reiters „Bibliothek“ (Ausstellungsregal, REQ-131 bis REQ-139): Leisten, Fenster und Menüs in den

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { KriteriumId } from '@/domain/bewertung';
 import type { Buch } from '@/domain/buch';
+import type { KatalogArt } from '@/domain/katalog';
 import UnderConstruction from '@/views/UnderConstruction';
 import Bewertung from './Bewertung';
 import DeineRezension from './DeineRezension';
@@ -33,6 +34,8 @@ interface Props {
   onErschienen?: () => void;
   /** Zeile „Band“ (REQ-112). */
   onBand?: () => void;
+  /** Auswahlfenster für Genres, Tropes bzw. Inhaltswarnungen (REQ-170). */
+  onAuswahl?: (art: KatalogArt) => void;
   /** Abschnitt „Sagas, Sammlungen und Bibliotheken“ (REQ-095). */
   listen?: ListenAbschnittProps;
   /** Inhalt des Reiters „Notizbuch“: Abschnitt „Zitate“ (REQ-105). */
@@ -61,7 +64,7 @@ const buchLoeschenStil: CSSProperties = {
 };
 
 /** Inhalt des aktiven Reiters (REQ-043). Notizbuch: Zitate (REQ-105). Figuren & Orte: „under construction :)“. */
-export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBewertungFilter, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, listen, notizbuch, onLoeschen }: Props) {
+export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBewertungFilter, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, onAuswahl, listen, notizbuch, onLoeschen }: Props) {
   if (reiter === 'details') {
     return (
       <div role="tabpanel" aria-label="Details" data-reiter-bereich="details">
@@ -77,6 +80,7 @@ export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBew
           onBeendet={onBeendet}
           onErschienen={onErschienen}
           onBand={onBand}
+          onAuswahl={onAuswahl}
           listen={listen}
         />
         {onLoeschen ? (

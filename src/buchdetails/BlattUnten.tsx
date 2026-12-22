@@ -14,6 +14,16 @@ interface Props {
   ziehbar?: boolean;
   /** Nur der Inhalt scrollt, Titel und X bleiben sichtbar (Fenster „Versionsinfo“, REQ-166); sonst scrollt das ganze Blatt. */
   nurInhaltScrollt?: boolean;
+  /** Feststehend zwischen Titel und Inhalt, z. B. ein Suchfeld (nur mit `nurInhaltScrollt`). */
+  oben?: ReactNode;
+  /** Feststehend unter dem Inhalt, z. B. „Sichern“ (nur mit `nurInhaltScrollt`). */
+  fuss?: ReactNode;
+  /** Feste, fast bildschirmfüllende Höhe, damit das Blatt beim Suchen nicht springt (nur mit `nurInhaltScrollt`). */
+  hoch?: boolean;
+  /** Ohne sichtbare Abdunklung, wenn das Blatt genau über einem gleich hohen Blatt liegt; Tippen darauf schließt trotzdem. */
+  ohneAbdunklung?: boolean;
+  /** Zusätzliche data-Attribute des Dialogs. */
+  attribute?: Record<`data-${string}`, string>;
 }
 
 /** Ab dieser Zugstrecke nach unten schließt ein ziehbares Blatt (wie der Manuelle Eintrag, REQ-030 AK-11). */
@@ -52,6 +62,17 @@ const blattStil: CSSProperties = {
 
 const blattFestStil: CSSProperties = { display: 'flex', flexDirection: 'column', overflowY: 'hidden' };
 const scrollInhaltStil: CSSProperties = { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', marginTop: abstand('m') };
+
+// Hohes Blatt: oben bleibt ein Streifen der Seite sichtbar. Mit geöffneter Tastatur ist die WebView niedriger, das Blatt
+// schrumpft mit, Suchfeld und „Sichern“ bleiben sichtbar.
+const HOHES_BLATT = 'calc(100vh - 60px - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))';
+const hochStil: CSSProperties = { height: HOHES_BLATT, maxHeight: HOHES_BLATT };
+/** Unterer Rand des Inhalts läuft vor dem festen Fuß weich aus. */
+const auslaufStil: CSSProperties = {
+  paddingBottom: abstand('xl'),
+  maskImage: `linear-gradient(to bottom, black calc(100% - ${abstand('xl')}), transparent)`,
+  WebkitMaskImage: `linear-gradient(to bottom, black calc(100% - ${abstand('xl')}), transparent)`,
+};
 
 const griffBereichStil: CSSProperties = {
   display: 'flex',
@@ -153,7 +174,7 @@ export const sichernStil: CSSProperties = {
 };
 
 /** Blatt von unten mit Abdunklung der Buchdetails, Ziehgriff (nur optisch), Überschrift und X (REQ-024, REQ-025). */
-export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false, nurInhaltScrollt = false }: Props) {
+export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, attribute }: Props) {
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
   // Android-Zurück-Taste schließt das Blatt ohne Speichern (REQ-059 AK-4, REQ-063 AK-6).
@@ -194,14 +215,15 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
     : {};
   return (
     <>
-      <div data-blatt-hintergrund="" onClick={schliessen} style={hintergrundStil} />
+      <div data-blatt-hintergrund="" onClick={schliessen} style={ohneAbdunklung ? { ...hintergrundStil, backgroundColor: 'transparent' } : hintergrundStil} />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={titel}
         data-blatt-unten=""
+        {...attribute}
         {...stilRolle('blatt')}
-        style={{ ...blattStil, ...(nurInhaltScrollt ? blattFestStil : {}), ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
+        style={{ ...blattStil, ...(nurInhaltScrollt ? blattFestStil : {}), ...(hoch ? hochStil : {}), ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
       >
         <div {...ziehen} style={{ ...griffBereichStil, ...(ziehbar ? { touchAction: 'none', cursor: 'grab' } : {}) }}>
           <div data-ziehgriff="" style={griffStil} />
@@ -213,9 +235,13 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
           </button>
         </div>
         {nurInhaltScrollt ? (
-          <div data-blatt-inhalt="" style={scrollInhaltStil}>
-            {children}
-          </div>
+          <>
+            {oben ? <div style={{ flexShrink: 0, marginTop: abstand('m') }}>{oben}</div> : null}
+            <div data-blatt-inhalt="" style={fuss ? { ...scrollInhaltStil, ...auslaufStil } : scrollInhaltStil}>
+              {children}
+            </div>
+            {fuss ? <div style={{ flexShrink: 0 }}>{fuss}</div> : null}
+          </>
         ) : (
           children
         )}

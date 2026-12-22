@@ -89,7 +89,7 @@ describe('REQ-051 Details: Aufbau', () => {
     expect(d.textContent).not.toMatch(/under construction/i);
   });
 
-  it.each(['genres', 'tropes', 'inhaltswarnungen'])('[REQ-051/AK-3] „Bearbeiten“ rechts neben „%s“ ohne Funktion', async (id) => {
+  it.each(['genres', 'tropes', 'inhaltswarnungen'])('[REQ-051/AK-3] „Bearbeiten“ rechts neben „%s“ öffnet das Auswahlfenster, am Buch ändert sich nichts', async (id) => {
     const { w, d } = await mitBuch(buch({ genres: ['Fantasy'] }));
     const a = abschnitt(d, id);
     const h = a.querySelector<HTMLElement>('[data-abschnitt-ueberschrift]')!;
@@ -103,7 +103,8 @@ describe('REQ-051 Details: Aufbau', () => {
     const vorher = await zustand(w, d, id0);
     await tippe(b);
     await warte(60);
-    expect(await zustand(w, d, id0)).toEqual(vorher);
+    expect([...document.querySelectorAll('[data-auswahl-fenster]')].map((f) => f.getAttribute('data-auswahl-fenster'))).toEqual([id]);
+    expect(await zustand(w, d, id0)).toEqual({ ...vorher, dialoge: 1 });
   });
 
   it('[REQ-051/AK-3] Negativfall: „Bearbeiten“ nur bei Genres, Tropes, Inhaltswarnungen', async () => {

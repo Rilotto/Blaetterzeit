@@ -1,6 +1,6 @@
 // Android-Zurück-Taste für Blätter und Fenster, die sich darüber schließen lassen (REQ-030).
 //  - Android-APK: Ereignis „backButton“ von @capacitor/app. Der Listener ist nur registriert,
-//    solange die Komponente angezeigt wird; sonst gilt das bisherige Standardverhalten.
+//    solange ein Fenster angezeigt wird; sonst gilt das bisherige Standardverhalten.
 //  - Web/Prototyp: eigener Verlaufseintrag; „Zurück“ im Browser (auch die Android-Taste im
 //    Browser) löst `popstate` aus. Tests lösen die Taste per `popstate`-Ereignis aus.
 //
@@ -13,7 +13,7 @@
 // abgefangen, bevor es ein Fenster erreicht. Ein `popstate`, bei dem der verlassene Eintrag noch oben
 // steht, stammt nicht von diesem „Zurück“ und wird normal zugestellt.
 import { Capacitor } from '@capacitor/core';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const MARKE = 'bzZurueck';
 /** Spätestens nach dieser Zeit gilt ein ausstehendes „Zurück“ als erledigt (Absicherung, falls kein popstate kommt). */
@@ -52,12 +52,57 @@ function zurueckAusloesen(kennzeichen: number) {
   window.history.back();
 }
 
-// Als erster popstate-Listener beim Laden des Moduls registriert, damit er vor allen Fenstern läuft.
+interface Belegung {
+  /** Reihenfolge des ersten Renderns: ein Fenster über einem anderen hat die höhere Nummer. */
+  nr: number;
+  /** `true`, solange das Fenster nicht schon auf anderem Weg geschlossen wird. */
+  offen: () => boolean;
+  zurueck: () => void;
+}
+
+let naechsteNr = 1;
+const belegungen = new Set<Belegung>();
+
+/** Liegen mehrere Fenster übereinander, gilt die Taste nur dem obersten (REQ-171 AK-10, REQ-172 AK-5). */
+function oberstesZurueck() {
+  let oben: Belegung | undefined;
+  for (const b of belegungen) if (b.offen() && (oben === undefined || b.nr > oben.nr)) oben = b;
+  oben?.zurueck();
+}
+
+// Android: genau ein Listener für alle Fenster, nur solange eines offen ist. Je Fenster ein eigener Listener würde bei
+// übereinanderliegenden Fenstern alle auf einmal schließen.
+let nativEntfernen: (() => void) | undefined;
+function nativAbgleichen() {
+  if (belegungen.size === 0) {
+    nativEntfernen?.();
+    nativEntfernen = undefined;
+    return;
+  }
+  if (nativEntfernen) return;
+  let aktiv = true;
+  let entfernen: (() => Promise<void>) | undefined;
+  nativEntfernen = () => {
+    aktiv = false;
+    void entfernen?.();
+  };
+  void import('@capacitor/app')
+    .then(({ App }) => App.addListener('backButton', oberstesZurueck))
+    .then((h) => {
+      if (aktiv) entfernen = () => h.remove();
+      else void h.remove();
+    })
+    .catch((fehler: unknown) => console.warn('Zurück-Taste nicht verfügbar:', fehler));
+}
+
+// Einziger popstate-Listener: fängt ein verspätetes „Zurück“ ab, sonst gilt es dem obersten Fenster.
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', (e) => {
-    if (ausstehend.length === 0) return;
     // Steht ein verlassener Eintrag noch oben, ist dies nicht das erwartete Ereignis (z. B. echte Zurück-Taste).
-    if (ausstehend.includes(kennzeichenOben() as number)) return;
+    if (ausstehend.length === 0 || ausstehend.includes(kennzeichenOben() as number)) {
+      oberstesZurueck();
+      return;
+    }
     e.stopImmediatePropagation();
     ausstehend.shift();
     if (ausstehend.length === 0) ausstehendErledigt();
@@ -65,15 +110,17 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * Ruft `beiZurueck` auf, wenn der Nutzer die Zurück-Taste betätigt. Gibt `beiZurueck` `true` zurück,
- * bleibt die Komponente offen (z. B. Rückkehr aus der Kamera ins Blatt) und die Taste bleibt belegt.
- * Liefert `verlassen`: vor dem Schließen auf anderem Weg (X, Hinzufügen, Herunterziehen) aufrufen,
+ * Ruft `beiZurueck` auf, wenn der Nutzer die Zurück-Taste betätigt und dieses Fenster das oberste ist. Gibt
+ * `beiZurueck` `true` zurück, bleibt die Komponente offen (z. B. Rückkehr aus der Kamera ins Blatt) und die Taste
+ * bleibt belegt. Liefert `verlassen`: vor dem Schließen auf anderem Weg (X, Hinzufügen, Herunterziehen) aufrufen,
  * damit im Web der eigene Verlaufseintrag entfernt wird.
  */
 export function useZurueckTaste(beiZurueck: () => boolean | void): () => void {
   const handler = useRef(beiZurueck);
   const verlassen = useRef(false);
   const kennzeichen = useRef(0);
+  // Beim ersten Rendern vergeben: übergeordnete Fenster rendern vor den Fenstern darin.
+  const [nr] = useState(() => naechsteNr++);
   useEffect(() => {
     handler.current = beiZurueck;
   });
@@ -81,18 +128,12 @@ export function useZurueckTaste(beiZurueck: () => boolean | void): () => void {
   useEffect(() => {
     verlassen.current = false;
     if (Capacitor.isNativePlatform()) {
-      let aktiv = true;
-      let entfernen: (() => Promise<void>) | undefined;
-      void import('@capacitor/app')
-        .then(({ App }) => App.addListener('backButton', () => void handler.current()))
-        .then((h) => {
-          if (aktiv) entfernen = () => h.remove();
-          else void h.remove();
-        })
-        .catch((fehler: unknown) => console.warn('Zurück-Taste nicht verfügbar:', fehler));
+      const belegung: Belegung = { nr, offen: () => !verlassen.current, zurueck: () => void handler.current() };
+      belegungen.add(belegung);
+      nativAbgleichen();
       return () => {
-        aktiv = false;
-        void entfernen?.();
+        belegungen.delete(belegung);
+        nativAbgleichen();
       };
     }
     let beendet = false;
@@ -102,16 +143,19 @@ export function useZurueckTaste(beiZurueck: () => boolean | void): () => void {
       window.history.pushState({ ...(window.history.state ?? {}), [MARKE]: kennzeichen.current }, '');
     };
     nachAusstehendem(eintragAnlegen);
-    const beiPop = () => {
-      if (verlassen.current) return;
-      if (handler.current() === true) nachAusstehendem(eintragAnlegen);
+    const belegung: Belegung = {
+      nr,
+      offen: () => !verlassen.current,
+      zurueck: () => {
+        if (handler.current() === true) nachAusstehendem(eintragAnlegen);
+      },
     };
-    window.addEventListener('popstate', beiPop);
+    belegungen.add(belegung);
     return () => {
       beendet = true;
-      window.removeEventListener('popstate', beiPop);
+      belegungen.delete(belegung);
     };
-  }, []);
+  }, [nr]);
 
   return () => {
     if (verlassen.current) return;

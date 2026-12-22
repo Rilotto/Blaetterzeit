@@ -1646,7 +1646,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           <button type="button" data-buecher-hinzufuegen="" onClick={buecherHinzufuegen} style={{ ...primaerPilleStil(), width: '100%' }}>
             + Bücher hinzufügen
           </button>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${WERKZEUGE.length}, minmax(0, 1fr))`, marginTop: abstand('xs') }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${WERKZEUGE.length}, minmax(0, 1fr))`, columnGap: abstand('xs'), marginTop: abstand('xs') }}>
             {WERKZEUGE.map((w) => {
               const an = ed.werkzeug === w.id;
               return (

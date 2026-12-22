@@ -209,11 +209,11 @@ describe('Profil › App › Versionsinfo (REQ-113)', () => {
     expect(zeilen.slice(-2)).toEqual(['autorennamen', 'versionsinfo']);
     const zeile = q('[data-profil-zeile="versionsinfo"]')!;
     expect(zeile.querySelector('[data-zeile-pfeil]')!.textContent).toBe('›');
-    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.18.2');
+    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.18.3');
     await tippe(zeile);
     const fenster = document.querySelector('[role="dialog"][aria-label="Versionsinfo"]')!;
     expect(fenster.querySelector('input')).toBeNull();
-    expect(fenster.querySelectorAll('[data-update-version="0.18.2"] [data-update-punkt]')).toHaveLength(4);
+    expect(fenster.querySelectorAll('[data-update-version="0.18.3"] [data-update-punkt]')).toHaveLength(4);
     await tippe(fenster.querySelector('[aria-label="Schließen"]')!);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     cleanup();

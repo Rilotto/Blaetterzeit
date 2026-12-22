@@ -12,6 +12,7 @@ import {
   sonderausgabeText,
 } from '@/domain/ausgabe';
 import { bandText, type Buch } from '@/domain/buch';
+import type { KatalogArt } from '@/domain/katalog';
 import { LISTENARTEN, listenDesBuches, listenNamenText, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
 import { detailsFarbe, textstufe, kartenSchatten, abstand, bildschirmrand, stilRolle, ueberschrift, ueberschriftAttr } from '@/theme';
 import { RAND } from '../masse';
@@ -56,6 +57,8 @@ interface Props {
   onErschienen?: () => void;
   /** Zeile „Band“ angetippt (REQ-112). */
   onBand?: () => void;
+  /** „Bearbeiten“ oder eine Pille bei Genres, Tropes bzw. Inhaltswarnungen angetippt: Auswahlfenster (REQ-170). */
+  onAuswahl?: (art: KatalogArt) => void;
   /** Abschnitt „Sagas, Sammlungen und Bibliotheken“ (REQ-095). */
   listen?: ListenAbschnittProps;
 }
@@ -110,8 +113,12 @@ const pilleBasis: CSSProperties = {
 
 const gefuelltStil: CSSProperties = {
   ...pilleBasis,
+  margin: 0,
+  border: 'none',
   backgroundColor: detailsFarbe('pilleGefuelltFlaeche'),
   color: detailsFarbe('pilleGefuelltSchrift'),
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
 };
 
 export const gestricheltStil: CSSProperties = {
@@ -174,16 +181,15 @@ export const wertStil = (hervorgehoben: boolean): CSSProperties => ({
 
 export const pfeilStil: CSSProperties = { flex: '0 0 auto', ...textstufe('titel'), lineHeight: 1, color: detailsFarbe('zeilePfeil') };
 
-function Abschnitt({ id, titel, bearbeiten, children }: { id: string; titel: string; bearbeiten?: boolean; children: ReactNode }) {
+function Abschnitt({ id, titel, onBearbeiten, children }: { id: string; titel: string; onBearbeiten?: () => void; children: ReactNode }) {
   return (
     <section aria-label={titel} data-details-abschnitt={id}>
       <div style={abschnittKopfStil}>
         <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           {titel}
         </h2>
-        {bearbeiten ? (
-          // „Bearbeiten“: sichtbar, ohne Funktion (REQ-051, AK-3).
-          <button type="button" data-details-bearbeiten={id} style={bearbeitenStil}>
+        {onBearbeiten ? (
+          <button type="button" data-details-bearbeiten={id} onClick={onBearbeiten} style={bearbeitenStil}>
             Bearbeiten
           </button>
         ) : null}
@@ -193,18 +199,21 @@ function Abschnitt({ id, titel, bearbeiten, children }: { id: string; titel: str
   );
 }
 
-/** Gefüllte Pillen bzw. gestrichelte Pille ohne Funktion (REQ-052, REQ-053). */
-function Pillen({ id, namen, leerText }: { id: string; namen: string[] | undefined; leerText: string }) {
+/** Pille bei „Nichts, wovor zu warnen ist“ (REQ-174, AK-4). */
+const KEINE_WARNUNGEN_PILLE = 'Keine Warnungen';
+
+/** Gefüllte Pillen bzw. gestrichelte Pille; jede öffnet das Auswahlfenster (REQ-052, REQ-053). */
+function Pillen({ id, namen, leerText, onAntippen }: { id: string; namen: string[] | undefined; leerText: string; onAntippen: () => void }) {
   return (
     <div style={pillenStil} data-pillen={id}>
       {namen && namen.length > 0 ? (
         namen.map((n) => (
-          <span key={n} data-pille-gefuellt="" style={gefuelltStil}>
+          <button key={n} type="button" data-pille-gefuellt="" onClick={onAntippen} style={gefuelltStil}>
             {n}
-          </span>
+          </button>
         ))
       ) : (
-        <button type="button" data-pille-gestrichelt="" style={gestricheltStil}>
+        <button type="button" data-pille-gestrichelt="" onClick={onAntippen} style={gestricheltStil}>
           {`+ ${leerText}`}
         </button>
       )}
@@ -459,17 +468,23 @@ export function AusgabeKarte({ angaben, werte, onZeile = {}, ohneFotos = false, 
 }
 
 /** Reiter „Details“ (REQ-051 bis REQ-056, REQ-063, REQ-064). */
-export default function DetailsBereich({ buch, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, listen }: Props) {
+export default function DetailsBereich({ buch, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, onAuswahl, listen }: Props) {
+  const oeffnen = (art: KatalogArt) => () => onAuswahl?.(art);
   return (
     <div style={{ paddingBottom: abstand('s') }}>
-      <Abschnitt id="genres" titel="Genres" bearbeiten>
-        <Pillen id="genres" namen={buch.genres} leerText="Genres hinzufügen" />
+      <Abschnitt id="genres" titel="Genres" onBearbeiten={oeffnen('genres')}>
+        <Pillen id="genres" namen={buch.genres} leerText="Genres hinzufügen" onAntippen={oeffnen('genres')} />
       </Abschnitt>
-      <Abschnitt id="tropes" titel="Tropes" bearbeiten>
-        <Pillen id="tropes" namen={buch.tropes} leerText="Tropes hinzufügen" />
+      <Abschnitt id="tropes" titel="Tropes" onBearbeiten={oeffnen('tropes')}>
+        <Pillen id="tropes" namen={buch.tropes} leerText="Tropes hinzufügen" onAntippen={oeffnen('tropes')} />
       </Abschnitt>
-      <Abschnitt id="inhaltswarnungen" titel="Inhaltswarnungen" bearbeiten>
-        <Pillen id="inhaltswarnungen" namen={buch.inhaltswarnungen} leerText="Warnungen markieren" />
+      <Abschnitt id="inhaltswarnungen" titel="Inhaltswarnungen" onBearbeiten={oeffnen('inhaltswarnungen')}>
+        <Pillen
+          id="inhaltswarnungen"
+          namen={buch.keineWarnungen ? [KEINE_WARNUNGEN_PILLE] : buch.inhaltswarnungen}
+          leerText="Warnungen markieren"
+          onAntippen={oeffnen('inhaltswarnungen')}
+        />
       </Abschnitt>
       <Abschnitt id="sammlungen" titel="Sagas, Sammlungen und Bibliotheken">
         <ListenAbschnitt buch={buch} daten={listen} />

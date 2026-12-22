@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { neuesBuch } from '@/domain/buch';
+import { neuesBuch, type Buch } from '@/domain/buch';
 import type { BookRepository } from '@/storage/BookRepository';
 
 export interface BookRepositoryUmgebung {
@@ -245,6 +245,18 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
       const buch = neuesBuch({ titel: 'Alt', status: 'ungelesen' });
       await repo.save(buch);
       expect((await repo.get(buch.id))?.eingetragenAm).toBeUndefined();
+    });
+
+    it('speichert „Nichts, wovor zu warnen ist“ (REQ-174), aber nie zusammen mit Inhaltswarnungen', async () => {
+      const buch: Buch = { ...neuesBuch({ titel: 'Harmlos', status: 'ungelesen' }), keineWarnungen: true };
+      await repo.save(buch);
+      expect(await (neustart ? await neustart() : repo).get(buch.id)).toEqual(buch);
+      await repo.save({ ...buch, inhaltswarnungen: ['War'] });
+      const { keineWarnungen: _weg, ...rest } = buch;
+      void _weg;
+      expect(await repo.get(buch.id)).toEqual({ ...rest, inhaltswarnungen: ['War'] });
+      await repo.save(rest);
+      expect(await repo.get(buch.id)).toEqual(rest);
     });
 
     it('entfernt beim Überschreiben weggefallene optionale Angaben', async () => {

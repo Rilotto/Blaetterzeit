@@ -103,12 +103,19 @@ describe('REQ-053 Inhaltswarnungen', () => {
     expect((await gespeichert(id))?.inhaltswarnungen).toEqual(['Gewalt', 'Tod']);
   });
 
-  it('[REQ-053/AK-3] gestrichelte Pille antippen: kein Fenster, nichts ändert sich', async () => {
-    const b = buch();
+  it.each<[string, Partial<Buch>]>([
+    ['+ Warnungen markieren', {}],
+    ['War', { inhaltswarnungen: ['War'] }],
+    ['Keine Warnungen', { keineWarnungen: true }],
+  ])('[REQ-053/AK-3] Pille „%s“ antippen: Auswahlfenster „Inhaltswarnungen“, am Buch ändert sich nichts', async (text, felder) => {
+    const b = buch(felder);
     const { w, d } = await mitBuch(b);
     const vorher = await zustand(w, d, b.id);
-    await tippe(gestrichelt(d)[0]!);
+    const pille = pillen(d).querySelector('button')!;
+    expect(norm(pille.textContent)).toBe(text);
+    await tippe(pille);
     await warte(60);
-    expect(await zustand(w, d, b.id)).toEqual(vorher);
+    expect(document.querySelector('[data-auswahl-fenster="inhaltswarnungen"]')).not.toBeNull();
+    expect(await zustand(w, d, b.id)).toEqual({ ...vorher, dialoge: 1 });
   });
 });

@@ -11,7 +11,7 @@ import type { ComponentType, CSSProperties } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Buch } from '@/domain/buch';
 import type { BookRepository, ImageStore } from '@/storage';
-import { farbrubriken, farbVariablen } from '@/theme';
+import { farbdesigns, farbrubriken, farbVariablen, type FarbdesignId } from '@/theme';
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => {
@@ -155,6 +155,25 @@ describe('REQ-064 „Hinzugefügt“ ändern', () => {
     expect(norm(dialog()!.textContent)).toBe(textVorher);
     expect(screen.queryByRole('alert')).toBeNull();
     expect((await gespeichert(id))?.eingetragenAm).toBe(EINGETRAGEN);
+  });
+
+  it('[REQ-064/AK-3] in jedem dunklen Farbdesign Fehlerfarbe statt Primär, mindestens 3 : 1 zur Feldfläche', async () => {
+    const { d } = await mitBuch();
+    await oeffne(d);
+    gib('18.11.2026');
+    await sichern();
+    expect(feld()!.style.color).toContain('--bz-fehlerfarbe');
+    const kanaele = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+    const hell = (hex: string) => kanaele(hex).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    for (const [id, design] of Object.entries(farbdesigns).filter(([, x]) => x.dunkel)) {
+      const farbe = farbVariablen(id as FarbdesignId)['--bz-fehlerfarbe'];
+      expect(farbe, design.name).toMatch(/^#[0-9A-F]{6}$/i);
+      const [r, g, b] = kanaele(farbe);
+      expect(r, `${design.name}: rot`).toBeGreaterThan(1.5 * Math.max(g, b));
+      expect([design.werte.primaer, design.werte.dunkelbraun]).not.toContain(farbe);
+      const [o, u] = [hell(farbe), hell(design.werte.ghost)].sort((x, y) => y - x);
+      expect((o + 0.05) / (u + 0.05), design.name).toBeGreaterThanOrEqual(3);
+    }
   });
 
   // '' entfernt (2026-11-23): ein leeres Feld entfernt laut Anforderungstext das Eintragungsdatum (REQ-093).

@@ -262,6 +262,8 @@ describe('REQ-154 Klassischer Stil im Reiter „Bibliothek“', () => {
         expect(q('svg, [data-icon]', e), `Icon ${NAMEN[i]}`).not.toBeNull();
         expect(q('[data-werkzeug-beschriftung]', e)!.style.display).not.toBe('none');
       }
+      // Abstand zwischen den Werkzeugen, also auch zwischen „Verschieben“ und „Einräumen“ (0.18.3)
+      expect(werkzeuge[0].parentElement!.style.columnGap).toMatch(/^var\(--bz-abstand-(xs|s|m|l|xl)\)$/);
     });
   });
 

@@ -3,7 +3,7 @@ import type { BookRepository } from './BookRepository';
 import type { SqlVerbindung, SqlWert } from './sqlite/SqlVerbindung';
 
 const SPALTEN =
-  'id, titel, status, vorname, nachname, erscheinungsjahr, erscheinungsdatum, seitenanzahl, cover, aktuelle_seite, fortschritt_prozent, fortschrittsmodus, sitzungen, eingetragen_am, bewertungen, rezension, genres, tropes, inhaltswarnungen, format, unterformat, sonderausgabe, exemplar, preis_cent, verlag, isbn, breite_mm, hoehe_mm, dicke_mm, beendet_am, band_zehntel, buchfarbe, kriterien_auswahl';
+  'id, titel, status, vorname, nachname, erscheinungsjahr, erscheinungsdatum, seitenanzahl, cover, aktuelle_seite, fortschritt_prozent, fortschrittsmodus, sitzungen, eingetragen_am, bewertungen, rezension, genres, tropes, inhaltswarnungen, format, unterformat, sonderausgabe, exemplar, preis_cent, verlag, isbn, breite_mm, hoehe_mm, dicke_mm, beendet_am, band_zehntel, buchfarbe, kriterien_auswahl, keine_warnungen';
 
 /** Spaltenwerte eines Buches; fehlende optionale Angaben werden als NULL gespeichert. */
 function werte(b: Buch): SqlWert[] {
@@ -43,6 +43,8 @@ function werte(b: Buch): SqlWert[] {
     b.buchfarbe ?? null,
     // Kriterienauswahl als JSON (REQ-164, Migration 20); NULL = keine eigene Auswahl.
     b.kriterienAuswahl ? JSON.stringify(b.kriterienAuswahl) : null,
+    // „Nichts, wovor zu warnen ist“ (REQ-174, Migration 22); NULL = keine Angabe.
+    b.keineWarnungen ? 1 : null,
   ];
 }
 
@@ -91,11 +93,12 @@ function ausZeile(z: Record<string, unknown>): Buch {
     bandnummer: z.band_zehntel === null || z.band_zehntel === undefined ? undefined : Number(z.band_zehntel) / 10,
     buchfarbe: z.buchfarbe ?? undefined,
     kriterienAuswahl: typeof z.kriterien_auswahl === 'string' ? jsonLesen(z.kriterien_auswahl) : undefined,
+    keineWarnungen: Number(z.keine_warnungen) === 1,
   });
 }
 
 /**
- * Bücher auf dem Gerät in der SQLite-Tabelle `buch` (Migrationen 2 bis 10, REQ-034, REQ-024, REQ-041, REQ-045, REQ-049, REQ-052–059, REQ-063, REQ-072, REQ-085; Buchfarbe Migration 19, REQ-163; Kriterienauswahl Migration 20, REQ-164).
+ * Bücher auf dem Gerät in der SQLite-Tabelle `buch` (Migrationen 2 bis 10, REQ-034, REQ-024, REQ-041, REQ-045, REQ-049, REQ-052–059, REQ-063, REQ-072, REQ-085; Buchfarbe Migration 19, REQ-163; Kriterienauswahl Migration 20, REQ-164; „keine Warnungen“ Migration 22, REQ-174).
  * Reihenfolge = Reihenfolge des Anlegens (rowid bleibt beim Überschreiben erhalten).
  */
 export class SqliteBookRepository implements BookRepository {
@@ -124,7 +127,7 @@ export class SqliteBookRepository implements BookRepository {
          seitenanzahl = ?, cover = ?, aktuelle_seite = ?, fortschritt_prozent = ?, fortschrittsmodus = ?,
          sitzungen = ?, eingetragen_am = ?, bewertungen = ?, rezension = ?, genres = ?, tropes = ?,
          inhaltswarnungen = ?, format = ?, unterformat = ?, sonderausgabe = ?, exemplar = ?, preis_cent = ?,
-         verlag = ?, isbn = ?, breite_mm = ?, hoehe_mm = ?, dicke_mm = ?, beendet_am = ?, band_zehntel = ?, buchfarbe = ?, kriterien_auswahl = ?,
+         verlag = ?, isbn = ?, breite_mm = ?, hoehe_mm = ?, dicke_mm = ?, beendet_am = ?, band_zehntel = ?, buchfarbe = ?, kriterien_auswahl = ?, keine_warnungen = ?,
          geaendert = ? WHERE id = ?`,
         [...werte(b), new Date().toISOString(), b.id],
       );

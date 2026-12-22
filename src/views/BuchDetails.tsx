@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import AuswahlFenster from '@/auswahl/AuswahlFenster';
+import { buecherAendern } from '@/auswahl/buecherAendern';
 import Ansicht3d, { UNSCHAERFE, backdropUnterstuetzt } from '@/buchdetails/ansicht3d/Ansicht3d';
 import { doppeltippErkennen, type Doppeltipp } from '@/buchdetails/doppeltipp';
 import iconMehr from '@/assets/icons/icon-mehr.png';
@@ -7,7 +9,7 @@ import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
 import type { Ecken } from '@/bild/entzerren';
-import { standardBildspeicher, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
+import { standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
 import Auswahlmenue, { type MenueAktion } from '@/buchdetails/Auswahlmenue';
 import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
@@ -40,7 +42,8 @@ import Icon from '@/components/Icon';
 import { beendetAusText, eintragungsdatumAusText, erscheinungAusText, erschienenEingabeText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Zitat } from '@/domain/zitat';
 import { autorSetzen, autorText as autorTextIn, hatAutor, STANDARD_AUTORFORMAT } from '@/domain/autor';
-import { useAutorText } from '@/design/designwahl';
+import { useAutorText, useDesign } from '@/design/designwahl';
+import type { KatalogArt } from '@/domain/katalog';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
 import BlattZuListe from '@/listen/BlattZuListe';
 import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher } from '@/bild/galerie';
@@ -125,6 +128,13 @@ type Blatt =
   | null;
 
 const systemzeit = () => new Date();
+
+/** Änderung an allen Büchern durch Umbenennen bzw. Löschen eines Eintrags (REQ-173). */
+interface Umbau {
+  aendern: (b: Buch) => Buch;
+  /** Gespeichert; fehlgeschlagene Umbauten werden verworfen. */
+  erledigt: boolean;
+}
 
 type Schritt =
   | { art: 'details' }
@@ -250,6 +260,7 @@ export default function BuchDetails({
   onGeloescht,
 }: BuchDetailsProps) {
   const autorText = useAutorText();
+  const design = useDesign();
   const coverSucheAktiv = useMemo(() => coverSuche ?? standardCoverSuche(), [coverSuche]);
   // Fenster „Cover online suchen“ (REQ-118) mit der Vorbelegung beim Öffnen.
   const [coverSucheText, setCoverSucheText] = useState<string | null>(null);
@@ -266,9 +277,15 @@ export default function BuchDetails({
   const basis = vorgegeben && vorgegeben.id === buchId ? vorgegeben : geladen;
   const buch = geaendert && geaendert.id === buchId ? geaendert : basis;
   const [blatt, setBlatt] = useState<Blatt>(null);
+  // Auswahlfenster für Genres, Tropes bzw. Inhaltswarnungen (REQ-170).
+  const [auswahl, setAuswahl] = useState<KatalogArt | null>(null);
   // Aktiver Reiter; beim Öffnen „Rezension“ (REQ-043, AK-3), über „Zitat des Tages“ „Notizbuch“ (REQ-106).
   const [reiter, setReiter] = useState<ReiterId>(startReiter);
   const ausstehend = useRef<Promise<void> | null>(null);
+  // Laufende Umbenennungen bzw. Löschungen (REQ-173), bis die Anzeige sie übernommen hat.
+  const umbauten = useRef<Umbau[]>([]);
+  const wurzel = useRef<HTMLElement>(null);
+  const scrollVorher = useRef(0);
   const [bilder, setBilder] = useState<Bilder>({});
   // Sichtbare Seite des Buches (REQ-168); beim Öffnen immer das Cover.
   const [seite, setSeite] = useState<Buchseite>('cover');
@@ -299,6 +316,27 @@ export default function BuchDetails({
       doppeltipp.current?.abbrechen();
     };
   }, []);
+
+  // Buchdetails beginnen immer oben, auch aus einer gescrollten Liste (REQ-013, AK-12).
+  useLayoutEffect(() => {
+    const bereich = wurzel.current?.closest('main');
+    if (!bereich) return;
+    scrollVorher.current = bereich.scrollTop;
+    bereich.scrollTop = 0;
+  }, [buchId]);
+
+  /** Beim Verlassen die Scrollposition der Liste wiederherstellen, aus der das Buch geöffnet wurde. */
+  const zurueckZurListe = () => {
+    const bereich = wurzel.current?.closest('main');
+    const position = scrollVorher.current;
+    onZurueck();
+    if (bereich && position > 0) requestAnimationFrame(() => requestAnimationFrame(() => (bereich.scrollTop = position)));
+  };
+
+  // Übernommene Umbauten sind erledigt, sobald die Anzeige den neuen Stand hat.
+  useEffect(() => {
+    umbauten.current = umbauten.current.filter((u) => !u.erledigt);
+  }, [geaendert]);
 
   useEffect(() => {
     if (!hinweis3d) return;
@@ -335,13 +373,18 @@ export default function BuchDetails({
   }, [speicher, buchId]);
 
   /** Speichert das geänderte Buch über die Repository-Schnittstelle (ADR-0002); Speichervorgänge laufen nacheinander. */
-  const speichern = (neu: Buch) => {
+  const speichern = (eingabe: Buch) => {
     if (geloescht.current) return;
     const alt = buch;
+    // Die Änderung kann noch auf dem Stand vor einer Umbenennung bzw. Löschung beruhen (REQ-173, AK-9): bereits
+    // gespeicherte Umbauten gleich nachziehen, noch laufende direkt vor dem Speichern.
+    const offene = [...umbauten.current];
+    const nachziehen = (b: Buch) => offene.reduce((x, u) => (u.erledigt ? u.aendern(x) : x), b);
+    const neu = nachziehen(eingabe);
     setGeaendert(neu);
     const vorher = ausstehend.current ?? Promise.resolve();
     const lauf = vorher
-      .then(async () => (repository ?? (await standardRepository())).save(neu))
+      .then(async () => (repository ?? (await standardRepository())).save(nachziehen(neu)))
       .then(
         () => true,
         (fehler: unknown) => {
@@ -363,15 +406,58 @@ export default function BuchDetails({
     });
   };
 
+  /**
+   * Umbenennen bzw. Löschen eines Eintrags in allen Büchern (REQ-173) als ein Schritt der Warteschlange: Vorher
+   * eingereihte Änderungen dieses Buches sind dann gespeichert, spätere warten darauf.
+   */
+  const buecherUmbauen = async (aendern: (b: Buch) => Buch, abschluss: () => Promise<void>): Promise<void> => {
+    const umbau: Umbau = { aendern, erledigt: false };
+    umbauten.current.push(umbau);
+    const arbeit = (ausstehend.current ?? Promise.resolve()).then(async () => {
+      await buecherAendern(repository ?? (await standardRepository()), aendern, abschluss);
+      umbau.erledigt = true;
+      setGeaendert((stand) => {
+        const b = stand?.id === buchId ? stand : buchRef.current;
+        // Immer ein neues Objekt, damit der Effekt oben den Umbau abschließt.
+        return b && { ...aendern(b) };
+      });
+    });
+    const ruhig = arbeit.catch(() => {
+      umbauten.current = umbauten.current.filter((u) => u !== umbau);
+    });
+    ausstehend.current = ruhig;
+    void ruhig.then(() => {
+      if (ausstehend.current === ruhig) ausstehend.current = null;
+    });
+    await arbeit;
+  };
+
+  /** Alle Bücher einschließlich der noch ausstehenden Änderungen dieses Buches. */
+  const buecherLaden = async (): Promise<Buch[]> => {
+    await ausstehend.current;
+    return (repository ?? (await standardRepository())).list();
+  };
+
+  // Auswahl sichern (REQ-170 AK-4, REQ-174 AK-4): leere Auswahl entfernt die Angabe.
+  const auswahlSichern = (art: KatalogArt, namen: string[], keineWarnungen: boolean) => {
+    setAuswahl(null);
+    if (!buch) return;
+    speichern({
+      ...(art === 'inhaltswarnungen' ? ohne(buch, art, 'keineWarnungen') : ohne(buch, art)),
+      ...(namen.length > 0 ? { [art]: namen } : {}),
+      ...(art === 'inhaltswarnungen' && keineWarnungen && namen.length === 0 ? { keineWarnungen: true as const } : {}),
+    });
+  };
+
   // Zurück erst, wenn alle Änderungen gespeichert sind: Die Buchlisten lesen danach neu (REQ-022, AK-7).
   const zurueck = () => {
     const lauf = ausstehend.current;
     if (!lauf) {
-      onZurueck();
+      zurueckZurListe();
       return;
     }
     void lauf.then(() => {
-      if (aktiv.current) onZurueck();
+      if (aktiv.current) zurueckZurListe();
     });
   };
 
@@ -759,7 +845,7 @@ export default function BuchDetails({
   const sagen = buch ? sagenDesBuches(listen ?? [], zug, buch) : [];
   return (
     <>
-    <section aria-label="Buchdetails" style={verwischt ? { ...ansichtStil, filter: UNSCHAERFE } : ansichtStil}>
+    <section ref={wurzel} aria-label="Buchdetails" style={verwischt ? { ...ansichtStil, filter: UNSCHAERFE } : ansichtStil}>
       <Kopfzeile
         onZurueck={zurueck}
         rechts={
@@ -817,6 +903,7 @@ export default function BuchDetails({
             onBeendet={() => setBlatt('beendet')}
             onErschienen={() => setBlatt('erschienen')}
             onBand={() => setBlatt('band')}
+            onAuswahl={setAuswahl}
             listen={{
               listen: listen ?? [],
               zug,
@@ -891,6 +978,18 @@ export default function BuchDetails({
       ) : null}
       {buch && blatt === 'titel' ? <BlattTitel titel={buch.titel} onSichern={titelSpeichern} onSchliessen={() => setBlatt(null)} /> : null}
       {buch && blatt === 'autor' ? <BlattAutor vorname={buch.vorname} nachname={buch.nachname} onSichern={autorSpeichern} onSchliessen={() => setBlatt(null)} /> : null}
+      {buch && auswahl !== null ? (
+        <AuswahlFenster
+          key={auswahl}
+          art={auswahl}
+          buch={buch}
+          einstellungen={einstellungRepository ?? design.einstellungRepository ?? standardEinstellungRepository()}
+          buecherLaden={buecherLaden}
+          buecherAendern={buecherUmbauen}
+          onSichern={(namen, keineWarnungen) => auswahlSichern(auswahl, namen, keineWarnungen)}
+          onSchliessen={() => setAuswahl(null)}
+        />
+      ) : null}
       {buch && listenBlatt !== null ? (
         <BlattZuListe
           art={listenBlatt}

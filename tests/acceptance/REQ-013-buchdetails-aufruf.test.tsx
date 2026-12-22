@@ -383,6 +383,27 @@ describe('REQ-013 Fassung 2026-11-12: Abschnitt „Alle Bücher“ und Übersich
     expect(document.querySelector('[data-seite="buecher"]')).toBeNull();
   });
 
+  it('[REQ-013/AK-12] aus einer nach unten gescrollten Übersicht geöffnet: Buchdetails ganz oben, Kopfzeile und Buch zu sehen', async () => {
+    const repository = new InMemoryBookRepository();
+    for (const b of B) await repository.save(b);
+    render(
+      <main style={{ overflowY: 'auto' }}>
+        <BuecherAnsicht repository={repository} bildspeicher={new InMemoryImageStore()} ansichtRepository={new InMemoryAnsichtRepository()} />
+      </main>,
+    );
+    await waitFor(() => expect(document.querySelector('[data-abschnitt="alle-buecher"] ul')).not.toBeNull());
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filter' })).getByRole('button', { name: 'Alle' }));
+    await geladen();
+    const main = document.querySelector('main')!;
+    main.scrollTop = 700;
+    expect(main.scrollTop).toBe(700);
+    fireEvent.click([...uebersicht()!.querySelectorAll('[data-buchtitel]')].find((t) => t.textContent?.trim() === 'Gelesenes')!);
+    const d = await detailsVon('Gelesenes');
+    expect(main.scrollTop).toBe(0);
+    expect(within(d).getByRole('button', { name: 'Zurück' })).toBeInTheDocument();
+    expect(d.querySelector('[data-bereich="cover"]')).not.toBeNull();
+  });
+
   it('[REQ-013/AK-11] Negativfall: nach Rückkehr in die Übersicht und Wechsel zur Seite führt Zurück aus „Noch zu lesen“ wieder zur Seite', async () => {
     await seite();
     fireEvent.click(within(screen.getByRole('group', { name: 'Filter' })).getByRole('button', { name: 'Alle' }));
