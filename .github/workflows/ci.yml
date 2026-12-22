@@ -7,6 +7,14 @@ name: CI
 on:
   push:
     branches: ['**']
+  # Handlauf, um den Update-Test mit einer bestimmten Basisversion zu wiederholen. Bewusst laufen alle Jobs mit:
+  # übersprungene Pflicht-Checks („verify“, „android-build“) würde GitHub als bestanden werten.
+  workflow_dispatch:
+    inputs:
+      update_basis:
+        description: 'Update-Test: Commit, Tag oder origin/<Branch> der Basisversion (leer = voriger Stand)'
+        required: false
+        default: ''
 
 jobs:
   verify:
@@ -86,14 +94,15 @@ jobs:
           retention-days: 30
 
   # Update-Test (Sprint 11): Ein Update über die Vorversion darf keine Daten verlieren.
-  # Baut die Basisversion (Stand von main bzw. bei Push auf main der vorige Stand) und die aktuelle Version,
+  # Baut die Basisversion (Stand von main bzw. bei Push auf main der vorige Stand; im Handlauf wählbar) und die aktuelle Version,
   # beide als Debug-APK mit DEMSELBEN festen Debug-Testschlüssel aus dem Repo (keine Secrets; der Release-Schlüssel
   # bleibt allein in release.yml). Im Emulator: Basis installieren, Daten anlegen, neue Version mit
-  # `adb install -r` darüber, Daten prüfen. Ablauf: scripts/update-test/ablauf.sh.
+  # `adb install -r` darüber, Daten und Bilder prüfen, App bedienen, Bildschirmfotos (Artefakt „update-test-bilder“).
+  # Ablauf: scripts/update-test/ablauf.sh.
   update-test:
     name: update-test
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with:
@@ -110,9 +119,14 @@ jobs:
 
       - name: Basisversion bestimmen
         id: basis
+        env:
+          # Eingang des Handlaufs, sonst die Repository-Variable UPDATE_BASIS (gilt für alle Läufe, danach löschen).
+          UPDATE_BASIS: ${{ inputs.update_basis || vars.UPDATE_BASIS }}
         run: |
           git fetch --no-tags origin main
-          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+          if [ -n "$UPDATE_BASIS" ]; then
+            BASIS="$(git rev-parse --verify --end-of-options "$UPDATE_BASIS^{commit}")"
+          elif [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
             BASIS="$(git rev-parse HEAD^1)"   # Push auf main: Stand vor diesem Merge
           else
             BASIS="$(git rev-parse origin/main)"
@@ -175,12 +189,25 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Update im Emulator (API 34, x86_64)
+        env:
+          UPDATE_TEST_BILDER: ${{ runner.temp }}/update-test-bilder
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
+          profile: pixel_6 # Hochformat wie ein übliches Handy, für Bedienung und Bildschirmfotos
+          ram-size: 4096M
           target: google_apis
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash scripts/update-test/ablauf.sh "$RUNNER_TEMP/basis.apk" "$RUNNER_TEMP/neu.apk" "$RUNNER_TEMP/basis/src"
+
+      - name: Bildschirmfotos nach dem Update
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: update-test-bilder
+          path: ${{ runner.temp }}/update-test-bilder/
+          if-no-files-found: warn
+          retention-days: 30
