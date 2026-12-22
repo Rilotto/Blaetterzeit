@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import FensterVersionsinfo from '@/aenderungen/FensterVersionsinfo';
 import BlattFeld from '@/buchdetails/BlattFeld';
 import { KartenZeile, karteDetails } from '@/buchdetails/reiter/DetailsBereich';
 import { useDesign } from '@/design/designwahl';
@@ -89,6 +90,7 @@ export default function ProfilAnsicht({
   const wechsler = useMemo(() => logoWechsler ?? standardLogoWechsler(), [logoWechsler]);
   const [logo, setLogo] = useState<LogoId>(STANDARD_LOGO);
   const [logoOffen, setLogoOffen] = useState(false);
+  const [versionsinfoOffen, setVersionsinfoOffen] = useState(false);
   const logoGewaehlt = useRef(false);
   useEffect(() => {
     let aktiv = true;
@@ -246,7 +248,7 @@ export default function ProfilAnsicht({
         <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Deine Bibliothek
         </h2>
-        {/* Nur Anzeige (REQ-121 AK-6), gestaltet wie „Versionsinfo“; eigene Kennung, damit [data-profil-karte] die Karte „App“ bleibt. */}
+        {/* Nur Anzeige (REQ-121 AK-6), gestaltet wie die Zeilen der Karte „App“, ohne Pfeil; eigene Kennung, damit [data-profil-karte] die Karte „App“ bleibt. */}
         <div data-profil-karte-bibliothek="" {...stilRolle('karte')} style={karteDetails}>
           <KartenZeile
             zeilenAttribute={{ 'data-profil-bibliothek-zeile': 'wert' }}
@@ -324,14 +326,15 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setAutorennamenOffen(true)}
           />
-          {/* Versionsinfo (REQ-113): nur Anzeige, ohne Pfeil und ohne Funktion beim Antippen. */}
+          {/* Versionsinfo (REQ-113): Version mit Pfeil, öffnet das Fenster mit den Änderungen (REQ-166). */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'versionsinfo' }}
             anzeigeAttribute={{ 'data-versionsinfo': '' }}
             beschriftung="Versionsinfo"
             wert={versionAnzeige(appVersion)}
+            pfeil
             letzte
-            nurAnzeige
+            onAntippen={() => setVersionsinfoOffen(true)}
           />
         </div>
       </section>
@@ -343,6 +346,7 @@ export default function ProfilAnsicht({
       {autorennamenOffen ? (
         <FensterAutorennamen aktiv={autorformat} onWaehlen={autorformatSetzen} onSchliessen={() => setAutorennamenOffen(false)} />
       ) : null}
+      {versionsinfoOffen ? <FensterVersionsinfo onSchliessen={() => setVersionsinfoOffen(false)} /> : null}
       {hintergrundOffen ? (
         <FensterHintergrundbild
           steuerung={hintergrund}

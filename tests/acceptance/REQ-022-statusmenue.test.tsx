@@ -369,6 +369,8 @@ describe('REQ-022 Statusmenü', () => {
       await zeigeListe(w);
       await oeffneAusListe('Listenbuch');
       await waehle('gelesen');
+      // Abfrage „Beendet am“ (REQ-167) beantworten
+      await tippe(within(document.querySelector<HTMLElement>('[data-rueckfrage-fenster="beendet-heute"]')!).getByRole('button', { name: 'Ja' }));
       await zurueck();
       expect(inNochZuLesen('Listenbuch')).toBe(false);
       expect(inNochZuLesen('Nachbar')).toBe(true);

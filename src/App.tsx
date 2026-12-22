@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
+import UpdateHinweis from '@/aenderungen/UpdateHinweis';
+import { einstellungsstandLesen, type Einstellungsstand } from '@/aenderungen/updatePruefen';
 import { DesignAnbieter, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
 import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
 import { regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository as standardSammelEinstellungen, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
@@ -88,6 +90,13 @@ interface Props {
 
 export default function App({ einstellungRepository, jetzt, bildspeicher }: Props) {
   const repo = useMemo(() => einstellungRepository ?? standardEinstellungRepository(), [einstellungRepository]);
+  // Stand der Einstellungen für das Update-Fenster (REQ-165): schon beim Rendern angestoßen, also bevor irgendein
+  // Effekt der App selbst Einstellungen schreibt. Fehler meldet UpdateHinweis; die App startet dann normal.
+  const einstellungsstand = useMemo(() => {
+    const stand = einstellungsstandLesen(repo);
+    stand.catch(() => undefined);
+    return stand;
+  }, [repo]);
   // Eine Steuerung des Hintergrundbilds je App (REQ-128): Wahl im Profil wirkt sofort app-weit.
   const hintergrund = useMemo(() => new HintergrundSteuerung(repo, bildspeicher ?? standardBildspeicher()), [repo, bildspeicher]);
   // Sammelbibliothek „Alle Bücher“ beim Start anlegen bzw. eine vorhandene übernehmen (REQ-162), unabhängig davon, ob
@@ -102,14 +111,20 @@ export default function App({ einstellungRepository, jetzt, bildspeicher }: Prop
     <DesignAnbieter repository={repo}>
       <HintergrundKontext.Provider value={hintergrund}>
         <UhrAnbieter jetzt={jetzt}>
-          <AppInhalt hintergrund={hintergrund} />
+          <AppInhalt hintergrund={hintergrund} einstellungen={repo} einstellungsstand={einstellungsstand} />
         </UhrAnbieter>
       </HintergrundKontext.Provider>
     </DesignAnbieter>
   );
 }
 
-function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
+interface InhaltProps {
+  hintergrund: HintergrundSteuerung;
+  einstellungen: EinstellungRepository;
+  einstellungsstand: Promise<Einstellungsstand>;
+}
+
+function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProps) {
   const design = useDesign();
   const { farbdesign, schriftText, schriftUeberschrift, stil } = design;
   const hz = useHintergrundZustand(hintergrund);
@@ -150,6 +165,7 @@ function AppInhalt({ hintergrund }: { hintergrund: HintergrundSteuerung }) {
         <Ansicht key={aufruf} navigieren={auswaehlen} navigationAbfangen={navigationAbfangen} />
       </main>
       <Hauptnavigation aktiv={aktiv} onAuswahl={auswaehlen} />
+      <UpdateHinweis einstellungen={einstellungen} stand={einstellungsstand} />
     </div>
   );
 }

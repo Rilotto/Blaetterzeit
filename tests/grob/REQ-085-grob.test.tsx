@@ -1,12 +1,12 @@
 /**
- * Grober Test REQ-085 – Buchfeld „Beendet am“: automatisch bei *gelesen*, überschreibbar im Reiter „Details“.
+ * Grober Test REQ-085 – Buchfeld „Beendet am“: Abfrage bei *gelesen* (REQ-167), überschreibbar im Reiter „Details“.
  * Aufbau aus dem feinen Test tests/acceptance/REQ-085-buchfeld-beendet-am.test.tsx.
  */
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import BuchDetails from '@/views/BuchDetails';
-import { statusSetzen, type Buch } from '@/domain/buch';
+import type { Buch } from '@/domain/buch';
 import type { ImageStore } from '@/storage/ImageStore';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 
@@ -25,13 +25,26 @@ async function tippe(el: Element | null) {
   });
 }
 
-it('[REQ-085/GROB] Wechsel auf *gelesen* setzt heute; Überschreiben im Blatt speichert, Zukunft wird abgelehnt', async () => {
-  const b = statusSetzen({ id: crypto.randomUUID(), titel: 'Der Testroman', status: 'am_lesen' } as Buch, 'gelesen', HEUTE);
-  expect(b.beendetAm).toBe('2026-11-22');
+it('[REQ-085/GROB] Wechsel auf *gelesen* und „Ja“ setzt heute; Überschreiben im Blatt speichert, Zukunft wird abgelehnt', async () => {
+  const b: Buch = { id: crypto.randomUUID(), titel: 'Der Testroman', status: 'am_lesen' };
   const repo = new InMemoryBookRepository();
   await repo.save(b);
   render(<BuchDetails buchId={b.id} repository={repo} jetzt={() => HEUTE} bildspeicher={leer} bildquelle={{ scannen: async () => null, galerie: async () => null }} onZurueck={() => {}} />);
   const d = await screen.findByRole('region', { name: 'Buchdetails' }, W);
+  await tippe(await waitFor(() => {
+    const p = d.querySelector('[data-statuspille]');
+    expect(p).not.toBeNull();
+    return p;
+  }, W));
+  const menue = await screen.findByRole('menu', { name: 'Status wählen' }, W);
+  await tippe(within(menue).getByRole('menuitem', { name: 'gelesen' }));
+  const abfrage = await waitFor(() => {
+    const f = document.querySelector<HTMLElement>('[data-rueckfrage-fenster="beendet-heute"]');
+    expect(f).not.toBeNull();
+    return f!;
+  }, W);
+  await tippe(within(abfrage).getByRole('button', { name: 'Ja' }));
+  await waitFor(async () => expect(await repo.get(b.id)).toMatchObject({ status: 'gelesen', beendetAm: '2026-11-22' }), W);
   await tippe(await waitFor(() => d.querySelector('[data-reiter="details"]')!, W));
   const zeile = await waitFor(() => {
     const z = d.querySelector('[data-reiter-bereich="details"] [data-ausgabe-zeile="beendet"]');

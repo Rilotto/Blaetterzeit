@@ -18,6 +18,7 @@ import type { Liste } from '@/domain/listen';
 import type { Kopfschrift, Regal } from '@/domain/regal';
 import type { BookRepository, EinstellungRepository, ImageStore, ListenRepository, RegalRepository } from '@/storage';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
+import { APP_VERSION } from '@/plattform/version';
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 
@@ -49,6 +50,8 @@ beforeEach(() => {
     return original.call(this);
   };
 });
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+beforeEach(() => localStorage.setItem('blaetterzeit.einstellung.zuletztGeseheneVersion', APP_VERSION));
 afterEach(() => {
   cleanup();
   Element.prototype.getBoundingClientRect = original;

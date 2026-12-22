@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Buch } from '@/domain/buch';
-import { fortschrittGerundet, laengsterStreak } from '@/domain/fortschritt';
+import { anzeigeProzent, laengsterStreak } from '@/domain/fortschritt';
 import { fortschrittFarbe, textstufe, kartenSchatten, abstand, stilRolle } from '@/theme';
 import Flamme from './Flamme';
 import { RAND } from './masse';
@@ -89,7 +89,7 @@ export default function Statistik({ buch }: Props) {
         merkmal="data-prozent"
         oben={
           <span data-statistik-zahl="" style={zahlStil}>
-            {`${fortschrittGerundet(buch)} %`}
+            {`${anzeigeProzent(buch)} %`}
           </span>
         }
         text="gelesen"

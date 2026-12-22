@@ -35,6 +35,16 @@ export function seiteVon(buch: Buch): number {
 export const fortschrittGerundet = (buch: Buch): number => kaufmaennisch(fortschrittExakt(buch));
 
 /**
+ * Buch für die ANZEIGE des Lesefortschritts (REQ-167): Bei Status *gelesen* steht der Fortschritt auf 100 %, sonst
+ * unverändert. Nur für die Anzeige; gespeichert und berechnet (Sitzungen, Statistik) wird mit dem echten Lesestand.
+ */
+export const anzeigeStand = (buch: Buch): Buch =>
+  buch.status === 'gelesen' ? { ...buch, aktuelleSeite: buch.seitenanzahl, fortschrittProzent: 100 } : buch;
+
+/** Angezeigte ganze Prozentzahl der Statistik-Pille (REQ-026); *gelesen* immer 100, auch ohne Seitenanzahl (REQ-167). */
+export const anzeigeProzent = (buch: Buch): number => (buch.status === 'gelesen' ? 100 : fortschrittGerundet(buch));
+
+/**
  * Angabe unter dem Balken: „42 / 400“ bzw. „5 %“ (REQ-023). Ohne Fortschrittswert wie ein Buch ohne
  * Fortschritt „0 / <Seitenanzahl>“, auch wenn der gespeicherte Modus „%“ ist (REQ-023 AK-8, REQ-093 AK-7).
  */

@@ -6,7 +6,8 @@ import { abdunklung, abstand, bildschirmrand, kartenSchatten, pillenhoehe, rueck
 // REQ-127 „‚<Titel>‘ wirklich löschen?“). Schließwege ohne Aktion: Antippen außerhalb und Android-Zurück
 // rufen `onSchliessen` auf; die Knöpfe bestimmt der Aufrufer.
 
-const hintergrundStil: CSSProperties = {
+/** Abdunklung hinter Fenstern in der Bildschirmmitte. */
+export const hintergrundStil: CSSProperties = {
   position: 'fixed',
   inset: 0,
   zIndex: 60,
@@ -14,7 +15,8 @@ const hintergrundStil: CSSProperties = {
   animation: 'bz-abdunklung-ein 200ms ease-out',
 };
 
-const fensterStil: CSSProperties = {
+/** Fenster in der Bildschirmmitte (auch Update-Fenster, REQ-165). */
+export const fensterStil: CSSProperties = {
   position: 'fixed',
   left: '50%',
   top: '50%',
@@ -105,22 +107,29 @@ export function RueckfragefensterOhneZurueck({ name, kennung, onSchliessen, onAu
 }
 
 /**
- * Rückfragefenster mit eigener Belegung der Zurück-Taste. Knöpfe im Inhalt schließen das Fenster über den Aufrufer
- * (Fenster nicht mehr anzeigen); beim Entfernen wird der eigene Verlaufseintrag automatisch entfernt.
+ * Belegt Android-Zurück mit `onSchliessen` und liefert die Funktion zum Schließen über Knopf oder Antippen außerhalb.
+ * Wird das Fenster auf anderem Weg entfernt, wird der eigene Verlaufseintrag automatisch entfernt.
  */
-export default function Rueckfragefenster({ name, kennung, onSchliessen, children }: Props) {
+export function useFensterSchliessen(onSchliessen: () => void): () => void {
   const verlassen = useZurueckTaste(() => {
     onSchliessen();
     return false;
   });
-  // Schließt das Fenster auf anderem Weg (Knopf), wird der eigene Verlaufseintrag entfernt.
   const verlassenRef = useRef(verlassen);
   verlassenRef.current = verlassen;
   useEffect(() => () => verlassenRef.current(), []);
-  const schliessen = () => {
+  return () => {
     verlassen();
     onSchliessen();
   };
+}
+
+/**
+ * Rückfragefenster mit eigener Belegung der Zurück-Taste. Knöpfe im Inhalt schließen das Fenster über den Aufrufer
+ * (Fenster nicht mehr anzeigen); beim Entfernen wird der eigene Verlaufseintrag automatisch entfernt.
+ */
+export default function Rueckfragefenster({ name, kennung, onSchliessen, children }: Props) {
+  const schliessen = useFensterSchliessen(onSchliessen);
   return (
     <RueckfragefensterOhneZurueck name={name} kennung={kennung} onSchliessen={onSchliessen} onAussen={schliessen}>
       {children}

@@ -15,6 +15,13 @@ import { InMemoryEinstellungRepository } from '@/storage';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 import { farbVariablen, type FarbdesignId } from '@/theme';
 import StatistikAnsicht from '@/views/StatistikAnsicht';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 const T = vi.hoisted(() => ({ buecher: [] as unknown[] }));
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: T.buecher }));
@@ -44,7 +51,7 @@ const DATEN: Buch[] = [
   { id: 'b90-2', titel: 'B', status: 'gelesen', seitenanzahl: 200, beendetAm: '2026-11-20' },
 ];
 async function zeige(design: FarbdesignId, art: 'woche' | 'monat' | 'jahr' = 'woche') {
-  const repo = new InMemoryEinstellungRepository();
+  const repo = gesehen(new InMemoryEinstellungRepository());
   await repo.speichern('statistikZeitraum', art);
   render(
     <div data-testwurzel="" style={farbVariablen(design) as CSSProperties}>
@@ -118,7 +125,7 @@ describe('REQ-090 Farbdesigns und Stile', () => {
   // ---- Stil „Feuilleton“ (über die App, wie REQ-071) ----
   async function statistikImStil(stil: 'feuilleton' | 'klassisch') {
     T.buecher.splice(0, T.buecher.length, ...DATEN);
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('stil', stil);
     render(<App einstellungRepository={repo} />);
     await waitFor(() => expect($('[data-app-wurzel]')).toHaveAttribute('data-stil', stil), W);

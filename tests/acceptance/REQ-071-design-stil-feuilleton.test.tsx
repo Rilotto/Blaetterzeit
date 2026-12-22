@@ -14,6 +14,13 @@ import type { ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 import { InMemoryEinstellungRepository, type EinstellungRepository, type EinstellungSchluessel } from '@/storage';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 const T = vi.hoisted(() => ({
   buecher: [
@@ -44,7 +51,7 @@ async function tippe(el: Element) {
     await new Promise((r) => setTimeout(r, 15));
   });
 }
-async function starte(werte: Record<string, string> = {}, repo: EinstellungRepository = new InMemoryEinstellungRepository()) {
+async function starte(werte: Record<string, string> = {}, repo: EinstellungRepository = gesehen(new InMemoryEinstellungRepository())) {
   localStorage.clear();
   for (const [k, v] of Object.entries(werte)) await repo.speichern(k as EinstellungSchluessel, v);
   render(<App einstellungRepository={repo} />);
@@ -301,7 +308,7 @@ describe('REQ-071 Stil', () => {
   });
 
   it('[REQ-071/AK-5] ungültiger gespeicherter Wert gilt als „Klassisch“', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('stil', 'barock');
     render(<App einstellungRepository={repo} />);
     await screen.findByRole('navigation', { name: 'Hauptnavigation' }, W);

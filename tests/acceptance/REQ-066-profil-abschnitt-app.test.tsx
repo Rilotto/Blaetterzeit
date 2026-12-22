@@ -14,6 +14,13 @@ import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import BuchDetails from '@/views/BuchDetails';
 import { bildschirmrand, bildschirmrandPx } from '@/theme';
 import { seitenRand } from '@/buecher/layout';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => localStorage.clear());
@@ -32,7 +39,7 @@ async function tippe(el: Element) {
   });
 }
 async function starteMit(farbdesign?: string, schrift?: string) {
-  const repo = new InMemoryEinstellungRepository();
+  const repo = gesehen(new InMemoryEinstellungRepository());
   if (farbdesign) await repo.speichern('farbdesign', farbdesign);
   if (schrift) await repo.speichern('schrift', schrift);
   render(<App einstellungRepository={repo} />);
@@ -65,7 +72,7 @@ describe('REQ-066 Profil › App › Design', () => {
     // Sprint 17 (REQ-158): Abschnittstitel in der Überschriften-Schrift mit zentralem Größenausgleich.
     expect(n?.style.fontSize).toBe('calc(var(--bz-schriftgroesse-label) * var(--bz-ueberschrift-faktor))');
     expect(getComputedStyle(ueberschrift).textTransform).toBe('uppercase');
-    // Überschrift steht vor der Karte; die Karte enthält genau „Design … ›“ und darunter „Versionsinfo <Version>“ (ohne Pfeil).
+    // Überschrift steht vor der Karte; die Karte enthält genau „Design … ›“ und darunter „Versionsinfo <Version> ›“ (Pfeil seit 0.18.1, REQ-166).
     expect(ueberschrift.compareDocumentPosition(zeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const karte = document.querySelector<HTMLElement>('[data-profil-karte]')!;
     expect(karte.contains(zeile)).toBe(true);
@@ -75,6 +82,7 @@ describe('REQ-066 Profil › App › Design', () => {
     const soll = ['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo'];
     expect(namen).toEqual(soll);
     expect(zeilen[0]).toBe(zeile);
+    for (const z of zeilen) expect(norm(z.querySelector('[data-zeile-pfeil]')?.textContent), `Pfeil bei ${norm(z.textContent)}`).toBe('›');
     expect(main.querySelectorAll('[data-profil-karte]')).toHaveLength(1);
     expect(norm(zeile.textContent).startsWith('Design')).toBe(true);
     expect(within(zeile).getByText('Design')).toBeInTheDocument();

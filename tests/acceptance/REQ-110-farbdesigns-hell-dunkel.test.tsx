@@ -9,6 +9,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 import { InMemoryEinstellungRepository, type EinstellungRepository, type EinstellungSchluessel } from '@/storage';
 import { farbdesigns, farbVariablen } from '@/theme';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => localStorage.clear());
@@ -59,7 +66,7 @@ const hatHaken = (id: string) => zeile(id).querySelector('[data-haken]') !== nul
 const hatKreis = (id: string) => zeile(id).querySelector('[data-kreis]') !== null && zeile(id).querySelector('[data-haken]') === null;
 const reiter = (id: 'farben' | 'schriftart' | 'stil') => fenster()!.querySelector<HTMLElement>(`[data-design-reiter="${id}"]`)!;
 
-async function starte(werte: Partial<Record<EinstellungSchluessel, string>> = {}, repo: EinstellungRepository = new InMemoryEinstellungRepository()) {
+async function starte(werte: Partial<Record<EinstellungSchluessel, string>> = {}, repo: EinstellungRepository = gesehen(new InMemoryEinstellungRepository())) {
   for (const [k, v] of Object.entries(werte)) await repo.speichern(k as EinstellungSchluessel, v!);
   render(<App einstellungRepository={repo} />);
   await screen.findByRole('navigation', { name: 'Hauptnavigation' }, W);
@@ -190,7 +197,7 @@ describe('REQ-110 Pillen „Hell“ / „Dunkel“', () => {
   });
 
   it('[REQ-110/AK-4] „Klassisch“ aktiv, „Dunkel“ antippen: dunkle Designs alle mit leerem Kreis, App bleibt „Klassisch“, nichts gespeichert, auch nach Neustart', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     const spion = vi.spyOn(repo, 'speichern');
     await starte({}, repo);
     await oeffne();

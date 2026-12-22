@@ -1,7 +1,7 @@
 ---
 id: REQ-165
 titel: Update-Fenster „Hey <Name>, das ist neu:“ nach einem Update
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -21,7 +21,7 @@ Quelle: `sprints/sprint-18/plan-0.18.1.md`; Inhalt und Konzept vom CEO am 2026-1
 **Wann**
 - Wenn die App nach einem Update zum ersten Mal startet, muss das System automatisch das Update-Fenster mit den Änderungen aller Versionen anzeigen, die neuer sind als die zuletzt genutzte, neueste oben.
 - Das System darf bei einer Neuinstallation kein Update-Fenster anzeigen. Es muss die installierte Version dann sofort als gesehen speichern (**Auslegung**, sonst gälte der zweite Start als Update). Automatisch eingespielte Demodaten gelten nicht als Nutzerdaten (**Auslegung**).
-- Ist keine zuletzt genutzte Version gespeichert, enthält die App aber schon Nutzerdaten (Bücher oder Einstellungen), muss das System dies als Update werten und die Änderungen ab 0.18.1 anzeigen.
+- Ist keine zuletzt genutzte Version gespeichert, enthält die App aber schon Nutzerdaten (Bücher, Einstellungen oder einen Namen im Profil), muss das System dies als Update werten und die Änderungen ab 0.18.1 anzeigen.
 - Gibt es für die übersprungenen Versionen keinen Änderungseintrag, darf kein Fenster erscheinen (Auslegung Scrum Master). Die installierte Version gilt dann als gesehen (**Auslegung**).
 - Das System muss die installierte Version erst mit dem Schließen des Fensters dauerhaft als gesehen speichern (ADR-0002). Schließen ist möglich über „Alles klar“, Android-Zurück und Tippen außerhalb (Auslegung Scrum Master).
 

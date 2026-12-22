@@ -15,31 +15,36 @@
  * REQ-157: Buchschatten als JSON, z. B. {"schatten":25,"ecken":6},
  * REQ-163: vier Lieblingsplätze der Buchfarbe als JSON-Liste, z. B. ["#RRGGBB",null,null,null],
  * REQ-162: neu in die Sammelbibliothek aufgenommene, noch nicht angezeigte Bücher (Leuchtrahmen) als JSON-Liste der
- *          Buch-UUIDs in Reihenfolge des Aufnehmens.
+ *          Buch-UUIDs in Reihenfolge des Aufnehmens,
+ * REQ-165: zuletzt gesehene Version (Update-Fenster), dreistellig.
  */
-export type EinstellungSchluessel =
-  | 'farbdesign'
-  | 'schrift'
-  | 'stil'
-  | 'statistikZeitraum'
-  | 'zitatDesTages'
-  | 'fuerDichAusgeblendet'
-  | 'fuerDichReihenfolge'
-  | 'onlineSucheSprachen'
-  | 'logo'
-  | 'regalBuecherziel'
-  | 'hintergrundBilder'
-  | 'hintergrundBild'
-  | 'hintergrundAbdeckung'
-  | 'bibliothekZuletzt'
-  | 'bibliothekStandardWand'
-  | 'bibliothekStandardBrett'
-  | 'autorennamen'
-  | 'schriftUeberschrift'
-  | 'schriftText'
-  | 'buchschatten'
-  | 'buchfarbeLieblingsplaetze'
-  | 'sammelbibliothekNeu';
+export const EINSTELLUNG_SCHLUESSEL = [
+  'farbdesign',
+  'schrift',
+  'stil',
+  'statistikZeitraum',
+  'zitatDesTages',
+  'fuerDichAusgeblendet',
+  'fuerDichReihenfolge',
+  'onlineSucheSprachen',
+  'logo',
+  'regalBuecherziel',
+  'hintergrundBilder',
+  'hintergrundBild',
+  'hintergrundAbdeckung',
+  'bibliothekZuletzt',
+  'bibliothekStandardWand',
+  'bibliothekStandardBrett',
+  'autorennamen',
+  'schriftUeberschrift',
+  'schriftText',
+  'buchschatten',
+  'buchfarbeLieblingsplaetze',
+  'sammelbibliothekNeu',
+  'zuletztGeseheneVersion',
+] as const;
+
+export type EinstellungSchluessel = (typeof EINSTELLUNG_SCHLUESSEL)[number];
 
 /**
  * Speicher-Schnittstelle für App-Einstellungen (ADR-0002). Werte sind Zeichenketten (z. B. die ID des

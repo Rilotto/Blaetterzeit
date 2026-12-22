@@ -20,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Buch } from '@/domain/buch';
 import type { EinstellungSchluessel } from '@/storage';
 import { schriften } from '@/theme';
+import { APP_VERSION } from '@/plattform/version';
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => {
@@ -27,6 +28,8 @@ beforeEach(() => {
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.stubGlobal('IDBKeyRange', IDBKeyRange);
 });
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+beforeEach(() => localStorage.setItem('blaetterzeit.einstellung.zuletztGeseheneVersion', APP_VERSION));
 afterEach(async () => {
   cleanup();
   vi.unstubAllGlobals();

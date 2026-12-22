@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import iconHerz from '@/assets/icons/icon-herz.png';
 import Icon from '@/components/Icon';
 import type { Buch } from '@/domain/buch';
-import { fortschrittExakt, fortschrittText, hatSeitenanzahl, startFortschritt } from '@/domain/fortschritt';
+import { anzeigeStand, fortschrittExakt, fortschrittText, hatSeitenanzahl, startFortschritt } from '@/domain/fortschritt';
 import { fortschrittFarbe, textstufe, pillenhoehe, abstand, bildschirmrand, zahlSchrift, stilRolle, tippflaecheAttr } from '@/theme';
 
 interface Props {
@@ -124,7 +124,9 @@ const herzStil: CSSProperties = {
 };
 
 /** Lesefortschritt unter der Statuspille: Herz ohne Seitenanzahl, sonst Balken mit Angabe (REQ-023). */
-export default function Fortschritt({ buch, onAktuelleSeite, onBuchlaenge, anordnung = 'spalte' }: Props) {
+export default function Fortschritt({ buch: gespeichert, onAktuelleSeite, onBuchlaenge, anordnung = 'spalte' }: Props) {
+  // *gelesen* zeigt immer 100 % (REQ-167), der gespeicherte Lesestand bleibt.
+  const buch = anzeigeStand(gespeichert);
   const zeile = anordnung === 'zeile';
   const bereich = zeile ? zeileStil : bereichStil;
   if (!hatSeitenanzahl(buch)) {

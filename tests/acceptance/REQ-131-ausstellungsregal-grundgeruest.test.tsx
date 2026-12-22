@@ -13,6 +13,7 @@ import type { Buch } from '@/domain/buch';
 import type { Liste } from '@/domain/listen';
 import type { Lage, Regal } from '@/domain/regal';
 import type { BookRepository, EinstellungRepository, ImageStore, ListenRepository, RegalRepository } from '@/storage';
+import { APP_VERSION } from '@/plattform/version';
 
 // ----------------------------------------------------------------------------- gemeinsamer Kopf Regal (REQ-131–139)
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
@@ -44,6 +45,8 @@ beforeEach(() => {
     return original.call(this);
   };
 });
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+beforeEach(() => localStorage.setItem('blaetterzeit.einstellung.zuletztGeseheneVersion', APP_VERSION));
 afterEach(() => {
   cleanup();
   Element.prototype.getBoundingClientRect = original;

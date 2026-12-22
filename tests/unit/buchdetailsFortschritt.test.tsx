@@ -49,11 +49,15 @@ describe('Statuspille und Statusmenü', () => {
     expect((await repo.get(ID))?.status).toBe('gelesen');
   });
 
-  it('Wechsel auf gelesen setzt „Beendet am“, Blatt „Beendet am“ überschreibt (REQ-085)', async () => {
+  it('Wechsel auf gelesen fragt nach „Beendet am“ (REQ-167), Blatt „Beendet am“ überschreibt (REQ-085)', async () => {
     const repo = await zeige(buch({ status: 'am_lesen' }));
     await tippe(document.querySelector('[data-statuspille]')!);
     await tippe(within(screen.getByRole('menu', { name: 'Status wählen' })).getByRole('menuitem', { name: 'gelesen' }));
-    expect((await repo.get(ID))?.beendetAm).toBe('2026-11-12');
+    expect(await repo.get(ID)).toMatchObject({ status: 'gelesen' });
+    expect((await repo.get(ID))?.beendetAm).toBeUndefined();
+    await tippe(within(document.querySelector<HTMLElement>('[data-rueckfrage-fenster="beendet-heute"]')!).getByRole('button', { name: 'Ja' }));
+    expect(document.querySelector('[data-rueckfrage-fenster]')).toBeNull();
+    expect(await repo.get(ID)).toMatchObject({ status: 'gelesen', beendetAm: '2026-11-12' });
     await tippe(document.querySelector('[data-reiter="details"]')!);
     const zeile = document.querySelector('[data-ausgabe-zeile="beendet"]')!;
     expect(zeile).toHaveTextContent('Nov. 2026');

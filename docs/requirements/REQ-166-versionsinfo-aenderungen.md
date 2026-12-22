@@ -1,7 +1,7 @@
 ---
 id: REQ-166
 titel: Profil – „Versionsinfo“ öffnet die Änderungen aller Versionen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

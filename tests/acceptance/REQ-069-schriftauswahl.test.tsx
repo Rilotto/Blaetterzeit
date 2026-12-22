@@ -11,6 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 import { InMemoryEinstellungRepository, type EinstellungRepository } from '@/storage';
 import { schriften } from '@/theme';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => localStorage.clear());
@@ -38,7 +45,7 @@ const hatKreis = (id: string) => zeile(id).querySelector('[data-kreis]') !== nul
 /** Berechnete Schrift eines Navigationstexts (außerhalb der Schriftliste). */
 const navSchrift = () => ohneQuotes(getComputedStyle(within(nav()).getByText('Bücher')).fontFamily);
 
-async function starte(repo: EinstellungRepository = new InMemoryEinstellungRepository(), A: ComponentType<{ einstellungRepository?: EinstellungRepository }> = App) {
+async function starte(repo: EinstellungRepository = gesehen(new InMemoryEinstellungRepository()), A: ComponentType<{ einstellungRepository?: EinstellungRepository }> = App) {
   render(<A einstellungRepository={repo} />);
   return repo;
 }
@@ -106,7 +113,7 @@ describe('REQ-069 Schriftauswahl', () => {
 
   // Sprint 17 (REQ-158): Fraunces für beide Bereiche aktiv, unter „Text“ „Systemschrift“ antippen.
   it('[REQ-069/AK-3] unter „Text“ „Systemschrift“ antippen: Texte außerhalb der Liste sofort in Systemschrift, Häkchen wechselt', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('schriftUeberschrift', 'fraunces');
     await repo.speichern('schriftText', 'fraunces');
     await starte(repo);
@@ -155,7 +162,7 @@ describe('REQ-069 Schriftauswahl', () => {
 
   // Sprint 17 (REQ-158, REQ-160): Kennung "nachtlektuere" = „Nachtwald“, "salbei" = „Salbeigarten“; alte Wahl „fraunces“ migriert.
   it('[REQ-069/AK-5] Nachtwald + Fraunces → unter „Text“ Systemschrift wählen: Nachtwald bleibt; danach Salbeigarten wählen: Systemschrift bleibt', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('farbdesign', 'nachtlektuere');
     await repo.speichern('schrift', 'fraunces');
     await starte(repo);

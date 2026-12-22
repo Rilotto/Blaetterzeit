@@ -19,6 +19,13 @@ import ProfilAnsicht from '@/views/ProfilAnsicht';
 import { rubrikFarbe } from '@/theme';
 // Kein Alias möglich: '@' zeigt auf src/. Relativer Pfad bleibt auch nach Verschieben gültig (gleiche Tiefe).
 import { lesePng, type PngBild } from '../unit/helpers/png';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => localStorage.clear());
@@ -54,7 +61,7 @@ const eintrag = (id: string) => fenster()!.querySelector<HTMLElement>(`[data-log
 const hatHaken = (id: string) => eintrag(id).querySelector('[data-haken]') !== null;
 
 /** App im Web-Build starten (Tests laufen nicht nativ) und „Profil“ öffnen. */
-async function appProfil(repo = new InMemoryEinstellungRepository()) {
+async function appProfil(repo = gesehen(new InMemoryEinstellungRepository())) {
   render(<App einstellungRepository={repo} />);
   await tippe(within(nav()).getByRole('button', { name: 'Profil' }));
   await vi.waitFor(() => expect(logoZeile()).not.toBeNull(), W);
@@ -79,7 +86,7 @@ function androidAttrappe(start = 'LogoHerbst') {
   };
   return { w, aufrufe };
 }
-async function androidProfil(w: LogoWechsler, repo = new InMemoryEinstellungRepository()) {
+async function androidProfil(w: LogoWechsler, repo = gesehen(new InMemoryEinstellungRepository())) {
   render(
     <ProfilAnsicht
       profilRepository={new InMemoryProfilRepository()}
@@ -123,7 +130,7 @@ describe('REQ-122 Logo-Auswahl', () => {
   });
 
   it('[REQ-122/AK-1] Negativfall: ungültiger gespeicherter Wert (z. B. „sommer“, nicht vorhanden) ergibt „Herbst ›“', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('logo', 'sommer');
     await appProfil(repo);
     await act(async () => {
@@ -203,7 +210,7 @@ describe('REQ-122 Logo-Auswahl', () => {
   });
 
   it('[REQ-122/AK-3] Rückwechsel: Winter → Herbst wird ebenfalls gespeichert und nach Neustart angezeigt', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('logo', 'winter');
     await appProfil(repo);
     await vi.waitFor(() => expect(anzeige()).toBe('Winter ›'), W);
@@ -256,7 +263,7 @@ describe('REQ-122 Logo-Auswahl', () => {
   });
 
   it('[REQ-122/AK-4] Android: die Wahl ist gespeichert, bevor der Icon-Wechsel angefordert wird (App kann sich schließen)', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     let gespeichertBeimWechsel: string | undefined = 'nicht aufgerufen';
     const w: LogoWechsler = {
       android: true,
@@ -276,7 +283,7 @@ describe('REQ-122 Logo-Auswahl', () => {
     await androidProfil(leer.w);
     expect(leer.aufrufe).toEqual([]);
     cleanup();
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('logo', 'winter');
     const winter = androidAttrappe('LogoWinter');
     await androidProfil(winter.w, repo);

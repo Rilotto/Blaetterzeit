@@ -156,14 +156,25 @@ export function kalendertag(zeitpunkt: Date): string {
 }
 
 /**
- * Lesestatus setzen (REQ-022). Wechselt der Status auf *gelesen*, wird „Beendet am“ auf heute gesetzt (REQ-085);
- * gleicher Status ändert nichts, andere Wechsel lassen „Beendet am“ unverändert.
+ * Lesestatus setzen (REQ-022). Lesestand, Sitzungen und „Beendet am“ bleiben unverändert (REQ-167); nach dem Datum
+ * fragt die Oberfläche beim Wechsel auf *gelesen*. Gleicher Status ändert nichts.
  */
-export function statusSetzen(buch: Buch, status: LesestatusId, jetzt: Date): Buch {
-  if (buch.status === status) return buch;
-  const neu: Buch = { ...buch, status };
-  if (status === 'gelesen') neu.beendetAm = kalendertag(jetzt);
-  return neu;
+export function statusSetzen(buch: Buch, status: LesestatusId): Buch {
+  return buch.status === status ? buch : { ...buch, status };
+}
+
+/**
+ * Prüft die Eingabe „Wann hast du es ungefähr beendet?“ (REQ-167): TT.MM.JJJJ, MM.JJJJ (= 01. des Monats), JJJJ
+ * (= 01.01. des Jahres) oder leer (kein Datum). Ungültig, wenn das ergänzte Datum nicht existiert oder nach heute
+ * (lokale Zeit) liegt. Liefert „JJJJ-MM-TT“.
+ */
+export function ungefaehresDatum(text: string, jetzt: Date): { ok: true; datum?: string } | { ok: false } {
+  const eingabe = text.trim();
+  if (eingabe === '') return { ok: true };
+  const m = /^(?:(?:(\d{2})\.)?(\d{2})\.)?(\d{4})$/.exec(eingabe);
+  if (!m) return { ok: false };
+  const datum = `${m[3]}-${m[2] ?? '01'}-${m[1] ?? '01'}`;
+  return istKalendertag(datum) && datum <= kalendertag(jetzt) ? { ok: true, datum } : { ok: false };
 }
 
 export const istFortschrittsmodus = (wert: unknown): wert is Fortschrittsmodus => wert === 'seite' || wert === 'prozent';

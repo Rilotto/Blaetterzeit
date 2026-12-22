@@ -25,6 +25,13 @@ import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 import { rubrikFarbe } from '@/theme';
 import { holzFarben } from '@/theme/farben';
 import ProfilAnsicht from '@/views/ProfilAnsicht';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => {
@@ -67,7 +74,7 @@ const varianten = () => qa('[data-regal-variante]', fenster()!);
 const variante = (v: string) => q(`[data-regal-variante="${v}"]`, fenster()!)!;
 const hatHaken = (v: string) => q('[data-haken]', variante(v)) !== null;
 
-async function profil(repo = new InMemoryEinstellungRepository()) {
+async function profil(repo = gesehen(new InMemoryEinstellungRepository())) {
   render(<ProfilAnsicht profilRepository={new InMemoryProfilRepository()} repository={new InMemoryBookRepository()} einstellungRepository={repo} />);
   await vi.waitFor(() => expect(zeile()).not.toBeNull(), W);
   await warte();
@@ -216,7 +223,7 @@ describe('REQ-125 Profil › Regalbretter', () => {
       const quelle = await import('@/buecher/buchQuelle');
       await (await quelle.standardRepository()).save({ id: 'r125', titel: 'A', status: 'gelesen', beendetAm: '2026-03-03' });
       const st = (await import('@/storage')) as typeof import('@/storage');
-      const repo = new st.InMemoryEinstellungRepository();
+      const repo = gesehen(new st.InMemoryEinstellungRepository());
       const App = (await import('@/App')).default as unknown as ComponentType<Record<string, unknown>>;
       const nav = () => screen.getByRole('navigation', { name: 'Hauptnavigation' });
       const regalVariante = async () => {
@@ -330,7 +337,7 @@ describe('REQ-125 Profil › Regalbretter', () => {
     });
 
     it('[REQ-125/AK-7] auch auf der Kachel: „Schlicht“ mit Strebe, „Filigran“ mit Zierkugel', async () => {
-      const repo = new InMemoryEinstellungRepository();
+      const repo = gesehen(new InMemoryEinstellungRepository());
       expect(await startseite(repo)).toBe('schlicht');
       expect(qa('[data-start-jahresziel] [data-regal-strebe]').length).toBe(2);
       cleanup();

@@ -1,7 +1,7 @@
 ---
 id: REQ-167
 titel: Status *gelesen* – Anzeige 100 % und Abfrage „Beendet am“
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

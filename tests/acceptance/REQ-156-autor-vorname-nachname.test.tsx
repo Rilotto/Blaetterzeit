@@ -31,6 +31,13 @@ import { MIGRATIONEN, migrieren } from '@/storage/sqlite/migrationen';
 import type { SqlVerbindung, SqlWert } from '@/storage/sqlite/SqlVerbindung';
 import BuchDetails from '@/views/BuchDetails';
 import BuecherAnsicht from '@/views/BuecherAnsicht';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => {
@@ -327,7 +334,7 @@ describe('REQ-156 AK-2 Ändern und Leeren in den Buchdetails', () => {
 // =============================================================================
 describe('REQ-156 AK-3 Zeile „Autorennamen“', () => {
   it('[REQ-156/AK-3] direkt unter „Logo“, ohne Wahl „Vorname Nachname ›“', async () => {
-    await app(new InMemoryEinstellungRepository());
+    await app(gesehen(new InMemoryEinstellungRepository()));
     await profil();
     const logo = q('[data-profil-zeile="logo"]')!;
     expect(logo.nextElementSibling).toBe(zeileAutorennamen());
@@ -336,7 +343,7 @@ describe('REQ-156 AK-3 Zeile „Autorennamen“', () => {
   });
 
   it('[REQ-156/AK-3] Blatt mit beiden Einträgen in Reihenfolge, Haken bei „Vorname Nachname“', async () => {
-    await app(new InMemoryEinstellungRepository());
+    await app(gesehen(new InMemoryEinstellungRepository()));
     await profil();
     await tippe(zeileAutorennamen());
     await vi.waitFor(() => expect(fenster()).not.toBeNull(), W);
@@ -347,7 +354,7 @@ describe('REQ-156 AK-3 Zeile „Autorennamen“', () => {
   });
 
   it('[REQ-156/AK-3] „Nachname, Vorname“ antippen → Haken wechselt sofort, Zeile und Speicher übernehmen; bleibt nach Neustart', async () => {
-    const einst = new InMemoryEinstellungRepository();
+    const einst = gesehen(new InMemoryEinstellungRepository());
     await app(einst);
     await profil();
     await formatWaehlen('nachname-vorname');
@@ -365,7 +372,7 @@ describe('REQ-156 AK-3 Zeile „Autorennamen“', () => {
   });
 
   it('[REQ-156/AK-3] ungültiger gespeicherter Wert → Standard „Vorname Nachname“', async () => {
-    const einst = new InMemoryEinstellungRepository();
+    const einst = gesehen(new InMemoryEinstellungRepository());
     await einst.speichern('autorennamen', 'quatsch');
     await app(einst);
     await profil();
@@ -389,7 +396,7 @@ describe('REQ-156 AK-4 Anzeige überall im gewählten Format', () => {
   const fw = () => buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros', status: 'am_lesen', seitenanzahl: 500, aktuelleSeite: 20 });
 
   it('[REQ-156/AK-4] App: Startseite, Seite „Bücher“ und Buchdetails „Yarros, Rebecca“; nach Wechsel überall „Rebecca Yarros“', async () => {
-    const einst = new InMemoryEinstellungRepository();
+    const einst = gesehen(new InMemoryEinstellungRepository());
     await einst.speichern('autorennamen', 'nachname-vorname');
     const b = fw();
     await app(einst, [b]);
@@ -420,7 +427,7 @@ describe('REQ-156 AK-4 Anzeige überall im gewählten Format', () => {
       ['nachname-vorname', 'Yarros, Rebecca'],
       ['vorname-nachname', 'Rebecca Yarros'],
     ] as const) {
-      const einst = new InMemoryEinstellungRepository();
+      const einst = gesehen(new InMemoryEinstellungRepository());
       await einst.speichern('autorennamen', format);
       await details(buch('Fourth Wing', { vorname: 'Rebecca', nachname: 'Yarros', format: 'print', unterformat: 'taschenbuch' }), { einst });
       await vi.waitFor(() => expect(autorzeile()).toBe(erwartet), W);
@@ -477,7 +484,7 @@ describe('REQ-156 AK-5 Fehlender Teil ohne Komma', () => {
       [buch('Ilias', { nachname: 'Homer' }), 'Homer'],
       [buch('Gedichte', { vorname: 'Sappho' }), 'Sappho'],
     ] as const) {
-      const einst = new InMemoryEinstellungRepository();
+      const einst = gesehen(new InMemoryEinstellungRepository());
       await einst.speichern('autorennamen', 'nachname-vorname');
       await details(b, { einst });
       await vi.waitFor(() => expect(autorzeile()).toBe(erwartet), W);

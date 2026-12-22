@@ -1,14 +1,14 @@
 /**
  * Akzeptanztests REQ-084 – Seiten „in Sessions“ und „aus beendeten Büchern“, gestapelt mit Legende.
  * Abgeleitet aus dem REQ-Text. Sitzungen entstehen über die öffentliche Fachfunktion fortschrittSichern (REQ-024),
- * Statuswechsel über statusSetzen (REQ-085). Schnittstellen laut Entwickler (Sprint 09): Sitzung.seite,
+ * Statuswechsel über statusSetzen, „Beendet am“ wie bei Antwort „Ja“ der Abfrage (REQ-085, REQ-167). Schnittstellen laut Entwickler (Sprint 09): Sitzung.seite,
  * [data-balken][data-wert], [data-balken-teil=sessions|beendet][data-wert], [data-legende].
  */
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { CSSProperties } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { statusSetzen, type Buch, type Fortschrittsmodus } from '@/domain/buch';
+import { kalendertag, statusSetzen, type Buch, type Fortschrittsmodus } from '@/domain/buch';
 import { fortschrittSichern } from '@/domain/fortschritt';
 import { InMemoryEinstellungRepository } from '@/storage';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
@@ -59,6 +59,8 @@ const teil = (i: number, art: 'sessions' | 'beendet') => {
   return t ? Number(t.getAttribute('data-wert')) : 0;
 };
 const seitenKachel = () => norm($('[data-kachel="seiten"] [data-kachel-wert]')!.textContent);
+/** Status *gelesen* und „Beendet am“ = Tag von `am` (Abfrage nach REQ-167 mit „Ja“). */
+const beendet = (b: Buch, am: Date): Buch => ({ ...statusSetzen(b, 'gelesen'), beendetAm: kalendertag(am) });
 
 describe('REQ-084 Seiten in Sessions und aus beendeten Büchern', () => {
   it('[REQ-084/AK-1] Sitzung speichert die Seitenzahl (Daten)', () => {
@@ -139,7 +141,7 @@ describe('REQ-084 Seiten in Sessions und aus beendeten Büchern', () => {
       [100, um(2026, 10, 5)],
       [250, um(2026, 10, 20)],
     ]);
-    b = statusSetzen(b, 'gelesen', um(2026, 11, 10, 18));
+    b = beendet(b, um(2026, 11, 10, 18));
     expect(b.beendetAm).toBe('2026-11-10');
     await zeige([b], 'jahr');
     expect(teil(9, 'sessions')).toBe(250);
@@ -154,7 +156,7 @@ describe('REQ-084 Seiten in Sessions und aus beendeten Büchern', () => {
       [200, um(2026, 11, 2)],
       [400, um(2026, 11, 9)],
     ]);
-    b = statusSetzen(b, 'gelesen', um(2026, 11, 9, 20));
+    b = beendet(b, um(2026, 11, 9, 20));
     await zeige([b], 'monat');
     expect(seitenKachel()).toBe('400');
     expect($$('[data-balken-teil="beendet"]')).toHaveLength(0);
@@ -162,7 +164,7 @@ describe('REQ-084 Seiten in Sessions und aus beendeten Büchern', () => {
 
   it('[REQ-084/AK-4] keine Doppelzählung über Jahresgrenzen: Sessions 2025 (300), beendet 2026 → 2026 nur 100', async () => {
     let b = lies(buch({ seitenanzahl: 400 }), [[300, um(2025, 12, 20)]]);
-    b = statusSetzen(b, 'gelesen', um(2026, 1, 3));
+    b = beendet(b, um(2026, 1, 3));
     await zeige([b], 'jahr');
     expect(seitenKachel()).toBe('100');
     await tippe($('[data-zeitraum-zurueck]'));

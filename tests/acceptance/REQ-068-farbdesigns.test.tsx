@@ -13,6 +13,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 import { InMemoryEinstellungRepository, type EinstellungRepository } from '@/storage';
 import { farbdesigns, farbrubriken, farbVariablen } from '@/theme';
+import { APP_VERSION } from '@/plattform/version';
+
+/** Laufende Version gilt als gesehen: sonst läge das Update-Fenster (REQ-165, dort geprüft) über der App. */
+function gesehen<R extends { speichern(k: 'zuletztGeseheneVersion', w: string): Promise<void> }>(repo: R): R {
+  void repo.speichern('zuletztGeseheneVersion', APP_VERSION);
+  return repo;
+}
 
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: [] }));
 beforeEach(() => localStorage.clear());
@@ -82,7 +89,7 @@ function farbeVon(ctx: HTMLElement, ausdruck: string) {
   return w;
 }
 
-async function starte(repo: EinstellungRepository = new InMemoryEinstellungRepository(), A: ComponentType<{ einstellungRepository?: EinstellungRepository }> = App) {
+async function starte(repo: EinstellungRepository = gesehen(new InMemoryEinstellungRepository()), A: ComponentType<{ einstellungRepository?: EinstellungRepository }> = App) {
   render(<A einstellungRepository={repo} />);
   return repo;
 }
@@ -186,7 +193,7 @@ describe('REQ-068 Farbdesigns', () => {
   });
 
   it('[REQ-068/AK-2] Negativfall: ungültiger gespeicherter Wert gilt als „nicht gewählt“ → Klassisch', async () => {
-    const repo = new InMemoryEinstellungRepository();
+    const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('farbdesign', 'gibtEsNicht');
     await starte(repo);
     await new Promise((r) => setTimeout(r, 50));
