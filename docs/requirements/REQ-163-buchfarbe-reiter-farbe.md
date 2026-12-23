@@ -25,7 +25,7 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 - Das System muss die Buchfarbe dauerhaft über die Repository-Schnittstelle (ADR-0002) speichern; sie gehört zum Buch und gilt in allen Bibliotheken gleich. Wird das Buch gelöscht, wird sie mitgelöscht (REQ-127).
 
 **Wo die Buchfarbe gilt** (überall, wo das Buch ohne Foto dargestellt wird)
-- Flächen ohne Foto in der Buchfarbe: Frontcover, Buchrücken und Rückseite; beim Hardcover die Deckel (REQ-076).
+- Flächen ohne Foto in der Buchfarbe: Frontcover, Buchrücken und Rückseite; beim Hardcover die Deckel (REQ-076). Ausnahme seit 0.18.4 (**Auslegung**): Zeigt die Rückseite im 3D-Modell den Text „Worum geht es?“, hat sie die Farbe der leeren Felder (REQ-177).
 - Flächen mit Foto zeigen das Foto (REQ-131, REQ-076).
 - Seitenblock (Schnitt ohne Foto, Ober- und Unterkante) bleibt immer im Seitenmuster der Farbrolle „Buchseiten“ (REQ-076).
 - Orte: Regal jeder Bibliothek in allen Lagen (REQ-131), Jahresziel-Regal (REQ-124), 3D-Ansicht (REQ-076), Bereich „Cover“ der Buchdetails ohne Bild (REQ-014) und der Cover-Platzhalter (REQ-010, REQ-020) in Buchlisten und im Jahresziel-Regal (**Auslegung** von „Platzhalter“).
@@ -84,7 +84,7 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 - **Und** im zweiten Durchlauf wird nichts übernommen, das Feld zeigt wieder den bisherigen Wert
 
 ### AK-4 Sichern und Fertig speichern, überall wirksam
-- **Gegeben** „Alpha“ ohne Fotos steht in den Bibliotheken „Zuhause“ und „Büro“ und im Jahresziel-Regal
+- **Gegeben** „Alpha“ ohne Fotos und ohne Text „Worum geht es?“ steht in den Bibliotheken „Zuhause“ und „Büro“ und im Jahresziel-Regal
 - **Wenn** der Nutzer in „Zuhause“ „#1A6B3C“ setzt, „Sichern“ und „Fertig“ antippt und die App neu startet
 - **Dann** zeigen Frontcover, Buchrücken und Rückseite von „Alpha“ in „Zuhause“, in „Büro“, im Jahresziel-Regal und in der 3D-Ansicht „#1A6B3C“
 - **Und** der Bereich „Cover“ der Buchdetails zeigt die Fläche in „#1A6B3C“ mit dem Titel in Kontrastfarbe
@@ -92,7 +92,7 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 - **Und** Schnitt, Ober- und Unterkante zeigen weiter das Seitenmuster „Buchseiten“
 
 ### AK-5 Fotos haben Vorrang
-- **Gegeben** „Beta“ hat ein Foto des Buchrückens, aber kein Frontcover; die Buchfarbe ist „#1A6B3C“
+- **Gegeben** „Beta“ hat ein Foto des Buchrückens, aber kein Frontcover und keinen Text „Worum geht es?“; die Buchfarbe ist „#1A6B3C“
 - **Wenn** „Beta“ mit Rücken vorn, mit Cover vorn und in der 3D-Ansicht angezeigt wird
 - **Dann** zeigt der Rücken das Foto, Frontcover und Rückseite sind „#1A6B3C“
 
@@ -122,7 +122,7 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Farbe für einzelne Flächen getrennt (Cover, Rücken, Rückseite haben immer dieselbe Buchfarbe).
+- Farbe für einzelne Flächen getrennt (Cover, Rücken, Rückseite haben immer dieselbe Buchfarbe; Ausnahme Rückseite mit Text, REQ-177).
 - Farbe des Seitenblocks.
 - Setzen der Buchfarbe außerhalb der Bearbeitungsleiste, z. B. in den Buchdetails.
 - Automatisches Ermitteln einer Buchfarbe aus Fotos.
@@ -148,3 +148,4 @@ Quelle: CEO-Feedback zu 0.17.2 (Projekt-Dokument `claude/feedback-0.17.2.md`, Pu
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-16 | Erstellt aus CEO-Feedback 0.17.2 (`feedback-0.17.2.md`, Punkt 5), vom CEO im Chat entschieden, Umsetzung am 2026-12-16 freigegeben. Auslegungen markiert („Platzhalter“ = Cover-Platzhalter und Bereich „Cover“ der Buchdetails, Kontrastfarbe für Herz und Titel, Standard je Ort wie bisher, Ablageflächen „Buchrücken +“/„Schnitt +“ unverändert, Reihenfolge des Aufbaus, Hex-Eingabe, Speichern über Entwurf/„Fertig“, Lieblingsplätze sofort gespeichert, Halten auf leerem Platz, Standardfarbe als feste Farbe gespeichert, Wirkung bei „Stapel“). Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-23 | Mini-Änderung 0.18.4 (Auftrag Scrum Master): Ausnahme für die 3D-Rückseite mit Text „Worum geht es?“ (REQ-177). Anforderung und Abgrenzung ergänzt, AK-4 und AK-5 auf „ohne Text“ präzisiert. Status unverändert | Anforderungsmanager |

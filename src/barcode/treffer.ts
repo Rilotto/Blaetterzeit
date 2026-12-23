@@ -3,8 +3,9 @@ import type { Vorbelegung } from '@/buchanlegen/eingabe';
 import { autorAufteilen } from '@/domain/autor';
 import { cmZuMm, type Masse } from '@/domain/ausgabe';
 import { bandNormal, istBandnummer } from '@/domain/buch';
-import { coverFormatAus, formatAus, type QuellUnterformat } from './formatzuordnung';
-import { isbnNormalisieren } from './isbn';
+import { buchtextAusHtml } from '@/domain/buchtext';
+import { coverFormatAus, formatAus, formatZuordnen, type QuellUnterformat } from './formatzuordnung';
+import { isbn13, isbnNormalisieren } from './isbn';
 
 export type QuelleId = 'dnb' | 'openlibrary' | 'google';
 
@@ -38,6 +39,10 @@ export interface Treffer {
   coverFormat?: QuellUnterformat;
   /** Open Library: Werk-Kennung („/works/OL123W“), zu dem alle Ausgaben nachgeladen werden (REQ-118 AK-19). */
   werk?: string;
+  /** Format aus einer Angabe wie „kartoniert“ ohne Höhe: Eine ergänzte Höhe entscheidet neu (REQ-175 AK-8). */
+  formatOhneHoehe?: true;
+  /** Der Datensatz nennt keine ISBN, `angaben.isbn` ist nur die gesuchte: zählt beim Ergänzen nicht (REQ-175 AK-4). */
+  isbnAngenommen?: true;
 }
 
 // ---------------------------------------------------------------------------
@@ -214,7 +219,10 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const jahr = jahrAus(unterfeld(veroeff, 'c')) ?? jahrAus(kontroll?.textContent?.slice(7, 11));
     const seiten = seitenAus(unterfeld(erstes('300'), 'a'));
     const isbns = f.filter((x) => x.tag === '020').flatMap((x) => x.unterfelder.filter(([c]) => c === 'a' || c === '9').map(([, w]) => w));
-    const isbn = isbns.map((w) => isbnNormalisieren(w.split(/\s/)[0] ?? '')).find((w) => w !== null) ?? gesuchteIsbn;
+    const gueltige = isbns.map((w) => isbnNormalisieren(w.split(/\s/)[0] ?? '')).filter((w): w is string => w !== null);
+    // Nennt der Datensatz mehrere Ausgaben, gilt die gesuchte (REQ-175: ergänzt wird nur bei derselben ISBN).
+    const gesucht13 = isbn13(gesuchteIsbn);
+    const isbn = gueltige.find((w) => isbn13(w) === gesucht13) ?? gueltige[0] ?? gesuchteIsbn;
     // Cover über die gesuchte ISBN (Barcode, REQ-062), bei der Freitextsuche (REQ-116) über die ISBN des Datensatzes.
     const coverIsbn = gesuchteIsbn ?? isbn;
     // Preis und Einbandart (REQ-062 AK-9): 020 $c (Bezugsbedingungen) bzw. 020 $q; Medientyp aus 337/338.
@@ -223,7 +231,8 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
     const preisCent = preisCentAus(bezug);
     // Maße (REQ-072, AK-8): Höhe aus 300 $c; sie entscheidet bei „kart.“/„Broschur“ Paperback oder Taschenbuch.
     const masse = dnbMasseAus(unterfeld(erstes('300'), 'c'));
-    const fmt = formatAus(bezug, masse.hoeheMm).format ? formatAus(bezug, masse.hoeheMm) : formatAus(medium, masse.hoeheMm);
+    const formatAngabe = formatAus(bezug).format ? bezug : medium;
+    const fmt = formatAus(formatAngabe, masse.hoeheMm);
     const coverFormat = coverFormatAus(bezug, masse.hoeheMm) ?? (formatAus(bezug).format ? undefined : coverFormatAus(medium, masse.hoeheMm));
     const idn = textBereinigen(Array.from(rec.getElementsByTagNameNS(MARC_NS, 'controlfield')).find((c) => c.getAttribute('tag') === '001')?.textContent);
     // Reihe und Band (REQ-099): 490 (Gesamttitelangabe) bzw. 830 (Nebeneintragung Gesamttitel), $a Name, $v Band.
@@ -243,6 +252,7 @@ export function dnbTrefferLesen(xml: string, gesuchteIsbn?: string): Treffer[] {
       ...(sprachen.length ? { sprachen } : {}),
       ...(idn ? { ausgabe: idn } : {}),
       ...(coverFormat ? { coverFormat } : {}),
+      ...(formatZuordnen(formatAngabe, masse.hoeheMm)?.ohneHoehe ? { formatOhneHoehe: true as const } : {}),
     };
     if (brauchbar(t)) ergebnis.push(t);
   }
@@ -272,6 +282,8 @@ interface OlEintrag {
   /** Reihe, z. B. ["The Empyrean ; 2"] (nicht immer vorhanden). */
   series?: unknown;
   physical_dimensions?: unknown;
+  /** Beschreibung der Ausgabe: Text oder { type, value } (REQ-175). */
+  description?: unknown;
   /** Bei jscmd=details liegt der Ausgabe-Datensatz unter „details“. */
   details?: OlEintrag;
   identifiers?: { isbn_13?: unknown; isbn_10?: unknown };
@@ -348,6 +360,9 @@ export function openLibraryTrefferLesen(json: string, gesuchteIsbn: string): Tre
       ? gesuchteIsbn
       : (kandidaten.map(isbnNormalisieren).find((x) => x !== null) ?? gesuchteIsbn);
     const cover = olCover(eintrag);
+    const formatAngabe = zeichen(eintrag.physical_format);
+    const masse = openLibraryMasseAus(zeichen(eintrag.physical_dimensions));
+    const beschreibung = zeichen(eintrag.description) ?? zeichen((eintrag.description as { value?: unknown } | null | undefined)?.value);
     const t: Treffer = {
       quelle: 'openlibrary',
       angaben: ohneLeere({
@@ -359,13 +374,16 @@ export function openLibraryTrefferLesen(json: string, gesuchteIsbn: string): Tre
         seitenanzahl: seiten,
         isbn,
         // Preis und Format (REQ-062 AK-9), nur falls die Quelle sie liefert.
-        ...formatAus(zeichen(eintrag.physical_format), openLibraryMasseAus(zeichen(eintrag.physical_dimensions)).hoeheMm),
+        ...formatAus(formatAngabe, masse.hoeheMm),
         preisCent: preisCentAus(zeichen(eintrag.price)),
         // Reihe und Band (REQ-099), nur falls die Quelle sie liefert.
         ...reiheAusOl(eintrag.series),
         // Maße (REQ-072, AK-8), nur falls eindeutig.
-        ...openLibraryMasseAus(zeichen(eintrag.physical_dimensions)),
+        ...masse,
+        // Beschreibung der Ausgabe, nicht des Werks (REQ-175).
+        worumGehtEs: buchtextAusHtml(beschreibung),
       }),
+      ...(formatZuordnen(formatAngabe, masse.hoeheMm)?.ohneHoehe ? { formatOhneHoehe: true as const } : {}),
       ...(cover && /^https:\/\/covers\.openlibrary\.org\//.test(cover) ? { coverUrl: cover } : {}),
     };
     if (brauchbar(t)) ergebnis.push(t);

@@ -29,7 +29,8 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 
 **Suche**
 - Wenn ein ISBN-Barcode erkannt wurde (REQ-061), muss das System die Angaben zu dieser ISBN gleichzeitig bei der Deutschen Nationalbibliothek, bei Open Library und bei Google Books (REQ-130) suchen, einschließlich Coverfoto.
-- Das System darf an diese Dienste ausschließlich die ISBN übermitteln.
+- Das System darf an diese Dienste ausschließlich die ISBN übermitteln, seit 0.18.4 beim Einzelabruf eines Google-Volumes zusätzlich dessen von Google gelieferte Kennung (REQ-175).
+- Seit 0.18.4: Fehlen dem Treffer Format, Maße oder Beschreibung, ergänzt das System sie nach REQ-175 aus den anderen Quellen. „Liefert der Treffer“ und „fehlende Angabe“ meinen in diesem REQ den Stand nach dem Ergänzen.
 
 **Auswahlfenster**
 - Wenn mindestens ein Buch gefunden wurde, muss das System ein eigenes Auswahlfenster mit allen Treffern beider Quellen anzeigen, auch bei nur einem Treffer.
@@ -62,7 +63,7 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 - **Gegeben** die ISBN 9783551551672 wurde erkannt
 - **Wenn** die Suche läuft
 - **Dann** gehen Anfragen an die Deutsche Nationalbibliothek und an Open Library
-- **Und** jede Anfrage enthält außer der ISBN keine Angaben des Nutzers oder seiner Bücher
+- **Und** jede Anfrage enthält außer der ISBN (bzw. beim Einzelabruf nach REQ-175 der Google-Kennung) keine Angaben des Nutzers oder seiner Bücher
 
 ### AK-2 Auswahlfenster mit allen Treffern und Quelle
 - **Gegeben** die Deutsche Nationalbibliothek liefert einen Treffer und Open Library einen Treffer
@@ -105,7 +106,7 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 - **Gegeben** ein Treffer liefert einen Preis und ein Format, ein zweiter Treffer liefert keines von beiden
 - **Wenn** der Nutzer den ersten Treffer antippt
 - **Dann** sind Preis und Format im Blatt „Manueller Eintrag“ mit diesen Angaben ausgefüllt
-- **Und** wählt der Nutzer stattdessen den zweiten Treffer, bleiben Preis und Format leer
+- **Und** wählt der Nutzer stattdessen den zweiten Treffer, bleibt der Preis leer, und das Format wird aus dem ersten ergänzt, wenn dieser aus einer anderen Quelle stammt und dieselbe ISBN hat (REQ-175), sonst bleibt es leer
 
 ### AK-10 Formatangabe der Quelle wird zugeordnet
 - **Gegeben** Treffer mit der Formatangabe „Paperback“, „Mass Market Paperback“, „Hardcover“, „hardcover“ bzw. „Audio CD“
@@ -122,7 +123,7 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 
 ## Qualitätsanforderungen
 
-- Datenschutz: An externe Dienste wird ausschließlich die gescannte ISBN übermittelt (AK-1).
+- Datenschutz: An externe Dienste wird ausschließlich die gescannte ISBN übermittelt, beim Einzelabruf nach REQ-175 die Google-Kennung (AK-1).
 
 ## Abhängigkeiten
 
@@ -146,3 +147,4 @@ Bestätigung des CEO (2026-11-16): „passt alles für mich. bitte für den näc
 | 2026-11-26 | Zusammenführung Sprint 11 und Sprint 12: beide Änderungen vom 2026-11-25 erhalten (Formatzuordnung AK-10; Cover-Zuschnitt REQ-115 und Übernahme durch REQ-117). Status unverändert | Anforderungsmanager |
 | 2026-11-30 | S14-3: „Paperback“ wird als „Print · Paperback“ übernommen (bisher Taschenbuch); „kartoniert“/„Broschur“ nach Höhe (Auslegung: ≥ 20 cm Paperback, sonst und ohne Höhe Taschenbuch); zentrale Zuordnung auch für REQ-118. Anforderung, AK-10 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | S15-5: Google Books als dritte Quelle (REQ-130). Anforderung geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): fehlende Angaben werden ergänzt, Einzelabruf bei Google Books (REQ-175). Anforderung, AK-1, AK-9 und Datenschutz angepasst. Status unverändert | Anforderungsmanager |

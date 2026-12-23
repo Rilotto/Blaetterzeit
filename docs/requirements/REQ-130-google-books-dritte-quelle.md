@@ -28,8 +28,9 @@ Hinweis: REQ-062, REQ-116, REQ-117, REQ-118, REQ-119 sind nicht freigegeben und 
 - Quellenbezeichnung überall „Google Books“.
 
 **„Online suchen“ und Barcode-Scan**
-- Reihenfolge abwechselnd DNB, Open Library, Google Books, DNB, … mit Auffüllen (**Auslegung**: Erweiterung der bisherigen Regel REQ-117); keine Zusammenführung über Quellen.
-- Übernahme der Angaben wie REQ-062; Format aus Google Books nur, wenn eine nach REQ-062 zuordenbare Angabe vorliegt, sonst leer (**Auslegung**).
+- Reihenfolge abwechselnd DNB, Open Library, Google Books, DNB, … mit Auffüllen (**Auslegung**: Erweiterung der bisherigen Regel REQ-117); keine Zusammenführung über Quellen; seit 0.18.4 werden nur fehlende Angaben eines Treffers ergänzt (REQ-175).
+- Übernahme der Angaben wie REQ-062; Format aus Google Books nur, wenn eine nach REQ-062 zuordenbare Angabe vorliegt, sonst leer (**Auslegung**), sofern keine andere Quelle es ergänzt (REQ-175).
+- Seit 0.18.4 ruft das System für Maße und Beschreibung das passende Volume einzeln über dessen Kennung ab (REQ-175).
 
 **„Cover online suchen“: Qualität**
 - Das System muss die Cover aller Quellen nach Qualität ordnen: größere Bildfläche (Breite × Höhe in Pixeln des gelieferten Bildes) zuerst, unabhängig von der Quelle. Bei gleicher Fläche gilt die bisherige Reihenfolge (abwechselnd DNB, Open Library, Google Books; innerhalb einer Quelle ISBN- vor Titel-Treffern) (**Auslegung**: Maß der Qualität, Gleichstand).
@@ -50,7 +51,7 @@ Hinweis: REQ-062, REQ-116, REQ-117, REQ-118, REQ-119 sind nicht freigegeben und 
 - **Gegeben** nur Google Books liefert zur gescannten ISBN einen Treffer
 - **Wenn** der Barcode erkannt ist
 - **Dann** zeigt das Auswahlfenster diesen Treffer mit Quelle „Google Books“; Antippen füllt den Manuellen Eintrag wie REQ-062
-- **Und** an Google Books wurde nur die ISBN übermittelt, ohne API-Schlüssel
+- **Und** an Google Books wurden nur die ISBN und beim Einzelabruf (REQ-175) die von Google gelieferte Kennung übermittelt, ohne API-Schlüssel
 
 ### AK-3 Sprachfilter
 - **Gegeben** nur „Deutsch“ gewählt; Google Books liefert G1 (deutsch), G2 (englisch)
@@ -94,3 +95,4 @@ Hinweis: REQ-062, REQ-116, REQ-117, REQ-118, REQ-119 sind nicht freigegeben und 
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-30 | Erstellt (S15-5). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (öffentliche API ohne Schlüssel, Barcode ohne Sprachfilter, Reihenfolge mit drei Quellen, Qualität = Bildfläche, Gleichstand, größtes Google-Bild, Mehr laden, Duplikat auch byteidentisch, Format nur bei zuordenbarer Angabe). Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): Einzelabruf des Volumes und Ergänzen fehlender Angaben (REQ-175). Anforderung, AK-2 angepasst. Status unverändert | Anforderungsmanager |

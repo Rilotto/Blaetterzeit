@@ -259,6 +259,16 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
       expect(await repo.get(buch.id)).toEqual(rest);
     });
 
+    it('speichert „Worum geht es?“ und „Klappentext“ (REQ-176) vollständig, einzeln entfernbar', async () => {
+      const buch: Buch = { ...neuesBuch({ titel: 'Texte', status: 'ungelesen' }), worumGehtEs: 'Absatz „eins“\n\nAbsatz zwei\nZeile', klappentext: 'x'.repeat(10_000) };
+      await repo.save(buch);
+      expect(await (neustart ? await neustart() : repo).get(buch.id)).toEqual(buch);
+      const { klappentext: _weg, ...rest } = buch;
+      void _weg;
+      await repo.save(rest);
+      expect(await repo.get(buch.id)).toEqual(rest);
+    });
+
     it('entfernt beim Überschreiben weggefallene optionale Angaben', async () => {
       const buch = neuesBuch({ titel: 'X', status: 'ungelesen', nachname: 'Y', seitenanzahl: 10 });
       await repo.save(buch);

@@ -18,6 +18,15 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.18.4',
+    punkte: [
+      { stichwort: 'Maße und Format', text: 'Neue Bücher füllen sich jetzt öfter von selbst aus.' },
+      { stichwort: 'Worum geht es?', text: 'Den Text der Rückseite findest du im Notizbuch, wenn es ihn online gibt.' },
+      { stichwort: 'Klappentext', text: 'Den Text aus dem Buchinneren kannst du dort selbst eintragen.' },
+      { stichwort: 'Rückseite', text: 'Ohne Foto zeigt sie jetzt den Text aus „Worum geht es?“.' },
+    ],
+  },
+  {
     version: '0.18.3',
     punkte: [
       { stichwort: 'Genres', text: 'Tippe in den Buchdetails auf „Genres hinzufügen“ und wähle aus.' },

@@ -39,6 +39,12 @@ export const schriftstufeVariable = (stufe: Schriftstufe): string => `--bz-schri
 /** CSS-Ausdruck der Schriftgröße einer Stufe, z. B. `var(--bz-schriftgroesse-text)`. */
 export const schriftgroesse = (stufe: Schriftstufe): string => `var(${schriftstufeVariable(stufe)})`;
 
+/**
+ * Schriftgröße des Textes auf der Rückseite eines Buches (REQ-177): einzige Ausnahme von den Stufen, weil sie zur
+ * Fläche passend berechnet wird (Grenzen in src/domain/rueckseitentext.ts).
+ */
+export const rueckseitenSchriftgroesse = (px: number): string => `${px}px`;
+
 /** Zeichensperrung der Stufe „Label“. */
 export const labelSperrung = '0.08em';
 

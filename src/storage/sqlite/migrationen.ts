@@ -348,6 +348,18 @@ export const MIGRATIONEN: readonly Migration[] = [
       if (!spalten.has('keine_warnungen')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN keine_warnungen INTEGER');
     },
   },
+  {
+    version: 23,
+    beschreibung: 'Buchtexte „Worum geht es?“ und „Klappentext“ je Buch (REQ-176)',
+    // Wiederholbar wie Migration 20: Spalten nur anlegen, wenn sie fehlen. NULL = kein Text (alle bestehenden Bücher).
+    anweisungen: [],
+    daten: async (db) => {
+      const spalten = new Set((await db.abfragen<{ name: string }>('PRAGMA table_info(buch)')).map((s) => String(s.name)));
+      for (const spalte of ['worum_geht_es', 'klappentext']) {
+        if (!spalten.has(spalte)) await db.ausfuehren(`ALTER TABLE buch ADD COLUMN ${spalte} TEXT`);
+      }
+    },
+  },
 ];
 
 /**

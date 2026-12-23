@@ -6,12 +6,13 @@ import { useAutorText } from '@/design/designwahl';
 import type { Autorname } from '@/domain/autor';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { ansicht3dFarbe, ansicht3dSchatten, seitenmusterFarbe, abstand, bildschirmrand, pillenhoehe, textstufe } from '@/theme';
-import type { MassQuelle } from '../masse';
+import { darstellungsMasse, type MassQuelle } from '../masse';
+import { RueckseitentextTextur } from '../Rueckseitentext';
 import { Trackball, cssDrehung } from './drehung';
 import { TEXTUR_MAX_KANTE, buchModell, type Bilder, type Flaeche, type Inhalt } from './modell';
 
 interface Props {
-  buch: MassQuelle & Autorname & { titel: string; buchfarbe?: string };
+  buch: MassQuelle & Autorname & { titel: string; buchfarbe?: string; worumGehtEs?: string };
   bilder: Bilder;
   /** X oder Zurück-Taste: zurück in die Buchdetails im vorherigen Zustand (REQ-074, AK-7). */
   onSchliessen: () => void;
@@ -166,6 +167,8 @@ const flaecheStil = (f: Flaeche, farbe?: BuchfarbeAnzeige): CSSProperties => ({
   WebkitBackfaceVisibility: 'hidden',
   ...(HELLIGKEIT[f.seite] !== 1 ? { filter: `brightness(${HELLIGKEIT[f.seite]})` } : {}),
   ...(f.inhalt.art === 'primaer' ? { backgroundColor: farbe?.flaeche ?? ansicht3dFarbe('modellFlaeche') } : {}),
+  // Mit Text in der Farbe der leeren Felder statt der Buchfarbe (REQ-177).
+  ...(f.inhalt.art === 'text' ? { backgroundColor: ansicht3dFarbe('rueckseiteFlaeche') } : {}),
   ...(f.inhalt.art === 'muster' ? { backgroundImage: seitenmuster(f.inhalt.linien) } : {}),
 });
 
@@ -183,7 +186,9 @@ const modellTitelStil: CSSProperties = {
   color: ansicht3dFarbe('modellTitel'),
 };
 
-function FlaechenInhalt({ inhalt, farbe }: { inhalt: Inhalt; farbe?: BuchfarbeAnzeige }) {
+/** `flaeche`: Größe in px der Buchdarstellung, damit Text im 3D-Modell genauso eingepasst wird wie dort (REQ-177). */
+function FlaechenInhalt({ inhalt, farbe, flaeche }: { inhalt: Inhalt; farbe?: BuchfarbeAnzeige; flaeche: { breite: number; hoehe: number } }) {
+  if (inhalt.art === 'text') return <RueckseitentextTextur text={inhalt.text} {...flaeche} />;
   if (inhalt.art === 'bild') return <img data-flaeche-bild="" src={inhalt.bild} alt="" draggable={false} style={bildStil} />;
   if (inhalt.art === 'primaer' && inhalt.titel !== undefined)
     return (
@@ -225,8 +230,9 @@ export default function Ansicht3d({ buch, bilder, onSchliessen, onBearbeiten }: 
     () => buchModell(buch, texturen),
     // Nur was das Modell bestimmt; ein neues Buch-Objekt mit gleichen Werten baut es nicht neu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [buch.titel, buch.breiteMm, buch.hoeheMm, buch.dickeMm, buch.format, buch.unterformat, buch.seitenanzahl, texturen],
+    [buch.titel, buch.worumGehtEs, buch.breiteMm, buch.hoeheMm, buch.dickeMm, buch.format, buch.unterformat, buch.seitenanzahl, texturen],
   );
+  const proPx = darstellungsMasse(buch).hoehe / modell.hoehe;
   const [backdrop] = useState(backdropUnterstuetzt);
   const modellRef = useRef<HTMLDivElement>(null);
   const kugelRef = useRef<Trackball | null>(null);
@@ -330,7 +336,7 @@ export default function Ansicht3d({ buch, bilder, onSchliessen, onBearbeiten }: 
         >
           {modell.flaechen.map((f) => (
             <div key={f.id} data-flaeche={f.seite} data-flaeche-id={f.id} data-inhalt={f.inhalt.art} {...(f.inhalt.art === 'primaer' ? buchfarbeAttr(buch.buchfarbe) : {})} style={flaecheStil(f, buchfarbe)}>
-              <FlaechenInhalt inhalt={f.inhalt} farbe={buchfarbe} />
+              <FlaechenInhalt inhalt={f.inhalt} farbe={buchfarbe} flaeche={{ breite: f.breite * proPx, hoehe: f.hoehe * proPx }} />
             </div>
           ))}
         </div>

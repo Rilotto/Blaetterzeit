@@ -26,11 +26,11 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 **Flächen**
 - Das System muss auf der Vorderseite das hinterlegte Coverbild (REQ-014, REQ-019) zeigen; ohne Coverbild eine Fläche in „Primär“ mit dem Buchtitel wie im Bereich „Cover“ der Buchdarstellung (REQ-014).
 - Das System muss auf dem Buchrücken das hinterlegte Rückenbild zeigen; ohne Bild eine Fläche in „Primär“.
-- Das System muss auf der Rückseite das hinterlegte Rückseitenfoto zeigen (seit 0.18.2, REQ-168); ohne Foto eine Fläche in „Primär“.
+- Das System muss auf der Rückseite das hinterlegte Rückseitenfoto zeigen (seit 0.18.2, REQ-168); ohne Foto den Text „Worum geht es?“ (seit 0.18.4, REQ-177); ohne beides eine Fläche in „Primär“.
 - Das System muss auf dem Schnitt (der dem Rücken gegenüberliegenden Seitenfläche) das hinterlegte Schnittbild zeigen; ohne Bild das Seitenmuster.
 - Das System muss Ober- und Unterkante des Buchblocks mit dem Seitenmuster darstellen.
 - Das System muss die Farbe „Primär“ aus der zentralen Farbrubrik beziehen, sodass ein anderes Farbdesign (REQ-068) sie mitändert.
-- Seit 0.17.2: „Primär“ gilt für Vorderseite, Rücken und Rückseite ohne Bild nur, solange die Buchfarbe „Standard“ ist. Hat der Nutzer eine Buchfarbe gesetzt, zeigen diese Flächen sie (REQ-163); das Seitenmuster bleibt unverändert.
+- Seit 0.17.2: „Primär“ gilt für Vorderseite, Rücken und Rückseite ohne Bild (Rückseite: auch ohne Text, REQ-177) nur, solange die Buchfarbe „Standard“ ist. Hat der Nutzer eine Buchfarbe gesetzt, zeigen diese Flächen sie (REQ-163); das Seitenmuster bleibt unverändert.
 - Das System muss das Seitenmuster (Schnitt ohne Bild, Ober- und Unterkante) immer in einem warmen Weißton mit etwas dunkleren Linien darstellen, unabhängig von Farbdesign (REQ-068) und Stil (REQ-071).
 - Das System muss beide Werte aus einer eigenen zentralen Farbrolle „Buchseiten“ beziehen, die kein Farbdesign überschreibt. Die Standardwerte sind auf Zuruf änderbar und kein Akzeptanzkriterium.
 
@@ -51,13 +51,13 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 - **Dann** entsprechen die Proportionen den Standardmaßen für Kleinformat und 300 Seiten nach REQ-077
 
 ### AK-3 Bilder auf den Flächen
-- **Gegeben** ein Buch mit Bildern für Cover, Buchrücken und Schnitt, ohne Foto der Rückseite
+- **Gegeben** ein Buch mit Bildern für Cover, Buchrücken und Schnitt, ohne Foto der Rückseite und ohne Text „Worum geht es?“
 - **Wenn** das Modell gedreht wird
 - **Dann** zeigen Vorderseite, Rücken und Schnitt das jeweilige Bild
 - **Und** Rückseite ist „Primär“, Ober- und Unterkante zeigen das Seitenmuster
 
 ### AK-4 Flächen ohne Bilder
-- **Gegeben** ein Buch ohne Bilder mit Titel „Der Hobbit“
+- **Gegeben** ein Buch ohne Bilder und ohne Text „Worum geht es?“ mit Titel „Der Hobbit“
 - **Wenn** das Modell gedreht wird
 - **Dann** sind Vorderseite (mit „Der Hobbit“), Rücken und Rückseite in „Primär“
 - **Und** Schnitt, Ober- und Unterkante zeigen das Seitenmuster
@@ -75,7 +75,7 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 - **Dann** sieht das Modell aus wie bei demselben Buch mit „Print · Taschenbuch“
 
 ### AK-7 Farbdesign
-- **Gegeben** ein Buch ohne Bilder
+- **Gegeben** ein Buch ohne Bilder und ohne Text „Worum geht es?“
 - **Wenn** der Nutzer ein anderes Farbdesign wählt und die 3D-Ansicht öffnet
 - **Dann** haben Vorderseite, Rücken und Rückseite die Farbe „Primär“ des neuen Designs
 
@@ -111,3 +111,4 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 | 2026-11-22 | CEO (wörtlich): „Egal welcher Stil oder welche Farbe eingestellt ist, die Buchseiten im 3D-Modell sollen bitte immer in einem warmen weiß-ton sein!“ Seitenmuster immer warmweiß mit dunkleren Linien aus eigener Farbrolle „Buchseiten“ (Standardwerte auf Zuruf). Neu AK-8. Status unverändert | Anforderungsmanager |
 | 2026-12-16 | Folge-Mini-Änderung (0.17.2): Flächen ohne Bild zeigen eine gesetzte Buchfarbe statt „Primär“ (REQ-163). AKs unverändert (gelten für Buchfarbe „Standard“). Status unverändert | Anforderungsmanager |
 | 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Rückseite zeigt das hinterlegte Foto (REQ-168); AK-3 auf „ohne Foto der Rückseite“ präzisiert, Abgrenzung angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): Rückseite ohne Foto zeigt „Worum geht es?“ (REQ-177). Anforderung angepasst; AK-3, AK-4, AK-7 auf „ohne Text“ präzisiert. Status unverändert | Anforderungsmanager |

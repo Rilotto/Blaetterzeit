@@ -28,6 +28,7 @@ import { bilderNeuZuschneiden, geaenderteBereiche, onlineCoverZuschneiden } from
 import type { Buchseite } from '@/buchdetails/wenden';
 import { KOPF_ICON, KOPF_SCHALTFLAECHE, RAND, SEITENANZEIGE_HOEHE, darstellungsMasse, seitenverhaeltnis } from '@/buchdetails/masse';
 import BlattMasse from '@/buchdetails/BlattMasse';
+import type { Buchtextfeld } from '@/buchdetails/reiter/Buchtext';
 import Notizbuch from '@/buchdetails/reiter/Notizbuch';
 import BlattBewertungskriterien from '@/buchdetails/reiter/BlattBewertungskriterien';
 import ReiterBereich from '@/buchdetails/reiter/ReiterBereich';
@@ -575,6 +576,12 @@ export default function BuchDetails({
     setBlatt(null);
   };
 
+  // „Worum geht es?“ bzw. „Klappentext“ sichern (REQ-176); ohne Text wird die Angabe entfernt.
+  const buchtextSpeichern = (feld: Buchtextfeld, text: string | undefined) => {
+    if (!buch || buch[feld] === text) return;
+    speichern({ ...ohne(buch, feld), ...(text !== undefined ? { [feld]: text } : {}) });
+  };
+
   // Seitenanzahl über die Zeile „Seiten“ ändern: kein Menü „Aktuelle Seite“ danach (REQ-057).
   const seitenSichern = (seitenanzahl: number) => {
     if (!buch) return;
@@ -857,7 +864,7 @@ export default function BuchDetails({
       />
       {buch ? (
         <>
-          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} onAntippen={bereichAntippen} seite={seite} onSeite={seiteWechseln} />
+          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} rueckseitentext={buch.worumGehtEs} onAntippen={bereichAntippen} seite={seite} onSeite={seiteWechseln} />
           <h1 data-buchdetails-titel="" {...stilRolle('seitentitel', 'buchtitel')} onClick={() => setBlatt('titel')} style={{ ...titelStil, ...antippbar }}>
             {buch.titel}
           </h1>
@@ -910,7 +917,7 @@ export default function BuchDetails({
               onPille: (art) => setListenBlatt(art),
               onZeile: (art) => setListenZiel({ art: 'uebersicht', listenArt: art, buchId: buch.id }),
             }}
-            notizbuch={<Notizbuch buchId={buch.id} repository={zitatRepo} jetzt={jetzt} vorab={zitateVorab} />}
+            notizbuch={<Notizbuch buchId={buch.id} repository={zitatRepo} jetzt={jetzt} vorab={zitateVorab} texte={buch} onBuchtext={buchtextSpeichern} />}
             onLoeschen={() => setLoeschFrage(true)}
           />
         </>

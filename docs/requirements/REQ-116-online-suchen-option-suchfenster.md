@@ -30,7 +30,7 @@ Referenzbild Menü: [referenzen/REF-buch-anlegen-01-menue.png](referenzen/REF-bu
 - Das System muss als Suchtext Titel, Autor oder ISBN sowie Kombinationen daraus annehmen.
 - Das System darf während der Eingabe nicht suchen. Wenn der Nutzer die Such-Taste der Tastatur betätigt und das Suchfeld nicht nur Leerzeichen enthält, muss das System die Suche starten; bei leerem Suchfeld geschieht nichts (**Auslegung**).
 - Das System muss den Suchtext gleichzeitig bei der Deutschen Nationalbibliothek, bei Open Library und bei Google Books (REQ-130) suchen (wie REQ-062).
-- Das System darf an diese Dienste ausschließlich den Suchtext und die Sprachauswahl (REQ-119) übermitteln.
+- Das System darf an diese Dienste ausschließlich den Suchtext und die Sprachauswahl (REQ-119) übermitteln. Seit 0.18.4 gehen nach dem Antippen eines Treffers zum Ergänzen zusätzlich dessen ISBN und die von der Quelle gelieferte Kennung an die Dienste (REQ-175).
 - Während die Suche läuft, muss das System dies im Fenster erkennbar anzeigen (**Auslegung**).
 - Eine neue Suche ersetzt die bisherigen Ergebnisse (**Auslegung**).
 
@@ -103,7 +103,7 @@ Referenzbild Menü: [referenzen/REF-buch-anlegen-01-menue.png](referenzen/REF-bu
 
 ## Qualitätsanforderungen
 
-- Datenschutz: An externe Dienste werden ausschließlich Suchtext und Sprachauswahl übermittelt (AK-4).
+- Datenschutz: An externe Dienste werden ausschließlich Suchtext und Sprachauswahl übermittelt (AK-4), nach dem Antippen eines Treffers dessen ISBN und Kennung (REQ-175).
 
 ## Abhängigkeiten
 
@@ -120,3 +120,4 @@ Referenzbild Menü: [referenzen/REF-buch-anlegen-01-menue.png](referenzen/REF-bu
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-26 | Sprachfilter „Sprache“ über dem Suchfeld ergänzt (Verweis auf REQ-119); übermittelt werden Suchtext und Sprachauswahl (Anforderung, AK-4, Qualität angepasst). Trefferzahl 15 statt 9 siehe REQ-117. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
 | 2026-11-30 | S15-5: Google Books als dritte Quelle (REQ-130). Anforderung geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-23 | Mini-Änderung 0.18.4 (Auftrag Scrum Master): nach dem Antippen gehen ISBN und Kennung an die Dienste (REQ-175). Anforderung und Datenschutz ergänzt, AKs unverändert. Status unverändert | Anforderungsmanager |

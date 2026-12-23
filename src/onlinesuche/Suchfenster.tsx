@@ -4,6 +4,7 @@ import type { Autorname } from '@/domain/autor';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import iconLupe from '@/assets/icons/icon-lupe.png';
 import iconZurueck from '@/assets/icons/icon-zurueck.png';
+import { ERGAENZEN_FRIST_MS } from '@/barcode/ergaenzen';
 import type { OnlineSuche } from '@/barcode/suche';
 import { QUELLEN_NAME, type Treffer } from '@/barcode/treffer';
 import { blattHinweisStil } from '@/buchdetails/BlattUnten';
@@ -25,6 +26,8 @@ export const KEINE_TREFFER_HINWEIS = 'Keine Bücher gefunden';
 export const KEIN_INTERNET_HINWEIS = 'Keine Internetverbindung';
 /** So lange bleibt ein Hinweis sichtbar. */
 export const ONLINE_SUCHE_HINWEIS_MS = 2500;
+/** Ladeanzeige nach dem Antippen eines Treffers (REQ-175). */
+export const ERGAENZEN_TEXT = 'Ich ergänze die Angaben …';
 /** Beschriftung des Suchfelds. */
 export const ONLINE_SUCHFELD_TEXT = 'Titel, Autor oder ISBN';
 
@@ -215,6 +218,11 @@ export interface SuchblattProps {
   kachelName?: (t: Treffer) => string;
   onZurueck: () => void;
   onWahl: (t: Treffer) => void;
+  /**
+   * Ergänzt den angetippten Treffer vor `onWahl` (REQ-175), mit Ladeanzeige und höchstens
+   * {@link ERGAENZEN_FRIST_MS}; danach und bei Fehlern geht es mit dem Treffer selbst weiter.
+   */
+  ergaenzen?: (t: Treffer) => Promise<Treffer>;
 }
 
 /**
@@ -235,6 +243,7 @@ export function Suchblatt({
   kachelName,
   onZurueck,
   onWahl,
+  ergaenzen,
   seitengroesse,
 }: SuchblattProps) {
   const design = useDesign();
@@ -251,6 +260,9 @@ export function Suchblatt({
   // Suchtext, der auf das Laden der Sprachauswahl wartet (Autostart bzw. sehr schnelle Such-Taste).
   const wartet = useRef<string | null>(null);
   const gesucht = useRef(false);
+  // Ein Treffer ist angetippt und wird ergänzt; bis dahin wirkt nur „Zurück“ (REQ-175 AK-7).
+  const gewaehlt = useRef(false);
+  const [ergaenzt, setErgaenzt] = useState(false);
 
   useEffect(() => {
     aktiv.current = true;
@@ -284,11 +296,33 @@ export function Suchblatt({
     onZurueck();
   };
 
-  const waehlen = (t: Treffer) => {
+  const uebernehmen = (t: Treffer) => {
     if (!aktiv.current) return;
     aktiv.current = false;
     verlassen();
     onWahl(t);
+  };
+
+  const waehlen = (t: Treffer) => {
+    if (!aktiv.current || gewaehlt.current) return;
+    if (!ergaenzen) {
+      uebernehmen(t);
+      return;
+    }
+    gewaehlt.current = true;
+    setErgaenzt(true);
+    setHinweis(null);
+    feld.current?.blur();
+    const ende = setTimeout(() => uebernehmen(t), ERGAENZEN_FRIST_MS);
+    void ergaenzen(t)
+      .catch((fehler: unknown) => {
+        console.warn('Angaben nicht ergänzt:', fehler);
+        return t;
+      })
+      .then((voll) => {
+        clearTimeout(ende);
+        uebernehmen(voll);
+      });
   };
 
   const hinweisZeigen = (h: string) => setHinweis((alt) => ({ text: h, n: (alt?.n ?? 0) + 1 }));
@@ -326,7 +360,7 @@ export function Suchblatt({
 
   const starten = () => {
     // Leere Suchzeile bzw. nur Leerzeichen: nichts (REQ-116, AK-5).
-    if (text.trim() === '' || !aktiv.current) return;
+    if (text.trim() === '' || !aktiv.current || gewaehlt.current) return;
     // Tastatur schließen, damit die Treffer sichtbar sind.
     feld.current?.blur();
     if (!sprachen) {
@@ -340,13 +374,14 @@ export function Suchblatt({
 
   // Änderung der Sprachauswahl: nach einer Suche sofort neu suchen (REQ-119, AK-6).
   const sprachenAendern = (neu: Sprache[]) => {
+    if (gewaehlt.current) return;
     sprachenSetzen(neu);
     if (gesucht.current && text.trim() !== '') ausfuehren(text, neu);
   };
 
   // „Mehr laden“ (REQ-118 AK-22): nächste Seite aus dem Vorrat, sonst nachladen; Angezeigtes bleibt an seinem Platz.
   const mehrLaden = () => {
-    if (stand.art !== 'ergebnis' || stand.laedt || seitengroesse === undefined) return;
+    if (stand.art !== 'ergebnis' || stand.laedt || gewaehlt.current || seitengroesse === undefined) return;
     const ziel = stand.angezeigt + seitengroesse;
     if (stand.treffer.length >= ziel || !stand.mehr) {
       setStand({ ...stand, angezeigt: ziel });
@@ -457,6 +492,11 @@ export function Suchblatt({
             Ich suche …
           </p>
         ) : null}
+        {ergaenzt ? (
+          <p role="status" data-ergaenzen="" style={statusStil}>
+            {ERGAENZEN_TEXT}
+          </p>
+        ) : null}
         {hinweis ? (
           <p role="status" key={hinweis.n} {...kennung('suche-hinweis')} style={statusStil}>
             {hinweis.text}
@@ -465,7 +505,7 @@ export function Suchblatt({
 
         <div style={inhaltStil}>
           {treffer.length > 0 ? (
-            <div role="list" aria-label={rasterName} {...kennung('treffer-raster')} style={rasterStil}>
+            <div role="list" aria-label={rasterName} {...kennung('treffer-raster')} aria-busy={ergaenzt || undefined} style={ergaenzt ? { ...rasterStil, opacity: 0.45 } : rasterStil}>
               {treffer.map((t, i) => (
                 <button
                   key={`${t.quelle}-${i}`}
@@ -542,6 +582,7 @@ export default function Suchfenster({ suche, onZurueck, onWahl, einstellungRepos
       kachel={(t) => buchKachel(t, autorText)}
       onZurueck={onZurueck}
       onWahl={(t) => onWahl(t.angaben)}
+      ergaenzen={suche.ergaenzen ? (t) => suche.ergaenzen!(t) : undefined}
     />
   );
 }

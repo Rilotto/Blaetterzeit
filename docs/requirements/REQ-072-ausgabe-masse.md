@@ -39,7 +39,7 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 
 **Manueller Eintrag und Barcode**
 - Das System muss die Zeile „Maße“ auch in der Karte „Ausgabe“ des Blatts „Manueller Eintrag“ (REQ-060) an derselben Stelle anbieten, mit gleichem Blatt und gleichen Regeln. Die Werte werden mit dem Buch angelegt.
-- Wenn beim Barcode-Scan (REQ-062) eine Quelle Maße liefert (z. B. Höhe aus der DNB, `physical_dimensions` aus Open Library), muss das System die eindeutig zuordenbaren Werte auf eine Nachkommastelle in Zentimetern umgerechnet in den vorbefüllten Manuellen Eintrag übernehmen. Nicht gelieferte oder nicht eindeutig zuordenbare Werte bleiben leer. Liefert keine Quelle Maße, wird nichts übernommen oder gespeichert; Zeile und Blatt zeigen dann den Schätz-Vorschlag.
+- Wenn beim Barcode-Scan (REQ-062) eine Quelle Maße liefert (z. B. Höhe aus der DNB, `physical_dimensions` aus Open Library), muss das System die eindeutig zuordenbaren Werte auf eine Nachkommastelle in Zentimetern umgerechnet in den vorbefüllten Manuellen Eintrag übernehmen. Fehlende Werte ergänzt das System seit 0.18.4 aus den anderen Quellen (REQ-175, auch bei „Online suchen“). Von keiner Quelle gelieferte oder nicht eindeutig zuordenbare Werte bleiben leer. Liefert keine Quelle Maße, wird nichts übernommen oder gespeichert; Zeile und Blatt zeigen dann den Schätz-Vorschlag.
 
 ## Akzeptanzkriterien
 
@@ -92,7 +92,7 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 ### AK-8 Übernahme beim Barcode-Scan
 - **Gegeben** eine Quelle liefert zur gescannten ISBN Maße (z. B. nur die Höhe 21 cm)
 - **Wenn** der Nutzer den Treffer antippt
-- **Dann** enthält der vorbefüllte Manuelle Eintrag diese Werte (Höhe 21,0), nicht gelieferte Werte sind leer
+- **Dann** enthält der vorbefüllte Manuelle Eintrag diese Werte (Höhe 21,0), von keiner Quelle gelieferte Werte sind leer (Ergänzen: REQ-175)
 - **Gegeben** keine Quelle liefert Maße
 - **Wenn** der Nutzer den Treffer antippt
 - **Dann** werden keine Maße übernommen oder gespeichert
@@ -137,3 +137,4 @@ CEO (2026-11-18, wörtlich): „Ich möchte eine neue Zeile im Menü "Ausgabe" b
 | 2026-11-25 | Beispielwert „ca. …“ an neue Taschenbuch-Standardmaße 13,8 × 21,8 (REQ-077) angepasst; Verhalten unverändert. CEO-Vorgabe 2026-11-25 (abends) | Anforderungsmanager |
 | 2026-11-26 | Zusammenführung Sprint 11 und Sprint 12: Regel „fehlender Einzelwert = Standardwert mit ‚ca.‘“ (Sprint 11) ersetzt „–“; alle Beispielwerte (Anforderung, AK-3, AK-4) auf 13,8 × 21,8 cm (Sprint 12, jüngere CEO-Vorgabe). Status unverändert | Anforderungsmanager |
 | 2026-11-30 | Beispielwerte (Anforderung, AK-2, AK-3, AK-4) an neue Taschenbuch-Standardmaße 12,0 × 19,0 cm (REQ-077, S14-3) angepasst; Verhalten unverändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): fehlende Maße werden aus anderen Quellen ergänzt (REQ-175). Anforderung, AK-8 präzisiert. Status unverändert | Anforderungsmanager |

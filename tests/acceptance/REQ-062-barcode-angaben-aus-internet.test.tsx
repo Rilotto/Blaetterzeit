@@ -321,7 +321,7 @@ describe('REQ-062 Treffer zur ISBN', () => {
 // Sprint 06 Teil C: REQ-062 AK-9 (Fassung 2026-11-18) – Preis und Format aus dem Treffer werden übernommen.
 describe('REQ-062 AK-9 Preis und Format', () => {
   const MIT: Treffer = { quelle: 'dnb', angaben: { titel: 'Mit Preis', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN, seitenanzahl: 335, preisCent: 1299, format: 'print', unterformat: 'taschenbuch' } };
-  const OHNE: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Ohne Preis', vorname: 'J. K.', nachname: 'Rowling', isbn: ISBN, seitenanzahl: 335 } };
+  const OHNE: Treffer = { quelle: 'openlibrary', angaben: { titel: 'Ohne Preis', vorname: 'J. K.', nachname: 'Rowling', isbn: '9783000000010', seitenanzahl: 335 } };
   const wertIn = (id: string) => norm(zeile(id)?.querySelector('[data-zeile-wert]')?.textContent ?? zeile(id)?.textContent);
 
   async function waehle(quelle: 'dnb' | 'openlibrary') {
@@ -349,7 +349,7 @@ describe('REQ-062 AK-9 Preis und Format', () => {
     expect(neue(repo)[0]).toMatchObject({ preisCent: 1299, format: 'print', unterformat: 'taschenbuch' });
   });
 
-  it('[REQ-062/AK-9] stattdessen zweiter Treffer ohne Preis und Format: beides bleibt leer', async () => {
+  it('[REQ-062/AK-9] stattdessen zweiter Treffer ohne Preis und Format, andere ISBN: beides bleibt leer', async () => {
     const { repo } = await waehle('openlibrary');
     expect(feld('Titel').value).toBe('Ohne Preis');
     expect(wertIn('preis')).not.toMatch(/\d/);
@@ -359,6 +359,29 @@ describe('REQ-062 AK-9 Preis und Format', () => {
     expect(neue(repo)).toHaveLength(1);
     expect(neue(repo)[0].preisCent).toBeUndefined();
     expect(neue(repo)[0].format).toBeUndefined();
+  });
+
+  // Seit 0.18.4 (REQ-175): dieselbe ISBN aus einer anderen Quelle ergänzt das Format, nie den Preis.
+  it('[REQ-062/AK-9] zweiter Treffer aus anderer Quelle mit derselben ISBN: Format ergänzt, Preis bleibt leer', async () => {
+    const dnb = `<?xml version="1.0" encoding="UTF-8"?>
+<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><numberOfRecords>1</numberOfRecords>
+<records><record><recordData><record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+<datafield tag="020" ind1=" " ind2=" "><subfield code="a">${ISBN}</subfield><subfield code="c">geb. : EUR 12.99</subfield></datafield>
+<datafield tag="245" ind1="1" ind2="0"><subfield code="a">Mit Preis</subfield></datafield>
+</record></recordData></record></records></searchRetrieveResponse>`;
+    const ol = JSON.stringify({ [`ISBN:${ISBN}`]: { details: { title: 'Ohne Preis', isbn_13: [ISBN] } } });
+    const http = {
+      text: vi.fn(async (u: string) => (u.includes('dnb.de') ? { status: 200, text: dnb } : u.includes('openlibrary.org/api/books') ? { status: 200, text: ol } : { status: 404, text: '' })),
+      bild: vi.fn(async () => null),
+    };
+    const { scanner } = await zeige(isbnSucheMit(http));
+    await scanne(scanner);
+    const a = await screen.findByRole('dialog', { name: 'Gefundene Bücher' }, W);
+    await tippe(a.querySelector('[data-treffer][data-quelle="openlibrary"]')!);
+    await vi.waitFor(() => expect(blatt()).not.toBeNull(), W);
+    await vi.waitFor(() => expect(wertIn('format')).toMatch(/Print.*Hardcover/), W);
+    expect(feld('Titel').value).toBe('Ohne Preis');
+    expect(wertIn('preis')).not.toMatch(/\d/);
   });
 });
 
