@@ -1,7 +1,7 @@
 ---
 id: REQ-175
 titel: Neue Bücher – Maße, Format und Beschreibung aus DNB, Open Library und Google Books ergänzen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

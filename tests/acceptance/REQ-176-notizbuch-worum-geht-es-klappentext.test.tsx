@@ -9,7 +9,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Buch } from '@/domain/buch';
 import { buchtextNormal } from '@/domain/buchtext';
-import { createBookRepository } from '@/storage';
+import { createBookRepository, type BookRepository } from '@/storage';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 import BuchDetails from '@/views/BuchDetails';
 
@@ -55,11 +55,11 @@ const buch = (f: Partial<Buch> = {}): Buch => ({ id: crypto.randomUUID(), titel:
 const gespeichert = (id: string) => createBookRepository().get(id);
 
 /** Öffnet das Buch im Reiter „Notizbuch“; erneut aufgerufen = Neustart. */
-async function oeffne(id: string) {
+async function oeffne(id: string, repo: BookRepository = createBookRepository()) {
   cleanup();
   await warte(40);
   render(
-    <BuchDetails buchId={id} repository={createBookRepository()} bildspeicher={new InMemoryImageStore()} bildquelle={{ scannen: async () => null, galerie: async () => null }} onZurueck={() => {}} />,
+    <BuchDetails buchId={id} repository={repo} bildspeicher={new InMemoryImageStore()} bildquelle={{ scannen: async () => null, galerie: async () => null }} onZurueck={() => {}} />,
   );
   const d = await screen.findByRole('region', { name: 'Buchdetails' }, W);
   await tippe(await within(d).findByRole('tab', { name: 'Notizbuch' }, W));
@@ -185,6 +185,30 @@ describe('REQ-176 Blatt', () => {
     await klappeAuf('worum');
     erwarteAbsaetze(text('klappentext')!, ['Absatz eins', 'Absatz zwei']);
     expect(norm(text('worum')!.textContent)).toBe('Außen');
+  });
+
+  it('[REQ-176/AK-5] beide Texte kurz nacheinander gesichert, während das Speichern noch läuft: keiner geht verloren', async () => {
+    const b = buch({ rezension: 'Bleibt' });
+    const echt = createBookRepository();
+    await echt.save(b);
+    const langsam = {
+      list: () => echt.list(),
+      get: (id: string) => echt.get(id),
+      remove: (id: string) => echt.remove(id),
+      save: async (x: Buch) => {
+        await new Promise((r) => setTimeout(r, 300));
+        await echt.save(x);
+      },
+    };
+    await oeffne(b.id, langsam);
+    for (const a of ['worum', 'klappentext'] as const) {
+      await oeffneBlatt(a);
+      await tippeText(`Text ${a}`);
+      await tippe(q('[data-blatt-sichern="buchtext"]'));
+    }
+    await vi.waitFor(async () => expect((await gespeichert(b.id))!.klappentext).toBeDefined(), W);
+    await warte(700);
+    expect(await gespeichert(b.id)).toEqual({ ...b, worumGehtEs: 'Text worum', klappentext: 'Text klappentext' });
   });
 
   it('[REQ-176/AK-5] buchtextNormal: nur die Ränder entfallen, einfache Zeilenumbrüche bleiben', () => {

@@ -1,7 +1,7 @@
 ---
 id: REQ-176
 titel: Notizbuch – Abschnitte „Worum geht es?“ und „Klappentext“
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

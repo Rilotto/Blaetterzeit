@@ -1,7 +1,7 @@
 ---
 id: REQ-177
 titel: Rückseite ohne Foto zeigt den Text „Worum geht es?“, auch im 3D-Modell
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

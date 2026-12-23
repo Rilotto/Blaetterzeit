@@ -428,6 +428,27 @@ describe('REQ-175 AK-6 Frist und Fehler', () => {
     ohneHinweis();
   });
 
+  it('[REQ-175/AK-6] nur Open Library antwortet bis zum Fristablauf: Dicke 3,2 cm ist übernommen, ohne Hinweis', async () => {
+    const d = dienste({ ...welt, ol: { physical_dimensions: '21 x 13.5 x 3.2 centimeters' } });
+    await suche(d);
+    const echt = d.http.text.getMockImplementation()!;
+    d.http.text.mockImplementation((u: string) => (u.includes('openlibrary.org') ? echt(u) : new Promise<never>(() => {})));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const vergehen = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+    await act(async () => void fireEvent.click(kacheln()[0]));
+    await vergehen(5000);
+    expect(blatt()).toBeNull();
+    await vergehen(1000);
+    expect(blatt()).not.toBeNull();
+    vi.useRealTimers();
+    await warte(30);
+    expect(wert('masse')).toBe('13,5 × 21,0 × 3,2 cm');
+    expect(titelfeld().value).toBe('Leuchtturm D');
+    expect(lade()).toBeNull();
+    expect(document.querySelector('[data-online-suche-hinweis]')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it.each([
     ['keine Verbindung', () => Promise.reject(new TypeError('offline'))],
     ['HTTP 429', async () => ({ status: 429, text: '' })],
