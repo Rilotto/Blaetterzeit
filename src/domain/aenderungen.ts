@@ -1,9 +1,10 @@
-import { WUNSCHLISTE_NAME } from './wunschliste';
-
 /**
  * Änderungseinträge je Version (REQ-165). Einzige Stelle, an der sie gepflegt werden; sie speisen das Update-Fenster
  * (REQ-165) und das Fenster „Versionsinfo“ (REQ-166). Jede ausgelieferte Version ab 0.18.1 braucht einen Eintrag
  * mit mindestens einem Punkt, ältere Versionen haben keinen.
+ *
+ * Reine Datendatei: keine Imports. scripts/update-test/sicht.mjs lädt sie direkt mit Node, das Importe ohne
+ * Dateiendung und „@/“ nicht auflöst.
  */
 export interface Aenderung {
   /** Hervorgehobenes Schlüsselwort ohne Doppelpunkt. */
@@ -23,7 +24,7 @@ export const AENDERUNGEN: VersionsAenderungen[] = [
     version: '0.18.5',
     punkte: [
       { stichwort: 'Deine Startseite', text: 'Im Profil legst du fest, was auf der Startseite steht und in welcher Reihenfolge.' },
-      { stichwort: WUNSCHLISTE_NAME, text: 'Deine Wunschbücher siehst du jetzt auf der Startseite und über eine eigene Pille bei „Bücher“.' },
+      { stichwort: 'Wunschliste', text: 'Deine Wunschbücher siehst du jetzt auf der Startseite und über eine eigene Pille bei „Bücher“.' },
       { stichwort: 'Pillen sortieren', text: 'Die Reihenfolge änderst du bei „Bücher“ über das Reglersymbol unter „Pillen“.' },
     ],
   },

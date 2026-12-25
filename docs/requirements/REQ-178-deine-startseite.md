@@ -1,7 +1,7 @@
 ---
 id: REQ-178
 titel: Profil – „Deine Startseite“: Bereiche der Startseite sortieren und ein- oder ausblenden
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

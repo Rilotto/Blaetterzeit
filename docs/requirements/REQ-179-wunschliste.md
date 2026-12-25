@@ -1,7 +1,7 @@
 ---
 id: REQ-179
 titel: Wunschliste – Bereich auf der Startseite, Filterpille, Übersicht und Sortierung
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

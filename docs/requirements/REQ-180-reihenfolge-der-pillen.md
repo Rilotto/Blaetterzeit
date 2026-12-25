@@ -1,7 +1,7 @@
 ---
 id: REQ-180
 titel: Blatt „„Für dich“ anpassen“ – Reihenfolge der Filterpillen ändern
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

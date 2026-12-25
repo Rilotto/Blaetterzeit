@@ -237,7 +237,12 @@ describe('REQ-154 Klassischer Stil im Reiter „Bibliothek“', () => {
           jetzt={() => new Date(2026, 10, 30, 12)}
         />,
       );
-      const start = await vi.waitFor(() => q('[data-start-woche]')!, W);
+      // Die Bereiche erscheinen erst nach dem Laden der Einstellungen (REQ-178): wirklich auf die Karte warten.
+      const start = await vi.waitFor(() => {
+        const e = q('[data-start-woche]');
+        expect(e).not.toBeNull();
+        return e!;
+      }, W);
       const ref = { r: start.style.borderRadius, s: start.style.boxShadow, b: start.style.backgroundColor };
       cleanup();
       const w = await welt();
