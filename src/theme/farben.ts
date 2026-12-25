@@ -1689,3 +1689,51 @@ export const regalSchatten = {
 
 export const bibliothekFesteFarbe = (rolle: BibliothekFesteFarbrolle): string =>
   bibliothekFesteFarben[rolle].wert;
+
+/** Farbrollen des Jahresbingos (REQ-181 bis REQ-186), nach docs/requirements/referenzen/bingo-vorschau. */
+export type BingoFarbrolle =
+  | "titel"
+  | "hinweis"
+  | "feldFlaeche"
+  | "feldRahmen"
+  | "feldText"
+  | "leer"
+  | "geschafftFlaeche"
+  | "geschafftText"
+  | "reihenRahmen"
+  | "stickerLinie"
+  | "stickerFlaeche"
+  | "stickerGewaehlt"
+  | "aktionRahmen"
+  | "aktionSchrift"
+  | "stempel"
+  | "stempelRand";
+
+export const bingoFarbrollen: Record<BingoFarbrolle, FarbrubrikId> = {
+  titel: "tertiaer",
+  hinweis: "tertiaer",
+  feldFlaeche: "kartenflaeche",
+  feldRahmen: "sekundaer",
+  feldText: "dunkelbraun",
+  leer: "tertiaer",
+  geschafftFlaeche: "ghostframe",
+  geschafftText: "tertiaer",
+  reihenRahmen: "primaer",
+  stickerLinie: "primaer",
+  stickerFlaeche: "kartenflaeche",
+  stickerGewaehlt: "primaer",
+  aktionRahmen: "sekundaer",
+  aktionSchrift: "primaer",
+  stempel: "primaer",
+  stempelRand: "hintergrund",
+};
+
+/** CSS-Ausdruck einer Farbrolle des Jahresbingos. */
+export const bingoFarbe = (rolle: BingoFarbrolle): string => rubrikFarbe(bingoFarbrollen[rolle]);
+
+/** Halbdeckender Grund hinter dem Text auf einem Feld mit Bild (REQ-182, AK-7). */
+export const bingoBildtextFlaeche = `color-mix(in srgb, ${rubrikFarbe("kartenflaeche")} 80%, transparent)`;
+
+/** Schatten unter einem Sticker aus der Galerie und unter einem gezogenen Feld. */
+export const bingoStickerSchatten = `drop-shadow(0 1px 2px color-mix(in srgb, ${schattenFarbe} 35%, transparent))`;
+export const bingoZiehSchatten = `0 8px 20px color-mix(in srgb, ${schattenFarbe} 30%, transparent)`;

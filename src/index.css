@@ -157,3 +157,9 @@ button::before,
     animation: none !important;
   }
 }
+
+/* Gezeichnete Bingo-Sticker (REQ-182): Teile der Klasse „f“ sind in der Linienfarbe gefüllt. */
+[data-bingo-zeichnung] .f {
+  fill: currentColor;
+  stroke: none;
+}

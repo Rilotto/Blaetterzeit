@@ -45,6 +45,15 @@ export const schriftgroesse = (stufe: Schriftstufe): string => `var(${schriftstu
  */
 export const rueckseitenSchriftgroesse = (px: number): string => `${px}px`;
 
+/**
+ * Schriftgröße in einem Bingofeld (REQ-181): wie bei der Rückseite zur Feldgröße passend berechnet
+ * (src/bingo/einpassen.ts). Emojis stehen im festen Verhältnis dazu und schrumpfen mit.
+ */
+export const bingoSchriftgroesse = (px: number): string => `${px}px`;
+export const bingoStandardSchriftPx = 9.5;
+export const bingoEmojiGroesse = (anzahl: number): string => (anzahl > 2 ? '1.45em' : anzahl === 2 ? '1.9em' : '2.1em');
+export const bingoPlusGroesse = '2em';
+
 /** Zeichensperrung der Stufe „Label“. */
 export const labelSperrung = '0.08em';
 

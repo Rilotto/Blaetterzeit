@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Bingo zum Ausprobieren</title>
+<meta name="claude:search" content="Interaktive Vorschau einer Bücher-Bingo-Karte mit 5 mal 5 Aufgaben. Felder antippen, als geschafft markieren, Bingo-Animation ansehen, Liste der geschafften Reihen, Karte fürs nächste Jahr, vergangene Jahre und 24 gezeichnete Sticker. Umschaltbar zwischen hellem Pergament und dunklem Nachtwald.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap">
+<style>
+body{--h:#FAF6EB;--p:#76312C;--s:#D9C8AE;--t:#6B5849;--g:#ECE8DC;--gf:#DFD9CB;--n:#392F25;--k:#FFFDF7;--stern:url(stern-hell.png);color-scheme:light}
+body.nacht{--h:#18221D;--p:#A3B18A;--s:#3A5A40;--t:#B7C2A6;--g:#202C26;--gf:#344E41;--n:#ECEAE2;--k:#202C26;--stern:url(stern-dunkel.png);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--h);color:var(--n);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;padding:20px 16px 48px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+h1{font-size:26px;line-height:1.1;margin:0;color:var(--t)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<style>
+.um{display:flex;background:var(--gf);border-radius:99px;padding:4px;margin-bottom:10px}
+.um button{flex:1;min-height:44px;border-radius:99px;font-weight:600;font-size:15px;color:var(--t)}
+.um [aria-pressed=true]{background:var(--p);color:var(--h)}
+</style>
+<div class="um" id="ansicht"><button data-v="karte" aria-pressed="true">Karte</button><button data-v="klein" aria-pressed="false">Kompakt</button><button data-v="gross" aria-pressed="false">Groß</button><button data-v="sticker" aria-pressed="false">Sticker</button></div>
+<div class="um" id="farbe"><button data-v="" aria-pressed="true">Pergament</button><button data-v="nacht" aria-pressed="false">Nachtwald</button></div>
+<style>
+#flaeche{margin:22px 0}
+#flaeche.gross,#flaeche.klein{background:var(--k);border-radius:22px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#flaeche.klein{display:flex;gap:18px;align-items:center;cursor:pointer}
+#flaeche .stand{color:var(--t);font-size:14px;margin:4px 0 14px}
+#flaeche.gross h1{font-size:13px;letter-spacing:.06em}
+#flaeche.klein .brett{width:140px;flex:none}
+#flaeche.klein .kopf{order:2}
+#flaeche.klein h1{font-size:13px;letter-spacing:.06em}
+#flaeche.klein .zahl{display:block;font-size:26px;font-weight:700;color:var(--p);margin:6px 0 2px}
+#flaeche.klein .stand{margin:0}
+.brett{position:relative}
+.gitter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.klein .gitter{gap:4px}
+.feld{aspect-ratio:1;border-radius:10px;background:var(--k);border:1.5px solid var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:3px;font-size:9.5px;line-height:1.15;font-weight:600;hyphens:auto}
+.feld .e{font-size:20px;line-height:1}
+.feld.ok{background:var(--gf);border-color:var(--gf);color:var(--t);gap:0;font-size:8.5px}
+.stern{display:block;width:30px;height:30px;background:var(--stern) center/contain no-repeat;margin-bottom:3px}
+.feld .d{font-weight:400}.feld{position:relative}.ring{position:absolute;inset:-1.5px;border:2.5px solid var(--p);border-radius:10px;pointer-events:none}
+.st{fill:var(--k);stroke:var(--p);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.st .f{fill:var(--p);stroke:none}.feld .st{width:29px;height:29px;margin:-3px 0}
+.klein .feld{border-radius:5px;padding:0;pointer-events:none}.klein .feld>*{display:none}.klein .feld .ring{display:block;border-width:1.5px;border-radius:5px}.klein .feld .stern{display:block;width:19px;height:19px;margin:0}
+.stempel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.stempel{transform:rotate(-32deg)}.stempel div{text-align:center;color:var(--p);will-change:transform,opacity}
+.stempel b{display:block;font-size:min(23vw,98px);line-height:.95;font-weight:900;letter-spacing:-.02em;-webkit-text-stroke:10px var(--h);paint-order:stroke fill}
+.stempel span{display:inline-block;background:var(--p);color:var(--h);border-radius:99px;padding:5px 16px;font-weight:700;font-size:17px;margin-top:4px}
+.klein .stempel b{font-size:34px;-webkit-text-stroke-width:5px}.klein .stempel span{font-size:9px;padding:2px 7px;margin:0}
+.jahre{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.jahre button{min-height:44px;padding:0 15px;border-radius:99px;font-weight:600;font-size:14px;background:var(--g);border:1px solid var(--gf);color:var(--t)}
+.jahre [aria-pressed=true]{background:var(--t);color:var(--h)}.jahre #alt{background:none;border:0;color:var(--p);padding:0 4px;margin-left:auto}
+.leer{border-style:dashed;color:var(--t);font-size:20px;background:none}
+#liste{margin:0 0 24px}#liste h2,#bogen h2{font-size:17px;margin:0 0 6px;color:var(--t)}
+#liste div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--s);font-size:15px}#liste div b{color:var(--p)}
+#bogen{margin:22px 0}#bogen .alle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;text-align:center;font-size:13px;color:var(--t);margin-top:14px}#bogen .st{width:60px;display:block;margin:0 auto 5px;stroke-width:2.6}
+.frueher{display:flex;gap:16px;align-items:center;text-align:left;padding:14px 0;border-top:1px solid var(--s)}.frueher .gitter{width:76px;gap:3px;flex:none}.frueher .gitter i{aspect-ratio:1;border:1px solid var(--s);border-radius:3px}.frueher .gitter .j{background:var(--p);border-color:var(--p)}
+[hidden]{display:none!important}
+#konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+</style>
+<div class="jahre" id="jahre"><button data-j="2027" aria-pressed="true">2027 läuft</button><button data-j="2028" aria-pressed="false">2028 vorbereiten</button><button id="alt">Vergangene Jahre ›</button></div>
+<section id="flaeche"><div class="kopf"><h1>Bingo 2027</h1><div class="stand" id="stand"></div></div><div class="brett" id="brett"><div class="gitter" id="gitter"></div></div></section>
+<section id="liste"></section><section id="bogen" hidden></section>
+<style>
+.tun{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tun button,.voll{min-height:48px;border-radius:99px;font-weight:600;font-size:15px;border:1.5px solid var(--s);color:var(--p);width:100%}
+.voll{background:var(--p);border-color:var(--p);color:var(--h)}
+.tun #neu{grid-column:1/-1}
+.klein-text{font-size:14px;color:var(--t);margin:14px 0 0}
+</style>
+<div class="tun"><button id="zeigReihe">Reihe geschafft</button><button id="zeigAlle">Ganze Karte geschafft</button><button id="neu">Zurücksetzen</button></div>
+<p class="klein-text">Tipp auch ein Feld an: Es wird groß, und du kannst es als geschafft markieren. „Klassiker“ macht die unterste Reihe voll. Bücher und Daten sind Beispiele.</p>
+</main>
+<style>
+dialog{border:0;padding:0;background:var(--h);color:var(--n);border-radius:26px;width:min(330px,calc(100vw - 32px));text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,16,12,.5)}
+#gross{padding:22px}
+#gross .oben{width:100%;padding:12px 0 18px}
+#gross .e{display:block;font-size:58px;line-height:1;margin-bottom:16px}
+#gross .a{font-size:22px;font-weight:700;line-height:1.25}
+#gross .st{display:block;width:92px;margin:0 auto 12px}#gross .stern{width:120px;height:120px;margin:16px auto}
+#gross small{display:block;text-align:left;color:var(--t);font-weight:700;font-size:13px;margin-bottom:8px}
+.buecher{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x proximity}
+.buecher button{flex:none;width:78px;text-align:left;font-size:12px;color:var(--t);scroll-snap-align:start}
+.buecher i{display:block;height:114px;border-radius:5px;padding:8px;color:#fff;font:700 11px/1.25 Georgia,serif;margin-bottom:6px;overflow-wrap:anywhere}
+.buecher [aria-pressed=true] i{outline:3px solid var(--p);outline-offset:1px}
+.wann{display:flex;justify-content:space-between;border-top:1px solid var(--s);padding:14px 2px;margin-top:6px}
+.wann b{color:var(--p)}
+</style>
+<dialog id="dlg"><div id="gross"></div></dialog>
+<canvas id="konfetti"></canvas>
+<script src="sticker.js"></script>
+<script>
+{
+const A=[['📚','Über 500 Seiten'],['⚔️','Enemies to Lovers'],['🐣','Debütroman'],['🔵','Blaues Cover'],['🎧','Hörbuch'],['🔢','Eine Zahl im Titel'],['❄️','Spielt im Winter'],['👯','Von einer Freundin empfohlen'],['🏁','Reihe beendet'],['🐉','Drachen'],['🏛️','Aus der Bücherei'],['☝️','Ein Wort als Titel'],['🌙','Bis nach Mitternacht gelesen'],['🤏','Unter 200 Seiten'],['🫶','Found Family'],['🗓️','Dieses Jahr erschienen'],['🎨','Farbschnitt'],['🔍','Krimi'],['📱','BookTok-Tipp'],['🕸️','Über ein Jahr im Regal'],['🐌','Slow Burn'],['🎩','Klassiker'],['⏰','An einem Tag gelesen'],['🌊','Spielt am Meer'],['😭','Zum Weinen gebracht']];
+const F=['#3f5a63','#b0703c','#7a4a3a','#3d5c4b','#5d6a86','#8a3b45','#6b5c7d'];
+const T=['Der Hafen','Glasherz','Inselsommer','Das stille Haus','Sturmzeit','Der letzte Leuchtturm','Papiervögel','Mohn & Asche','Nordlicht','Die Uhrmacherin','Winterkinder','Salz im Haar','Krähenruf','Lindenallee','Sieben Briefe','Mondgarten','Der Kartograf','Honigtage','Schattenspiel','Wintergold','Apfelblüte','Ferne Ufer','Die Wette','Rosenmord','Nachtzug'];
+const B=T.map((t,i)=>({t,d:new Date(2027,10,20-i*12)}));
+const STI={0:'buecher',1:'schwert',4:'kopfhoerer',6:'flocke',9:'drache',10:'burg',12:'mond',16:'lesezeichen',18:'brief',20:'flamme',23:'welle'};
+const $=i=>document.getElementById(i),kurz=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}),lang=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const L=[],N=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(k=>i*5+k));N.push(`Zeile ${i+1} horizontal`)}for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(k=>k*5+i));N.push(`Spalte ${i+1} vertikal`)}L.push([0,6,12,18,24],[20,16,12,8,4]);N.push('Diagonal von links oben','Diagonal von links unten');
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const WEICH='cubic-bezier(.22,1,.36,1)',FEDER='cubic-bezier(.34,1.45,.5,1)';
+const spiel=(el,k,o)=>el?.animate(k,{fill:'both',...o,duration:ruhig?1:o.duration,delay:ruhig?0:o.delay||0});
+let ok,stempel=null,timer=[],jahr='2027';
+const start=()=>{ok=new Map([[20,B[9]],[22,B[7]],[23,B[5]],[24,B[4]],[9,B[11]],[2,B[10]]]);stempel=null};
+const fertig=()=>L.map((l,i)=>({l,n:N[i]})).filter(r=>r.l.every(i=>ok.has(i))).map(r=>({...r,d:new Date(Math.max(...r.l.map(i=>ok.get(i).d)))})).sort((a,b)=>a.d-b.d);
+const bild=i=>STI[i]?stickerSvg(STI[i]):`<span class="e">${A[i][0]}</span>`;
+const inhalt=i=>{const b=ok.get(i);return b?`<span class="stern"></span><span class="x">${b.t}</span><span class="d x">${kurz(b.d)}</span>`:bild(i)+`<span>${A[i][1]}</span>`};
+function mal(){
+ const r=new Set(fertig().flatMap(x=>x.l)),neu=jahr==='2028';
+ $('gitter').innerHTML=A.map(([,a],i)=>neu?(i%3?`<button class="feld leer" aria-label="Leeres Feld">+</button>`:`<button class="feld">${bild(i)}<span>${a}</span></button>`):`<button class="feld${ok.has(i)?' ok':''}" data-i="${i}" lang="de" aria-label="${a}${ok.has(i)?', geschafft':''}">${inhalt(i)}${r.has(i)?'<span class="ring"></span>':''}</button>`).join('');
+ texte();$('brett').querySelector('.stempel')?.remove();if(stempel&&!neu)stempeln(false);
+}
+function texte(){
+ const f=fertig(),n=f.length,rt=n===1?'1 Reihe geschafft':n+' Reihen geschafft',v=$('flaeche').className;
+ document.querySelector('.kopf h1').textContent='Bingo '+jahr;
+ $('stand').innerHTML=jahr==='2028'?'9 von 25 Feldern ausgefüllt · spielbar ab 01.01.2028':v==='klein'?`<span class="zahl">${ok.size} von 25</span>${rt}`:`${ok.size} von 25 Feldern · ${rt}`;
+ $('liste').hidden=v==='klein'||v==='sticker'||jahr==='2028'||!n;
+ $('liste').innerHTML='<h2>Deine Bingos</h2>'+f.map(x=>`<div><span>${x.n}</span><b>Bingo am ${lang(x.d)}</b></div>`).join('')+(ok.size===25?`<div><span>Ganze Karte</span><b>Bingo am ${lang(f.at(-1).d)}</b></div>`:'');
+}
+function stempeln(an){
+ const s=document.createElement('div');s.className='stempel';s.innerHTML=`<div><b>BINGO!</b><span>${lang(stempel.d)}</span></div>`;$('brett').append(s);
+ if(!an)return;const [b,d]=[s.querySelector('b'),s.querySelector('span')];
+ spiel(b,[{transform:'scale(.55)',opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],{duration:950,easing:FEDER});
+ spiel(d,[{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:700,delay:380,easing:WEICH});
+}
+const warte=(f,ms)=>timer.push(setTimeout(f,ruhig?0:ms));
+function feier(felder,d,alle){
+ timer.forEach(clearTimeout);timer=[];
+ const s=alle?45:105,k=$('gitter').children;
+ felder.forEach((i,n)=>{const t=n*s;
+  spiel(k[i],[{transform:'none'},{transform:'translateY(-6px) scale(1.07)',offset:.38},{transform:'none'}],{duration:900,delay:t,easing:'ease-in-out'});
+  spiel(k[i].querySelector('.stern'),[{transform:'none'},{transform:'scale(1.32) rotate(18deg)',offset:.42},{transform:'none'}],{duration:1000,delay:t,easing:'ease-in-out'});
+  let r=k[i].querySelector('.ring');if(!r){r=document.createElement('span');r.className='ring';k[i].append(r)}
+  spiel(r,[{opacity:0,transform:'scale(1.12)'},{opacity:1,transform:'none'}],{duration:700,delay:t+120,easing:WEICH})});
+ const e=felder.length*s+260;
+ warte(()=>{stempel={d,alle};stempeln(true);navigator.vibrate?.(alle?[30,60,50]:25)},e);
+ warte(()=>{konfetti(alle?150:75);texte()},e+170);
+ if(alle){warte(()=>konfetti(90),e+900);warte(()=>konfetti(90),e+1700)}
+}
+const cv=$('konfetti'),cx=cv.getContext('2d');let teile=[],lauf=0;
+const klein={};for(const [k,u] of [['','stern-hell.png'],['nacht','stern-dunkel.png']]){const b=new Image;b.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(b,0,0,64,64);klein[k]=c};b.src=u}
+function konfetti(n){
+ if(ruhig)return;const q=Math.min(2,devicePixelRatio||1);if(!lauf){cv.width=innerWidth*q;cv.height=innerHeight*q}cx.setTransform(q,0,0,q,0,0);
+ const r=$('brett').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,c=['--p','--s','--t'].map(v=>getComputedStyle(document.body).getPropertyValue(v)).concat('#FFD75E','#F3B9A4');
+ for(let i=0;i<n;i++){const w=Math.random()*6.283,v=160+Math.random()*560;teile.push({x:x+Math.cos(w)*30,y:y+Math.sin(w)*30,vx:Math.cos(w)*v,vy:Math.sin(w)*v-260,r:Math.random()*6,vr:(Math.random()-.5)*5,c:c[i%5],g:6+Math.random()*6,st:i%4===0,a:0,z:2.6+Math.random()*1.4,f:Math.random()*6,ff:3+Math.random()*4})}
+ if(!lauf){let alt=performance.now();const z=t=>{const dt=Math.min(.034,(t-alt)/1000);alt=t;cx.clearRect(0,0,innerWidth,innerHeight);const br=Math.exp(-2.1*dt),b=klein[document.body.className];
+  teile=teile.filter(p=>p.a<p.z&&p.y<innerHeight+40);
+  for(const p of teile){p.a+=dt;p.vx*=br;p.vy=p.vy*br+430*dt;p.x+=(p.vx+Math.sin(p.f+p.a*p.ff)*26)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+   cx.globalAlpha=Math.min(1,p.a*9,(p.z-p.a)*1.1);cx.save();cx.translate(p.x,p.y);cx.rotate(p.r*(p.st?.4:1));
+   if(p.st&&b)cx.drawImage(b,-p.g*1.6,-p.g*1.6,p.g*3.2,p.g*3.2);else{cx.scale(1,Math.cos(p.f+p.a*p.ff));cx.fillStyle=p.c;cx.beginPath();cx.roundRect?.(-p.g/2,-p.g/3,p.g,p.g/1.5,1.5);cx.fill()}cx.restore()}
+  if(teile.length)lauf=requestAnimationFrame(z);else{lauf=0;cx.clearRect(0,0,innerWidth,innerHeight)}};lauf=requestAnimationFrame(z)}
+}
+let wahl,quelle=null;const D=$('dlg');
+const von=()=>{const a=quelle.getBoundingClientRect(),b=D.getBoundingClientRect();return `translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`};
+function auf(h,q){quelle=q;$('gross').innerHTML=h;D.showModal();spiel(D,[{transform:von(),opacity:0},{opacity:1,offset:.3},{transform:'none',opacity:1}],{duration:480,easing:WEICH,fill:'none'});try{D.animate([{opacity:0},{opacity:1}],{duration:320,pseudoElement:'::backdrop'})}catch{}}
+async function zu(){if(!D.open||D.dataset.z)return;D.dataset.z=1;try{D.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards',pseudoElement:'::backdrop'})}catch{}
+ const a=spiel(D,[{transform:'none',opacity:1},{opacity:1,offset:.55},{transform:von(),opacity:0}],{duration:320,easing:'cubic-bezier(.5,0,.3,1)'});await a.finished;D.close();D.getAnimations({subtree:true}).forEach(x=>x.cancel());a.cancel();delete D.dataset.z}
+D.oncancel=e=>{e.preventDefault();zu()};
+function oeffne(i,q){
+ const a=A[i][1],b=ok.get(i),frei=B.filter(x=>![...ok.values()].includes(x));wahl=frei[0];
+ auf(b?`<button class="oben" data-zu><span class="a">${a}</span><span class="stern"></span><b>${b.t}</b><br>${lang(b.d)}</button>`
+ :`<button class="oben" data-zu>${bild(i)}<span class="a">${a}</span></button><small>Welches Buch?</small><div class="buecher">${frei.slice(0,9).map(x=>`<button data-b="${B.indexOf(x)}" aria-pressed="${x===wahl}"><i style="background:${F[B.indexOf(x)%7]}">${x.t}</i>${kurz(x.d)}</button>`).join('')}</div><div class="wann"><span>Geschafft am</span><b id="wann">${lang(wahl.d)}</b></div><button class="voll" data-ok="${i}">Geschafft</button>`,q);
+}
+function weg(){const s=$('brett').querySelector('.stempel');stempel=null;const a=spiel(s,[{opacity:1},{opacity:0}],{duration:320,easing:'ease-out'});a?.finished.then(()=>s.remove())}
+$('gitter').onclick=e=>{const f=e.target.closest('[data-i]');if(!f||$('flaeche').className==='klein')return;if(stempel&&!stempel.alle)return weg();oeffne(+f.dataset.i,f)};
+$('flaeche').onclick=()=>{if($('flaeche').className==='klein')document.querySelector('#ansicht [data-v=karte]').click()};
+D.onclick=async e=>{
+ if(e.target===D||e.target.closest('[data-zu]'))return zu();
+ const b=e.target.closest('[data-b]');if(b){wahl=B[b.dataset.b];D.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('wann').textContent=lang(wahl.d)}
+ const k=e.target.closest('[data-ok]');if(k){const i=+k.dataset.ok,vor=fertig().length,f=quelle;ok.set(i,wahl);f.classList.add('ok');f.innerHTML=inhalt(i);await zu();
+  spiel(f.querySelector('.stern'),[{transform:'scale(0) rotate(-70deg)',opacity:0},{opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:850,easing:FEDER});
+  f.querySelectorAll('.x').forEach((x,n)=>spiel(x,[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:500,delay:260+n*90,easing:WEICH}));
+  const r=fertig(),m=r.filter(x=>x.l.includes(i));
+  if(ok.size===25)warte(()=>feier([...A.keys()],r.at(-1).d,true),900);else if(r.length>vor)warte(()=>feier(m.at(-1).l,m.at(-1).d),900);else texte()}
+};
+const um=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[aria-pressed]');if(!b)return;$(id).querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)};
+um('farbe',b=>document.body.className=b.dataset.v);
+um('ansicht',b=>{const v=b.dataset.v,s=v==='sticker';$('flaeche').className=v==='karte'?'':v;$('flaeche').hidden=s;$('bogen').hidden=!s;$('jahre').hidden=v!=='karte';document.querySelector('.tun').hidden=s;if(v!=='karte'){jahr='2027';$('jahre').querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.j==='2027'))}mal()});
+um('jahre',b=>{jahr=b.dataset.j;mal();spiel($('gitter'),[{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:420,easing:WEICH,fill:'none'})});
+$('alt').onclick=e=>auf('<button class="oben" data-zu><span class="a">Vergangene Jahre</span></button>'+[['Bingo 2026','18 von 25 Feldern','2 Bingos',7],['Bingo 2025','25 von 25 Feldern','Ganze Karte am 28.12.2025',0]].map(([n,f,t,m])=>`<div class="frueher"><div class="gitter">${A.map((_,i)=>`<i class="${m&&(i*7+3)%25<m?'':'j'}"></i>`).join('')}</div><div><b>${n}</b><br><span class="klein-text">${f}<br>${t}</span></div></div>`).join(''),e.currentTarget);
+const zeig=()=>{document.querySelector('#jahre [data-j="2027"]').click();$('flaeche').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('zeigReihe').onclick=()=>{start();ok.set(21,B[1]);zeig();$('gitter').querySelectorAll('.ring').forEach(x=>x.style.opacity=0);warte(()=>feier(L[4],B[1].d),350)};
+$('zeigAlle').onclick=()=>{timer.forEach(clearTimeout);timer=[];stempel=null;A.forEach((_,i)=>{if(!ok.has(i))ok.set(i,B.find(x=>![...ok.values()].includes(x)))});zeig();$('gitter').querySelectorAll('.ring').forEach(x=>x.style.opacity=0);warte(()=>feier([...A.keys()].sort((a,b)=>(a%5+(a/5|0))-(b%5+(b/5|0))),fertig().at(-1).d,true),350)};
+$('neu').onclick=()=>{timer.forEach(clearTimeout);timer=[];teile=[];start();mal()};
+$('bogen').innerHTML='<h2>24 gezeichnete Sticker</h2><div class="klein-text" style="margin:0">Sie nehmen immer die Farben deiner Palette an.</div><div class="alle">'+Object.keys(STICKER).map(k=>`<div>${stickerSvg(k)}${STICKER[k][0]}</div>`).join('')+'</div>';
+start();mal();
+}
+</script></body></html>

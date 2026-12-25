@@ -21,7 +21,8 @@
  *          (src/domain/katalog.ts); fehlend = mitgelieferte Liste,
  * REQ-178: ausgeblendete Bereiche der Startseite und Reihenfolge aller Bereiche als JSON-Listen (src/domain/startbereiche.ts),
  * REQ-179: Sortierung der Wunschliste, "az" oder "neueste",
- * REQ-180: Reihenfolge der Filterpillen als JSON-Liste der Filter-IDs.
+ * REQ-180: Reihenfolge der Filterpillen als JSON-Liste der Filter-IDs,
+ * REQ-185: Ansicht des Bingos auf der Startseite, "kompakt" oder "gross".
  */
 export const EINSTELLUNG_SCHLUESSEL = [
   'farbdesign',
@@ -54,6 +55,7 @@ export const EINSTELLUNG_SCHLUESSEL = [
   'startReihenfolge',
   'wunschlisteSortierung',
   'filterReihenfolge',
+  'startBingoAnsicht',
 ] as const;
 
 export type EinstellungSchluessel = (typeof EINSTELLUNG_SCHLUESSEL)[number];

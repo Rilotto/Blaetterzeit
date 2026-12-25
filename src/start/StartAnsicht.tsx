@@ -1,5 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import type { Bildquelle } from '@/bild/bildquelle';
+import BingoSeite from '@/bingo/BingoSeite';
+import BingoStart from '@/bingo/BingoStart';
+import { useBingo } from '@/bingo/useBingo';
 import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
 import BlattFeld from '@/buchdetails/BlattFeld';
@@ -15,6 +18,7 @@ import { seitenRand } from '@/buecher/layout';
 import {
   standardAnsichtRepository,
   standardBildspeicher,
+  standardBingoRepository,
   standardProfilRepository,
   standardRepository,
   standardZitatRepository,
@@ -48,7 +52,7 @@ import { useMinutentakt, useUhr } from '@/plattform/uhr';
 import { KalenderKarte } from '@/statistik/Kalender';
 import Regal from '@/regal/Regal';
 import { regalBuecher, regalVarianteLaden, STANDARD_REGAL_VARIANTE, type RegalBuch, type RegalVariante } from '@/regal/regal';
-import type { AnsichtRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
+import type { AnsichtRepository, BingoRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
 import { abstand, bildschirmrand, kartenSchatten, startFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import { startEinstellungenLaden, type StartEinstellungen } from './startEinstellungen';
@@ -74,6 +78,8 @@ export interface StartAnsichtProps {
   einstellungRepository?: EinstellungRepository;
   /** Gemerkte Ansicht Raster/Liste der Übersicht „Gelesen <Jahr>“ (REQ-123); in Tests ersetzbar. */
   ansichtRepository?: AnsichtRepository;
+  /** Bingokarten (REQ-181 ff.); in Tests ersetzbar. */
+  bingoRepository?: BingoRepository;
   /** Uhr; ohne Angabe die des UhrAnbieters bzw. die Systemzeit. In Tests ersetzbar. */
   jetzt?: () => Date;
 }
@@ -82,6 +88,7 @@ type Blatt = null | { art: 'aktuelleSeite' | 'buchlaenge'; buchId: string } | { 
 type Ansicht =
   | { art: 'start' }
   | { art: 'gelesen' }
+  | { art: 'bingo'; jahr: number }
   // `zurueck`: wohin der Zurück-Pfeil der Buchdetails führt (Startseite bzw. Übersicht „Gelesen <Jahr>“, REQ-123 AK-6).
   | { art: 'details'; buch: Buch; reiter?: ReiterId; zurueck?: 'start' | 'gelesen' };
 
@@ -215,7 +222,7 @@ const fluechtig = (): EinstellungRepository => {
 /**
  * Startseite (REQ-101 bis REQ-104, REQ-106) im Menüpunkt „Start“: Kopf mit Datum, Uhrzeit, Gruß und Tageszeit-Icon,
  * „Gerade am Lesen“ mit Fortschritt zum direkten Eintragen, Wunschliste (REQ-179), „Diese Woche“ mit Lesesträhne,
- * Jahresziel und „Zitat des Tages“, sortier- und ausblendbar (REQ-178). Fachlogik in src/domain/startseite.ts und src/domain/zitat.ts; Speicher nur über Repositories.
+ * Jahresziel, Jahresbingo (REQ-185) und „Zitat des Tages“, sortier- und ausblendbar (REQ-178). Fachlogik in src/domain/startseite.ts und src/domain/zitat.ts; Speicher nur über Repositories.
  */
 export default function StartAnsicht({
   navigieren,
@@ -227,6 +234,7 @@ export default function StartAnsicht({
   profilRepository,
   einstellungRepository,
   ansichtRepository,
+  bingoRepository,
   jetzt,
 }: StartAnsichtProps) {
   const kontextUhr = useUhr();
@@ -240,6 +248,9 @@ export default function StartAnsicht({
   const speicher = useMemo(() => bildspeicher ?? standardBildspeicher(), [bildspeicher]);
   const zitatRepo = useMemo(() => zitatRepository ?? standardZitatRepository(), [zitatRepository]);
   const profil = useMemo(() => profilRepository ?? standardProfilRepository(), [profilRepository]);
+  const bingoRepo = useMemo(() => bingoRepository ?? standardBingoRepository(), [bingoRepository]);
+  // Startseite und Bingo-Seite teilen denselben Stand der Karten.
+  const bingo = useBingo(bingoRepo);
   const buchRepo = useCallback(async () => repository ?? (await standardRepository()), [repository]);
 
   const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'start' });
@@ -419,6 +430,21 @@ export default function StartAnsicht({
     );
   }
 
+  if (ansicht.art === 'bingo') {
+    return (
+      <BingoSeite
+        jahr={ansicht.jahr}
+        bingo={bingo}
+        heute={heute}
+        bildquelle={bildquelle}
+        onZurueck={() => {
+          setAnsicht({ art: 'start' });
+          neuLaden();
+        }}
+      />
+    );
+  }
+
   if (ansicht.art === 'details') {
     const rueckweg = ansicht.zurueck ?? 'start';
     return (
@@ -589,6 +615,12 @@ export default function StartAnsicht({
         </div>
       </section>
     ),
+    bingo: () =>
+      bingo.karten ? (
+        <section aria-label="Bingo" data-start-abschnitt="bingo" data-ansicht="kompakt" style={abschnittStil}>
+          <BingoStart karten={bingo.karten} heute={heute} onOeffnen={(j) => setAnsicht({ art: 'bingo', jahr: j })} stil={kachelStil} />
+        </section>
+      ) : null,
     zitat: () =>
       zitatHeute ? (
         <section aria-label="Zitat des Tages" data-start-abschnitt="zitat" style={abschnittStil}>

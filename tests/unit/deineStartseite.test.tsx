@@ -40,12 +40,12 @@ describe('„Deine Startseite“ (REQ-178) und Wunschliste (REQ-179) in der App'
     await repo.speichern('zuletztGeseheneVersion', '9.9.9');
     render(<App einstellungRepository={repo} />);
     await ruhe();
-    expect(werte('data-start-abschnitt')).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat']);
+    expect(werte('data-start-abschnitt')).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat']);
 
     await menue('Profil');
     for (const speichern of [false, true]) {
       await klick('[data-profil-zeile="deine-startseite"]');
-      expect(werte('data-startseite-zeile')).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat']);
+      expect(werte('data-startseite-zeile')).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat']);
       ziehe('[data-startseite-griff="jahresziel"]', -3);
       await klick('[data-startseite-bereich="woche"]');
       await klick('[data-wunsch-sortierung="az"]');
@@ -54,7 +54,7 @@ describe('„Deine Startseite“ (REQ-178) und Wunschliste (REQ-179) in der App'
       expect($('[data-blatt-startseite]')).toBeNull();
     }
     await menue('Start');
-    expect(werte('data-start-abschnitt')).toEqual(['jahresziel', 'lesen', 'wunschliste', 'zitat']);
+    expect(werte('data-start-abschnitt')).toEqual(['jahresziel', 'lesen', 'wunschliste', 'bingo', 'zitat']);
     const titel = (s: string) => Array.from(document.querySelectorAll(`${s} [data-buchtitel]`)).map((t) => t.textContent);
     expect(titel('[data-start-abschnitt="wunschliste"]')).toEqual(['Anton', 'Berta']);
 

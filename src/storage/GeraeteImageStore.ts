@@ -29,7 +29,8 @@ export function dataUrlZerlegen(dataUrl: string): { kopf: string; daten: string;
   return { kopf, daten: dataUrl.slice(komma + 1), base64: /;base64$/i.test(kopf) };
 }
 
-function endung(kopf: string): string {
+/** Dateiendung zum Kopf einer Data-URL. */
+export function dateiendung(kopf: string): string {
   const m = /^data:image\/([a-z0-9+.-]+)/i.exec(kopf);
   const typ = m?.[1]?.toLowerCase();
   if (typ === 'jpeg' || typ === 'jpg') return 'jpg';
@@ -92,7 +93,7 @@ export class GeraeteImageStore implements ImageStore {
 
   private async dateiSchreiben(dataUrl: string): Promise<Zeile> {
     const { kopf, daten, base64 } = dataUrlZerlegen(dataUrl);
-    const datei = `${ORDNER}/${crypto.randomUUID()}.${endung(kopf)}`;
+    const datei = `${ORDNER}/${crypto.randomUUID()}.${dateiendung(kopf)}`;
     try {
       await this.dateien.schreiben(datei, daten, base64);
     } catch (fehler) {

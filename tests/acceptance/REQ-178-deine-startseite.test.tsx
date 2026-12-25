@@ -47,12 +47,14 @@ const NAMEN: Record<string, string> = {
   wunschliste: 'Wunschliste',
   woche: 'Diese Woche',
   jahresziel: 'Jahresziel',
+  bingo: 'Bingo',
   zitat: 'Zitat des Tages',
 };
-const STANDARD = ['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat'];
+/** Seit 0.18.6 mit „Bingo“ hinter „Jahresziel“ (REQ-185). */
+const STANDARD = ['lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat'];
 /** Stand nach AK-3 (Reihenfolge im Blatt bzw. auf der Startseite). */
-const AK3_BLATT = ['jahresziel', 'lesen', 'wunschliste', 'woche', 'zitat'];
-const AK3_START = ['jahresziel', 'lesen', 'wunschliste', 'zitat'];
+const AK3_BLATT = ['jahresziel', 'lesen', 'wunschliste', 'woche', 'bingo', 'zitat'];
+const AK3_START = ['jahresziel', 'lesen', 'wunschliste', 'bingo', 'zitat'];
 
 const norm = (t: string | null | undefined) => (t ?? '').replace(/[\s  ]+/g, ' ').trim();
 const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -179,7 +181,7 @@ describe('REQ-178 Deine Startseite', () => {
   });
 
   describe('AK-2 Blatt mit Standard', () => {
-    it('[REQ-178/AK-2] Blatt „Deine Startseite“ mit Ziehgriff, „✕“, „Speichern“; fünf Bereiche in Standardreihenfolge mit Griff und Haken', async () => {
+    it('[REQ-178/AK-2] Blatt „Deine Startseite“ mit Ziehgriff, „✕“, „Speichern“; sechs Bereiche in Standardreihenfolge mit Griff und Haken', async () => {
       await starte();
       await menue('Profil');
       expect(blatt()).toBeNull();
@@ -206,7 +208,7 @@ describe('REQ-178 Deine Startseite', () => {
       }
     });
 
-    it('[REQ-178/AK-2] Startseite: unter dem Kopf alle fünf Bereiche in Standardreihenfolge; der Kopf steht nicht im Blatt', async () => {
+    it('[REQ-178/AK-2] Startseite: unter dem Kopf alle sechs Bereiche in Standardreihenfolge; der Kopf steht nicht im Blatt', async () => {
       await starte();
       await startZeigt(STANDARD);
       const text = norm(main().textContent);
@@ -258,19 +260,19 @@ describe('REQ-178 Deine Startseite', () => {
       await taste('zitat', 'ArrowDown');
       expect(blattFolge()).toEqual(STANDARD);
       await taste('zitat', 'ArrowUp');
-      expect(blattFolge()).toEqual(['lesen', 'wunschliste', 'woche', 'zitat', 'jahresziel']);
+      expect(blattFolge()).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat', 'bingo']);
       await ziehe('lesen', 9);
-      expect(blattFolge()).toEqual(['wunschliste', 'woche', 'zitat', 'jahresziel', 'lesen']);
+      expect(blattFolge()).toEqual(['wunschliste', 'woche', 'jahresziel', 'zitat', 'bingo', 'lesen']);
       await speichern();
       await menue('Start');
-      await startZeigt(['wunschliste', 'woche', 'zitat', 'jahresziel', 'lesen']);
+      await startZeigt(['wunschliste', 'woche', 'jahresziel', 'zitat', 'bingo', 'lesen']);
     });
 
     it('[REQ-178/AK-3] Ziehen ändert keinen Haken, Antippen des Hakens keine Reihenfolge; Blatt bleibt dabei offen', async () => {
       await starte();
       await oeffne();
       await ziehe('lesen', 2);
-      expect(gesetzt()).toHaveLength(5);
+      expect(gesetzt()).toHaveLength(6);
       const folge = blattFolge();
       await tippe(haken('zitat'));
       expect(blattFolge()).toEqual(folge);
@@ -316,7 +318,7 @@ describe('REQ-178 Deine Startseite', () => {
     it('[REQ-178/AK-5] nur noch „Gerade am Lesen“: Antippen lässt den Haken gesetzt, der Hinweis erscheint kurz', async () => {
       await starte();
       await oeffne();
-      for (const id of ['wunschliste', 'woche', 'jahresziel', 'zitat']) await tippe(haken(id));
+      for (const id of ['wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat']) await tippe(haken(id));
       expect(gesetzt()).toEqual(['lesen']);
       expect(blatt()!.textContent).not.toContain(HINWEIS);
       await tippe(haken('lesen'));
@@ -349,7 +351,7 @@ describe('REQ-178 Deine Startseite', () => {
       await tippe(haken('woche'));
       await speichern();
       await menue('Start');
-      await startZeigt(['lesen', 'wunschliste', 'jahresziel', 'zitat']);
+      await startZeigt(['lesen', 'wunschliste', 'jahresziel', 'bingo', 'zitat']);
       await oeffne();
       expect(blattFolge()).toEqual(STANDARD);
       expect(haken('woche')).toHaveAttribute('aria-checked', 'false');
@@ -362,9 +364,9 @@ describe('REQ-178 Deine Startseite', () => {
 
   describe('AK-8 Neue und unbekannte Bereiche', () => {
     const ALT = ['zitat', 'jahresziel', 'gibt-es-nicht', 'lesen', 'woche'];
-    const SOLL = ['zitat', 'jahresziel', 'lesen', 'wunschliste', 'woche'];
+    const SOLL = ['zitat', 'jahresziel', 'bingo', 'lesen', 'wunschliste', 'woche'];
 
-    it('[REQ-178/AK-8] gespeicherte Reihenfolge ohne „Wunschliste“ und mit unbekannter Kennung: „Wunschliste“ sichtbar hinter „Gerade am Lesen“', async () => {
+    it('[REQ-178/AK-8] gespeicherte Reihenfolge ohne „Wunschliste“ und „Bingo“, mit unbekannter Kennung: beide sichtbar hinter ihrem Vorgänger', async () => {
       const e = await einstellungen();
       await e.speichern('startReihenfolge', JSON.stringify(ALT));
       await e.speichern('startAusgeblendet', JSON.stringify(['auch-unbekannt']));
@@ -381,11 +383,11 @@ describe('REQ-178 Deine Startseite', () => {
 
     it.each([
       ['AK-Beispiel', ALT, SOLL],
-      ['neuer Bereich hinter ausgeblendetem Vorgänger am Ende', ['woche', 'jahresziel', 'zitat', 'lesen'], ['woche', 'jahresziel', 'zitat', 'lesen', 'wunschliste']],
-      ['erster Bereich der Standardreihenfolge fehlt: steht vorn', ['zitat', 'wunschliste', 'woche', 'jahresziel'], ['lesen', 'zitat', 'wunschliste', 'woche', 'jahresziel']],
-      ['zwei aufeinanderfolgende fehlen', ['jahresziel', 'lesen', 'zitat'], ['jahresziel', 'lesen', 'wunschliste', 'woche', 'zitat']],
+      ['neuer Bereich hinter ausgeblendetem Vorgänger am Ende', ['woche', 'jahresziel', 'zitat', 'lesen'], ['woche', 'jahresziel', 'bingo', 'zitat', 'lesen', 'wunschliste']],
+      ['erster Bereich der Standardreihenfolge fehlt: steht vorn', ['zitat', 'wunschliste', 'woche', 'jahresziel'], ['lesen', 'zitat', 'wunschliste', 'woche', 'jahresziel', 'bingo']],
+      ['zwei aufeinanderfolgende fehlen', ['jahresziel', 'lesen', 'zitat'], ['jahresziel', 'bingo', 'lesen', 'wunschliste', 'woche', 'zitat']],
       ['nur Unbekanntes', ['x', 'y'], STANDARD],
-      ['doppelte Kennung', ['zitat', 'zitat', 'lesen', 'wunschliste', 'woche', 'jahresziel'], ['zitat', 'lesen', 'wunschliste', 'woche', 'jahresziel']],
+      ['doppelte Kennung', ['zitat', 'zitat', 'lesen', 'wunschliste', 'woche', 'jahresziel'], ['zitat', 'lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo']],
     ])('[REQ-178/AK-8] startbereicheOrdnen: %s', (_, alt, soll) => {
       expect(startbereicheOrdnen(alt)).toEqual(soll);
     });

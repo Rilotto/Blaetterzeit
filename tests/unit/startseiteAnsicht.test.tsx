@@ -61,7 +61,7 @@ describe('Startseite (REQ-101 bis REQ-104, REQ-106)', () => {
     expect((icon as unknown as SVGElement).style.stroke).toBe('var(--bz-farbe-primaer)');
     const reihe = [...document.querySelectorAll('[data-start-abschnitt]')].map((e) => e.getAttribute('data-start-abschnitt'));
     // Ohne eigene Zitate erscheint das Standard-Zitat (REQ-106, AK-1).
-    expect(reihe).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat']);
+    expect(reihe).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat']);
     expect(document.body.textContent).not.toContain('under construction');
   });
 
