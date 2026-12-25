@@ -1,7 +1,7 @@
 ---
 id: REQ-183
 titel: Bingo – Feld vergrößern und mit Buch und Datum als geschafft markieren
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -22,6 +22,7 @@ Bilder: [Spielen, Bilder 4–6](referenzen/KONZEPT-018-6-spielen.png), [interakt
 
 **Vergrößern**
 - Wenn der Nutzer ein Feld einer gestarteten Karte antippt, muss das System es aus seinem Platz heraus vergrößern. Erneutes Antippen, Antippen der Abdunklung und Android-Zurück schließen es ohne Änderung.
+- Vor dem 01.01. des Kartenjahres lässt sich ein Feld nur ansehen, mit dem Hinweis „Spielbar ab 01.01.<Jahr>“ (REQ-186, **Auslegung SM**).
 
 **Als geschafft markieren**
 - Ein offenes Feld muss vergrößert die Aufgabe, „Welches Buch?“ mit Covern (waagerecht scrollbar, zuletzt beendete zuerst), „Geschafft am“ und „Geschafft“ zeigen. Das zuletzt beendete Buch ist vorausgewählt (Vorschau).
@@ -31,8 +32,9 @@ Bilder: [Spielen, Bilder 4–6](referenzen/KONZEPT-018-6-spielen.png), [interakt
 
 **Geschafftes Feld**
 - Das Feld muss ausgegraut sein (Farbrubrik GhostFrame) und statt Aufgabe und Gestaltung den Stern, den Buchtitel und das Datum als TT.MM.JJ zeigen. Der Stern folgt der Palette: helle mit `stern-hell.png`, dunkle mit `stern-dunkel.png`.
+- Lange Buchtitel stehen im Feld in höchstens zwei Zeilen mit „…“, vergrößert vollständig (**Auslegung SM**).
 - Vergrößert zeigt es Aufgabe, großen Stern, Buchtitel, Datum (TT.MM.JJJJ), „Ändern“ und „Nicht geschafft“.
-- „Ändern“ muss Buch und Datum wieder wählbar machen. Das bisherige Buch ist vorausgewählt und bleibt wählbar, auch wenn es gelöscht oder nicht mehr gelesen ist (**Auslegung**).
+- „Ändern“ muss Buch und Datum wieder wählbar machen. Das bisherige Buch ist vorausgewählt und bleibt wählbar, auch wenn es gelöscht oder nicht mehr gelesen ist (**Auslegung**). „Ändern“ und danach Zurück speichert nichts (**Auslegung SM**).
 - „Nicht geschafft“ macht das Feld ohne Rückfrage wieder offen (**Auslegung**: ohne Rückfrage).
 - Wird das Buch gelöscht, umbenannt oder ist es nicht mehr gelesen, bleibt das Feld geschafft. Titel und Datum sind am Feld gespeichert (**Auslegung SM**).
 
@@ -101,6 +103,7 @@ Bilder: [Spielen, Bilder 4–6](referenzen/KONZEPT-018-6-spielen.png), [interakt
 
 - Automatisches Erkennen, welches Buch zu welcher Aufgabe passt.
 - Dasselbe Buch auf mehreren Feldern einer Karte.
+- Vibration (**Auslegung SM**).
 
 ## Qualitätsanforderungen
 
@@ -120,3 +123,4 @@ Bilder: [Spielen, Bilder 4–6](referenzen/KONZEPT-018-6-spielen.png), [interakt
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus dem vom CEO bestätigten Plan 0.18.6 und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Festlegungen Scrum Master als Auslegung: „Ändern“ und Zurück, nur ansehen vor dem 01.01., lange Buchtitel, keine Vibration | Anforderungsmanager |

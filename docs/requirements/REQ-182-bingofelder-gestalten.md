@@ -1,7 +1,7 @@
 ---
 id: REQ-182
 titel: Bingo – Felder mit Emoji, Sticker oder Bild gestalten
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -26,6 +26,7 @@ Bilder: [Gestalten, Bilder 7–9](referenzen/KONZEPT-018-6-gestalten.png), [inte
 - Das System muss im Blatt „Feld ausfüllen“ (REQ-181) die Wahl „Ohne | Emoji | Sticker | Bild“ anbieten. Je Feld gilt genau eine Art. Voreinstellung ist „Ohne“, der Würfel setzt „Emoji“.
 - Die Vorschau im Blatt muss jede Änderung sofort zeigen.
 - Ist bei „Emoji“, „Sticker“ oder „Bild“ nichts gewählt, gilt „Ohne“ (**Auslegung**).
+- „Leeren“ entfernt auch die Gestaltung, sofort und ohne „Übernehmen“. Für „Leeren“, erstes Speichern und Worttrennung gilt REQ-181 (**Auslegung**).
 
 **Emoji**
 - Das System muss ein eigenes Eingabefeld für höchstens drei Emojis bieten, eingegeben über die Tastatur. Andere Zeichen nimmt es nicht an. Ein zusammengesetztes Emoji zählt als eines.
@@ -120,3 +121,4 @@ Bilder: [Gestalten, Bilder 7–9](referenzen/KONZEPT-018-6-gestalten.png), [inte
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus dem vom CEO bestätigten Plan 0.18.6 und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Festlegung Scrum Master als Auslegung: „Leeren“ wirkt sofort, Verweis auf REQ-181 | Anforderungsmanager |

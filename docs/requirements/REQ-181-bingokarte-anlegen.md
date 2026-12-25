@@ -1,7 +1,7 @@
 ---
 id: REQ-181
 titel: Bingo – Karte anlegen, ausfüllen, würfeln, anordnen und starten
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -23,11 +23,12 @@ Bilder: [Anlegen, Bilder 1–2](referenzen/KONZEPT-018-6-anlegen.png), [interakt
 **Karte**
 - Das System muss die Größen 3 × 3, 4 × 4 und 5 × 5 anbieten, Voreinstellung 5 × 5. Es gibt kein Freifeld. Leere Felder sind gestrichelt und zeigen „+“.
 - Der Titel lautet bis zum Start „Neues Bingo“, danach „Bingo <Jahr>“.
-- Das System muss jede Änderung am Entwurf sofort dauerhaft über die Repository-Schnittstelle speichern (ADR-0002).
+- Das System muss jede Änderung am Entwurf sofort dauerhaft über die Repository-Schnittstelle speichern (ADR-0002). Eine neue Karte wird mit der ersten Änderung gespeichert, nicht schon beim Öffnen (**Auslegung SM**).
+- Lässt sich das Bingo nicht laden oder eine Änderung nicht speichern, muss das System das melden und den gespeicherten Stand erhalten (AK-13, AK-14, **Auslegung SM**).
 
 **Feld ausfüllen**
 - Wenn der Nutzer ein Feld des Entwurfs kurz antippt, muss das System das Blatt „Feld ausfüllen“ öffnen: Vorschau des Feldes, Textfeld (höchstens 40 Zeichen), Gestaltung (REQ-182), „Vorschlag würfeln“, „Übernehmen“, bei ausgefülltem Feld auch „Leeren“.
-- Erst „Übernehmen“ ändert das Feld. „✕“, Abdunklung, Herunterziehen und Android-Zurück verwerfen die Eingabe. Ohne Text (auch nur Leerzeichen) ist „Übernehmen“ inaktiv (**Auslegung**).
+- Eingaben ändern das Feld erst mit „Übernehmen“. „Leeren“ wirkt dagegen sofort und schließt das Blatt (**Auslegung SM**). „✕“, Abdunklung, Herunterziehen und Android-Zurück verwerfen die Eingabe. Ohne Text (auch nur Leerzeichen) ist „Übernehmen“ inaktiv (**Auslegung**).
 
 **Würfeln**
 - Die Vorschläge müssen genau die Aufgaben aus `sprints/sprint-18/bingo-aufgaben.txt` sein, Text und Emoji unverändert.
@@ -114,6 +115,19 @@ Bilder: [Anlegen, Bilder 1–2](referenzen/KONZEPT-018-6-anlegen.png), [interakt
 - **Dann** gibt es für 2027 keine Karte mehr, auch nach einem Neustart, und eine neue lässt sich anlegen
 - **Und** lehnt er ab, bleibt die Karte unverändert
 
+### AK-13 Laden schlägt fehl (**Auslegung SM**)
+- **Gegeben** eine gespeicherte Karte
+- **Wenn** sich das Bingo auch beim zweiten Versuch nicht laden lässt
+- **Dann** zeigen Kachel und Bingo-Seite „Dein Bingo konnte nicht geladen werden“ und „Erneut versuchen“
+- **Und** nichts lässt sich anlegen oder ändern, die gespeicherte Karte bleibt unverändert
+- **Und** ein Fehler nur beim Aufräumen (alte Entwürfe, Bilddateien) hat keinen Einfluss auf das Laden
+
+### AK-14 Speichern schlägt fehl (**Auslegung SM**)
+- **Gegeben** eine Karte, als Entwurf oder laufend
+- **Wenn** sich eine Änderung nicht speichern lässt
+- **Dann** erscheint „Konnte nicht gespeichert werden. Bitte versuche es erneut.“, und die Karte zeigt den zuletzt gespeicherten Stand
+- **Und** es gibt keine Feier (REQ-184)
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Eigene Aufgaben in die Vorschlagsliste aufnehmen, Karte teilen oder drucken.
@@ -121,7 +135,7 @@ Bilder: [Anlegen, Bilder 1–2](referenzen/KONZEPT-018-6-anlegen.png), [interakt
 
 ## Qualitätsanforderungen
 
-- Lange Texte müssen auch in 5 × 5 vollständig im Feld stehen, die Schrift passt sich an (Silbentrennung REQ-111).
+- Lange Texte müssen auch in 5 × 5 vollständig im Feld stehen, die Schrift passt sich an (Silbentrennung REQ-111). Wörter werden erst getrennt, wenn die Schrift sonst unter 8 px fiele (**Auslegung SM**).
 - Darstellung in allen Farbdesigns und Stilen (REQ-068, REQ-071).
 
 ## Abhängigkeiten
@@ -137,3 +151,4 @@ Bilder: [Anlegen, Bilder 1–2](referenzen/KONZEPT-018-6-anlegen.png), [interakt
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus dem vom CEO bestätigten Plan 0.18.6 und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Festlegungen Scrum Master als Auslegung: AK-13 (Laden), AK-14 (Speichern) neu; „Leeren“, erstes Speichern, Worttrennung präzisiert | Anforderungsmanager |

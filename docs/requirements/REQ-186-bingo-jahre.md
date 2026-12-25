@@ -1,7 +1,7 @@
 ---
 id: REQ-186
 titel: Bingo – eine Karte je Jahr, nächstes Jahr vorbereiten, „Vergangene Jahre“
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -29,10 +29,11 @@ Bild: [interaktive Vorschau](referenzen/bingo-vorschau/index.html) (Umschalter d
 - Ein Entwurf für das nächste Jahr bleibt über den Jahreswechsel erhalten und lässt sich dann weiter ausfüllen.
 
 **Vergangene Jahre**
-- Sobald es eine gestartete Karte eines früheren Jahres gibt, muss die Bingo-Seite „Vergangene Jahre ›“ zeigen. Es öffnet eine Liste, das jüngste Jahr zuerst (Vorschau), je Karte mit Mini-Karte, „Bingo <Jahr>“, „18 von 25 Feldern“ und „1 Bingo“ bzw. „n Bingos“, bei voller Karte „Ganze Karte am TT.MM.JJJJ“.
+- Sobald es eine gestartete Karte eines früheren Jahres gibt, muss die Bingo-Seite „Vergangene Jahre ›“ zeigen, neben dem Titel (**Auslegung SM**). Es öffnet eine Liste, das jüngste Jahr zuerst (Vorschau), je Karte mit Mini-Karte, „Bingo <Jahr>“, „18 von 25 Feldern“ und „1 Bingo“ bzw. „n Bingos“, bei voller Karte „Ganze Karte am TT.MM.JJJJ“.
 - Antippen eines Eintrags muss die Karte mit ihrer Liste „Deine Bingos“ öffnen. Zurück führt zur Liste (**Auslegung**).
 - Felder vergangener Karten lassen sich vergrößern, nachtragen und ändern, mit Datum im Kartenjahr (**Auslegung SM**: Bücher vom 31.12. werden oft erst im Januar eingetragen).
 - Nie gestartete Entwürfe vergangener Jahre erscheinen dort nicht. Das System muss sie samt Bildern löschen (**Auslegung SM**).
+- Bis dahin lassen sich solche Entwürfe nicht mehr ändern oder starten, auch wenn die App über Neujahr offen bleibt (**Auslegung SM**).
 
 ## Akzeptanzkriterien
 
@@ -110,3 +111,4 @@ Bild: [interaktive Vorschau](referenzen/bingo-vorschau/index.html) (Umschalter d
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus dem vom CEO bestätigten Plan 0.18.6 und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Festlegungen Scrum Master als Auslegung: Platz von „Vergangene Jahre“, Entwürfe vergangener Jahre gesperrt | Anforderungsmanager |

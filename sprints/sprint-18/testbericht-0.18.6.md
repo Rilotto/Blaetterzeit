@@ -60,3 +60,37 @@ Jedes AK hat mindestens einen Test. Ergänzt: Ziehen mit langem Drücken und nac
 ## Empfehlung
 
 Noch nicht freigabefähig: Fehler 1 zuerst beheben, Fehler 2 möglichst mit. Danach Nachtest, grüne CI mit voller Suite und Regression sowie die Sichtprüfung am Gerät.
+
+## Nachtest (2026-12-25)
+
+**Stand:** c072df2, dazu die noch nicht eingecheckten Tests und REQ-Texte (REQ-181 AK-13, AK-14).
+**Ausführung:** Bingo, REQ-181 bis 186, 178, 113, alle Tests rund um die Startseite und die neuen groben Tests: 43 Dateien, 659 von 659 grün. Typecheck grün, Lint ohne Fehler (nur Warnungen). Volle Suite, `npm run verify` und CI hat der Tester nicht ausgeführt.
+
+| Befund | Ergebnis |
+|---|---|
+| 1 Lesefehler führt zu Kartenverlust | behoben, Tests zu AK-13 |
+| 2 Speicherfehler unbemerkt | behoben, Tests zu AK-14; Bildfeld nur im Unit-Test des Entwicklers |
+| 3 Unlesbare Karte verliert Bilder | behoben, Vertragstests des Entwicklers für IndexedDB und SQLite |
+| 4 Innenabstand | behoben, aus dem Code gelesen |
+| 5 Seite über Neujahr offen | behoben, Unit-Tests des Entwicklers |
+
+- **AK-13 und AK-14:** bestanden, 17 Tests in `REQ-181-bingo-fehlerfaelle.test.tsx`.
+- **REQ-186 AK-2:** Vorbereitung angepasst (alte Karte vorher löschen), Prüfungen unverändert.
+- **Grobe Tests:** REQ-181 bis 186 vorhanden.
+- **`uhr.tsx`:** fragt die Uhr zusätzlich bei der Rückkehr in die App ab; neu gezeichnet wird nur bei neuer Minute. Kein Befund.
+- **Gegenprobe:** 2 Fehler (Ladefehler ergibt leere Karte, Speicherfehler ohne Rücknahme), beide erkannt.
+
+### Neue Befunde
+
+**6. Speicher lässt sich gar nicht öffnen (mittel, selten, Entscheidung nötig).** `src/storage/RueckfallBingoRepository.ts`
+- Scheitert schon das Einrichten des Speichers, wechselt die App in den Arbeitsspeicher. Die Kachel bietet dann „Bingo 2027 anlegen“ an statt der Meldung aus AK-13 (mit einer Sonde nachgestellt). Die gespeicherte Karte bleibt unberührt, neue Eingaben sind nach dem Neustart weg. Der Rückfall folgt laut Code REQ-034 AK-7; das gilt dort aber nur für den Web-Prototyp, der Code nutzt ihn auch auf Android.
+
+**7. Unlesbare Karte sperrt ihr Jahr dauerhaft (gering, aus dem Code gelesen).** `src/bingo/useBingo.ts`
+- „Erneut versuchen“ hilft bei beschädigten Daten nicht, und löschen lässt sich die Karte in der App nicht. Datenverlust gibt es dabei nicht.
+
+**8. Feier beginnt vor dem Ergebnis des Speicherns (gering).** `src/bingo/BingoSpiel.tsx`
+- Bei „Bewegungen reduzieren“ steht der Stempel sofort und verschwindet erst mit dem Fehler (Sonde: Fehler nach 500 ms). Mit Bewegung beginnt die Feier erst nach gut 1,2 s, dort fällt es nur bei noch späterem Fehler auf (aus dem Code gelesen).
+
+### Empfehlung nach dem Nachtest
+
+Aus Testersicht abnahmefähig, wenn Befund 6 als Verhalten bestätigt oder behoben wird. Vor der Freigabe stehen weiter aus: grüne CI mit voller Suite und Regression, Sichtprüfung am Gerät.

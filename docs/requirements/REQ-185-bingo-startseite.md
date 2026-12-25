@@ -1,7 +1,7 @@
 ---
 id: REQ-185
 titel: Bingo – Bereich auf der Startseite, kompakt oder groß, und Bingo-Seite
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -26,7 +26,7 @@ Bilder: [Startseite, Bild 3](referenzen/KONZEPT-018-6-anlegen.png), [interaktive
 
 **Laufende Karte**
 - „Kompakt“ muss Mini-Karte, „Bingo <Jahr>“, „7 von 25“ und „1 Reihe geschafft“ bzw. „n Reihen geschafft“ zeigen. Antippen öffnet die Bingo-Seite.
-- „Groß“ muss die ganze Karte zeigen. Felder lassen sich dort wie auf der Bingo-Seite vergrößern und schaffen, samt Animation (REQ-183, REQ-184). Die Überschrift öffnet die Bingo-Seite.
+- „Groß“ muss die ganze Karte zeigen. Felder lassen sich dort wie auf der Bingo-Seite vergrößern und schaffen, samt Animation (REQ-183, REQ-184). Auch die Liste „Deine Bingos“ steht dort unter der Karte (**Auslegung**, Festlegung Scrum Master). Die Überschrift öffnet die Bingo-Seite.
 
 **Keine laufende Karte** (in beiden Ansichten gleich)
 - Ohne Karte muss die Kachel „Bingo <Jahr> anlegen“ zeigen, bei einem Entwurf „Bingo <Jahr> weiter ausfüllen“ mit „9 von 25 Feldern ausgefüllt“. Antippen öffnet die Bingo-Seite mit dieser Karte.
@@ -109,3 +109,4 @@ Bilder: [Startseite, Bild 3](referenzen/KONZEPT-018-6-anlegen.png), [interaktive
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus dem vom CEO bestätigten Plan 0.18.6 und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Festlegung Scrum Master als Auslegung: „Deine Bingos“ in „Groß“ auch auf der Startseite | Anforderungsmanager |

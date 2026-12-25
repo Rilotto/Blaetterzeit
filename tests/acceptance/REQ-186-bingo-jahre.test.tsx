@@ -290,7 +290,9 @@ describe('REQ-186 Umschalter im Dezember', () => {
     await starte({ karten: [karte()] });
     await oeffneSeite();
     expect(jahre()).toEqual([]);
-    await (await speicher()).speichern(karte({ voll: 3, gestartet: false }));
+    const s = await speicher();
+    await s.loeschen(2027);
+    await s.speichern(karte({ voll: 3, gestartet: false }));
     uhr(2027, 12, 5);
     await neustart();
     await oeffneSeite();

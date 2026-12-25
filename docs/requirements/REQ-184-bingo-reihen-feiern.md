@@ -1,7 +1,7 @@
 ---
 id: REQ-184
 titel: Bingo – „BINGO!“ mit Animation, Stempel und Liste „Deine Bingos“
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO
@@ -30,6 +30,7 @@ Bild: [interaktive Vorschau](referenzen/bingo-vorschau/index.html), maßgeblich 
 - Wenn ein geschafftes Feld eine neue Reihe vollendet, muss das System die Animation der Vorschau zeigen: Sterne nacheinander, Rahmen, diagonaler Stempel „BINGO!“ mit Datum, Konfetti.
 - Vollendet ein Feld mehrere Reihen, gibt es eine gemeinsame Animation. Der Stempel zeigt das späteste Datum (**Auslegung**).
 - Der Stempel einer Reihe muss beim nächsten Antippen der Karte verschwinden. Dieses Antippen öffnet kein Feld (Vorschau). Nach einem Neustart erscheint er nicht wieder.
+- Bis der Stempel steht, nimmt die Karte kein Antippen an (**Auslegung**, Festlegung Scrum Master).
 - Ist die ganze Karte geschafft, muss das System die größere Animation der Vorschau zeigen. Der Stempel bleibt dauerhaft, mit dem spätesten Datum aller Felder. Felder lassen sich trotzdem vergrößern.
 - Die Animation läuft nur beim Schaffen, nicht beim Öffnen der Seite und nicht bei „Ändern“.
 - Bei „Bewegungen reduzieren“ muss der Stempel ohne Bewegung und ohne Konfetti erscheinen.
@@ -37,6 +38,7 @@ Bild: [interaktive Vorschau](referenzen/bingo-vorschau/index.html), maßgeblich 
 
 **Liste „Deine Bingos“**
 - Unter der Karte muss das System je geschaffter Reihe Name und „Bingo am TT.MM.JJJJ“ zeigen, nach Datum aufsteigend: „Zeile 5 horizontal“, „Spalte 2 vertikal“, „Diagonal von links oben“, „Diagonal von links unten“, zuletzt „Ganze Karte“. Bei gleichem Datum gilt die Reihenfolge Zeilen, Spalten, Diagonalen (**Auslegung**).
+- Bei voller Karte stehen dort alle Reihen und zusätzlich „Ganze Karte“ (**Auslegung**, Festlegung Scrum Master).
 - Ohne geschaffte Reihe ist die Liste ausgeblendet.
 
 ## Akzeptanzkriterien
@@ -120,3 +122,4 @@ Bild: [interaktive Vorschau](referenzen/bingo-vorschau/index.html), maßgeblich 
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus dem vom CEO bestätigten Plan 0.18.6 und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Festlegungen Scrum Master als Auslegung: kein Antippen, bis der Stempel steht; Liste bei voller Karte | Anforderungsmanager |
