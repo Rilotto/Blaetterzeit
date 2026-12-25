@@ -49,16 +49,30 @@ export { InMemoryAnsichtRepository } from './InMemoryAnsichtRepository';
 export type { Bildbereich, Bildvorlage } from './ImageStore';
 export { BILDBEREICHE } from './ImageStore';
 
+/** Ob die App erst nach dem Öffnen der Datenbank starten darf (Android-App, REQ-189). */
+export const speicherOeffnenNoetig = (): boolean => Capacitor.isNativePlatform();
+
+/**
+ * Öffnet in der Android-App die Datenbank samt Migration (REQ-189); scheitert, wenn das nicht gelingt. Jeder Aufruf nach
+ * einem Fehler ist ein neuer Versuch. Im Web nichts zu tun.
+ */
+export async function speicherOeffnen(): Promise<void> {
+  if (!speicherOeffnenNoetig()) return;
+  const { sqliteOeffnen } = await import('./sqlite/capacitorSqlite');
+  await sqliteOeffnen();
+}
+
 /**
  * Einzige Stelle, an der entschieden wird, welche Speicher-Implementierung läuft.
  * Bücher (REQ-034):
  *  - Android-APK: SQLite (Tabelle `buch`, Migrationen 2 und 3)
  *  - Web/Prototyp: IndexedDB
  *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
- * Lässt sich der dauerhafte Speicher nicht einrichten, wird im Arbeitsspeicher weitergearbeitet.
+ * Lässt sich der dauerhafte Speicher nicht einrichten, wird nur im Web im Arbeitsspeicher weitergearbeitet; in der
+ * Android-App scheitern die Zugriffe (REQ-189).
  */
 export function createBookRepository(): BookRepository {
-  const meldung = (fehler: unknown) => console.warn('Buchspeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Buchspeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallBookRepository(async () => {
       const [{ sqliteOeffnen }, { SqliteBookRepository }] = await Promise.all([
@@ -66,24 +80,25 @@ export function createBookRepository(): BookRepository {
         import('./SqliteBookRepository'),
       ]);
       return new SqliteBookRepository(await sqliteOeffnen());
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   if (typeof indexedDB === 'undefined') return new InMemoryBookRepository();
   return new RueckfallBookRepository(async () => {
     const repo = new IndexedDbBookRepository(indexedDB);
     await repo.bereit();
     return repo;
-  }, meldung);
+  }, { beiFehler });
 }
 
 /**
  * Bilder (REQ-019):
  *  - Android-APK: Bilddateien (@capacitor/filesystem) + Zuordnung in SQLite (mit Migrationen)
  *  - Web/Prototyp: IndexedDB
- * Lässt sich der dauerhafte Speicher nicht einrichten, wird im Arbeitsspeicher weitergearbeitet.
+ * Lässt sich der dauerhafte Speicher nicht einrichten, wird nur im Web im Arbeitsspeicher weitergearbeitet; in der
+ * Android-App scheitern die Zugriffe (REQ-189).
  */
 export function createImageStore(): ImageStore {
-  const meldung = (fehler: unknown) => console.warn('Bildspeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Bildspeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallImageStore(async () => {
       const [{ sqliteOeffnen }, { capacitorDateiablage }, { GeraeteImageStore }] = await Promise.all([
@@ -92,7 +107,7 @@ export function createImageStore(): ImageStore {
         import('./GeraeteImageStore'),
       ]);
       return new GeraeteImageStore(await sqliteOeffnen(), capacitorDateiablage);
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   // Ohne IndexedDB (z. B. Testumgebung): Arbeitsspeicher.
   if (typeof indexedDB === 'undefined') return new InMemoryImageStore();
@@ -100,12 +115,13 @@ export function createImageStore(): ImageStore {
     const store = new IndexedDbImageStore(indexedDB);
     await store.bereit();
     return store;
-  }, meldung);
+  }, { beiFehler });
 }
 
 /**
  * Gemerkte Ansicht je Liste (REQ-037): dauerhaft im Schlüssel-Wert-Speicher der WebView bzw. des Browsers
- * (bleibt im Web-Prototyp und in der APK über Neustarts erhalten). Ohne nutzbaren Speicher: Arbeitsspeicher.
+ * (bleibt im Web-Prototyp und in der APK über Neustarts erhalten). Ohne nutzbaren Speicher: Arbeitsspeicher, auch in
+ * der Android-App, weil dort nur Darstellung verloren gehen kann (REQ-189).
  */
 export function createAnsichtRepository(): AnsichtRepository {
   let dauerhaft: AnsichtRepository | undefined;
@@ -119,7 +135,7 @@ export function createAnsichtRepository(): AnsichtRepository {
 
 /**
  * App-Einstellungen (REQ-068 Farbdesign, REQ-069 Schrift): dauerhaft im Schlüssel-Wert-Speicher der WebView
- * bzw. des Browsers (wie REQ-037). Ohne nutzbaren Speicher: Arbeitsspeicher.
+ * bzw. des Browsers (wie REQ-037). Ohne nutzbaren Speicher: Arbeitsspeicher, auch in der Android-App (REQ-189).
  */
 export function createEinstellungRepository(): EinstellungRepository {
   let dauerhaft: EinstellungRepository | undefined;
@@ -138,7 +154,7 @@ export function createEinstellungRepository(): EinstellungRepository {
  *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
  */
 export function createListenRepository(): ListenRepository {
-  const meldung = (fehler: unknown) => console.warn('Listenspeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Listenspeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallListenRepository(async () => {
       const [{ sqliteOeffnen }, { SqliteListenRepository }] = await Promise.all([
@@ -146,14 +162,14 @@ export function createListenRepository(): ListenRepository {
         import('./SqliteListenRepository'),
       ]);
       return new SqliteListenRepository(await sqliteOeffnen());
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   if (typeof indexedDB === 'undefined') return new InMemoryListenRepository();
   return new RueckfallListenRepository(async () => {
     const repo = new IndexedDbListenRepository(indexedDB);
     await repo.bereit();
     return repo;
-  }, meldung);
+  }, { beiFehler });
 }
 
 /**
@@ -163,7 +179,7 @@ export function createListenRepository(): ListenRepository {
  *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
  */
 export function createZitatRepository(): ZitatRepository {
-  const meldung = (fehler: unknown) => console.warn('Zitatspeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Zitatspeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallZitatRepository(async () => {
       const [{ sqliteOeffnen }, { SqliteZitatRepository }] = await Promise.all([
@@ -171,14 +187,14 @@ export function createZitatRepository(): ZitatRepository {
         import('./SqliteZitatRepository'),
       ]);
       return new SqliteZitatRepository(await sqliteOeffnen());
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   if (typeof indexedDB === 'undefined') return new InMemoryZitatRepository();
   return new RueckfallZitatRepository(async () => {
     const repo = new IndexedDbZitatRepository(indexedDB);
     await repo.bereit();
     return repo;
-  }, meldung);
+  }, { beiFehler });
 }
 
 /**
@@ -188,7 +204,7 @@ export function createZitatRepository(): ZitatRepository {
  *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
  */
 export function createProfilRepository(): ProfilRepository {
-  const meldung = (fehler: unknown) => console.warn('Profilspeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Profilspeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallProfilRepository(async () => {
       const [{ sqliteOeffnen }, { SqliteProfilRepository }] = await Promise.all([
@@ -196,14 +212,14 @@ export function createProfilRepository(): ProfilRepository {
         import('./SqliteProfilRepository'),
       ]);
       return new SqliteProfilRepository(await sqliteOeffnen());
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   if (typeof indexedDB === 'undefined') return new InMemoryProfilRepository();
   return new RueckfallProfilRepository(async () => {
     const repo = new IndexedDbProfilRepository(indexedDB);
     await repo.bereit();
     return repo;
-  }, meldung);
+  }, { beiFehler });
 }
 
 /**
@@ -213,7 +229,7 @@ export function createProfilRepository(): ProfilRepository {
  *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
  */
 export function createRegalRepository(): RegalRepository {
-  const meldung = (fehler: unknown) => console.warn('Regalspeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Regalspeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallRegalRepository(async () => {
       const [{ sqliteOeffnen }, { SqliteRegalRepository }] = await Promise.all([
@@ -221,14 +237,14 @@ export function createRegalRepository(): RegalRepository {
         import('./SqliteRegalRepository'),
       ]);
       return new SqliteRegalRepository(await sqliteOeffnen());
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   if (typeof indexedDB === 'undefined') return new InMemoryRegalRepository();
   return new RueckfallRegalRepository(async () => {
     const repo = new IndexedDbRegalRepository(indexedDB);
     await repo.bereit();
     return repo;
-  }, meldung);
+  }, { beiFehler });
 }
 
 /**
@@ -238,7 +254,7 @@ export function createRegalRepository(): RegalRepository {
  *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
  */
 export function createBingoRepository(): BingoRepository {
-  const meldung = (fehler: unknown) => console.warn('Bingospeicher nicht dauerhaft verfügbar:', fehler);
+  const beiFehler = (fehler: unknown) => console.warn('Bingospeicher nicht dauerhaft verfügbar:', fehler);
   if (Capacitor.isNativePlatform()) {
     return new RueckfallBingoRepository(async () => {
       const [{ sqliteOeffnen }, { capacitorDateiablage }, { SqliteBingoRepository }] = await Promise.all([
@@ -247,12 +263,12 @@ export function createBingoRepository(): BingoRepository {
         import('./SqliteBingoRepository'),
       ]);
       return new SqliteBingoRepository(await sqliteOeffnen(), capacitorDateiablage);
-    }, meldung);
+    }, { beiFehler, nurDauerhaft: true });
   }
   if (typeof indexedDB === 'undefined') return new InMemoryBingoRepository();
   return new RueckfallBingoRepository(async () => {
     const repo = new IndexedDbBingoRepository(indexedDB);
     await repo.bereit();
     return repo;
-  }, meldung);
+  }, { beiFehler });
 }

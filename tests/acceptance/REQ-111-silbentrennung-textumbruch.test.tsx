@@ -216,8 +216,25 @@ describe('REQ-111 Silbentrennung und Textumbruch', () => {
       if (t !== '') expect(t).toBe('auto');
     });
 
-    it('[REQ-111/AK-2] keine Stilregel der App schaltet die Silbentrennung wieder aus (hyphens: none/manual, auch in Komponenten-Stilen)', () => {
-      expect(fundeImQuellcode(TRENNUNG_AUS)).toEqual([]);
+    // Einzige Ausnahme seit 0.18.7: die Speicherwarnung (REQ-189 AK-3), erkennbar an [data-speicherwarnung].
+    it('[REQ-111/AK-2] keine Stilregel der App schaltet die Silbentrennung wieder aus (hyphens: none/manual, auch in Komponenten-Stilen), ausgenommen genau die Speicherwarnung', () => {
+      const ausnahmen: string[] = [];
+      const verstoss: string[] = [];
+      for (const f of quellDateien()) {
+        const text = ohneKommentare(fs.readFileSync(f, 'utf8'));
+        if (/\.css$/.test(f.pathname)) {
+          for (const b of cssBloecke(text)) {
+            if (funde(`x{${b.deklarationen}}`, TRENNUNG_AUS).length === 0) continue;
+            (b.selektoren.every((s) => s.includes('[data-speicherwarnung')) ? ausnahmen : verstoss).push(`${rel(f)}: ${b.selektoren.join(', ')}`);
+          }
+        } else if (funde(text, TRENNUNG_AUS).length > 0) {
+          // Komponente: Datei der Speicherwarnung, die Regel steht dort genau einmal (ggf. mit Präfix-Schreibweise).
+          const mal = [...text.matchAll(/\bhyphens\s*:\s*['"`](none|manual)['"`]/g)].length;
+          (/data-speicherwarnung/.test(text) && mal === 1 ? ausnahmen : verstoss).push(rel(f));
+        }
+      }
+      expect(verstoss).toEqual([]);
+      expect(ausnahmen, 'genau eine Ausnahme').toHaveLength(1);
     });
 
     it.each([

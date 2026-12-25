@@ -25,7 +25,7 @@ Die Priorität „Must“ und der Status „Abgestimmt“ stützen sich auf dies
 - Das System muss angelegte Bücher nach einem Neuladen oder Neustart der App mit unveränderten Angaben und Cover anzeigen, sowohl in den Buchlisten als auch in den Buchdetails.
 - Wenn der Nutzer eine Angabe eines angelegten Buches ändert, muss das System dauerhaft den geänderten Wert speichern, zum Beispiel beim Lesestatus (REQ-022).
 - Das System muss die dauerhafte Speicherung im Web-Prototyp im Browser und in der Android-App (APK) bieten.
-- Wenn im Web-Prototyp der Browser die dauerhafte Speicherung nicht zulässt, muss das System funktionsfähig bleiben und die Bücher mindestens bis zum nächsten Neuladen vorhalten.
+- Wenn im Web-Prototyp der Browser die dauerhafte Speicherung nicht zulässt, muss das System funktionsfähig bleiben und die Bücher mindestens bis zum nächsten Neuladen vorhalten. In der Android-App gibt es diesen Rückfall nicht, dort erscheint die Speicherwarnung (REQ-189).
 - Das System muss Buchdaten ausschließlich über die Repository-Schnittstelle speichern und laden (ADR-0002).
 
 ## Randbedingungen
@@ -65,7 +65,7 @@ Die Priorität „Must“ und der Status „Abgestimmt“ stützen sich auf dies
 - **Wenn** die App neu geladen bzw. neu gestartet wird
 - **Dann** hat das Buch den geänderten Wert
 
-### AK-7 Gesperrter Browser-Speicher
+### AK-7 Gesperrter Browser-Speicher (nur Web-Prototyp; Android: REQ-189)
 - **Gegeben** im Web-Prototyp lässt der Browser keine dauerhafte Speicherung zu
 - **Wenn** der Nutzer ein Buch anlegt und die App verwendet
 - **Dann** wird das Buch angelegt und angezeigt, und die App bleibt ohne Fehlermeldung und ohne Absturz bedienbar
@@ -106,3 +106,4 @@ Die Priorität „Must“ und der Status „Abgestimmt“ stützen sich auf dies
 |---|---|---|
 | 2026-11-10 | Erstellt nach CEO-Anweisung (Sprint 04, Teil A). Status „Abgestimmt“ auf ausdrückliche CEO-Anweisung | Anforderungsmanager |
 | 2026-11-23 | An REQ-060 und REQ-092 angepasst (REQ-092 Abgestimmt, CEO: „okay, freigegeben. Starte mit dem nächsten Prototypen“): Das Erscheinungsjahr wird über „Erschienen“ als JJJJ eingetragen (AK-1). Pflichtangaben sind Titel und Seitenzahl (AK-2). AK-5 widerspricht nicht und bleibt unverändert. Anlass ist ein CI-Befund in Sprint 10. Status unverändert | Anforderungsmanager |
+| 2026-12-25 | Anpassung 0.18.7 (REQ-189): Rückfall auf den Arbeitsspeicher nur noch im Web-Prototyp. Anforderung und Titel von AK-7 angepasst. Status unverändert | Anforderungsmanager |

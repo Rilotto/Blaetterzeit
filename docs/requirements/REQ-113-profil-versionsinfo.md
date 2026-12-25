@@ -27,7 +27,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 **Randbedingung: eine einzige Versionsquelle (Auslegung)**
 - Die Version wird an genau einer Stelle im Projekt gepflegt: im Feld `version` der `package.json`. Die angezeigte Version, der `versionName` der Android-APK und das Release-Tag werden daraus abgeleitet, damit sie nie auseinanderlaufen.
-- Aktueller Stand: 0.18.6, angezeigt „0.18.6“.
+- Aktueller Stand: 0.18.7, angezeigt „0.18.7“.
 
 ## Akzeptanzkriterien
 
@@ -37,10 +37,10 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat einen Pfeil „›“
 
-### AK-2 Aktuelle Version 0.18.6
-- **Gegeben** die zentrale Versionsquelle enthält 0.18.6
+### AK-2 Aktuelle Version 0.18.7
+- **Gegeben** die zentrale Versionsquelle enthält 0.18.7
 - **Wenn** die Seite „Profil“ angezeigt wird
-- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.18.6“
+- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.18.7“
 
 ### AK-3 Anzeigeformat
 - **Gegeben** die zentrale Versionsquelle enthält 0.12.0 bzw. 0.11.2 bzw. 1.0.0
@@ -97,3 +97,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-12-23 | Version 0.18.4. Mini-Änderung (Auslegung SM): aktueller Stand und AK-2 auf 0.18.4 (Anzeige nach AK-3 „0.18.4“). AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-25 | Version 0.18.5. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.5; Zeilenreihenfolge in Anforderung und AK-1 um „Buchschatten“ (REQ-157, bisher nicht nachgezogen) und „Deine Startseite“ (REQ-178) ergänzt. AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-25 | Version 0.18.6. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.6. AK-3 unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-25 | Version 0.18.7. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.7. AK-3 unverändert. Status unverändert | Anforderungsmanager |

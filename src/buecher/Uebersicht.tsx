@@ -1,14 +1,18 @@
 import { useAutorText } from '@/design/designwahl';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import iconLupe from '@/assets/icons/icon-lupe.png';
 import iconBuch from '@/assets/icons/icon-offenes-buch.png';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import Icon from '@/components/Icon';
 import { buchFormAttr, coverBreite, coverFlaecheStil, coverFlaecheStilFuer, coverHoehe } from '@/components/coverFlaeche';
 import type { Buch } from '@/domain/buch';
+import { filterAnwenden, filterAnzahl, LEERER_FILTER, ohneWarnungsangabe, type Buchfilter } from '@/domain/buchfilter';
 import { alphabetisch, anzahlText, kartenzusatz, suchen, suchfeldText } from '@/domain/uebersicht';
 import type { AnsichtRepository, Uebersichtsansicht } from '@/storage';
-import { uebersichtFarbe, textstufe, pillenhoehe, kartenSchatten, abstand, stilRolle } from '@/theme';
+import { buchfilterFarbe, uebersichtFarbe, textstufe, pillenhoehe, kartenSchatten, abstand, stilRolle } from '@/theme';
+import { AktiveFilter, KeinTreffer, Trichter } from './BuchfilterAnzeige';
+import BlattFilter from './BlattFilter';
+import type { BuchfilterStand } from './buchfilterStand';
 import Filterleiste from './Filterleiste';
 import type { FilterDefinition } from './filterKonfiguration';
 import { seitenRand } from './layout';
@@ -48,6 +52,8 @@ interface Props {
   datum?: (buch: Buch) => string;
   /** Hinweis, wenn die Liste auch ohne Suche leer ist („Wunschliste“, REQ-179 AK-3). */
   leer?: { text: string; attribute?: Record<string, string> };
+  /** Buchfilter mit Trichter (REQ-187, REQ-188); ohne Angabe filtert diese Übersicht nicht. */
+  buchfilter?: BuchfilterStand;
 }
 
 const zeileStil: CSSProperties = {
@@ -57,13 +63,16 @@ const zeileStil: CSSProperties = {
   padding: `0 ${seitenRand}px`,
 };
 
+const suchzeileStil: CSSProperties = { ...zeileStil, gap: abstand('m'), marginTop: abstand('l') };
+
 const suchfeldRahmenStil: CSSProperties = {
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
   gap: abstand('s'),
+  flex: '1 1 auto',
+  minWidth: 0,
   height: '46px',
-  margin: `${abstand('l')} ${seitenRand}px 0`,
   padding: `0 ${abstand('l')}`,
   borderRadius: '9999px',
   border: `1.5px solid ${uebersichtFarbe('suchfeldRahmen')}`,
@@ -232,6 +241,15 @@ const leerStil: CSSProperties = {
   color: uebersichtFarbe('fortschrittText'),
 };
 
+/** Hinweis direkt unter der Anzahlzeile (REQ-188). */
+const hinweisStil: CSSProperties = {
+  margin: `${abstand('s')} 0 0`,
+  padding: `0 ${seitenRand}px`,
+  ...textstufe('meta'),
+  lineHeight: 1.3,
+  color: buchfilterFarbe('hinweis'),
+};
+
 const datumStil: CSSProperties = {
   margin: `${abstand('xs')} 0 0`,
   ...textstufe('meta'),
@@ -388,11 +406,11 @@ function useAnsicht(repo: AnsichtRepository, listeId: string): [Uebersichtsansic
   return [stand?.liste === listeId ? stand.ansicht : undefined, waehlen];
 }
 
-/** Bücher der Liste: Filterlogik des Filters, dann Suche, dann A–Z (REQ-036, REQ-038, REQ-040, REQ-042). */
-export function buecherDerListe(filter: FilterDefinition | undefined, buecher: Buch[], suche: string): Buch[] {
+/** Bücher der Liste vor Buchfilter und Suche: Filterlogik der Pille bzw. eigene Auswahl (REQ-036, REQ-040, REQ-042). */
+function buecherDerListe(filter: FilterDefinition | undefined, auswahl: Props['auswahl'], buecher: Buch[]): Buch[] {
+  if (auswahl) return auswahl(buecher);
   const ergebnis = filter?.logik?.(buecher);
-  const auswahl = Array.isArray(ergebnis) ? ergebnis : [];
-  return alphabetisch(suchen(auswahl, suche));
+  return Array.isArray(ergebnis) ? ergebnis : [];
 }
 
 /**
@@ -416,31 +434,51 @@ export default function Uebersicht({
   sortierung,
   datum,
   leer,
+  buchfilter,
 }: Props) {
   const [ansicht, ansichtWaehlen] = useAnsicht(ansichtRepository, listeId);
   const definition = filter.find((f) => f.id === listeId);
-  const inhalt = (s: string) => (buecher === undefined ? undefined : auswahl ? suchen(auswahl(buecher), s) : buecherDerListe(definition, buecher, s));
-  const liste = inhalt(suche);
-  const istLeer = leer !== undefined && inhalt('')?.length === 0;
+  const aktiverFilter = buchfilter?.filter ?? LEERER_FILTER;
+  const mitFilter = filterAnzahl(aktiverFilter) > 0;
+  const alle = useMemo(() => (buecher === undefined ? undefined : buecherDerListe(definition, auswahl, buecher)), [buecher, definition, auswahl]);
+  const gefiltert = useMemo(() => alle && (mitFilter ? filterAnwenden(alle, aktiverFilter) : alle), [alle, mitFilter, aktiverFilter]);
+  const liste = useMemo(() => {
+    if (gefiltert === undefined) return undefined;
+    const treffer = suchen(gefiltert, suche);
+    // Eine eigene Auswahl ist schon sortiert, sonst A–Z (REQ-036).
+    return auswahl ? treffer : alphabetisch(treffer);
+  }, [gefiltert, suche, auswahl]);
+  const istLeer = leer !== undefined && alle?.length === 0;
+  const keinTreffer = mitFilter && !!alle?.length && gefiltert?.length === 0;
+  const ohneAngabe = useMemo(() => (liste && aktiverFilter.ohneWarnungen.length > 0 ? ohneWarnungsangabe(liste) : 0), [liste, aktiverFilter]);
+  // Trefferzahl im Blatt „Filter“: in dieser Übersicht einschließlich Suchtext (REQ-187).
+  const zaehlen = useCallback((f: Buchfilter) => suchen(filterAnwenden(alle ?? [], f), suche).length, [alle, suche]);
+  const [blattOffen, setBlattOffen] = useState(false);
+  // Ohne Bücher kein Trichter; solange sie laden, bleibt sein Platz schon belegt.
+  const trichter = buchfilter !== undefined && buecher?.length !== 0;
   const beschriftung = suchfeldText(listenname);
 
   return (
     <div data-uebersicht={listeId} data-ansicht={ansicht ?? ''} style={{ paddingBottom: abstand('xl') }}>
       {kopf}
       {ohneFilterleiste ? null : <Filterleiste filter={filter} buecher={buecher ?? []} aktivId={listeId} onAntippen={onFilter} />}
-      <label style={suchfeldRahmenStil}>
-        <Icon datei="icon-lupe.png" url={iconLupe} farbe={uebersichtFarbe('suchfeldIcon')} groesse={20} />
-        <input
-          type="search"
-          data-suchfeld=""
-          data-bz-eingabe=""
-          aria-label={beschriftung}
-          placeholder={beschriftung}
-          value={suche}
-          onChange={(e) => onSuche(e.target.value)}
-          style={suchfeldStil}
-        />
-      </label>
+      <div style={suchzeileStil}>
+        <label style={suchfeldRahmenStil}>
+          <Icon datei="icon-lupe.png" url={iconLupe} farbe={uebersichtFarbe('suchfeldIcon')} groesse={20} />
+          <input
+            type="search"
+            data-suchfeld=""
+            data-bz-eingabe=""
+            aria-label={beschriftung}
+            placeholder={beschriftung}
+            value={suche}
+            onChange={(e) => onSuche(e.target.value)}
+            style={suchfeldStil}
+          />
+        </label>
+        {trichter ? <Trichter anzahl={filterAnzahl(aktiverFilter)} onAntippen={() => buecher && setBlattOffen(true)} /> : null}
+      </div>
+      {trichter && mitFilter ? <AktiveFilter filter={aktiverFilter} buecher={buecher ?? []} onFilter={buchfilter.onFilter} /> : null}
       <div style={{ ...zeileStil, marginTop: abstand('l') }}>
         <p data-buecherzahl="" style={anzahlStil}>
           {liste === undefined ? '' : anzahlText(liste.length)}
@@ -474,6 +512,12 @@ export default function Uebersicht({
           {sortierung?.text ?? 'Zuletzt'}
         </button>
       </div>
+      {ohneAngabe > 0 ? (
+        <p data-filter-hinweis="" style={hinweisStil}>
+          {`${ohneAngabe} davon ohne Angabe zu Inhaltswarnungen`}
+        </p>
+      ) : null}
+      {keinTreffer ? <KeinTreffer onZuruecksetzen={() => buchfilter?.onFilter(LEERER_FILTER)} /> : null}
       {istLeer ? (
         <p {...leer.attribute} style={leerStil}>
           {leer.text}
@@ -492,6 +536,19 @@ export default function Uebersicht({
           ))}
         </ul>
       )}
+      {blattOffen && buchfilter && buecher ? (
+        <BlattFilter
+          filter={aktiverFilter}
+          buecher={buecher}
+          kataloge={buchfilter.kataloge}
+          zaehlen={zaehlen}
+          onAnwenden={(neu) => {
+            buchfilter.onFilter(neu);
+            setBlattOffen(false);
+          }}
+          onSchliessen={() => setBlattOffen(false)}
+        />
+      ) : null}
     </div>
   );
 }

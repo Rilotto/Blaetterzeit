@@ -106,6 +106,13 @@ function ausZeile(z: Record<string, unknown>): Buch {
 }
 
 /**
+ * Alle gespeicherten Buchzeilen vollständig lesen, ohne sie auszuwerten. Gehört auch zum Öffnen der Datenbank (REQ-189):
+ * Eine beschädigte Tabelle lässt die Abfrage scheitern, eine einzelne inhaltlich ungültige Zeile nicht.
+ */
+export const buchzeilenLesen = (db: SqlVerbindung): Promise<Record<string, unknown>[]> =>
+  db.abfragen<Record<string, unknown>>(`SELECT ${SPALTEN} FROM buch ORDER BY rowid`);
+
+/**
  * Bücher auf dem Gerät in der SQLite-Tabelle `buch` (Migrationen 2 bis 10, REQ-034, REQ-024, REQ-041, REQ-045, REQ-049, REQ-052–059, REQ-063, REQ-072, REQ-085; Buchfarbe Migration 19, REQ-163; Kriterienauswahl Migration 20, REQ-164; „keine Warnungen“ Migration 22, REQ-174; Buchtexte Migration 23, REQ-176; Wunschlisten-Zeitpunkt Migration 24, REQ-179).
  * Reihenfolge = Reihenfolge des Anlegens (rowid bleibt beim Überschreiben erhalten).
  */
@@ -117,8 +124,15 @@ export class SqliteBookRepository implements BookRepository {
   }
 
   async list(): Promise<Buch[]> {
-    const zeilen = await this.db.abfragen<Record<string, unknown>>(`SELECT ${SPALTEN} FROM buch ORDER BY rowid`);
-    return zeilen.map(ausZeile);
+    // Eine inhaltlich ungültige Zeile fehlt nur selbst (REQ-189, AK-11); sie bleibt unverändert gespeichert.
+    return (await buchzeilenLesen(this.db)).flatMap((z) => {
+      try {
+        return [ausZeile(z)];
+      } catch (fehler) {
+        console.warn('Gespeichertes Buch ist ungültig und wird ausgelassen:', z.id, fehler);
+        return [];
+      }
+    });
   }
 
   async get(id: string): Promise<Buch | undefined> {

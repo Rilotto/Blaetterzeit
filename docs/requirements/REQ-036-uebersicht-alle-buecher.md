@@ -37,7 +37,7 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 - Das System darf den Schloss-/Häkchen-Schalter und die Pille „Mehr ⌄“ aus dem Referenzbild nicht darstellen.
 
 **Inhalt**
-- Das System muss in der Übersicht alle gespeicherten Bücher (REQ-034) unabhängig vom Lesestatus darstellen, ohne Begrenzung der Anzahl.
+- Das System muss in der Übersicht alle gespeicherten Bücher (REQ-034) unabhängig vom Lesestatus darstellen, ohne Begrenzung der Anzahl. Ist ein Buchfilter aktiv, zeigt sie nur die passenden (REQ-188).
 - Das System muss die Bücher alphabetisch von A bis Z nach Buchtitel anordnen.
 - Wenn kein Buch vorhanden ist, muss das System an Stelle der Bücher nichts darstellen.
 
@@ -46,7 +46,7 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 - Wenn der Nutzer in einer Übersicht die Filterpille „Für dich“ antippt, muss das System die Seite „Bücher“ mit ihren Abschnitten und „Für dich“ als aktivem Filter anzeigen (CEO: „Hier soll einfach erstmal die Übersicht wie gehabt bleiben.“).
 
 **Anzahlzeile und Sortierknopf**
-- Das System muss die Anzahl der aktuell in der Liste dargestellten Bücher als „<n> Bücher“ darstellen, bei genau einem Buch als „1 Buch“; während einer Suche zählt es die Treffer (CEO: „ja“).
+- Das System muss die Anzahl der aktuell in der Liste dargestellten Bücher als „<n> Bücher“ darstellen, bei genau einem Buch als „1 Buch“; während einer Suche zählt es die Treffer (CEO: „ja“), bei aktivem Buchfilter die passenden Bücher (REQ-188).
 - Das System muss den Sortierknopf „Zuletzt“ darstellen. Wenn der Nutzer ihn antippt, darf sich in der App nichts ändern (Funktion: To-do-Liste). Ausnahme: In der Übersicht „Wunschliste“ zeigt und wechselt der Sortierknopf die Sortierung (REQ-179).
 
 **Navigation**
@@ -58,6 +58,8 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 - Das System muss alle Farben aus bestehenden Farbrubriken beziehen, Zuordnung nach dem Referenzbild (CEO: „wie im Screenshot mit den bestehenden Farben“). Konkrete Farbwerte sind kein Akzeptanzkriterium.
 
 ## Akzeptanzkriterien
+
+Alle AKs gelten ohne aktiven Buchfilter; mit Buchfilter gilt REQ-188.
 
 ### AK-1 Kopfbereich bleibt erhalten, ohne Zahlen
 - **Gegeben** die Übersicht „Alle Bücher“ ist geöffnet
@@ -146,3 +148,4 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 | 2026-11-12 | CEO-Antworten Runde 2: Filterpillen ändern die Liste (neu AK-11), Anzahl zählt Suchtreffer (neu AK-10). Status bleibt Entwurf | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort Runde 3, F1: „Für dich“ führt zurück zur Seite „Bücher“ (neu AK-12); „Gerade am Lesen“: REQ-042. Status bleibt Entwurf | Anforderungsmanager |
 | 2026-12-25 | Mini-Änderung 0.18.5 (REQ-179): Sortierknopf in der Übersicht „Wunschliste“ hat eine Funktion. Anforderung und AK-5 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-25 | Anpassung 0.18.7 (REQ-187, REQ-188): Inhalt und Anzahlzeile berücksichtigen den Buchfilter, AKs gelten ohne aktiven Buchfilter. Status unverändert | Anforderungsmanager |

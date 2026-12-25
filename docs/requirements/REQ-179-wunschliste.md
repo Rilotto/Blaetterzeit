@@ -35,7 +35,7 @@ Bilder: [Startseite, Bilder 2–4](referenzen/KONZEPT-018-5-startseite.png), [Pi
 - Die Pille und „Alle ansehen ›“ müssen dieselbe Übersicht „Wunschliste“ öffnen, aufgebaut wie die übrigen Übersichten (REQ-036 bis REQ-038) mit Suche, Anzahl und Raster/Liste. Die Pille „Wunschliste“ ist dort aktiv.
 - **Auslegung:** Auch von der Startseite aus öffnet sich die Übersicht im Reiter „Bücher“, der Menüpunkt „Bücher“ ist dann aktiv. Android-Zurück und der Menüpunkt „Start“ führen zur Startseite.
 - **Auslegung:** Das leere Suchfeld zeigt „In Wunschliste suchen“ (Muster REQ-040).
-- Ist die Wunschliste leer, muss die Übersicht denselben Hinweistext zeigen. Eine Suche ohne Treffer zeigt ihn nicht (**Auslegung**).
+- Ist die Wunschliste leer, muss die Übersicht denselben Hinweistext zeigen. Eine Suche ohne Treffer zeigt ihn nicht (**Auslegung**). Passt nur wegen des Buchfilters kein Buch, gilt REQ-188.
 
 **Sortierung**
 - Das System muss die Sortierungen „A–Z“ (nach Titel) und „Neueste zuerst“ anbieten. Voreinstellung ist „Neueste zuerst“. Die Wahl gilt gemeinsam für Startseite und Übersicht und wird dauerhaft gespeichert (ADR-0002).
@@ -105,7 +105,7 @@ Bilder: [Startseite, Bilder 2–4](referenzen/KONZEPT-018-5-startseite.png), [Pi
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Filter nach Attributen (0.18.7), Bücher direkt aus dem Bereich zur Wunschliste hinzufügen.
+- Buchfilter (REQ-187, REQ-188; wirkt nur in der Übersicht, nicht im Bereich der Startseite), Bücher direkt aus dem Bereich zur Wunschliste hinzufügen.
 - Funktion des Sortierknopfs in den anderen Übersichten (REQ-036).
 - Anzeige des Zeitpunkts.
 
@@ -126,3 +126,4 @@ Bilder: [Startseite, Bilder 2–4](referenzen/KONZEPT-018-5-startseite.png), [Pi
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus den CEO-Entscheidungen vom 2026-12-25 (Plan 0.18.5), Konzept bestätigt („Sieht alles super aus!“) und beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Anpassung 0.18.7 (REQ-187, REQ-188): Leertext und Abgrenzung um den Buchfilter ergänzt. AKs unverändert. Status unverändert | Anforderungsmanager |

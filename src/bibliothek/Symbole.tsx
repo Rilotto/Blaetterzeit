@@ -104,6 +104,14 @@ const PFADE: Record<string, ReactNode> = {
   breite: <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" />,
   // „→|←“ Zusammenschieben (REQ-146), Pfad aus dem Prototyp.
   schieben: <path d="M2.5 12h7M6.5 9l3 3-3 3M21.5 12h-7M17.5 9l-3 3 3 3M12 5v14" />,
+  // Buchfilter (REQ-187) und Speicherwarnung (REQ-189).
+  trichter: <path d="M4 5h16l-6.2 7.4v4.8L10.2 20v-7.6z" />,
+  buchAusruf: (
+    <>
+      <path d="M12 6.8C10 5 7 4.4 2.8 4.6v13.6c4.2-.2 7.2.4 9.2 2.2 2-1.8 5-2.4 9.2-2.2V4.6C17 4.4 14 5 12 6.8z" />
+      <path d="M12 9.5v4.2M12 16.6v.1" />
+    </>
+  ),
 };
 
 export type LinienSymbol =
@@ -127,7 +135,9 @@ export type LinienSymbol =
   | 'runter'
   | 'hoehe'
   | 'breite'
-  | 'schieben';
+  | 'schieben'
+  | 'trichter'
+  | 'buchAusruf';
 
 /** Eigenes Linien-Icon (viewBox 24, Strich 1,6, runde Enden), Farbe über `currentColor`. */
 export function Linie({ name, groesse = 22, stil }: { name: LinienSymbol; groesse?: number; stil?: CSSProperties }) {

@@ -6,7 +6,7 @@ import { sichernStil } from '@/buchdetails/BlattUnten';
 import Icon from '@/components/Icon';
 import Symbolbild from '@/components/Symbolbild';
 import { NAME_MAX, sortiertAZ, type Katalog, type KatalogAbschnitt } from '@/domain/katalog';
-import { abstand, auswahlFarbe, stilRolle, textstufe } from '@/theme';
+import { abstand, auswahlFarbe, buchfilterFarbe, stilRolle, textstufe } from '@/theme';
 
 // Bausteine der Fenster für Genres, Tropes und Inhaltswarnungen (REQ-170 bis REQ-174), nach KONZEPT-018-3-*.png.
 
@@ -19,7 +19,7 @@ const knopfBasis: CSSProperties = {
 
 export const pillenStil: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: abstand('s'), marginTop: abstand('s') };
 
-const pilleStil = (an: boolean, gesperrt: boolean): CSSProperties => ({
+const pilleStil = (an: boolean, gesperrt: boolean, ausschluss = false): CSSProperties => ({
   ...knopfBasis,
   boxSizing: 'border-box',
   display: 'inline-flex',
@@ -37,12 +37,21 @@ const pilleStil = (an: boolean, gesperrt: boolean): CSSProperties => ({
   lineHeight: 1.2,
   textAlign: 'left',
   ...(gesperrt ? { opacity: 0.45, cursor: 'default' } : {}),
+  ...(an && ausschluss
+    ? {
+        border: `1.5px solid ${buchfilterFarbe('ausschluss')}`,
+        backgroundColor: auswahlFarbe('pilleFlaeche'),
+        color: buchfilterFarbe('ausschluss'),
+        textDecoration: 'line-through',
+      }
+    : {}),
 });
 
 /** Umschaltbare Pille: gewählt vollfarbig, im Stil „Feuilleton“ wie ein aktiver Reiter (REQ-071 F4). */
 export function Pille({
   an,
   gesperrt = false,
+  ausschluss = false,
   attribute,
   onAntippen,
   children,
@@ -50,6 +59,8 @@ export function Pille({
   an: boolean;
   /** Nicht wählbar, weil die Obergrenze erreicht ist. */
   gesperrt?: boolean;
+  /** Gewählt heißt ausgeschlossen: durchgestrichen statt vollfarbig (Buchfilter, REQ-187). */
+  ausschluss?: boolean;
   attribute: Record<`data-${string}`, string>;
   onAntippen: () => void;
   children: ReactNode;
@@ -62,7 +73,7 @@ export function Pille({
       aria-pressed={an}
       aria-disabled={gesperrt || undefined}
       onClick={gesperrt ? undefined : onAntippen}
-      style={pilleStil(an, gesperrt)}
+      style={pilleStil(an, gesperrt, ausschluss)}
     >
       {children}
     </button>
@@ -153,7 +164,7 @@ export function AbschnittKnopf({ name, anzahl, offen, onUmschalten }: { name: st
   );
 }
 
-const feldRahmenStil: CSSProperties = {
+export const feldRahmenStil: CSSProperties = {
   boxSizing: 'border-box',
   width: '100%',
   minHeight: '46px',
@@ -162,7 +173,7 @@ const feldRahmenStil: CSSProperties = {
   backgroundColor: auswahlFarbe('feldFlaeche'),
 };
 
-const eingabeStil: CSSProperties = {
+export const eingabeStil: CSSProperties = {
   flex: '1 1 auto',
   minWidth: 0,
   margin: 0,

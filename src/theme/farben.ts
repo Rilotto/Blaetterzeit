@@ -1745,3 +1745,65 @@ export const bingoKonfettiFarben = (id: FarbdesignId): string[] => {
 /** Schatten unter einem Sticker aus der Galerie und unter einem gezogenen Feld. */
 export const bingoStickerSchatten = `drop-shadow(0 1px 2px color-mix(in srgb, ${schattenFarbe} 35%, transparent))`;
 export const bingoZiehSchatten = `0 8px 20px color-mix(in srgb, ${schattenFarbe} 30%, transparent)`;
+
+/** Farbrollen des Buchfilters (REQ-187, REQ-188): Trichter, Blatt „Filter“, Pillen der aktiven Filter, leeres Ergebnis. */
+export type BuchfilterFarbrolle =
+  | "trichterFlaeche"
+  | "trichterRahmen"
+  | "trichterIcon"
+  | "trichterAktiv"
+  | "plaketteFlaeche"
+  | "plaketteSchrift"
+  | "ausschluss"
+  | "aktivFlaeche"
+  | "aktivSchrift"
+  | "hinweis"
+  | "symbolFlaeche"
+  | "symbol"
+  | "leerText"
+  | "nebenknopfRahmen"
+  | "nebenknopfSchrift";
+
+export const buchfilterFarbrollen: Record<BuchfilterFarbrolle, FarbrubrikId> = {
+  trichterFlaeche: "kartenflaeche",
+  trichterRahmen: "ghostframe",
+  trichterIcon: "tertiaer",
+  trichterAktiv: "primaer",
+  plaketteFlaeche: "primaer",
+  plaketteSchrift: "hintergrund",
+  ausschluss: "primaer",
+  aktivFlaeche: "sekundaer",
+  aktivSchrift: "dunkelbraun",
+  hinweis: "tertiaer",
+  symbolFlaeche: "ghost",
+  symbol: "tertiaer",
+  leerText: "dunkelbraun",
+  nebenknopfRahmen: "sekundaer",
+  nebenknopfSchrift: "primaer",
+};
+
+/** CSS-Ausdruck einer Farbrolle des Buchfilters. */
+export const buchfilterFarbe = (rolle: BuchfilterFarbrolle): string =>
+  rubrikFarbe(buchfilterFarbrollen[rolle]);
+
+/** Farbrollen der Speicherwarnung (REQ-189). */
+export type SpeicherwarnungFarbrolle =
+  | "symbolFlaeche"
+  | "symbol"
+  | "ueberschrift"
+  | "text"
+  | "karteFlaeche"
+  | "karteTitel";
+
+export const speicherwarnungFarbrollen: Record<SpeicherwarnungFarbrolle, FarbrubrikId> = {
+  symbolFlaeche: "ghost",
+  symbol: "primaer",
+  ueberschrift: "tertiaer",
+  text: "dunkelbraun",
+  karteFlaeche: "kartenflaeche",
+  karteTitel: "primaer",
+};
+
+/** CSS-Ausdruck einer Farbrolle der Speicherwarnung. */
+export const speicherwarnungFarbe = (rolle: SpeicherwarnungFarbrolle): string =>
+  rubrikFarbe(speicherwarnungFarbrollen[rolle]);

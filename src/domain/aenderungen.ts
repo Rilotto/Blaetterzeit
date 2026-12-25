@@ -21,6 +21,14 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.18.7',
+    punkte: [
+      { stichwort: 'Filter', text: 'Finde Bücher nach Genre, Tropes, Format, Sternen und mehr. Tippe dafür auf den Trichter neben der Suche.' },
+      { stichwort: 'Inhaltswarnungen', text: 'Blende Bücher mit Themen aus, die du nicht lesen möchtest.' },
+      { stichwort: 'Sicherheit', text: 'Kann die App deine Bücher einmal nicht laden, sagt sie dir jetzt Bescheid.' },
+    ],
+  },
+  {
     version: '0.18.6',
     punkte: [
       { stichwort: 'Bingo', text: 'Leg dir ein Jahresbingo mit eigenen Aufgaben an oder lass den Würfel entscheiden.' },

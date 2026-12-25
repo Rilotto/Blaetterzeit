@@ -229,7 +229,7 @@ export default function StatistikAnsicht({ buecher, repository, bildspeicher, ei
   const [frontcover, setFrontcover] = useState<Record<string, string>>({});
   useEffect(() => {
     let aktiv = true;
-    void Promise.all(alle.map(async (b) => [b.id, await speicher.get(b.id, 'cover')] as const))
+    void Promise.all(alle.map(async (b) => [b.id, await speicher.get(b.id, 'cover').catch(() => undefined)] as const))
       .then((paare) => {
         if (!aktiv) return;
         const neu: Record<string, string> = {};
