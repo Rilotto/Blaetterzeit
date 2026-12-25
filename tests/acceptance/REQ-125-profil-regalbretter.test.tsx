@@ -119,7 +119,7 @@ describe('REQ-125 Profil › Regalbretter', () => {
       await profil();
       const karte = q('[data-profil-karte]')!;
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm(q('[data-zeile-bezeichnung]', z)?.textContent ?? z.textContent).split(' ')[0]);
-      expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo']);
+      expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Deine', 'Logo', 'Autorennamen', 'Versionsinfo']);
       const z = zeile()!;
       expect(z.previousElementSibling).toBe(q('[data-profil-zeile="hintergrundbild"]'));
       expect(z.nextElementSibling).toBe(q('[data-profil-zeile="buchschatten"]')); // Sprint 17 (REQ-157)

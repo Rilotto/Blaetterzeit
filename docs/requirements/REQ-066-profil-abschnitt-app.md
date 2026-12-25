@@ -20,7 +20,7 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 ## Anforderung (Satzschablone)
 
 - Das System muss in der Zielansicht des Menüpunkts „Profil“ einen Abschnitt mit der Überschrift „App“ in der Schriftgrößenstufe „Label“ (REQ-065) darstellen.
-- Das System muss unter dieser Überschrift eine Karte darstellen, die die Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113) in dieser Reihenfolge enthält (**Auslegung**: Reihenfolge an REQ-156 angeglichen) und genauso aussieht wie die Karte „Ausgabe“ in den Buchdetails (REQ-056): dieselbe Kartenfläche (heller als der Hintergrund) sowie dieselbe Zeilengestaltung, Trennlinien und Pfeile.
+- Das System muss unter dieser Überschrift eine Karte darstellen, die die Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Deine Startseite“ (REQ-178), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113) in dieser Reihenfolge enthält (**Auslegung**: Reihenfolge an REQ-156 angeglichen) und genauso aussieht wie die Karte „Ausgabe“ in den Buchdetails (REQ-056): dieselbe Kartenfläche (heller als der Hintergrund) sowie dieselbe Zeilengestaltung, Trennlinien und Pfeile.
 - Das System muss in der Zeile „Design“ rechts die aktuelle Wahl als „<Farbdesign> · <Schrift> ›“ anzeigen (z. B. „Pergament · Fraunces ›“). Bei unterschiedlicher Überschriften- und Text-Schrift steht als Schrift „<Überschriften> / <Text>“ (REQ-158).
 - Wenn der Nutzer die Zeile „Design“ antippt, muss das System das Fenster „Design“ (REQ-067) öffnen.
 - Die Zielansicht „Profil“ zeigt nicht mehr „under construction :)“.
@@ -31,7 +31,7 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 ### AK-1 Abschnitt „App“ mit Karte und Zeile „Design“
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
-- **Dann** erscheint die Überschrift „App“ in der Stufe „Label“ und darunter eine Karte mit genau den Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113), in dieser Reihenfolge
+- **Dann** erscheint die Überschrift „App“ in der Stufe „Label“ und darunter eine Karte mit genau den Zeilen „Design“, „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Deine Startseite“ (REQ-178), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113), in dieser Reihenfolge
 - **Und** „under construction :)“ wird nicht angezeigt
 - **Und** die Karte verwendet für Fläche, Zeilen, Trennlinien und Pfeil (bei allen Zeilen) dieselben Farbrollen und dieselbe Gestaltung wie die Karte „Ausgabe“ (REQ-056); ihre Fläche hebt sich hell vom Hintergrund ab
 
@@ -84,3 +84,4 @@ Abstimmung des Mockups des Scrum Masters (CEO, wörtlich): „Deine Ideen gefall
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-157): Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“ ergänzt. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158, REQ-160): Beispiel „Klassisch“ → „Pergament“, „Salbei“ → „Salbeigarten“, Schriftformat bei zwei Schriften. Anforderung und AK angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-22 | Mini-Änderung (0.18.1): Zeile „Versionsinfo“ hat jetzt einen Pfeil (REQ-166). AK-1 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-25 | Mini-Änderung 0.18.5 (REQ-178): Zeile „Deine Startseite“ zwischen „Buchschatten“ und „Logo“. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |

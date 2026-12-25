@@ -465,7 +465,7 @@ export default function BuchDetails({
   const statusWaehlen = (status: LesestatusId) => {
     if (!buch || buch.status === status) return;
     // Der Status gilt sofort; ohne „Beendet am“ folgt beim Wechsel auf *gelesen* die Abfrage (REQ-167).
-    speichern(statusSetzen(buch, status));
+    speichern(statusSetzen(buch, status, jetzt()));
     if (status === 'gelesen' && buch.beendetAm === undefined) setBeendetFrage('heute');
   };
 

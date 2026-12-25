@@ -62,7 +62,7 @@ Die Ecken von B und C beschreiben die vom CEO gezeigten Vorschläge. Maßgeblich
 ### AK-1 Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“
 - **Gegeben** die Seite „Profil“
 - **Wenn** der Nutzer die Karte „App“ betrachtet
-- **Dann** stehen die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
+- **Dann** stehen die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“ (REQ-178), „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
 - **Und** „Buchschatten“ trägt einen Pfeil
 
 ### AK-2 Fenster „Buchschatten“
@@ -144,3 +144,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 |---|---|---|
 | 2026-12-09 | Erstellt aus Sprint-17-Planung S17-1 (CEO-Entscheidungen 2026-12-08/09). Auslegungen: kein Wert in der Zeile, Beispielbücher der Vorschau, Beschriftungen der Regler, Umfang „überall“, Feuilleton, schwarzer Schatten in dunklen Designs, Regler „Schatten“ ändert die Ecken nicht. Status „Entwurf“ | Anforderungsmanager |
 | 2026-12-09 | CEO-Antworten eingearbeitet: Standard = heutiges Aussehen (heutiger Schatten als fester Punkt zwischen „Aus“ und „Papier“, Ecken 6 px bezogen auf 112 px Coverbreite, proportionale Skalierung als Auslegung); Anforderung, Tabelle, AK-3, AK-4, AK-5, AK-7 angepasst. Vom CEO mit diesen Änderungen bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-25 | Mini-Änderung 0.18.5 (REQ-178): Zeile „Deine Startseite“ zwischen „Buchschatten“ und „Logo“. AK-1 angepasst. Status unverändert | Anforderungsmanager |

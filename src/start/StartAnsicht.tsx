@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import type { Bildquelle } from '@/bild/bildquelle';
 import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
@@ -9,7 +9,9 @@ import Flamme from '@/buchdetails/Flamme';
 import Fortschritt from '@/buchdetails/Fortschritt';
 import { ZitatQuelle } from '@/buchdetails/reiter/Notizbuch';
 import type { ReiterId } from '@/buchdetails/reiter/rezension';
-import { geradeAmLesenTitel } from '@/buecher/filterKonfiguration';
+import { alleAnsehenStil, Bucheintrag, buchreiheStil } from '@/buecher/AbschnittNochZuLesen';
+import { geradeAmLesenTitel, WUNSCHLISTE_FILTER_ID } from '@/buecher/filterKonfiguration';
+import { seitenRand } from '@/buecher/layout';
 import {
   standardAnsichtRepository,
   standardBildspeicher,
@@ -37,9 +39,11 @@ import {
   tageszeit,
   uhrzeitText,
 } from '@/domain/startseite';
+import { sichtbareStartbereiche, type StartbereichId } from '@/domain/startbereiche';
+import { STANDARD_WUNSCH_SORTIERUNG, WUNSCHLISTE_LEER, WUNSCHLISTE_NAME, wunschbuecher, wunschlisteSortiert } from '@/domain/wunschliste';
 import { kalender, serie, serieZustand, zeitraumartSpeichern, zeitraumFuer } from '@/domain/statistik';
 import { STANDARD_ZITAT, tagesnummer, wahlAlsText, wahlAusText, zitatAnzeige, zitatDesTagesWaehlen, type Zitat } from '@/domain/zitat';
-import type { MenuePunktId } from '@/navigation/menu';
+import type { MenuePunktId, NavigationsZiel } from '@/navigation/menu';
 import { useMinutentakt, useUhr } from '@/plattform/uhr';
 import { KalenderKarte } from '@/statistik/Kalender';
 import Regal from '@/regal/Regal';
@@ -47,12 +51,13 @@ import { regalBuecher, regalVarianteLaden, STANDARD_REGAL_VARIANTE, type RegalBu
 import type { AnsichtRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
 import { abstand, bildschirmrand, kartenSchatten, startFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
+import { startEinstellungenLaden, type StartEinstellungen } from './startEinstellungen';
 import GelesenUebersicht from './GelesenUebersicht';
 import TageszeitIcon from './TageszeitIcon';
 
 export interface StartAnsichtProps {
   /** Wechsel des Menüpunkts (z. B. „Diese Woche“ → „Statistik“, REQ-103 AK-2); kommt von der App. */
-  navigieren?: (id: MenuePunktId) => void;
+  navigieren?: (id: MenuePunktId, ziel?: NavigationsZiel) => void;
   /** Buchspeicher; ohne Angabe der der App. In Tests ersetzbar. */
   repository?: BookRepository;
   /** Bildspeicher (Cover); ohne Angabe der der App. In Tests ersetzbar. */
@@ -109,6 +114,10 @@ const ueberschriftStil: CSSProperties = {
   fontWeight: 700,
   color: startFarbe('abschnittsueberschrift'),
 };
+
+const wunschKopfStil: CSSProperties = { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: abstand('m'), marginBottom: abstand('s') };
+// Bücher waagerecht scrollbar bis an den Bildschirmrand wie „Noch zu lesen“ (REQ-009); nur die Reihe scrollt, nicht die Seite.
+const wunschReiheStil: CSSProperties = { ...buchreiheStil, margin: `0 -${seitenRand}px` };
 
 const karteStil: CSSProperties = {
   boxSizing: 'border-box',
@@ -205,8 +214,8 @@ const fluechtig = (): EinstellungRepository => {
 
 /**
  * Startseite (REQ-101 bis REQ-104, REQ-106) im Menüpunkt „Start“: Kopf mit Datum, Uhrzeit, Gruß und Tageszeit-Icon,
- * „Gerade am Lesen“ mit Fortschritt zum direkten Eintragen, „Diese Woche“ mit Lesesträhne, Jahresziel und
- * „Zitat des Tages“. Fachlogik in src/domain/startseite.ts und src/domain/zitat.ts; Speicher nur über Repositories.
+ * „Gerade am Lesen“ mit Fortschritt zum direkten Eintragen, Wunschliste (REQ-179), „Diese Woche“ mit Lesesträhne,
+ * Jahresziel und „Zitat des Tages“, sortier- und ausblendbar (REQ-178). Fachlogik in src/domain/startseite.ts und src/domain/zitat.ts; Speicher nur über Repositories.
  */
 export default function StartAnsicht({
   navigieren,
@@ -249,6 +258,8 @@ export default function StartAnsicht({
   const [ansicht3d, setAnsicht3d] = useState<{ buch: Buch; bilder: Bilder } | null>(null);
   const [backdrop] = useState(backdropUnterstuetzt);
   const ansichtSpeicher = useMemo(() => ansichtRepository ?? standardAnsichtRepository(), [ansichtRepository]);
+  // Reihenfolge und Auswahl der Bereiche sowie Sortierung der Wunschliste (REQ-178, REQ-179); `undefined` = noch nicht geladen.
+  const [anpassung, setAnpassung] = useState<StartEinstellungen | undefined>(undefined);
   const [stand, setStand] = useState(0);
   const neuLaden = () => setStand((n) => n + 1);
 
@@ -307,6 +318,14 @@ export default function StartAnsicht({
       aktiv = false;
     };
   }, [einstellungen, stand]);
+
+  useEffect(() => {
+    let aktiv = true;
+    void startEinstellungenLaden(einstellungen).then((a) => aktiv && setAnpassung(a));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
 
   // Zitat des Tages (REQ-106): gemerkte Wahl lesen, ggf. neu wählen und merken; bei Tageswechsel neu.
   const tag = tagesnummer(heute);
@@ -423,23 +442,10 @@ export default function StartAnsicht({
   }
 
   const zeit = tageszeit(heute);
-  return (
-    <>
-    <div data-startseite="" style={ansicht3d && !backdrop ? { ...seiteStil, filter: UNSCHAERFE } : seiteStil}>
-      <header data-start-kopf="" style={kopfStil}>
-        <p data-start-datum="" style={datumStil}>
-          <span data-start-tag="">{datumKopfText(heute)}</span>
-          {' · '}
-          <span data-start-uhrzeit="">{uhrzeitText(heute)}</span>
-        </p>
-        <div style={grussZeileStil}>
-          <h1 data-start-gruss="" data-tageszeit={zeit} {...ueberschriftAttr} {...stilRolle('seitentitel')} style={grussStil}>
-            {name === undefined ? '' : grussText(heute, name ?? undefined)}
-          </h1>
-          <TageszeitIcon tageszeit={zeit} />
-        </div>
-      </header>
-
+  const wuensche = wunschlisteSortiert(wunschbuecher(alle), anpassung?.sortierung ?? STANDARD_WUNSCH_SORTIERUNG);
+  /** Darstellung je Bereich aus src/domain/startbereiche.ts; ein neuer Bereich braucht hier genau einen Eintrag. */
+  const darstellungen: Record<StartbereichId, () => ReactNode> = {
+    lesen: () => (
       <section aria-label={geradeAmLesenTitel} data-start-abschnitt="lesen" style={abschnittStil}>
         <h2 {...ueberschriftAttr} style={ueberschriftStil}>{geradeAmLesenTitel}</h2>
         {buecher === undefined ? null : lesend.length === 0 ? (
@@ -474,7 +480,36 @@ export default function StartAnsicht({
           </ul>
         )}
       </section>
-
+    ),
+    wunschliste: () => (
+      <section aria-label={WUNSCHLISTE_NAME} data-start-abschnitt="wunschliste" style={abschnittStil}>
+        <div style={wunschKopfStil}>
+          <h2 {...ueberschriftAttr} style={{ ...ueberschriftStil, margin: 0 }}>{WUNSCHLISTE_NAME}</h2>
+          {wuensche.length > 0 ? (
+            <button
+              type="button"
+              data-wunschliste-alle=""
+              onClick={() => navigieren?.('buecher', { uebersicht: WUNSCHLISTE_FILTER_ID })}
+              style={alleAnsehenStil}
+            >
+              Alle ansehen ›
+            </button>
+          ) : null}
+        </div>
+        {buecher === undefined ? null : wuensche.length === 0 ? (
+          <p data-wunschliste-leer="" style={leerStil}>
+            {WUNSCHLISTE_LEER}
+          </p>
+        ) : (
+          <ul aria-label={WUNSCHLISTE_NAME} style={wunschReiheStil}>
+            {wuensche.map((b) => (
+              <Bucheintrag key={b.id} buch={b} cover={frontcover[b.id] ?? b.cover} onAntippen={(x) => setAnsicht({ art: 'details', buch: x })} />
+            ))}
+          </ul>
+        )}
+      </section>
+    ),
+    woche: () => (
       <section aria-label="Diese Woche" data-start-abschnitt="woche" style={abschnittStil}>
         <div
           role="button"
@@ -501,7 +536,8 @@ export default function StartAnsicht({
           <KalenderKarte kalender={kalender(alle, zeitraumFuer('woche', heute), heute)} art="woche" frontcover={frontcover} />
         </div>
       </section>
-
+    ),
+    jahresziel: () => (
       <section aria-label="Jahresziel" data-start-abschnitt="jahresziel" style={abschnittStil}>
         <div
           role="button"
@@ -552,8 +588,9 @@ export default function StartAnsicht({
           ) : null}
         </div>
       </section>
-
-      {zitatHeute ? (
+    ),
+    zitat: () =>
+      zitatHeute ? (
         <section aria-label="Zitat des Tages" data-start-abschnitt="zitat" style={abschnittStil}>
           <button
             type="button"
@@ -586,7 +623,29 @@ export default function StartAnsicht({
             />
           </div>
         </section>
-      ) : null}
+      ) : null,
+  };
+  return (
+    <>
+    <div data-startseite="" style={ansicht3d && !backdrop ? { ...seiteStil, filter: UNSCHAERFE } : seiteStil}>
+      <header data-start-kopf="" style={kopfStil}>
+        <p data-start-datum="" style={datumStil}>
+          <span data-start-tag="">{datumKopfText(heute)}</span>
+          {' · '}
+          <span data-start-uhrzeit="">{uhrzeitText(heute)}</span>
+        </p>
+        <div style={grussZeileStil}>
+          <h1 data-start-gruss="" data-tageszeit={zeit} {...ueberschriftAttr} {...stilRolle('seitentitel')} style={grussStil}>
+            {name === undefined ? '' : grussText(heute, name ?? undefined)}
+          </h1>
+          <TageszeitIcon tageszeit={zeit} />
+        </div>
+      </header>
+
+      {/* Bereiche in der Reihenfolge des Nutzers (REQ-178); vor dem Laden der Anpassung keine, damit nichts umspringt. */}
+      {anpassung
+        ? sichtbareStartbereiche(anpassung.reihenfolge, anpassung.ausgeblendet).map((id) => <Fragment key={id}>{darstellungen[id]()}</Fragment>)
+        : null}
 
       {blattBuch && blatt?.art === 'buchlaenge' ? (
         <BlattBuchlaenge

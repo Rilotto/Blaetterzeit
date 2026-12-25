@@ -29,7 +29,7 @@ Vorgabe des CEO (wörtlich, Auszug): „Ich möchte im Laufe der Entwicklung sel
 
 **Pflege der Filterkonfiguration**
 - Die Filterkonfiguration wird ausschließlich in der Entwicklung gepflegt: Der CEO gibt Änderungen im Chat vor, der Entwickler ändert die Filterkonfiguration (CEO: „Die Filter werden nur hier in der Entwicklung bearbeitet.“).
-- Das System darf dem Nutzer keine Möglichkeit bieten, die Filterkonfiguration in der App zu ändern (CEO: „Die App soll dafür keine Anpassungsmöglichkeiten bekommen.“).
+- Das System darf dem Nutzer keine Möglichkeit bieten, die Filterkonfiguration in der App zu ändern (CEO: „Die App soll dafür keine Anpassungsmöglichkeiten bekommen.“). Ausnahme seit 0.18.5 (CEO 2026-12-25): Der Nutzer kann die Reihenfolge der Pillen festlegen (REQ-180). Sie wird getrennt gespeichert und hat Vorrang vor der Reihenfolge der Filterkonfiguration.
 
 **Aktuelle Filterkonfiguration (vom CEO festgelegt)**
 
@@ -39,6 +39,7 @@ Vorgabe des CEO (wörtlich, Auszug): „Ich möchte im Laufe der Entwicklung sel
 | 2 | Für dich | ja | Seite „Bücher“ mit den Abschnitten, die der Nutzer im Blatt „„Für dich“ anpassen“ als sichtbar gewählt hat (REQ-114; Standard: alle) |
 | 3 | Gerade am Lesen | nein | Bücher mit Lesestatus *am lesen* (REQ-042) |
 | 4 | Noch zu lesen | nein | Bücher gemäß Abschnittszuordnung „Noch zu lesen“ (REQ-009, REQ-040) |
+| 5 | Wunschliste | nein | Bücher mit Lesestatus *Wunschliste* (REQ-179) |
 
 **Filterlogik (Rahmen, noch nicht ausgearbeitet)**
 - Die Filterlogik je Filter arbeitet der CEO später pro Filter separat aus, einschließlich der Frage, welchen Teil der Seite der Filter beeinflusst (CEO: „ja, dies arbeiten wir aber pro Filter separat aus“).
@@ -48,6 +49,8 @@ Vorgabe des CEO (wörtlich, Auszug): „Ich möchte im Laufe der Entwicklung sel
 - Im Grundgerüst bewirkt die Filterlogik keines Filters etwas Sichtbares (CEO: „aktuell soll […] erstmal nichts passieren, außer, dass ein Filter aktiv angezeigt wird.“). Die Zuordnung je Filter besteht trotzdem als Anknüpfungspunkt für die spätere Ausarbeitung.
 
 ## Akzeptanzkriterien
+
+AK-1 bis AK-6 gelten ohne vom Nutzer gespeicherte Reihenfolge der Pillen (sonst REQ-180).
 
 ### AK-1 Filterleiste entspricht der Filterkonfiguration
 - **Gegeben** die aktuelle Filterkonfiguration (Tabelle oben)
@@ -98,7 +101,8 @@ Vorgabe des CEO (wörtlich, Auszug): „Ich möchte im Laufe der Entwicklung sel
 ### AK-9 Keine Bearbeitung der Filterkonfiguration in der App
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer die gesamte App einschließlich der Seite „Bücher“ betrachtet
-- **Dann** gibt es keine Möglichkeit, Filter hinzuzufügen, umzubenennen, zu entfernen oder neu zu sortieren
+- **Dann** gibt es keine Möglichkeit, Filter hinzuzufügen, umzubenennen oder zu entfernen
+- **Und** neu sortieren lassen sie sich nur im Blatt „„Für dich“ anpassen“ unter „Pillen“ (REQ-180)
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -134,3 +138,4 @@ Vorgabe des CEO (wörtlich, Auszug): „Ich möchte im Laufe der Entwicklung sel
 | 2026-11-12 | CEO-Antworten zu REQ-039/REQ-040: neuer Filter „Alle“ an Position 1 („an erster Stelle vor "Für Dich"“), Filterlogik „alle Bücher“; Filterlogik „Noch zu lesen“ = Abschnittszuordnung (wirkt in den Übersichten). Tabelle, Filterlogik-Rahmen und AK-8 angepasst. REQ nicht eingefroren; Statuswechsel durch den Scrum Master | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort Runde 3: „Für dich“ = Seite „Bücher“ wie gehabt, „Gerade am Lesen“ = Status *am lesen* (REQ-042). Tabelle angepasst | Anforderungsmanager |
 | 2026-11-25 | Filterlogik „Für dich“: zeigt nur die im Blatt „„Für dich“ anpassen“ gewählten Abschnitte (REQ-114). Das ist eine Einstellung der Abschnitte, keine Bearbeitung der Filterkonfiguration; AK-9 gilt unverändert. AKs unverändert, Status unverändert | Anforderungsmanager |
+| 2026-12-25 | Mini-Änderung 0.18.5 (REQ-179, REQ-180): Filter „Wunschliste“ an Position 5; Nutzer kann die Reihenfolge der Pillen ändern (CEO: „die Reihenfolge der Pillen festlegen und jederzeit ändern“). Anforderung, Tabelle, AK-9 angepasst, Geltung von AK-1 bis AK-6 ergänzt. Status unverändert | Anforderungsmanager |

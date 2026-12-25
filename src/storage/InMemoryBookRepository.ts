@@ -11,6 +11,8 @@ const kopie = (b: Buch): Buch => {
   if (b.inhaltswarnungen) k.inhaltswarnungen = [...b.inhaltswarnungen];
   // Nie zusammen mit Inhaltswarnungen (REQ-174), wie buchAusDaten in den dauerhaften Speichern.
   if (b.inhaltswarnungen?.length || !b.keineWarnungen) delete k.keineWarnungen;
+  // Nur auf der Wunschliste (REQ-179), wie buchAusDaten.
+  if (b.status !== 'wunschliste' || !b.wunschlisteSeit) delete k.wunschlisteSeit;
   if (b.kriterienAuswahl) k.kriterienAuswahl = { reihenfolge: [...b.kriterienAuswahl.reihenfolge], ausgeblendet: [...b.kriterienAuswahl.ausgeblendet] };
   return k;
 };

@@ -19,7 +19,7 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 ## Anforderung (Satzschablone)
 
 **Zeile „Logo“**
-- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Logo“ zwischen „Buchschatten“ (REQ-157) und „Autorennamen“ (REQ-156) anzeigen (**Auslegung**: an REQ-156 angeglichen), gestaltet wie die Zeile „Design“, mit Pfeil.
+- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Logo“ zwischen „Deine Startseite“ (REQ-178) und „Autorennamen“ (REQ-156) anzeigen (**Auslegung**: an REQ-156 angeglichen), gestaltet wie die Zeile „Design“, mit Pfeil.
 - Das System muss rechts in der Zeile die Bezeichnung des aktiven Logos mit Pfeil anzeigen, z. B. „Herbst ›“.
 - Wenn der Nutzer die Zeile antippt, muss das System das Fenster „Logo“ öffnen.
 
@@ -46,7 +46,7 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 ### AK-1 Zeile „Logo“ in der Karte „App“
 - **Gegeben** es gibt keine gespeicherte Logo-Wahl
 - **Wenn** der Nutzer die Seite „Profil“ öffnet
-- **Dann** zeigt die Karte „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
+- **Dann** zeigt die Karte „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
 - **Und** die Zeile „Logo“ zeigt rechts „Herbst ›“
 
 ### AK-2 Fenster „Logo“ mit vorhandenen Logos
@@ -128,3 +128,4 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 | 2026-11-30 | S15-4: Reihenfolge um „Hintergrundbild“ (REQ-128) ergänzt. AK geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-08 | Mini-Änderung (0.16.1): Reihenfolge an REQ-156 angeglichen, „Autorennamen“ direkt unter „Logo“ (**Auslegung**, abgeleitet aus REQ-156). Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-157): Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“ ergänzt. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-25 | Mini-Änderung 0.18.5 (REQ-178): Zeile „Deine Startseite“ zwischen „Buchschatten“ und „Logo“. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |

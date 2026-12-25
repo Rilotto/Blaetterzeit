@@ -47,7 +47,7 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 
 **Anzahlzeile und Sortierknopf**
 - Das System muss die Anzahl der aktuell in der Liste dargestellten Bücher als „<n> Bücher“ darstellen, bei genau einem Buch als „1 Buch“; während einer Suche zählt es die Treffer (CEO: „ja“).
-- Das System muss den Sortierknopf „Zuletzt“ darstellen. Wenn der Nutzer ihn antippt, darf sich in der App nichts ändern (Funktion: To-do-Liste).
+- Das System muss den Sortierknopf „Zuletzt“ darstellen. Wenn der Nutzer ihn antippt, darf sich in der App nichts ändern (Funktion: To-do-Liste). Ausnahme: In der Übersicht „Wunschliste“ zeigt und wechselt der Sortierknopf die Sortierung (REQ-179).
 
 **Navigation**
 - Wenn der Nutzer in der Übersicht ein Buch antippt, muss das System die Buchdetails (REQ-013) dieses Buches öffnen.
@@ -96,7 +96,7 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 - **Dann** wird die Seite „Bücher“ mit ihren Abschnitten angezeigt und „Für dich“ ist aktiv
 
 ### AK-5 „Zuletzt“ ohne Funktion
-- **Gegeben** die Übersicht ist geöffnet
+- **Gegeben** eine Übersicht außer „Wunschliste“ (dort REQ-179) ist geöffnet
 - **Wenn** der Nutzer „Zuletzt“ antippt
 - **Dann** ändert sich in der App nichts
 
@@ -145,3 +145,4 @@ Referenzbilder: [referenzen/REF-alle-buecher-01-liste.png](referenzen/REF-alle-b
 | 2026-11-12 | CEO-Antworten F2.1, F2.3, F4, F7, F8 eingearbeitet. Status bleibt Entwurf | Anforderungsmanager |
 | 2026-11-12 | CEO-Antworten Runde 2: Filterpillen ändern die Liste (neu AK-11), Anzahl zählt Suchtreffer (neu AK-10). Status bleibt Entwurf | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort Runde 3, F1: „Für dich“ führt zurück zur Seite „Bücher“ (neu AK-12); „Gerade am Lesen“: REQ-042. Status bleibt Entwurf | Anforderungsmanager |
+| 2026-12-25 | Mini-Änderung 0.18.5 (REQ-179): Sortierknopf in der Übersicht „Wunschliste“ hat eine Funktion. Anforderung und AK-5 angepasst. Status unverändert | Anforderungsmanager |

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import BarcodeAblauf from '@/barcode/BarcodeAblauf';
 import { standardBarcodeScanner, type BarcodeScanner } from '@/barcode/scanner';
 import { standardCoverSuche, standardIsbnSuche, standardOnlineSuche, type CoverSuche, type IsbnSuche, type OnlineSuche } from '@/barcode/suche';
@@ -7,12 +7,8 @@ import type { Vorbelegung } from '@/buchanlegen/eingabe';
 import ManuellerEintrag from '@/buchanlegen/ManuellerEintrag';
 import Suchfenster from '@/onlinesuche/Suchfenster';
 import {
-  ausgeblendeteLesen,
-  ausgeblendeteSpeichern,
   buecherAbschnitte,
   geordneteAbschnitte,
-  reihenfolgeLesen,
-  reihenfolgeSpeichern,
   sichtbareAbschnitte,
   type AbschnittDefinition,
   type AbschnittKontext,
@@ -22,22 +18,48 @@ import { ladeBuecher, standardAnsichtRepository, standardBildspeicher, standardL
 import Filterleiste from '@/buecher/Filterleiste';
 import {
   filterKonfiguration,
+  geordneteFilter,
   PERSONALISIERBARER_FILTER_ID,
   uebersichtKonfiguration,
+  WUNSCHLISTE_FILTER_ID,
   type FilterDefinition,
 } from '@/buecher/filterKonfiguration';
 import Kopfbereich from '@/buecher/Kopfbereich';
 import Uebersicht from '@/buecher/Uebersicht';
 import type { Buch } from '@/domain/buch';
+import {
+  STANDARD_WUNSCH_SORTIERUNG,
+  WUNSCHLISTE_LEER,
+  wunschbuecher,
+  wunschlisteSortiert,
+  wunschSortierungName,
+  type WunschSortierung,
+} from '@/domain/wunschliste';
+import type { MenuePunktId, NavigationsZiel } from '@/navigation/menu';
+import { useZurueckTaste } from '@/plattform/zurueckTaste';
+import { wunschSortierungLaden, wunschSortierungSpeichern } from '@/start/startEinstellungen';
 import { useListen } from '@/listen/gemeinsam';
 import ListenNavigation, { type ListenZiel } from '@/listen/ListenNavigation';
 import { useListenbilder } from '@/listen/listenbild';
 import { useDesign } from '@/design/designwahl';
-import type { AnsichtRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository } from '@/storage';
+import {
+  idListeLesen,
+  idListeSpeichern,
+  type AnsichtRepository,
+  type BookRepository,
+  type EinstellungRepository,
+  type EinstellungSchluessel,
+  type ImageStore,
+  type ListenRepository,
+} from '@/storage';
 import BuchDetails from './BuchDetails';
 import { abstand } from '@/theme';
 
 interface Props {
+  /** Wechsel des Menüpunkts (Zurück zur Startseite, REQ-179); kommt von der App. */
+  navigieren?: (id: MenuePunktId) => void;
+  /** Übersicht, mit der die Ansicht öffnet („Alle ansehen ›“ der Startseite, REQ-179); kommt von der App. */
+  ziel?: NavigationsZiel;
   /** Filter der Filterleiste; ohne Angabe die zentrale Filterkonfiguration (REQ-007). */
   filter?: FilterDefinition[];
   /** Bücher; ohne Angabe werden sie über das Repository geladen. */
@@ -74,45 +96,54 @@ const fluechtig = (): EinstellungRepository => {
   return { lesen: (s) => Promise.resolve(m.get(s)), speichern: (s, w) => Promise.resolve(void m.set(s, w)) };
 };
 
-/** In „Für dich“ ausgeblendete Abschnitte (REQ-114), geladen über das EinstellungRepository. */
-function useAusgeblendet(repo: EinstellungRepository): [string[], boolean, (neu: string[]) => void] {
-  // Geladen ist die Auswahl erst, wenn sie aus genau diesem Repository stammt.
-  const [stand, setStand] = useState<{ repo: EinstellungRepository; ausgeblendet: string[] } | undefined>(undefined);
+/** Gespeicherte Liste von Kennungen (REQ-114, REQ-155, REQ-180) aus dem EinstellungRepository; Änderungen gelten sofort. */
+function useIdListe(repo: EinstellungRepository, schluessel: EinstellungSchluessel): [string[], boolean, (neu: string[]) => void] {
+  // Geladen ist die Liste erst, wenn sie aus genau diesem Repository stammt.
+  const [stand, setStand] = useState<{ repo: EinstellungRepository; ids: string[] } | undefined>(undefined);
   useEffect(() => {
     let aktiv = true;
-    void ausgeblendeteLesen(repo).then((a) => {
-      if (aktiv) setStand({ repo, ausgeblendet: a });
+    void idListeLesen(repo, schluessel).then((ids) => {
+      if (aktiv) setStand({ repo, ids: ids ?? [] });
     });
     return () => {
       aktiv = false;
     };
-  }, [repo]);
+  }, [repo, schluessel]);
   const geladen = stand?.repo === repo;
   const speichern = (neu: string[]) => {
-    setStand({ repo, ausgeblendet: neu });
-    void ausgeblendeteSpeichern(repo, neu).catch((fehler: unknown) => console.warn('Abschnittsauswahl nicht gespeichert:', fehler));
+    setStand({ repo, ids: neu });
+    void idListeSpeichern(repo, schluessel, neu).catch((fehler: unknown) => console.warn(`Einstellung ${schluessel} nicht gespeichert:`, fehler));
   };
-  return [geladen ? stand.ausgeblendet : [], geladen, speichern];
+  return [geladen ? stand.ids : [], geladen, speichern];
 }
 
-/** Reihenfolge der Abschnitte in „Für dich“ (REQ-155), geladen über das EinstellungRepository; Änderungen gelten sofort. */
-function useReihenfolge(repo: EinstellungRepository): [string[], boolean, (neu: string[]) => void] {
-  const [stand, setStand] = useState<{ repo: EinstellungRepository; reihenfolge: string[] } | undefined>(undefined);
+/** Sortierung der Wunschliste (REQ-179); `undefined`, solange sie geladen wird. Änderungen werden sofort gespeichert. */
+function useWunschSortierung(repo: EinstellungRepository): [WunschSortierung | undefined, (neu: WunschSortierung) => void] {
+  const [stand, setStand] = useState<WunschSortierung | undefined>(undefined);
   useEffect(() => {
     let aktiv = true;
-    void reihenfolgeLesen(repo).then((r) => {
-      if (aktiv) setStand({ repo, reihenfolge: r });
-    });
+    void wunschSortierungLaden(repo).then((s) => aktiv && setStand(s));
     return () => {
       aktiv = false;
     };
   }, [repo]);
-  const geladen = stand?.repo === repo;
-  const speichern = (neu: string[]) => {
-    setStand({ repo, reihenfolge: neu });
-    void reihenfolgeSpeichern(repo, neu).catch((fehler: unknown) => console.warn('Abschnittsreihenfolge nicht gespeichert:', fehler));
+  const aendern = (neu: WunschSortierung) => {
+    setStand(neu);
+    void wunschSortierungSpeichern(repo, neu).catch((fehler: unknown) => console.warn('Sortierung nicht gespeichert:', fehler));
   };
-  return [geladen ? stand.reihenfolge : [], geladen, speichern];
+  return [stand, aendern];
+}
+
+/** Belegt die Zurück-Taste, solange die von der Startseite geöffnete Übersicht zu sehen ist (REQ-179, AK-4). */
+function ZurueckZurStart({ onZurueck }: { onZurueck: () => void }) {
+  const verlassen = useZurueckTaste(onZurueck);
+  const aufraeumen = useRef(verlassen);
+  useEffect(() => {
+    aufraeumen.current = verlassen;
+  });
+  // Beim Verlassen auf anderem Weg (Pille, Buch, Menüpunkt) den eigenen Verlaufseintrag entfernen.
+  useEffect(() => () => aufraeumen.current(), []);
+  return null;
 }
 
 const seiteStil: CSSProperties = {
@@ -205,16 +236,20 @@ export default function BuecherAnsicht({
   listenRepository,
   einstellungRepository,
   abschnitte = buecherAbschnitte,
+  navigieren,
+  ziel,
 }: Props) {
   const design = useDesign();
   const [ersatz] = useState(fluechtig);
   const einstellungen = einstellungRepository ?? design.einstellungRepository ?? ersatz;
-  const [ausgeblendet, auswahlGeladen, ausgeblendetSpeichern] = useAusgeblendet(einstellungen);
-  const [reihenfolge, reihenfolgeGeladen, reihenfolgeAendern] = useReihenfolge(einstellungen);
+  const [ausgeblendet, auswahlGeladen, ausgeblendetSpeichern] = useIdListe(einstellungen, 'fuerDichAusgeblendet');
+  const [reihenfolge, reihenfolgeGeladen, reihenfolgeAendern] = useIdListe(einstellungen, 'fuerDichReihenfolge');
+  const [pillenReihenfolge, pillenGeladen, pillenReihenfolgeAendern] = useIdListe(einstellungen, 'filterReihenfolge');
+  const [wunschSortierung, wunschSortierungAendern] = useWunschSortierung(einstellungen);
   const [blattOffen, setBlattOffen] = useState(false);
   const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
   const { listen, neuLaden: listenNeuLaden } = useListen(listenRepo);
-  const filterliste = filter ?? filterKonfiguration;
+  const filterliste = useMemo(() => geordneteFilter(filter ?? filterKonfiguration, pillenReihenfolge), [filter, pillenReihenfolge]);
   const [stand, setStand] = useState(0);
   const alle = useBuecher(buecher, repository, stand);
   const speicher = useMemo(() => bildspeicher ?? standardBildspeicher(), [bildspeicher]);
@@ -227,7 +262,9 @@ export default function BuecherAnsicht({
   const [sucheOffen, setSucheOffen] = useState(false);
   const ansichtSpeicher = useMemo(() => ansichtRepository ?? standardAnsichtRepository(), [ansichtRepository]);
   const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'liste' });
-  const [ort, setOrt] = useState<Ort>({ art: 'seite' });
+  const [ort, setOrt] = useState<Ort>(() => (ziel ? { art: 'uebersicht', liste: ziel.uebersicht } : { art: 'seite' }));
+  // Übersicht von der Startseite aus geöffnet: Zurück führt dorthin, bis der Nutzer eine Pille antippt (REQ-179, AK-4).
+  const [vonStart, setVonStart] = useState(ziel !== undefined);
   const [suche, setSuche] = useState('');
   // Aktiver Filter auf der Seite „Bücher“; bei jedem Aufruf der Seite der Standardfilter (REQ-006).
   const [seitenFilterId, setSeitenFilterId] = useState(() => standardFilterId(filterliste));
@@ -246,6 +283,7 @@ export default function BuecherAnsicht({
     if (neuLaden) setStand((n) => n + 1);
   };
   const uebersichtOeffnen = (liste: string) => {
+    setVonStart(false);
     setMenueOffen(false);
     setSuche('');
     setOrt({ art: 'uebersicht', liste });
@@ -261,6 +299,7 @@ export default function BuecherAnsicht({
       uebersichtOeffnen(f.id);
       return;
     }
+    setVonStart(false);
     setMenueOffen(false);
     setSeitenFilterId(f.id);
     setOrt({ art: 'seite' });
@@ -396,7 +435,9 @@ export default function BuecherAnsicht({
           ausgeblendet={ausgeblendet}
           reihenfolge={reihenfolge}
           onReihenfolge={reihenfolgeAendern}
-          geladen={auswahlGeladen && reihenfolgeGeladen}
+          pillen={filterliste}
+          onPillenReihenfolge={pillenReihenfolgeAendern}
+          geladen={auswahlGeladen && reihenfolgeGeladen && pillenGeladen}
           onSchliessen={() => setBlattOffen(false)}
           onSpeichern={(neu) => {
             ausgeblendetSpeichern(neu);
@@ -409,20 +450,37 @@ export default function BuecherAnsicht({
 
   if (ort.art === 'uebersicht') {
     const name = uebersichtKonfiguration[ort.liste]?.listenname ?? filterliste.find((f) => f.id === ort.liste)?.name ?? '';
+    const wunschliste =
+      ort.liste === WUNSCHLISTE_FILTER_ID
+        ? {
+            // Erst mit bekannter Sortierung anzeigen, damit die Bücher nicht umspringen.
+            buecher: wunschSortierung && alle,
+            auswahl: (b: Buch[]) => wunschlisteSortiert(wunschbuecher(b), wunschSortierung ?? STANDARD_WUNSCH_SORTIERUNG),
+            sortierung: {
+              text: wunschSortierung ? wunschSortierungName(wunschSortierung) : '',
+              onAntippen: () => wunschSortierung && wunschSortierungAendern(wunschSortierung === 'az' ? 'neueste' : 'az'),
+            },
+            leer: { text: WUNSCHLISTE_LEER, attribute: { 'data-wunschliste-leer': '' } },
+          }
+        : {};
     return (
-      <Uebersicht
-        listeId={ort.liste}
-        listenname={name}
-        filter={filterliste}
-        buecher={alle}
-        frontcover={frontcover}
-        ansichtRepository={ansichtSpeicher}
-        suche={suche}
-        onSuche={setSuche}
-        onFilter={uebersichtFilterAntippen}
-        onBuchAntippen={oeffnen}
-        kopf={kopf}
-      />
+      <>
+        {vonStart && navigieren ? <ZurueckZurStart onZurueck={() => navigieren('start')} /> : null}
+        <Uebersicht
+          listeId={ort.liste}
+          listenname={name}
+          filter={filterliste}
+          buecher={alle}
+          frontcover={frontcover}
+          ansichtRepository={ansichtSpeicher}
+          suche={suche}
+          onSuche={setSuche}
+          onFilter={uebersichtFilterAntippen}
+          onBuchAntippen={oeffnen}
+          kopf={kopf}
+          {...wunschliste}
+        />
+      </>
     );
   }
 

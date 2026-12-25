@@ -14,7 +14,7 @@ import {
 } from '@/domain/ausgabe';
 import { autorBereinigt } from '@/domain/autor';
 import { buchtextNormal } from '@/domain/buchtext';
-import { istBandnummer, neuesBuch, STANDARD_LESESTATUS, type Buch } from '@/domain/buch';
+import { istBandnummer, neuesBuch, wunschZeitpunktSetzen, STANDARD_LESESTATUS, type Buch } from '@/domain/buch';
 
 export interface Eingaben {
   titel: string;
@@ -151,5 +151,6 @@ export function buchAusEingaben(e: Eingaben, jetzt: Date = new Date()): Buch {
   if (istMassMm(e.hoeheMm)) buch.hoeheMm = e.hoeheMm;
   if (istMassMm(e.dickeMm)) buch.dickeMm = e.dickeMm;
   if (e.worumGehtEs) buch.worumGehtEs = e.worumGehtEs;
-  return buch;
+  // Zeitpunkt auf der Wunschliste (REQ-179), falls das Buch mit diesem Status angelegt wird.
+  return wunschZeitpunktSetzen(undefined, buch, jetzt);
 }

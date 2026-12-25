@@ -259,6 +259,16 @@ export function runBookRepositoryContract(name: string, factory: Fabrik) {
       expect(await repo.get(buch.id)).toEqual(rest);
     });
 
+    it('speichert den Zeitpunkt auf der Wunschliste, nur mit diesem Lesestatus (REQ-179)', async () => {
+      const buch: Buch = { ...neuesBuch({ titel: 'Wunsch', status: 'wunschliste' }), wunschlisteSeit: '2026-12-20T10:00:00.000Z' };
+      await repo.save(buch);
+      expect(await repo.get(buch.id)).toEqual(buch);
+      await repo.save({ ...buch, titel: 'Neu' });
+      expect((await repo.list())[0].wunschlisteSeit).toBe('2026-12-20T10:00:00.000Z');
+      await repo.save({ ...buch, status: 'gelesen' });
+      expect(await repo.get(buch.id)).not.toHaveProperty('wunschlisteSeit');
+    });
+
     it('speichert „Worum geht es?“ und „Klappentext“ (REQ-176) vollständig, einzeln entfernbar', async () => {
       const buch: Buch = { ...neuesBuch({ titel: 'Texte', status: 'ungelesen' }), worumGehtEs: 'Absatz „eins“\n\nAbsatz zwei\nZeile', klappentext: 'x'.repeat(10_000) };
       await repo.save(buch);

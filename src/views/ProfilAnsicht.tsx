@@ -11,6 +11,8 @@ import { useUhr } from '@/plattform/uhr';
 import { APP_VERSION, versionAnzeige } from '@/plattform/version';
 import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { standardBildspeicher } from '@/buecher/buchQuelle';
+import BlattStartseite, { STARTSEITE_TITEL } from '@/profil/BlattStartseite';
+import { STANDARD_START_EINSTELLUNGEN, startEinstellungenLaden, startEinstellungenSpeichern, type StartEinstellungen } from '@/start/startEinstellungen';
 import FensterBuchschatten from '@/profil/FensterBuchschatten';
 import FensterDesign from '@/profil/FensterDesign';
 import FensterHintergrundbild from '@/profil/FensterHintergrundbild';
@@ -67,7 +69,7 @@ interface Props {
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
  * Zeilen „Aktueller Wert“ und „Jahresziel <Jahr>“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066),
- * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
+ * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Deine Startseite“ (REQ-178), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
  */
 export default function ProfilAnsicht({
   profilRepository,
@@ -194,6 +196,21 @@ export default function ProfilAnsicht({
   const [offen, setOffen] = useState(false);
   // Fenster „Buchschatten“ (REQ-157).
   const [schattenOffen, setSchattenOffen] = useState(false);
+  // Blatt „Deine Startseite“ (REQ-178) samt Sortierung der Wunschliste (REQ-179); `undefined`, solange geladen wird.
+  const [startseite, setStartseite] = useState<StartEinstellungen | undefined>(undefined);
+  const [startseiteOffen, setStartseiteOffen] = useState(false);
+  useEffect(() => {
+    let aktiv = true;
+    void startEinstellungenLaden(einstellungen).then((s) => aktiv && setStartseite(s));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
+  const startseiteSpeichern = (neu: StartEinstellungen) => {
+    setStartseite(neu);
+    setStartseiteOffen(false);
+    void startEinstellungenSpeichern(einstellungen, neu).catch((f: unknown) => console.warn('Startseite nicht gespeichert:', f));
+  };
   const [name, setName] = useState<string | undefined>(undefined);
   const [nameOffen, setNameOffen] = useState(false);
   useEffect(() => {
@@ -300,13 +317,21 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setRegalOffen(true)}
           />
-          {/* Buchschatten (REQ-157): zwischen „Regalbretter“ und „Logo“, mit Pfeil, ohne Wert. */}
+          {/* Buchschatten (REQ-157): zwischen „Regalbretter“ und „Deine Startseite“, mit Pfeil, ohne Wert. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'buchschatten' }}
             beschriftung="Buchschatten"
             wert=""
             pfeil
             onAntippen={() => setSchattenOffen(true)}
+          />
+          {/* Deine Startseite (REQ-178): zwischen „Buchschatten“ und „Logo“, mit Pfeil, ohne Wert. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'deine-startseite' }}
+            beschriftung={STARTSEITE_TITEL}
+            wert=""
+            pfeil
+            onAntippen={() => setStartseiteOffen(true)}
           />
           {/* Logo (REQ-122): aktive Wahl mit Pfeil, öffnet das Fenster „Logo“. */}
           <KartenZeile
@@ -340,6 +365,14 @@ export default function ProfilAnsicht({
       </section>
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
       {schattenOffen ? <FensterBuchschatten onSchliessen={() => setSchattenOffen(false)} /> : null}
+      {startseiteOffen ? (
+        <BlattStartseite
+          stand={startseite ?? STANDARD_START_EINSTELLUNGEN}
+          geladen={startseite !== undefined}
+          onSpeichern={startseiteSpeichern}
+          onSchliessen={() => setStartseiteOffen(false)}
+        />
+      ) : null}
       {logoOffen ? (
         <FensterLogo aktiv={logo} onWaehlen={logoWaehlen} android={wechsler.android} onSchliessen={() => setLogoOffen(false)} />
       ) : null}

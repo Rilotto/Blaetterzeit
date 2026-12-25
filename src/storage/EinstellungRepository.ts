@@ -18,7 +18,10 @@
  *          Buch-UUIDs in Reihenfolge des Aufnehmens,
  * REQ-165: zuletzt gesehene Version (Update-Fenster), dreistellig,
  * REQ-170: Listen der Genres, Tropes und Inhaltswarnungen mit Abschnitten, Favoriten und Stellung von „A–Z“ als JSON
- *          (src/domain/katalog.ts); fehlend = mitgelieferte Liste.
+ *          (src/domain/katalog.ts); fehlend = mitgelieferte Liste,
+ * REQ-178: ausgeblendete Bereiche der Startseite und Reihenfolge aller Bereiche als JSON-Listen (src/domain/startbereiche.ts),
+ * REQ-179: Sortierung der Wunschliste, "az" oder "neueste",
+ * REQ-180: Reihenfolge der Filterpillen als JSON-Liste der Filter-IDs.
  */
 export const EINSTELLUNG_SCHLUESSEL = [
   'farbdesign',
@@ -47,6 +50,10 @@ export const EINSTELLUNG_SCHLUESSEL = [
   'katalogGenres',
   'katalogTropes',
   'katalogInhaltswarnungen',
+  'startAusgeblendet',
+  'startReihenfolge',
+  'wunschlisteSortierung',
+  'filterReihenfolge',
 ] as const;
 
 export type EinstellungSchluessel = (typeof EINSTELLUNG_SCHLUESSEL)[number];

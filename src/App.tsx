@@ -7,7 +7,7 @@ import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
 import { regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository as standardSammelEinstellungen, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import Hauptnavigation from '@/navigation/Hauptnavigation';
-import { startMenuePunkt, type MenuePunktId } from '@/navigation/menu';
+import { startMenuePunkt, type MenuePunktId, type NavigationsZiel } from '@/navigation/menu';
 import { UhrAnbieter, type Uhr } from '@/plattform/uhr';
 import { createEinstellungRepository, type EinstellungRepository, type ImageStore } from '@/storage';
 import {
@@ -133,16 +133,19 @@ function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProp
   // Jedes Antippen eines Menüpunkts ruft dessen Seite neu auf – auch den bereits aktiven
   // (z. B. „Bücher“ aus den Buchdetails zurück zu „Deine Bücher“, REQ-013 AK-7).
   const [aufruf, setAufruf] = useState(0);
+  // Ziel innerhalb der Ansicht, z. B. „Alle ansehen ›“ der Wunschliste auf der Startseite (REQ-179).
+  const [ziel, setZiel] = useState<NavigationsZiel | undefined>(undefined);
   const Ansicht = ansichten[aktiv];
   // Eine Ansicht kann das Verlassen abfangen (Editor der Bibliothek mit Änderungen, REQ-134 AK-8).
   const waechter = useRef<NavigationsWaechter | null>(null);
   const navigationAbfangen = useCallback((w: NavigationsWaechter | null) => {
     waechter.current = w;
   }, []);
-  const auswaehlen = (id: MenuePunktId) => {
+  const auswaehlen = (id: MenuePunktId, neuesZiel?: NavigationsZiel) => {
     if (waechter.current && !waechter.current(id)) return;
     waechter.current = null;
     setAktiv(id);
+    setZiel(neuesZiel);
     setAufruf((n) => n + 1);
   };
 
@@ -162,9 +165,9 @@ function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProp
         </div>
       ) : null}
       <main style={inhaltStil(bild !== undefined)}>
-        <Ansicht key={aufruf} navigieren={auswaehlen} navigationAbfangen={navigationAbfangen} />
+        <Ansicht key={aufruf} ziel={ziel} navigieren={auswaehlen} navigationAbfangen={navigationAbfangen} />
       </main>
-      <Hauptnavigation aktiv={aktiv} onAuswahl={auswaehlen} />
+      <Hauptnavigation aktiv={aktiv} onAuswahl={(id) => auswaehlen(id)} />
       <UpdateHinweis einstellungen={einstellungen} stand={einstellungsstand} />
     </div>
   );

@@ -144,7 +144,11 @@ describe('REQ-102 Bücher „am lesen“', () => {
     ]);
     await karteDa('Zeitreise');
     expect(fortschritte()).toHaveLength(3);
-    for (const t of ['Gelesenes', 'Abgebrochenes', 'Wunsch']) expect(textEls(t, main()), t).toHaveLength(0);
+    for (const t of ['Gelesenes', 'Abgebrochenes']) expect(textEls(t, main()), t).toHaveLength(0);
+    // Seit 0.18.5 steht „Wunsch“ im eigenen Bereich „Wunschliste“ (REQ-179), nicht in „Gerade am Lesen“.
+    const lesen = main().querySelector<HTMLElement>('[data-start-abschnitt="lesen"]')!;
+    expect(textEls('Mitte', lesen)).toHaveLength(1);
+    expect(textEls('Wunsch', lesen)).toHaveLength(0);
     const [a, m, z] = ['Anfang', 'Mitte', 'Zeitreise'].map(karte);
     expect(a.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(m.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

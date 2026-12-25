@@ -164,8 +164,12 @@ describe('REQ-008 Buchdaten und Lesestatus', () => {
 
     it('[REQ-008/AK-5] die Bezeichnungstexte „am lesen“ und „Wunschliste“ stehen nur in der zentralen Definition', () => {
       // „ungelesen“, „gelesen“, „abgebrochen“ sind zugleich IDs und hier nicht unterscheidbar (siehe Testbericht).
+      // Enge Ausnahme (0.18.5, Scrum Master): Stichwort „Wunschliste“ im Update-Fenster ist Anzeigetext (REQ-165), keine
+      // Statusdefinition. Alles andere in dieser Datei bleibt geprüft.
+      const ohneStichwort = (datei: string, text: string) =>
+        datei === 'domain/aenderungen.ts' ? text.replace(/stichwort:\s*(['"`])Wunschliste\1/g, '') : text;
       const treffer = quellen()
-        .filter(({ text }) => /['"`]am lesen['"`]|['"`]Wunschliste['"`]/.test(text))
+        .filter(({ datei, text }) => /['"`]am lesen['"`]|['"`]Wunschliste['"`]/.test(ohneStichwort(datei, text)))
         .map((q) => q.datei);
       expect(treffer).toEqual([]);
     });

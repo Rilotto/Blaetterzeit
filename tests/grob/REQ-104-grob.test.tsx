@@ -46,7 +46,14 @@ it('[REQ-104/GROB] ohne Ziel „Jahresziel festlegen“; 20 sichern → „3 von
       jetzt={() => new Date(2026, 10, 24, 12)}
     />,
   );
-  await tippe(await waitFor(() => textEls('Jahresziel festlegen')[0], W));
+  // Seit 0.18.5 (REQ-178) erscheinen die Bereiche nach dem Laden der Einstellungen: auf die Kachel warten.
+  await tippe(
+    await waitFor(() => {
+      const e = textEls('Jahresziel festlegen')[0];
+      expect(e).toBeTruthy();
+      return e;
+    }, W),
+  );
   const d = await screen.findByRole('dialog', {}, W);
   const feld = d.querySelector<HTMLInputElement>('input')!;
   fireEvent.change(feld, { target: { value: '0' } });
