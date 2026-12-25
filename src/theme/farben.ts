@@ -1694,6 +1694,7 @@ export const bibliothekFesteFarbe = (rolle: BibliothekFesteFarbrolle): string =>
 export type BingoFarbrolle =
   | "titel"
   | "hinweis"
+  | "grossFlaeche"
   | "feldFlaeche"
   | "feldRahmen"
   | "feldText"
@@ -1712,6 +1713,7 @@ export type BingoFarbrolle =
 export const bingoFarbrollen: Record<BingoFarbrolle, FarbrubrikId> = {
   titel: "tertiaer",
   hinweis: "tertiaer",
+  grossFlaeche: "hintergrund",
   feldFlaeche: "kartenflaeche",
   feldRahmen: "sekundaer",
   feldText: "dunkelbraun",
@@ -1733,6 +1735,12 @@ export const bingoFarbe = (rolle: BingoFarbrolle): string => rubrikFarbe(bingoFa
 
 /** Halbdeckender Grund hinter dem Text auf einem Feld mit Bild (REQ-182, AK-7). */
 export const bingoBildtextFlaeche = `color-mix(in srgb, ${rubrikFarbe("kartenflaeche")} 80%, transparent)`;
+
+/** Farben des Konfettis (REQ-184): drei der Palette, dazu Gold und Apricot; als Farbwerte, weil Canvas keine Variablen kennt. */
+export const bingoKonfettiFarben = (id: FarbdesignId): string[] => {
+  const { primaer, sekundaer, tertiaer } = farbdesigns[id].werte;
+  return [primaer, sekundaer, tertiaer, "#FFD75E", "#F3B9A4"];
+};
 
 /** Schatten unter einem Sticker aus der Galerie und unter einem gezogenen Feld. */
 export const bingoStickerSchatten = `drop-shadow(0 1px 2px color-mix(in srgb, ${schattenFarbe} 35%, transparent))`;

@@ -4,12 +4,14 @@ import type { Bildquelle } from '@/bild/bildquelle';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import { kopfSchaltflaecheStil } from '@/buchdetails/stile';
 import { sichernStil } from '@/buchdetails/BlattUnten';
+import { alleAnsehenStil } from '@/buecher/AbschnittNochZuLesen';
 import { kapselStil } from '@/buecher/Filterleiste';
 import { useFensterSchliessen } from '@/components/Rueckfragefenster';
 import Icon from '@/components/Icon';
 import Symbolbild from '@/components/Symbolbild';
 import {
   BINGO_GROESSEN,
+  anlegbareJahre,
   ausgefuellt,
   dekoBildId,
   feldSetzen,
@@ -17,28 +19,37 @@ import {
   groesseAendern,
   mischen,
   neueKarte,
+  reihenText,
   restWuerfeln,
   spielbar,
   spielbarAbText,
   startbar,
   starten,
   tauschen,
+  vergangeneKarten,
   verlorenBei,
   vorschlag,
   type BingoGroesse,
   type Zufall,
 } from '@/domain/bingo';
-import { abstand, bildschirmrand, bingoFarbe, buchdetailsFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
+import type { Buch } from '@/domain/buch';
+import { abstand, bingoFarbe, buchdetailsFarbe, stilRolle, ueberschriftAttr } from '@/theme';
 import BingoBrett from './BingoBrett';
 import BingoRueckfrage from './BingoRueckfrage';
+import BingoSpiel from './BingoSpiel';
 import BlattBingofeld from './BlattBingofeld';
 import { felderAuffaechern } from './bewegung';
-import { aktionStil, hinweisStil, textKnopfStil } from './stile';
+import { useHereingleiten, useObenBeginnen } from './seite';
+import { aktionStil, hinweisStil, seitenInhaltStil, seitenStandStil, seitenTitelStil, textKnopfStil } from './stile';
 import type { Bingo } from './useBingo';
+import VergangeneJahre from './VergangeneJahre';
 
 interface Props {
+  /** Jahr, das die Startseite zeigt; im Dezember hier umschaltbar (REQ-186). */
   jahr: number;
   bingo: Bingo;
+  buecher: readonly Buch[];
+  frontcover: Readonly<Record<string, string>>;
   heute: Date;
   /** Zurück-Pfeil, „✕“ beim Anlegen, Android-Zurück und nach „Karte löschen“. */
   onZurueck: () => void;
@@ -50,16 +61,18 @@ interface Props {
 type Rueckfrage = { art: 'groesse'; groesse: BingoGroesse } | { art: 'starten' } | { art: 'loeschen' };
 
 const seiteStil: CSSProperties = { boxSizing: 'border-box', width: '100%', maxWidth: '520px', margin: '0 auto', overflowX: 'clip', paddingBottom: abstand('xl') };
-const inhaltStil: CSSProperties = { padding: `${abstand('l')} ${bildschirmrand} 0` };
-const titelStil: CSSProperties = { margin: 0, ...ueberschrift('seite'), fontWeight: 700, lineHeight: 1.2, color: bingoFarbe('titel') };
-const standStil: CSSProperties = { margin: `${abstand('xs')} 0 0`, ...textstufe('meta'), color: bingoFarbe('hinweis') };
+const jahreStil: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: abstand('s'), marginBottom: abstand('l') };
+const titelZeileStil: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: abstand('m') };
 const groessenStil: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: abstand('s'), marginTop: abstand('l') };
 const brettRahmenStil: CSSProperties = { marginTop: abstand('l') };
 const aktionenStil: CSSProperties = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: abstand('m'), marginTop: abstand('l') };
 
-/** Bingo-Seite (REQ-181, REQ-182): Entwurf ausfüllen, würfeln, anordnen, starten; Karte löschen. */
-export default function BingoSeite({ jahr, bingo, heute, onZurueck, bildquelle, zufall = Math.random }: Props) {
-  const zurueck = useFensterSchliessen(onZurueck);
+/** Bingo-Seite: Entwurf ausfüllen, würfeln, anordnen, starten (REQ-181, REQ-182), spielen (REQ-183), Jahre (REQ-186). */
+export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover, heute, onZurueck, bildquelle, zufall = Math.random }: Props) {
+  const wurzel = useRef<HTMLDivElement>(null);
+  const zurueck = useFensterSchliessen(useObenBeginnen(wurzel, onZurueck));
+  const [jahr, setJahr] = useState(startJahr);
+  const [vergangene, setVergangene] = useState(false);
   const gespeichert = bingo.karten?.find((k) => k.jahr === jahr);
   // Eine neue Karte entsteht erst mit der ersten Änderung im Speicher.
   const leer = useMemo(() => neueKarte(jahr), [jahr]);
@@ -67,10 +80,20 @@ export default function BingoSeite({ jahr, bingo, heute, onZurueck, bildquelle, 
   const [offen, setOffen] = useState<number | null>(null);
   const [rueckfrage, setRueckfrage] = useState<Rueckfrage | null>(null);
   const gitter = useRef<HTMLDivElement>(null);
+  const brett = useRef<HTMLDivElement>(null);
+  useHereingleiten(brett, jahr);
   const entwurf = !karte.gestartet;
   const feld = offen === null ? undefined : karte.felder[offen];
   const kannStarten = startbar(karte);
   const voll = ausgefuellt(karte) === karte.felder.length;
+
+  const jahre = anlegbareJahre(heute);
+  const jahresName = (j: number): string => {
+    const gestartet = bingo.karten?.some((k) => k.jahr === j && k.gestartet);
+    if (j === heute.getFullYear()) return gestartet ? `${j} läuft` : String(j);
+    return `${j} ${gestartet ? 'bereit' : 'vorbereiten'}`;
+  };
+  const hatVergangene = vergangeneKarten(bingo.karten ?? [], heute).length > 0;
 
   const groesseWaehlen = (groesse: BingoGroesse) => {
     if (verlorenBei(karte, groesse) > 0) setRueckfrage({ art: 'groesse', groesse });
@@ -128,8 +151,16 @@ export default function BingoSeite({ jahr, bingo, heute, onZurueck, bildquelle, 
     );
   };
 
+  if (vergangene) {
+    return (
+      <div ref={wurzel} data-bingo-seite={jahr} style={seiteStil}>
+        <VergangeneJahre bingo={bingo} buecher={buecher} frontcover={frontcover} heute={heute} onZurueck={() => setVergangene(false)} />
+      </div>
+    );
+  }
+
   return (
-    <div data-bingo-seite={jahr} style={seiteStil}>
+    <div ref={wurzel} data-bingo-seite={jahr} style={seiteStil}>
       <Kopfzeile
         onZurueck={zurueck}
         rechts={
@@ -140,14 +171,30 @@ export default function BingoSeite({ jahr, bingo, heute, onZurueck, bildquelle, 
           ) : undefined
         }
       />
-      <div style={inhaltStil}>
-        <h1 data-bingo-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={titelStil}>
-          {entwurf ? 'Neues Bingo' : `Bingo ${jahr}`}
-        </h1>
-        <p data-bingo-stand="" style={standStil}>
+      <div style={seitenInhaltStil}>
+        {jahre.length > 1 ? (
+          <div role="group" aria-label="Jahr" style={jahreStil}>
+            {jahre.map((j) => (
+              <button key={j} type="button" data-bingo-jahr={j} aria-pressed={j === jahr} onClick={() => setJahr(j)} {...stilRolle('reiter')} style={kapselStil(j === jahr)}>
+                {jahresName(j)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div style={titelZeileStil}>
+          <h1 data-bingo-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={seitenTitelStil}>
+            {entwurf ? 'Neues Bingo' : `Bingo ${jahr}`}
+          </h1>
+          {hatVergangene ? (
+            <button type="button" data-bingo-vergangene="" onClick={() => setVergangene(true)} style={alleAnsehenStil}>
+              Vergangene Jahre ›
+            </button>
+          ) : null}
+        </div>
+        <p data-bingo-stand="" style={seitenStandStil}>
           {entwurf
             ? `Für ${jahr} · ${ausgefuellt(karte)} von ${karte.felder.length} Feldern ausgefüllt`
-            : `${geschafft(karte)} von ${karte.felder.length} Feldern${spielbar(karte, heute) ? '' : ` · ${spielbarAbText(jahr)}`}`}
+            : `${geschafft(karte)} von ${karte.felder.length} Feldern · ${spielbar(karte, heute) ? reihenText(karte) : spielbarAbText(jahr)}`}
         </p>
         {entwurf ? (
           <div role="group" aria-label="Größe" style={groessenStil}>
@@ -158,14 +205,12 @@ export default function BingoSeite({ jahr, bingo, heute, onZurueck, bildquelle, 
             ))}
           </div>
         ) : null}
-        <div style={brettRahmenStil}>
-          <BingoBrett
-            karte={karte}
-            bilder={bingo.bilder}
-            gitterRef={gitter}
-            onAntippen={entwurf ? setOffen : undefined}
-            onTauschen={entwurf ? (a, b) => bingo.aendern(jahr, (k) => tauschen(k, a, b)) : undefined}
-          />
+        <div ref={brett} style={brettRahmenStil}>
+          {entwurf ? (
+            <BingoBrett karte={karte} bilder={bingo.bilder} gitterRef={gitter} onAntippen={setOffen} onTauschen={(a, b) => bingo.aendern(jahr, (k) => tauschen(k, a, b))} />
+          ) : (
+            <BingoSpiel key={jahr} karte={karte} bingo={bingo} buecher={buecher} frontcover={frontcover} heute={heute} />
+          )}
         </div>
         {entwurf ? (
           <>

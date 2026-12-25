@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { HALTEDAUER_MS, TIPP_TOLERANZ_PX } from '@/bibliothek/konstanten';
 import { useDesign } from '@/design/designwahl';
 import { dekoBildId, reihen, type BingoKarte } from '@/domain/bingo';
@@ -19,8 +19,6 @@ interface Props {
   mini?: boolean;
   /** Gitter mit den Feldern als direkten Kindern, für Bewegungen. */
   gitterRef?: RefObject<HTMLDivElement | null>;
-  /** Liegt über dem Gitter, z. B. der Stempel „BINGO!“ (REQ-184). */
-  children?: ReactNode;
 }
 
 interface Ziehen {
@@ -37,13 +35,14 @@ const SCHRITTE: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRi
 const FELD = '[data-bingo-feld]';
 const nummer = (el: Element | null | undefined): number => Number(el?.getAttribute('data-bingo-feld') ?? NaN);
 
-/** Karte mit allen Feldern (REQ-181 ff.); Fachlogik und Speichern liegen beim Aufrufer. */
-export default function BingoBrett({ karte, bilder, onAntippen, onTauschen, mini = false, gitterRef, children }: Props) {
+/** Karte mit allen Feldern (REQ-181 ff.); Fachlogik und Speichern liegen beim Aufrufer. Zeichnet nur bei geänderter Karte neu. */
+function BingoBrett({ karte, bilder, onAntippen, onTauschen, mini = false, gitterRef }: Props) {
   const eigenesGitter = useRef<HTMLDivElement>(null);
   const gitter = gitterRef ?? eigenesGitter;
   const { schriftText } = useDesign();
-  // Neu einpassen, sobald sich Felder oder Schrift ändern.
-  const stand = useMemo(() => ({ felder: karte.felder, schriftText }), [karte.felder, schriftText]);
+  // Neu einpassen, sobald sich Felder, Schrift oder die Art der Elemente (Schaltfläche oder nicht) ändern.
+  const antippbar = onAntippen !== undefined;
+  const stand = useMemo(() => ({ felder: karte.felder, schriftText, antippbar }), [karte.felder, schriftText, antippbar]);
   useEinpassen(gitter, stand);
   const inReihe = useMemo(() => new Set(reihen(karte).flatMap((r) => r.felder)), [karte]);
 
@@ -72,7 +71,6 @@ export default function BingoBrett({ karte, bilder, onAntippen, onTauschen, mini
       druck.current = null;
       klickSperren.current = true;
       zug.current = { von: nummer(el), el, x, y, lagen: Array.from(gitter.current?.children ?? []).map((k) => k.getBoundingClientRect()), ziel: null };
-      navigator.vibrate?.(15);
       Object.assign(el.style, { zIndex: '2', boxShadow: bingoZiehSchatten, transform: 'scale(1.08)' });
       el.dataset.gezogen = 'true';
     }, HALTEDAUER_MS);
@@ -188,13 +186,14 @@ export default function BingoBrett({ karte, bilder, onAntippen, onTauschen, mini
       >
         {karte.felder.map((feld, i) => (
           // Schlüssel ist der Platz: Das Element eines Platzes bleibt bestehen, nur sein Inhalt wechselt.
-          <BingoFeld key={i} index={i} feld={feld} bild={bilder[dekoBildId(feld.deko) ?? '']} inReihe={inReihe.has(i)} antippbar={onAntippen !== undefined} mini={mini} />
+          <BingoFeld key={i} index={i} feld={feld} bild={bilder[dekoBildId(feld.deko) ?? '']} inReihe={inReihe.has(i)} antippbar={antippbar} mini={mini} />
         ))}
       </div>
-      {children}
     </div>
   );
 }
+
+export default memo(BingoBrett);
 
 const brettStil: CSSProperties = { position: 'relative', isolation: 'isolate' };
 const gitterStil = (groesse: number, mini: boolean): CSSProperties => ({

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { bildIds, feldSetzen, neueKarte, type BingoFeld, type BingoKarte } from '@/domain/bingo';
+import { abgelaufeneEntwuerfe, bildIds, feldSetzen, neueKarte, type BingoFeld, type BingoKarte } from '@/domain/bingo';
 import type { BingoRepository } from '@/storage';
 
 // Alle Zugriffe je Speicher laufen nacheinander, auch über einen Wechsel der Ansicht hinweg: Ein neuer Aufruf liest erst,
@@ -29,12 +29,13 @@ export interface Bingo {
 }
 
 /** Bingokarten der App über die Repository-Schnittstelle (ADR-0002); Startseite und Bingo-Seite teilen denselben Stand. */
-export function useBingo(repo: BingoRepository): Bingo {
+export function useBingo(repo: BingoRepository, uhr: () => Date): Bingo {
   const [karten, setKarten] = useState<readonly BingoKarte[] | undefined>(undefined);
   const [bilder, setBilder] = useState<Readonly<Record<string, string>>>({});
   // Aktueller Stand für Änderungen, die ohne Neuzeichnen dazwischen aufeinander folgen.
   const stand = useRef<readonly BingoKarte[]>([]);
   const angefragt = useRef(new Set<string>());
+  const uhrRef = useRef(uhr);
 
   const setzen = useCallback((neu: readonly BingoKarte[]) => {
     stand.current = neu;
@@ -44,7 +45,11 @@ export function useBingo(repo: BingoRepository): Bingo {
   useEffect(() => {
     let aktiv = true;
     einreihen(repo, async () => {
-      const alle = await repo.alle();
+      const geladen = await repo.alle();
+      // Nie gestartete Entwürfe vergangener Jahre samt Bildern löschen (REQ-186, AK-9).
+      const abgelaufen = abgelaufeneEntwuerfe(geladen, uhrRef.current());
+      for (const k of abgelaufen) await repo.loeschen(k.jahr);
+      const alle = geladen.filter((k) => !abgelaufen.includes(k));
       const benutzt = new Set(alle.flatMap(bildIds));
       // Bilder ohne Karte (z. B. App beim Speichern beendet) entfernen (REQ-182, AK-9).
       for (const id of await repo.bildListe()) if (!benutzt.has(id)) await repo.bildLoeschen(id);

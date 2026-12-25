@@ -55,13 +55,15 @@ const inhaltStil: CSSProperties = {
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: '3px',
+  padding: '5px 3px',
   fontSize: bingoSchriftgroesse(bingoStandardSchriftPx),
   fontWeight: 600,
   lineHeight: 1.15,
   textAlign: 'center',
 };
 const zeileStil: CSSProperties = { display: 'block', width: '100%', minWidth: 0 };
+// Lange Buchtitel kürzen statt winzig setzen; vergrößert steht der volle Titel.
+const titelStil: CSSProperties = { ...zeileStil, flex: '0 0 auto', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' };
 const bildStil: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8.5px' };
 // Text unten auf halbdeckendem Grund; der Grund folgt den runden Ecken des Feldes.
 const bildInhaltStil: CSSProperties = { ...inhaltStil, justifyContent: 'flex-end', padding: 0 };
@@ -117,7 +119,7 @@ function Inhalt({ feld, bild }: { feld: Feld; bild: string | undefined }) {
     return (
       <span data-bingo-inhalt="" style={inhaltStil}>
         <BingoStern groesse="3.2em" stil={{ marginBottom: '.2em' }} />
-        <span data-bingo-buchtitel="" style={zeileStil}>
+        <span data-bingo-buchtitel="" style={titelStil}>
           {geschafft.titel}
         </span>
         <span data-bingo-feld-datum="" style={{ ...zeileStil, fontWeight: 400 }}>

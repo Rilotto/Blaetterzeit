@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { abstand, bingoFarbe, textstufe } from '@/theme';
+import { abstand, bildschirmrand, bingoFarbe, textstufe, ueberschrift } from '@/theme';
 
 /** Umrandete Pille, z. B. „Rest würfeln“, „Mischen“, „Vorschlag würfeln“. */
 export const aktionStil = (aktiv = true): CSSProperties => ({
@@ -43,3 +43,8 @@ export const textKnopfStil: CSSProperties = {
 };
 
 export const hinweisStil: CSSProperties = { margin: `${abstand('s')} 0 0`, ...textstufe('meta'), textAlign: 'center', color: bingoFarbe('hinweis') };
+
+/** Inhalt, Titel und Stand der Bingo-Seite und der Seiten darunter („Vergangene Jahre“). */
+export const seitenInhaltStil: CSSProperties = { padding: `${abstand('l')} ${bildschirmrand} 0` };
+export const seitenTitelStil: CSSProperties = { margin: 0, ...ueberschrift('seite'), fontWeight: 700, lineHeight: 1.2, color: bingoFarbe('titel') };
+export const seitenStandStil: CSSProperties = { margin: `${abstand('xs')} 0 0`, ...textstufe('meta'), color: bingoFarbe('hinweis') };

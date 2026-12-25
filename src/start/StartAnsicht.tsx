@@ -250,7 +250,7 @@ export default function StartAnsicht({
   const profil = useMemo(() => profilRepository ?? standardProfilRepository(), [profilRepository]);
   const bingoRepo = useMemo(() => bingoRepository ?? standardBingoRepository(), [bingoRepository]);
   // Startseite und Bingo-Seite teilen denselben Stand der Karten.
-  const bingo = useBingo(bingoRepo);
+  const bingo = useBingo(bingoRepo, uhr);
   const buchRepo = useCallback(async () => repository ?? (await standardRepository()), [repository]);
 
   const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'start' });
@@ -435,6 +435,8 @@ export default function StartAnsicht({
       <BingoSeite
         jahr={ansicht.jahr}
         bingo={bingo}
+        buecher={alle}
+        frontcover={frontcover}
         heute={heute}
         bildquelle={bildquelle}
         onZurueck={() => {
@@ -617,8 +619,16 @@ export default function StartAnsicht({
     ),
     bingo: () =>
       bingo.karten ? (
-        <section aria-label="Bingo" data-start-abschnitt="bingo" data-ansicht="kompakt" style={abschnittStil}>
-          <BingoStart karten={bingo.karten} heute={heute} onOeffnen={(j) => setAnsicht({ art: 'bingo', jahr: j })} stil={kachelStil} />
+        <section aria-label="Bingo" data-start-abschnitt="bingo" data-ansicht={anpassung?.bingoAnsicht} style={abschnittStil}>
+          <BingoStart
+            bingo={bingo}
+            ansicht={anpassung?.bingoAnsicht ?? 'kompakt'}
+            buecher={alle}
+            frontcover={frontcover}
+            heute={heute}
+            onOeffnen={(j) => setAnsicht({ art: 'bingo', jahr: j })}
+            stil={kachelStil}
+          />
         </section>
       ) : null,
     zitat: () =>

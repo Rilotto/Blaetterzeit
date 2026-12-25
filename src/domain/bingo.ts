@@ -196,6 +196,38 @@ export function reihen(karte: BingoKarte): (BingoReihe & { datum: string })[] {
 /** Datum der ganzen Karte (spätestes Feld); `undefined`, solange nicht alle Felder geschafft sind. */
 export const kartenDatum = (karte: BingoKarte): string | undefined => spaetestes(karte, [...karte.felder.keys()]);
 
+/** „1 Reihe geschafft“ bzw. „n Reihen geschafft“ (REQ-185). */
+export function reihenText(karte: BingoKarte): string {
+  const n = reihen(karte).length;
+  return `${n} ${n === 1 ? 'Reihe' : 'Reihen'} geschafft`;
+}
+
+/** Ablauf der Feier (REQ-184): Felder mit gleicher Nummer bewegen sich gleichzeitig. */
+export interface BingoFeier {
+  ganzeKarte: boolean;
+  /** Feldnummer → Platz in der Abfolge (ab 0). */
+  abfolge: ReadonlyMap<number, number>;
+  /** Felder, die ihren Rahmen erst jetzt bekommen. */
+  neueRahmen: ReadonlySet<number>;
+}
+
+/** Feier für Reihen bzw. Karte, die erst `nachher` voll sind; mehrere Reihen laufen gemeinsam. Ohne neue: `undefined`. */
+export function bingoFeier(vorher: BingoKarte, nachher: BingoKarte): BingoFeier | undefined {
+  const alt = reihen(vorher);
+  const neu = reihen(nachher).filter((r) => !alt.some((a) => a.name === r.name));
+  if (neu.length === 0) return undefined;
+  const ganzeKarte = kartenDatum(nachher) !== undefined;
+  const abfolge = new Map<number, number>();
+  if (ganzeKarte) {
+    const diagonale = (i: number) => (i % nachher.groesse) + Math.floor(i / nachher.groesse);
+    [...nachher.felder.keys()].sort((a, b) => diagonale(a) - diagonale(b)).forEach((i, n) => abfolge.set(i, n));
+  } else {
+    for (const r of neu) r.felder.forEach((i, n) => abfolge.set(i, Math.min(n, abfolge.get(i) ?? n)));
+  }
+  const gerahmt = new Set(alt.flatMap((r) => r.felder));
+  return { ganzeKarte, abfolge, neueRahmen: new Set(neu.flatMap((r) => r.felder).filter((i) => !gerahmt.has(i))) };
+}
+
 /**
  * Bücher zur Auswahl (REQ-183): im Kartenjahr beendet, zuletzt beendete zuerst, ohne die der übrigen geschafften Felder.
  * `feld`: Feld, das gerade geändert wird; sein eigenes Buch bleibt wählbar.
@@ -239,6 +271,10 @@ export function vorgewaehltesJahr(karten: readonly BingoKarte[], heute: Date): n
 /** Nie gestartete Entwürfe vergangener Jahre; sie werden gelöscht (REQ-186, AK-9). */
 export const abgelaufeneEntwuerfe = (karten: readonly BingoKarte[], heute: Date): BingoKarte[] =>
   karten.filter((k) => !k.gestartet && k.jahr < heute.getFullYear());
+
+/** Gestartete Karten früherer Jahre, das jüngste zuerst (REQ-186). */
+export const vergangeneKarten = (karten: readonly BingoKarte[], heute: Date): BingoKarte[] =>
+  karten.filter((k) => k.gestartet && k.jahr < heute.getFullYear()).sort((a, b) => b.jahr - a.jahr);
 
 export const spielbarAbText = (jahr: number): string => `Spielbar ab 01.01.${jahr}`;
 
