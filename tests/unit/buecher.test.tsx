@@ -18,7 +18,7 @@ const filterNamen = () =>
 describe('Filterkonfiguration', () => {
   it('enthält „Alle“, „Für dich“, „Gerade am Lesen“, „Noch zu lesen“, Standard „Für dich“, je mit Logik', () => {
     const sortiert = [...filterKonfiguration].sort((a, b) => a.reihenfolge - b.reihenfolge);
-    expect(sortiert.map((f) => f.name)).toEqual(['Alle', 'Für dich', 'Gerade am Lesen', 'Noch zu lesen']);
+    expect(sortiert.map((f) => f.name)).toEqual(['Alle', 'Für dich', 'Gerade am Lesen', 'Noch zu lesen', 'Wunschliste']);
     expect(sortiert.filter((f) => f.standard).map((f) => f.name)).toEqual(['Für dich']);
     for (const f of sortiert) expect(typeof f.logik).toBe('function');
   });

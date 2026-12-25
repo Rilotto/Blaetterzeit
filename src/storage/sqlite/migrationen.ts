@@ -360,6 +360,16 @@ export const MIGRATIONEN: readonly Migration[] = [
       }
     },
   },
+  {
+    version: 24,
+    beschreibung: 'Zeitpunkt, zu dem ein Buch auf die Wunschliste kam (REQ-179)',
+    // Wiederholbar wie Migration 20. ISO-Zeitpunkt; NULL = unbekannt (alle bestehenden Bücher).
+    anweisungen: [],
+    daten: async (db) => {
+      const spalten = new Set((await db.abfragen<{ name: string }>('PRAGMA table_info(buch)')).map((s) => String(s.name)));
+      if (!spalten.has('wunschliste_seit')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN wunschliste_seit TEXT');
+    },
+  },
 ];
 
 /**

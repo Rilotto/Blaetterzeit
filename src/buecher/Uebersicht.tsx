@@ -46,6 +46,8 @@ interface Props {
   sortierung?: { text: string; onAntippen?: () => void };
   /** Abschlussdatum je Buch unter Titel und Autor (Übersicht „Gelesen <Jahr>“, REQ-123); ersetzt Status bzw. Fortschritt. */
   datum?: (buch: Buch) => string;
+  /** Hinweis, wenn die Liste auch ohne Suche leer ist („Wunschliste“, REQ-179 AK-3). */
+  leer?: { text: string; attribute?: Record<string, string> };
 }
 
 const zeileStil: CSSProperties = {
@@ -127,6 +129,7 @@ const sortierStil: CSSProperties = {
   fontFamily: 'inherit',
   ...textstufe('meta'),
   fontWeight: 600,
+  whiteSpace: 'nowrap',
   color: uebersichtFarbe('sortierSchrift'),
   cursor: 'pointer',
   WebkitTapHighlightColor: 'transparent',
@@ -219,6 +222,13 @@ const balkenStil: CSSProperties = {
 const fortschrittTextStil: CSSProperties = {
   margin: `${abstand('s')} 0 0`,
   ...textstufe('meta'),
+  color: uebersichtFarbe('fortschrittText'),
+};
+
+const leerStil: CSSProperties = {
+  margin: `${abstand('l')} 0 0`,
+  padding: `0 ${seitenRand}px`,
+  ...textstufe('text'),
   color: uebersichtFarbe('fortschrittText'),
 };
 
@@ -405,11 +415,13 @@ export default function Uebersicht({
   auswahl,
   sortierung,
   datum,
+  leer,
 }: Props) {
   const [ansicht, ansichtWaehlen] = useAnsicht(ansichtRepository, listeId);
   const definition = filter.find((f) => f.id === listeId);
-  const liste =
-    buecher === undefined ? undefined : auswahl ? suchen(auswahl(buecher), suche) : buecherDerListe(definition, buecher, suche);
+  const inhalt = (s: string) => (buecher === undefined ? undefined : auswahl ? suchen(auswahl(buecher), s) : buecherDerListe(definition, buecher, s));
+  const liste = inhalt(suche);
+  const istLeer = leer !== undefined && inhalt('')?.length === 0;
   const beschriftung = suchfeldText(listenname);
 
   return (
@@ -457,11 +469,16 @@ export default function Uebersicht({
             <ListenSymbol />
           </button>
         </div>
-        {/* REQ-036, AK-5: ohne Funktion (To-do: nach Eintragungsdatum sortieren/filtern); in Sagas umschaltbar (REQ-098). */}
+        {/* REQ-036, AK-5: ohne Funktion (To-do: nach Eintragungsdatum sortieren/filtern); in Sagas (REQ-098) und „Wunschliste“ (REQ-179) umschaltbar. */}
         <button type="button" data-sortierknopf="" onClick={sortierung?.onAntippen} style={sortierStil}>
           {sortierung?.text ?? 'Zuletzt'}
         </button>
       </div>
+      {istLeer ? (
+        <p {...leer.attribute} style={leerStil}>
+          {leer.text}
+        </p>
+      ) : null}
       {liste === undefined || ansicht === undefined || liste.length === 0 ? null : ansicht === 'raster' ? (
         <ul data-buecher="" data-raster-spalten={RASTER_SPALTEN} aria-label={listenname} style={rasterStil}>
           {liste.map((b) => (

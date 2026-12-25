@@ -131,6 +131,11 @@ export interface Buch {
    * der Standardreihenfolge (REQ-044).
    */
   kriterienAuswahl?: KriterienAuswahl;
+  /**
+   * Zeitpunkt (ISO), zu dem das Buch auf die Wunschliste kam (REQ-179); nur bei Lesestatus *Wunschliste*, fehlend =
+   * unbekannt (Bestand vor 0.18.5). Gesetzt ausschließlich über `wunschZeitpunktSetzen`.
+   */
+  wunschlisteSeit?: string;
 }
 
 export type Fortschrittsmodus = 'seite' | 'prozent';
@@ -163,10 +168,24 @@ export function kalendertag(zeitpunkt: Date): string {
 
 /**
  * Lesestatus setzen (REQ-022). Lesestand, Sitzungen und „Beendet am“ bleiben unverändert (REQ-167); nach dem Datum
- * fragt die Oberfläche beim Wechsel auf *gelesen*. Gleicher Status ändert nichts.
+ * fragt die Oberfläche beim Wechsel auf *gelesen*. Gleicher Status ändert nichts. Der Zeitpunkt auf der Wunschliste
+ * folgt dem Status (REQ-179).
  */
-export function statusSetzen(buch: Buch, status: LesestatusId): Buch {
-  return buch.status === status ? buch : { ...buch, status };
+export function statusSetzen(buch: Buch, status: LesestatusId, jetzt: Date = new Date()): Buch {
+  return buch.status === status ? buch : wunschZeitpunktSetzen(buch, { ...buch, status }, jetzt);
+}
+
+/**
+ * Setzt den Zeitpunkt auf der Wunschliste (REQ-179): Kommt das Buch neu dorthin (Anlegen, `vorher` undefined, oder
+ * Statuswechsel), gilt `jetzt`; bleibt es dort, der bisherige (auch „unbekannt“); sonst entfällt er. Einzige Stelle
+ * dafür: jeder Weg, der einen Lesestatus setzt, läuft hierüber (`statusSetzen`, `buchAusEingaben`).
+ */
+export function wunschZeitpunktSetzen(vorher: Buch | undefined, neu: Buch, jetzt: Date): Buch {
+  const seit = neu.status !== 'wunschliste' ? undefined : vorher?.status === 'wunschliste' ? vorher.wunschlisteSeit : jetzt.toISOString();
+  if (neu.wunschlisteSeit === seit) return neu;
+  const { wunschlisteSeit: _alt, ...rest } = neu;
+  void _alt;
+  return seit === undefined ? rest : { ...rest, wunschlisteSeit: seit };
 }
 
 /**
@@ -219,6 +238,7 @@ export const OPTIONALE_BUCHFELDER = [
   'bandnummer',
   'buchfarbe',
   'kriterienAuswahl',
+  'wunschlisteSeit',
 ] as const;
 
 export interface NeuesBuch {
@@ -350,5 +370,6 @@ export function buchAusDaten(daten: unknown): Buch {
   if (istBuchfarbe(e.buchfarbe)) buch.buchfarbe = e.buchfarbe;
   const auswahl = kriterienAuswahlAusDaten(e.kriterienAuswahl);
   if (auswahl) buch.kriterienAuswahl = auswahl;
+  if (buch.status === 'wunschliste' && istZeitpunkt(e.wunschlisteSeit)) buch.wunschlisteSeit = e.wunschlisteSeit;
   return buch;
 }

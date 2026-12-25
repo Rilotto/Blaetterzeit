@@ -31,6 +31,7 @@ import { IndexedDbRegalRepository } from './IndexedDbRegalRepository';
 import { RueckfallRegalRepository } from './RueckfallRegalRepository';
 
 export type { BookRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository, RegalRepository };
+export { idListeLesen, idListeSpeichern } from './idListe';
 export { InMemoryRegalRepository } from './InMemoryRegalRepository';
 export { InMemoryZitatRepository } from './InMemoryZitatRepository';
 export { InMemoryProfilRepository } from './InMemoryProfilRepository';

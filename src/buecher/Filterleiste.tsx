@@ -1,8 +1,8 @@
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Buch } from '@/domain/buch';
 import { buecherFarbe, textstufe, pillenhoehePx, abstand, stilRolle } from '@/theme';
 import type { FilterDefinition } from './filterKonfiguration';
-import { horizontalScrollStil } from './layout';
+import { horizontalScrollStil, seitenRand } from './layout';
 
 interface Props {
   filter: FilterDefinition[];
@@ -59,6 +59,19 @@ export default function Filterleiste({ filter, buecher, aktivId: vorgegeben, onA
   const [eigeneAktivId, setAktivId] = useState(() => (liste.find((f) => f.standard) ?? liste[0])?.id);
   const aktivId = vorgegeben ?? eigeneAktivId;
 
+  // Aktive Pille vollständig in den sichtbaren Bereich scrollen (REQ-180, AK-5), auch wenn die gespeicherte
+  // Reihenfolge erst nach dem ersten Zeichnen bekannt ist. Nur die Leiste scrollt, nie die Seite.
+  const leiste = useRef<HTMLDivElement>(null);
+  const ids = liste.map((f) => f.id).join(' ');
+  useLayoutEffect(() => {
+    const l = leiste.current;
+    const pille = l?.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+    if (!l || !pille) return;
+    const rahmen = l.getBoundingClientRect();
+    if (pille.right > rahmen.right - seitenRand) l.scrollLeft += pille.right - (rahmen.right - seitenRand);
+    else if (pille.left < rahmen.left + seitenRand) l.scrollLeft += pille.left - (rahmen.left + seitenRand);
+  }, [aktivId, ids]);
+
   const antippen = (f: FilterDefinition) => {
     setAktivId(f.id);
     // Filterlogik auslösen; auf der Seite „Bücher“ ohne sichtbare Wirkung (REQ-007).
@@ -67,7 +80,7 @@ export default function Filterleiste({ filter, buecher, aktivId: vorgegeben, onA
   };
 
   return (
-    <div role="group" aria-label="Filter" style={leisteStil}>
+    <div ref={leiste} role="group" aria-label="Filter" style={leisteStil}>
       {liste.map((f) => {
         const aktiv = f.id === aktivId;
         return (

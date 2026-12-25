@@ -61,7 +61,7 @@ describe('Startseite (REQ-101 bis REQ-104, REQ-106)', () => {
     expect((icon as unknown as SVGElement).style.stroke).toBe('var(--bz-farbe-primaer)');
     const reihe = [...document.querySelectorAll('[data-start-abschnitt]')].map((e) => e.getAttribute('data-start-abschnitt'));
     // Ohne eigene Zitate erscheint das Standard-Zitat (REQ-106, AK-1).
-    expect(reihe).toEqual(['lesen', 'woche', 'jahresziel', 'zitat']);
+    expect(reihe).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat']);
     expect(document.body.textContent).not.toContain('under construction');
   });
 
@@ -209,11 +209,11 @@ describe('Profil › App › Versionsinfo (REQ-113)', () => {
     expect(zeilen.slice(-2)).toEqual(['autorennamen', 'versionsinfo']);
     const zeile = q('[data-profil-zeile="versionsinfo"]')!;
     expect(zeile.querySelector('[data-zeile-pfeil]')!.textContent).toBe('›');
-    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.18.4');
+    expect(zeile.querySelector('[data-versionsinfo] [data-zeile-wert]')!.textContent).toBe('0.18.5');
     await tippe(zeile);
     const fenster = document.querySelector('[role="dialog"][aria-label="Versionsinfo"]')!;
     expect(fenster.querySelector('input')).toBeNull();
-    expect(fenster.querySelectorAll('[data-update-version="0.18.4"] [data-update-punkt]')).toHaveLength(4);
+    expect(fenster.querySelectorAll('[data-update-version="0.18.5"] [data-update-punkt]')).toHaveLength(3);
     await tippe(fenster.querySelector('[aria-label="Schließen"]')!);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     cleanup();

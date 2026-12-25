@@ -31,3 +31,8 @@ export const menuePunkte: readonly MenuePunkt[] = [
 
 /** Menüpunkt, der beim Öffnen der App aktiv ist. */
 export const startMenuePunkt: MenuePunktId = 'start';
+
+/** Ziel innerhalb des Menüpunkts „Bücher“: Übersicht (Filter-ID), von der Zurück zur Startseite führt (REQ-179, AK-4). */
+export interface NavigationsZiel {
+  uebersicht: string;
+}

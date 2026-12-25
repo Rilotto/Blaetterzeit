@@ -5,7 +5,8 @@ import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import { geradeAmLesenTitel } from '@/buecher/filterKonfiguration';
 import { designVariablen, useDesign } from '@/design/designwahl';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
-import { fensterStil, griffBereichStil, griffStil, hintergrundStil, knopf, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
+import { fensterStil, griffBereichStil, griffStil, hintergrundStil, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
+import Umschaltleiste, { umschalterKnopfStil, umschalterPilleStil, umschalterStil } from './Umschaltleiste';
 import {
   abstand,
   buecherFarbe,
@@ -17,7 +18,6 @@ import {
   farbdesignsDerGruppe,
   farbVariablen,
   kartenSchatten,
-  reiterPilleSchatten,
   rezensionFarbe,
   rubrikFarbe,
   schrift,
@@ -44,9 +44,6 @@ const REITER: readonly { id: DesignReiter; name: string }[] = [
   { id: "schriftart", name: "Schriftart" },
   { id: "stil", name: "Stil" },
 ];
-
-const UEBERGANG = "320ms cubic-bezier(0.4, 0, 0.2, 1)";
-
 
 // Live-Vorschau (REQ-159): listenartige Vorschau der Seite „Bücher“ in einem dünn umrandeten Rahmen. Sie nutzt
 // die Variablen der aktiven Wahl (Farben, Schriften, Buchschatten) und die Stil-Rollen, folgt also jeder Änderung.
@@ -167,54 +164,6 @@ const vorschauProzentStil: CSSProperties = {
   lineHeight: 1,
   color: rubrikFarbe("primaer"),
 };
-
-// Umschaltpille „Farben | Schriftart | Stil“ wie die Reiterleiste (REQ-043): Die aktive Pille wandert fließend.
-const INNEN = 4;
-const umschalterStil: CSSProperties = {
-  position: "relative",
-  boxSizing: "border-box",
-  display: "flex",
-  marginTop: abstand("l"),
-  height: "44px",
-  padding: `${INNEN}px`,
-  borderRadius: "22px",
-  backgroundColor: rezensionFarbe("reiterleisteFlaeche"),
-};
-
-// Pillen „Hell“ / „Dunkel“ (REQ-110): gleiche Leiste wie die Umschaltpille, mit kleinerem Abstand nach oben.
-const gruppenStil: CSSProperties = {
-  ...umschalterStil,
-  marginTop: abstand("m"),
-};
-
-const umschalterPilleStil = (
-  index: number,
-  anzahl: number = REITER.length,
-): CSSProperties => ({
-  position: "absolute",
-  top: `${INNEN}px`,
-  bottom: `${INNEN}px`,
-  left: `calc(${INNEN}px + (100% - ${2 * INNEN}px) * ${index / anzahl})`,
-  width: `calc((100% - ${2 * INNEN}px) / ${anzahl})`,
-  borderRadius: "18px",
-  backgroundColor: rezensionFarbe("reiterAktivFlaeche"),
-  boxShadow: reiterPilleSchatten,
-  transition: `left ${UEBERGANG}`,
-});
-
-const umschalterKnopfStil = (aktiv: boolean): CSSProperties => ({
-  ...knopf,
-  position: "relative",
-  zIndex: 1,
-  flex: "1 1 0",
-  padding: 0,
-  border: "none",
-  background: "none",
-  ...textstufe("text"),
-  fontWeight: 700,
-  color: rezensionFarbe(aktiv ? "reiterAktivSchrift" : "reiterInaktivIcon"),
-  transition: `color ${UEBERGANG}`,
-});
 
 const kreiseStil: CSSProperties = { display: 'flex', gap: abstand('xs'), flex: '0 0 auto' };
 const farbkreisStil = (farbe: string): CSSProperties => ({
@@ -487,35 +436,17 @@ function Unterleiste<T extends string>({
   /** Kennung für Tests, z. B. "gruppen" → data-design-gruppen, data-design-gruppe="hell". */
   attr: "gruppen" | "schriftbereiche";
 }) {
-  const index = eintraege.findIndex((e) => e.id === aktiv);
   const einzeln = attr === "gruppen" ? "gruppe" : "schriftbereich";
   return (
-    <div role="tablist" aria-label={label} {...{ [`data-design-${attr}`]: "" }} {...stilRolle("leiste")} style={gruppenStil}>
-      <div
-        aria-hidden="true"
-        {...{ [`data-design-${attr}-pille`]: "", [`data-${attr}-index`]: index }}
-        {...stilRolle("leistenpille")}
-        style={umschalterPilleStil(index, eintraege.length)}
-      />
-      {eintraege.map((e) => {
-        const istAktiv = e.id === aktiv;
-        return (
-          <button
-            key={e.id}
-            type="button"
-            role="tab"
-            aria-selected={istAktiv}
-            {...{ [`data-design-${einzeln}`]: e.id }}
-            data-aktiv={istAktiv ? "true" : "false"}
-            onClick={() => onWaehlen(e.id)}
-            {...stilRolle("reiter")}
-            style={umschalterKnopfStil(istAktiv)}
-          >
-            {e.name}
-          </button>
-        );
-      })}
-    </div>
+    <Umschaltleiste
+      eintraege={eintraege}
+      aktiv={aktiv}
+      onWaehlen={onWaehlen}
+      label={label}
+      leisteAttribute={{ [`data-design-${attr}`]: "" }}
+      pilleAttribute={(index) => ({ [`data-design-${attr}-pille`]: "", [`data-${attr}-index`]: index })}
+      knopfAttribute={(id) => ({ [`data-design-${einzeln}`]: id })}
+    />
   );
 }
 
@@ -644,7 +575,7 @@ export default function FensterDesign({ onSchliessen }: Props) {
               data-design-umschalter-pille=""
               data-reiter-index={index}
               {...stilRolle("leistenpille")}
-              style={umschalterPilleStil(index)}
+              style={umschalterPilleStil(index, REITER.length)}
             />
             {REITER.map((r) => {
               const aktiv = r.id === reiter;

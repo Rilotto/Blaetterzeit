@@ -70,7 +70,7 @@ const anzeigeLautReq = (v: string) => {
 describe('REQ-113 Profil › App › Versionsinfo', () => {
   describe('AK-1 Zeile „Versionsinfo“ als letzte Zeile', () => {
     // Fassung 2026-11-30 (S15): Reihenfolge Design, Hintergrundbild (REQ-128), Regalbretter (REQ-125), Logo, Versionsinfo als letzte.
-    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“', async () => {
+    it('[REQ-113/AK-1] Profil: Karte „App“ enthält „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“', async () => {
       const karte = await profil();
       const design = karte.querySelector<HTMLElement>('[data-profil-zeile="design"]')!;
       const zeile = versionsZeile(karte);
@@ -85,7 +85,7 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
       // Seit REQ-156 steht „Autorennamen“ zwischen „Logo“ und „Versionsinfo“.
       expect(karte.lastElementChild!.previousElementSibling!.previousElementSibling).toBe(logo);
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm((z.querySelector('[data-zeile-bezeichnung]') ?? z).textContent).split(' ')[0]);
-      const soll = ['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Logo', 'Autorennamen', 'Versionsinfo'];
+      const soll = ['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Deine', 'Logo', 'Autorennamen', 'Versionsinfo'];
       expect(namen).toEqual(soll);
     });
 
@@ -115,14 +115,14 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
     });
   });
 
-  describe('AK-2 Aktuelle Version 0.18.4', () => {
-    it('[REQ-113/AK-2] die Versionsquelle enthält 0.18.4', () => {
-      expect(PAKET_VERSION).toBe('0.18.4');
+  describe('AK-2 Aktuelle Version 0.18.5', () => {
+    it('[REQ-113/AK-2] die Versionsquelle enthält 0.18.5', () => {
+      expect(PAKET_VERSION).toBe('0.18.5');
     });
 
-    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.18.4“', async () => {
+    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.18.5“', async () => {
       const karte = await profil();
-      expect(versionsWert(karte)).toBe('0.18.4');
+      expect(versionsWert(karte)).toBe('0.18.5');
     });
   });
 

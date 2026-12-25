@@ -79,7 +79,7 @@ describe('REQ-036 Übersicht „Alle Bücher“', () => {
       expect(within(u).getByRole('heading', { level: 1, name: 'Deine Bücher' })).toBeInTheDocument();
       expect(within(u).getByRole('group', { name: 'Filter' })).toBeInTheDocument();
       expect(within(u).getByRole('button', { name: 'Buch hinzufügen' })).toBeInTheDocument();
-      expect(within(leiste()).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Alle', 'Für dich', 'Gerade am Lesen', 'Noch zu lesen']);
+      expect(within(leiste()).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Alle', 'Für dich', 'Gerade am Lesen', 'Noch zu lesen', 'Wunschliste']);
     });
 
     it('[REQ-036/AK-1] hinter keiner Filterpille steht eine Zahl (auch bei vielen Büchern)', async () => {
@@ -182,7 +182,7 @@ describe('REQ-036 Übersicht „Alle Bücher“', () => {
   });
 
   describe('AK-12 „Für dich“ führt zur Seite „Bücher“', () => {
-    it.each(['Alle', 'Gerade am Lesen', 'Noch zu lesen'])('[REQ-036/AK-12] aus der Übersicht „%s“: Seite „Bücher“ mit Abschnitten, „Für dich“ aktiv', async (start) => {
+    it.each(['Alle', 'Gerade am Lesen', 'Noch zu lesen', 'Wunschliste'])('[REQ-036/AK-12] aus der Übersicht „%s“: Seite „Bücher“ mit Abschnitten, „Für dich“ aktiv', async (start) => {
       await zeige([buch('Eins'), buch('Zwei', 'am_lesen')]);
       if (start !== 'Alle') {
         fireEvent.click(pille(start));

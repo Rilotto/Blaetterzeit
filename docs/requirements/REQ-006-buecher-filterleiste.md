@@ -24,7 +24,7 @@ Welche Filter es gibt, wie sie heißen, in welcher Reihenfolge sie stehen und we
 
 **Aufbau und Inhalt**
 - Das System muss auf der Seite „Bücher“ direkt unterhalb der Überschrift „Deine Bücher“ (REQ-005) eine Filterleiste darstellen.
-- Das System muss in der Filterleiste genau die Filter der Filterkonfiguration (REQ-007) in der dort festgelegten Reihenfolge von links nach rechts darstellen.
+- Das System muss in der Filterleiste genau die Filter der Filterkonfiguration (REQ-007) in der dort festgelegten Reihenfolge von links nach rechts darstellen. Hat der Nutzer eine eigene Reihenfolge gespeichert, gilt diese (REQ-180).
 - Das System muss jeden Filter mit seinem in der Filterkonfiguration festgelegten Namen beschriften.
 
 **Wischen**
@@ -40,7 +40,7 @@ Welche Filter es gibt, wie sie heißen, in welcher Reihenfolge sie stehen und we
 - Wenn die Seite „Bücher“ aufgerufen wird, muss das System den Filter „Für dich“ als aktiven Filter darstellen. Das gilt bei jedem Aufruf, auch nach einem Seitenwechsel (CEO: „Standardmäßig auch bei einem Seitenwechsel, soll immer 'Für dich' aktiv sein.“).
 - Wenn der Nutzer einen Filter antippt, muss das System ihn als aktiven Filter und den zuvor aktiven Filter als inaktiven Filter darstellen.
 - Wenn der Nutzer einen Filter antippt, muss das System die dem Filter in der Filterkonfiguration zugeordnete Filterlogik auslösen (Anknüpfungspunkt für die spätere Filterlogik, REQ-007).
-- Wenn der Nutzer einen Filter antippt, darf sich auf der Seite „Bücher“ außer der Darstellung der Filter (aktiv/inaktiv) nichts ändern (CEO: „aktuell soll […] erstmal nichts passieren, außer, dass ein Filter aktiv angezeigt wird.“). Ausnahmen: Der Filter „Alle“ öffnet die Übersicht „Alle Bücher“ (REQ-039), der Filter „Gerade am Lesen“ die Übersicht „Gerade am Lesen“ (REQ-042). In den Übersichten ändert das Antippen eines Filters die angezeigten Bücher (REQ-036).
+- Wenn der Nutzer einen Filter antippt, darf sich auf der Seite „Bücher“ außer der Darstellung der Filter (aktiv/inaktiv) nichts ändern (CEO: „aktuell soll […] erstmal nichts passieren, außer, dass ein Filter aktiv angezeigt wird.“). Ausnahmen: Der Filter „Alle“ öffnet die Übersicht „Alle Bücher“ (REQ-039), der Filter „Gerade am Lesen“ die Übersicht „Gerade am Lesen“ (REQ-042), der Filter „Wunschliste“ die Übersicht „Wunschliste“ (REQ-179). In den Übersichten ändert das Antippen eines Filters die angezeigten Bücher (REQ-036).
 
 **Farben**
 - Das System muss alle Farben dieses REQ über Farbrollen aus zentral definierten Farbrubriken beziehen (REQ-002, „Farben“; CLAUDE.md, „Farben auf Zuruf“). Zuordnung:
@@ -79,9 +79,9 @@ Vom Scrum Master gemessen (Bildbreite 1080 px ≈ 412 dp). Nur zur Orientierung,
 - **Dann** befindet sich direkt unterhalb der Überschrift „Deine Bücher“ die Filterleiste
 
 ### AK-2 Filter gemäß Filterkonfiguration
-- **Gegeben** die aktuelle Filterkonfiguration (REQ-007) mit den Filtern „Alle“, „Für dich“, „Gerade am Lesen“, „Noch zu lesen“ in dieser Reihenfolge
+- **Gegeben** die aktuelle Filterkonfiguration (REQ-007) mit den Filtern „Alle“, „Für dich“, „Gerade am Lesen“, „Noch zu lesen“, „Wunschliste“ in dieser Reihenfolge, keine vom Nutzer gespeicherte Reihenfolge (REQ-180)
 - **Wenn** die Filterleiste angezeigt wird
-- **Dann** enthält sie genau diese vier Filter, von links nach rechts in dieser Reihenfolge und mit genau diesen Beschriftungen
+- **Dann** enthält sie genau diese fünf Filter, von links nach rechts in dieser Reihenfolge und mit genau diesen Beschriftungen
 
 ### AK-3 „Für dich“ ist beim ersten Aufruf aktiv
 - **Gegeben** die App wurde gerade geöffnet
@@ -176,3 +176,4 @@ Vom Scrum Master gemessen (Bildbreite 1080 px ≈ 412 dp). Nur zur Orientierung,
 | 2026-11-09 | CEO: „Merge bitte Schrift tertiär und tertiär“. Farbrubrik „Schrift tertiär“ (Standardwert `#685849`) entfällt und wird mit „Tertiär“ (Standardwert `#6B5849`, REQ-002) zusammengelegt. Beschriftung inaktiver Filter jetzt in Farbrubrik „Tertiär“ (Farbtabelle, Definition neuer Farbrubriken, Standardwerte, AK-7, AK-12 angepasst). Reine Farbzuordnung, Status bleibt „Implementiert“; Code und Akzeptanztest sind anzupassen | Anforderungsmanager |
 | 2026-11-12 | CEO-Antworten zu REQ-039/REQ-036 („an erster Stelle vor "Für Dich"“, „die Ansicht ändert sich entsprechend. Dies sind ja Filterpillen“): AK-2 auf vier Filter mit „Alle“ an erster Stelle; Ausnahme „Alle“ öffnet die Übersicht (Anforderung, AK-10). „Für dich“ bleibt Standard auf der Seite „Bücher“. REQ nicht eingefroren; Statuswechsel durch den Scrum Master | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort Runde 3: „Gerade am Lesen“ öffnet eine Übersicht (REQ-042); AK-10 entsprechend angepasst | Anforderungsmanager |
+| 2026-12-25 | Mini-Änderung 0.18.5 (REQ-179, REQ-180): fünfter Filter „Wunschliste“, eigene Reihenfolge des Nutzers. Anforderung und AK-2 angepasst. Status unverändert | Anforderungsmanager |

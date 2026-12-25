@@ -12,6 +12,7 @@ it('[REQ-007/GROB] Leiste folgt der Konfiguration (Name, Reihenfolge, Standard),
     ['Für dich', true],
     ['Gerade am Lesen', false],
     ['Noch zu lesen', false],
+    ['Wunschliste', false],
   ]);
   for (const f of filterKonfiguration) expect(typeof f.logik).toBe('function');
 

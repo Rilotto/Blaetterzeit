@@ -47,7 +47,7 @@ function walk(dir: URL): URL[] {
 type FilterDef = (typeof filterKonfiguration)[number];
 const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 // Fassung 2026-11-12: „Alle“ an Position 1 (REQ-039).
-const STANDARD_NAMEN = ['Alle', 'Für dich', 'Gerade am Lesen', 'Noch zu lesen'];
+const STANDARD_NAMEN = ['Alle', 'Für dich', 'Gerade am Lesen', 'Noch zu lesen', 'Wunschliste'];
 
 function filter(name: string, reihenfolge: number, extra: Partial<FilterDef> = {}): FilterDef {
   return { ...filterKonfiguration[0], id: `test-${name}`, name, reihenfolge, standard: false, logik: vi.fn(), ...extra };
@@ -89,6 +89,7 @@ describe('REQ-007 Filterkonfiguration', () => {
         ['Für dich', true],
         ['Gerade am Lesen', false],
         ['Noch zu lesen', false],
+        ['Wunschliste', false],
       ]);
       expect(new Set(filterKonfiguration.map((f) => f.id)).size, 'IDs eindeutig').toBe(filterKonfiguration.length);
       expect(new Set(filterKonfiguration.map((f) => f.reihenfolge)).size, 'Positionen eindeutig').toBe(
@@ -114,7 +115,7 @@ describe('REQ-007 Filterkonfiguration', () => {
       const n = await mitGeaenderterZentralkonfiguration((k) => {
         k.push({ ...k[0], id: 'neu', name: 'Abgebrochen', reihenfolge: 3.5, standard: false });
       });
-      expect(n).toEqual(['Alle', 'Für dich', 'Gerade am Lesen', 'Abgebrochen', 'Noch zu lesen']);
+      expect(n).toEqual(['Alle', 'Für dich', 'Gerade am Lesen', 'Abgebrochen', 'Noch zu lesen', 'Wunschliste']);
     });
 
     it('[REQ-007/AK-2] ein über die Prop übergebener zusätzlicher Filter erscheint am Anfang bzw. Ende', () => {
@@ -129,14 +130,14 @@ describe('REQ-007 Filterkonfiguration', () => {
       const n = await mitGeaenderterZentralkonfiguration((k) => {
         k.find((f) => f.name === 'Gerade am Lesen')!.name = 'Am Lesen';
       });
-      expect(n).toEqual(['Alle', 'Für dich', 'Am Lesen', 'Noch zu lesen']);
+      expect(n).toEqual(['Alle', 'Für dich', 'Am Lesen', 'Noch zu lesen', 'Wunschliste']);
     });
 
     it('[REQ-007/AK-3] Umbenennen des Standardfilters: er bleibt aktiv und heißt neu', () => {
       const k = kopie();
       k.find((f) => f.standard)!.name = 'Empfohlen';
       render(<BuecherAnsicht buecher={[]} filter={k} />);
-      expect(namen()).toEqual(['Alle', 'Empfohlen', 'Gerade am Lesen', 'Noch zu lesen']);
+      expect(namen()).toEqual(['Alle', 'Empfohlen', 'Gerade am Lesen', 'Noch zu lesen', 'Wunschliste']);
       expect(within(leiste()).getByRole('button', { name: 'Empfohlen' })).toHaveAttribute('aria-pressed', 'true');
       expect(screen.queryByRole('button', { name: 'Für dich' })).toBeNull();
     });
@@ -151,7 +152,7 @@ describe('REQ-007 Filterkonfiguration', () => {
           1,
         );
       });
-      expect(n).toEqual(['Alle', 'Für dich', 'Noch zu lesen']);
+      expect(n).toEqual(['Alle', 'Für dich', 'Noch zu lesen', 'Wunschliste']);
     });
 
     it('[REQ-007/AK-4] Grenzfall: nur noch ein Filter', () => {
@@ -164,10 +165,10 @@ describe('REQ-007 Filterkonfiguration', () => {
   describe('AK-5 Filter neu sortieren nur über die Konfiguration', () => {
     it('[REQ-007/AK-5] geänderte Positionen in der zentralen Konfiguration ergeben die neue Reihenfolge', async () => {
       const n = await mitGeaenderterZentralkonfiguration((k) => {
-        const pos: Record<string, number> = { Alle: 4, 'Für dich': 3, 'Gerade am Lesen': 1, 'Noch zu lesen': 2 };
+        const pos: Record<string, number> = { Wunschliste: 5, Alle: 4, 'Für dich': 3, 'Gerade am Lesen': 1, 'Noch zu lesen': 2 };
         for (const f of k) f.reihenfolge = pos[f.name];
       });
-      expect(n).toEqual(['Gerade am Lesen', 'Noch zu lesen', 'Für dich', 'Alle']);
+      expect(n).toEqual(['Gerade am Lesen', 'Noch zu lesen', 'Für dich', 'Alle', 'Wunschliste']);
     });
 
     it('[REQ-007/AK-5] umgekehrte Reihenfolge über die Prop', () => {
@@ -273,6 +274,10 @@ describe('REQ-007 Filterkonfiguration', () => {
       // Ausnahme „Alle“ (REQ-039): öffnet die Übersicht.
       fireEvent.click(within(leiste()).getByRole('button', { name: 'Alle' }));
       expect(container.querySelector('[data-uebersicht]')?.getAttribute('data-uebersicht')).toBe('alle');
+      // Ausnahme „Wunschliste“ (REQ-179): von der Seite „Bücher“ aus ebenfalls eine Übersicht.
+      fireEvent.click(within(leiste()).getByRole('button', { name: 'Für dich' }));
+      fireEvent.click(within(leiste()).getByRole('button', { name: 'Wunschliste' }));
+      expect(container.querySelector('[data-uebersicht]')?.getAttribute('data-uebersicht')).toBe('wunschliste');
     });
   });
 
