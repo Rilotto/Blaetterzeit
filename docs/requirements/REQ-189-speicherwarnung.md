@@ -1,7 +1,7 @@
 ---
 id: REQ-189
 titel: Speicherwarnung, wenn die gespeicherten Daten nicht geöffnet werden können
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

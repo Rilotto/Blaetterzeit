@@ -19,7 +19,7 @@ import { farbdesigns, farbVariablen, schriften, type FarbdesignId } from '@/them
 type Zeile = Record<string, unknown>;
 type Anweisung = { run(...p: unknown[]): unknown; all(...p: unknown[]): Zeile[] };
 type SqlDatei = { exec(s: string): void; prepare(s: string): Anweisung };
-type Stelle = 'verbinden' | 'oeffnen' | 'migrieren';
+type Stelle = 'verbinden' | 'oeffnen' | 'migrieren' | 'lesen';
 
 const T = vi.hoisted(() => ({
   /** Datenbankdatei auf dem „Gerät“; übersteht Neustarts. */
@@ -28,6 +28,10 @@ const T = vi.hoisted(() => ({
   fehler: 0,
   stelle: 'oeffnen' as string,
   gescheitert: 0,
+  /** Stelle „abbruch“: so viele Anweisungen laufen noch, danach scheitert alles bis zum Neustart. */
+  bisAbbruch: 0,
+  /** Hält das Öffnen an, bis das Versprechen erfüllt ist. */
+  halt: undefined as Promise<void> | undefined,
   geoeffnet: 0,
   anweisungen: [] as string[],
   geloescht: 0,
@@ -46,6 +50,7 @@ vi.mock('@capacitor-community/sqlite', () => {
     offen = false;
     async open() {
       scheitern('oeffnen');
+      await T.halt;
       this.offen = true;
       T.geoeffnet += 1;
     }
@@ -58,6 +63,8 @@ vi.mock('@capacitor-community/sqlite', () => {
     private vorbereitet(s: string) {
       if (!this.offen) throw new Error('Database not opened');
       scheitern('migrieren');
+      if (/\bFROM\s+buch\b/i.test(s)) scheitern('lesen');
+      if (T.stelle === 'abbruch' && T.bisAbbruch-- <= 0) scheitern('abbruch');
       T.anweisungen.push(s);
       return (T.datei as SqlDatei).prepare(s);
     }
@@ -129,7 +136,7 @@ let version = '';
 beforeEach(async () => {
   const modul = 'node:sqlite';
   const { DatabaseSync } = (await import(/* @vite-ignore */ modul)) as { DatabaseSync: new (p: string) => SqlDatei };
-  Object.assign(T, { datei: new DatabaseSync(':memory:'), fehler: 0, stelle: 'oeffnen', gescheitert: 0, geoeffnet: 0, anweisungen: [], geloescht: 0, verbunden: new Set<string>() });
+  Object.assign(T, { datei: new DatabaseSync(':memory:'), fehler: 0, stelle: 'oeffnen', gescheitert: 0, bisAbbruch: 0, halt: undefined, geoeffnet: 0, anweisungen: [], geloescht: 0, verbunden: new Set<string>() });
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -140,8 +147,8 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   cleanup();
-  await new Promise((r) => setTimeout(r, 50));
   vi.useRealTimers();
+  await new Promise((r) => setTimeout(r, 50));
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -295,7 +302,7 @@ describe('REQ-189 Start in der Android-App', () => {
     expect(await alleTitel()).toEqual(['Momo']);
   });
 
-  it('[REQ-189/AK-8] Android ohne Speicher: kein Speicher weicht auf den Arbeitsspeicher aus, jeder Zugriff scheitert', async () => {
+  it('[REQ-189/AK-8] Android ohne Datenbank: kein Datenbank-Speicher weicht auf den Arbeitsspeicher aus, jeder Zugriff scheitert', async () => {
     nativ();
     T.fehler = Infinity;
     vi.resetModules();
@@ -347,7 +354,7 @@ describe('REQ-189 Start: Versuche und Geräteeinstellungen', () => {
     expect(nav()).not.toBeNull();
   });
 
-  it.each(['lesen', 'speichern', 'lesen und speichern'])('[REQ-189/AK-8] Android, Einstellungen lassen sich nicht %s: App startet ohne Warnung, alle Seiten und die Bücher sind da', async (art) => {
+  it.each(['lesen', 'speichern', 'lesen und speichern', 'ansprechen'])('[REQ-189/AK-8] Android, localStorage lässt sich nicht %s: App startet ohne Warnung, Seiten und Bücher sind da; Einstellungen und Ansichten gelten bis zum Beenden', async (art) => {
     nativ();
     await speichern(buch('Momo'));
     const gesperrt = () => {
@@ -355,22 +362,273 @@ describe('REQ-189 Start: Versuche und Geräteeinstellungen', () => {
     };
     if (art.includes('lesen')) vi.spyOn(Storage.prototype, 'getItem').mockImplementation(gesperrt);
     if (art.includes('speichern')) vi.spyOn(Storage.prototype, 'setItem').mockImplementation(gesperrt);
+    const eigenschaft = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!;
+    if (art === 'ansprechen') Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: gesperrt });
+    try {
+      await starte();
+      await appDa();
+      for (const r of ['Bibliothek', 'Statistik', 'Profil', 'Start']) {
+        await tippe(within(nav()!).getByRole('button', { name: r }));
+        await warte();
+        expect(norm(q('main')!.textContent).length, r).toBeGreaterThan(10);
+      }
+      expect(await alleTitel()).toEqual(['Momo']);
+      const ansicht = () => q('[data-uebersicht]')!.getAttribute('data-ansicht');
+      const vorher = ansicht();
+      const andere = vorher === 'liste' ? 'raster' : 'liste';
+      await tippe(q(`[data-ansicht-wahl="${andere}"]`));
+      expect(ansicht()).toBe(andere);
+      // Die Wahl hält über einen Seitenwechsel …
+      await tippe(within(nav()!).getByRole('button', { name: 'Statistik' }));
+      expect(await alleTitel()).toEqual(['Momo']);
+      expect(ansicht()).toBe(andere);
+      const e = (await import('@/storage')).createEinstellungRepository();
+      await e.speichern('stil', 'feuilleton');
+      expect(await e.lesen('stil')).toBe('feuilleton');
+      // … aber nicht über das Beenden der App.
+      await starte();
+      await appDa();
+      expect(await alleTitel()).toEqual(['Momo']);
+      expect(ansicht()).toBe(vorher);
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', eigenschaft);
+    }
+  });
+
+  it('[REQ-189/AK-8] Android, nur eine Einstellung nicht lesbar: die übrige Designwahl bleibt, Gespeichertes wird nicht verändert', async () => {
+    nativ();
+    const id = (Object.keys(farbdesigns) as FarbdesignId[]).find((d) => farbdesigns[d].name === 'Nachtwald')!;
+    localStorage.setItem('blaetterzeit.einstellung.farbdesign', id);
+    localStorage.setItem('blaetterzeit.einstellung.stil', 'feuilleton');
+    const lesen = Storage.prototype.getItem;
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, k: string) {
+      if (k.endsWith('.stil')) throw new Error('gesperrt');
+      return lesen.call(this, k);
+    });
     await starte();
     await appDa();
+    const wurzel = q('[data-app-wurzel]')!;
+    for (const [n, w] of Object.entries(farbVariablen(id)).filter(([k]) => k.startsWith('--bz-farbe-'))) expect(wurzel.style.getPropertyValue(n).trim(), n).toBe(w);
+    vi.restoreAllMocks();
+    expect(localStorage.getItem('blaetterzeit.einstellung.stil')).toBe('feuilleton');
+  });
+});
+
+describe('REQ-189 Bücher nicht lesbar', () => {
+  it('[REQ-189/AK-11] Datenbank öffnet sich, Lesen der Bücher scheitert: Warnung nach genau zwei Versuchen; „Erneut versuchen“ bringt die Bücher zurück', async () => {
+    nativ();
+    await speichern(buch('Momo'));
+    T.fehler = 99;
+    T.stelle = 'lesen';
+    await starte();
+    await warnungDa();
+    await warte(200);
+    expect(T.gescheitert).toBe(2);
+    expect(T.geoeffnet, 'je Versuch neu geöffnet').toBeGreaterThanOrEqual(2);
+    for (const t of TEXTE) expect(norm(warnung()!.textContent).replace(/\s/g, '')).toContain(t.replace(/\s/g, ''));
+    expect([nav(), q('[data-startseite]')]).toEqual([null, null]);
+    T.fehler = 0;
+    await tippe(knopf());
+    await appDa();
+    expect(await alleTitel()).toEqual(['Momo']);
+    expect(T.geloescht).toBe(0);
+  });
+
+  it('[REQ-189/AK-11] Lesen gelingt beim zweiten Versuch: App startet normal, die Warnung erscheint nie', async () => {
+    nativ();
+    await speichern(buch('Momo'));
+    T.fehler = 1;
+    T.stelle = 'lesen';
+    let gesehen = false;
+    const beobachter = new MutationObserver(() => (gesehen ||= warnung() !== null));
+    beobachter.observe(document.body, { childList: true, subtree: true });
+    await starte();
+    await appDa();
+    beobachter.disconnect();
+    expect([gesehen, T.gescheitert]).toEqual([false, 1]);
+    expect(await alleTitel()).toEqual(['Momo']);
+  });
+
+  it.each([
+    ['unbekannter Lesestatus', "status = 'kaputt'", ['Krabat', 'Momo']],
+    ['unlesbare Zusatzangaben', "genres = '{kaputt', bewertungen = '[', sitzungen = 'x'", ['Defekt', 'Krabat', 'Momo']],
+  ])('[REQ-189/AK-11] eine einzelne fehlerhafte Zeile (%s): App startet ohne Warnung mit den übrigen Büchern, die Zeile bleibt gespeichert', async (_, aenderung, erwartet) => {
+    nativ();
+    const defekt = buch('Defekt');
+    await speichern(buch('Momo'), defekt, buch('Krabat'));
+    const db = T.datei as SqlDatei;
+    db.exec(`UPDATE buch SET ${aenderung} WHERE id = '${defekt.id}'`);
+    const zeile = () => JSON.stringify(db.prepare('SELECT * FROM buch WHERE id = ?').all(defekt.id));
+    const vorher = zeile();
+    await starte();
+    await appDa();
+    expect((await alleTitel()).sort()).toEqual(erwartet);
     for (const r of ['Bibliothek', 'Statistik', 'Profil', 'Start']) {
       await tippe(within(nav()!).getByRole('button', { name: r }));
       await warte();
+      expect(warnung(), r).toBeNull();
       expect(norm(q('main')!.textContent).length, r).toBeGreaterThan(10);
     }
-    expect(await alleTitel()).toEqual(['Momo']);
-    for (const a of ['liste', 'raster']) {
-      await tippe(q(`[data-ansicht-wahl="${a}"]`));
-      expect(q('[data-uebersicht]')).toHaveAttribute('data-ansicht', a);
+    expect(zeile()).toBe(vorher);
+  });
+});
+
+describe('REQ-189 Abgebrochene Einrichtung oder Migration', () => {
+  /** Startet nach einem Abbruch neu; liefert, ob die Einrichtung vorher überhaupt abgebrochen wurde. */
+  async function abbrechen(n: number) {
+    vi.resetModules();
+    T.verbunden.clear();
+    Object.assign(T, { stelle: 'abbruch', bisAbbruch: n, fehler: Infinity, gescheitert: 0 });
+    const ok = await (await import('@/storage')).speicherOeffnen().then(
+      () => true,
+      () => false,
+    );
+    Object.assign(T, { stelle: 'oeffnen', fehler: 0 });
+    return !ok;
+  }
+  async function neueDatei(vorbereiten?: (db: SqlDatei) => void) {
+    const modul = 'node:sqlite';
+    const { DatabaseSync } = (await import(/* @vite-ignore */ modul)) as { DatabaseSync: new (p: string) => SqlDatei };
+    const db = new DatabaseSync(':memory:');
+    vorbereiten?.(db);
+    T.datei = db;
+    return db;
+  }
+  /** Bestand einer frühen Fassung (Schemaversion 2): zwei Bücher, eines mit Autor im alten Feld. */
+  const anweisungenBis2 = async () => (await import('@/storage/sqlite/migrationen')).MIGRATIONEN.filter((m) => m.version <= 2).flatMap((m) => m.anweisungen);
+  const schema = (db: SqlDatei) => JSON.stringify(db.prepare('SELECT type, name, sql FROM sqlite_master ORDER BY type, name').all());
+
+  it.each(['neue Datenbank', 'Bestand mit Büchern'])('[REQ-189/AK-12] %s: Abbruch an jeder Stelle, der nächste Start läuft vollständig durch, alle Bücher sind da', async (art) => {
+    nativ();
+    const sql = await anweisungenBis2();
+    const anlegen = () =>
+      neueDatei(
+        art === 'neue Datenbank'
+          ? undefined
+          : (db) => {
+              for (const s of [...sql, 'CREATE TABLE schema_version (version INTEGER NOT NULL)']) db.exec(s);
+              db.exec('INSERT INTO schema_version VALUES (1), (2)');
+              db.exec("INSERT INTO buch (id, titel, status, autor, seitenanzahl, geaendert) VALUES ('m', 'Momo', 'ungelesen', 'Michael Ende', 300, 't'), ('k', 'Krabat', 'gelesen', NULL, NULL, 't')");
+              db.exec("INSERT INTO buch_bild VALUES ('m', 'cover', 'm.jpg', 'k', 1, 't')");
+            },
+      );
+    const lesen = async () => {
+      vi.resetModules();
+      T.verbunden.clear();
+      const st = await import('@/storage');
+      await st.speicherOeffnen();
+      return st.createBookRepository().list();
+    };
+    const ungestoert = await anlegen();
+    const soll = await lesen();
+    expect(soll.map((b) => [b.titel, b.nachname, b.seitenanzahl])).toEqual(art === 'neue Datenbank' ? [] : [['Momo', 'Ende', 300], ['Krabat', undefined, undefined]]);
+    let stellen = 0;
+    for (let n = 0; ; n++) {
+      const db = await anlegen();
+      if (!(await abbrechen(n))) break;
+      stellen += 1;
+      expect(await lesen(), `Abbruch nach ${n} Anweisungen`).toEqual(soll);
+      expect(schema(db), `Schema nach ${n} Anweisungen`).toBe(schema(ungestoert));
+      if (art !== 'neue Datenbank') expect(db.prepare('SELECT datei FROM buch_bild').all().map((z) => z.datei)).toEqual(['m.jpg']);
     }
-    // Kein stilles Ausweichen: Der Zugriff selbst scheitert.
-    const e = (await import('@/storage')).createEinstellungRepository();
-    if (art.includes('lesen')) await expect(e.lesen('stil')).rejects.toBeDefined();
-    if (art.includes('speichern')) await expect(e.speichern('stil', 'feuilleton')).rejects.toBeDefined();
+    expect(stellen).toBeGreaterThan(40);
+    expect(T.geloescht).toBe(0);
+  }, 60_000);
+
+  it('[REQ-189/AK-12] ganze App: Abbruch mitten in der Migration, der nächste Start zeigt ohne Warnung die Bücher', async () => {
+    nativ();
+    await speichern(buch('Momo'));
+    // Migrationen ab 3 stehen wieder aus, ihre Spalten und Tabellen gibt es schon.
+    const db = T.datei as SqlDatei;
+    db.exec('DELETE FROM schema_version WHERE version >= 3');
+    await starte();
+    await appDa();
+    expect(T.gescheitert).toBe(0);
+    expect(await alleTitel()).toEqual(['Momo']);
+  });
+});
+
+describe('REQ-189 Hinweis bei langem Öffnen', () => {
+  const HINWEIS = 'Einen Moment, deine Bücher werden vorbereitet …';
+  const bild = () => norm(document.body.textContent);
+  const weiter = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+  async function zeichne(eigenschaften: AppEigenschaften = {}) {
+    vi.resetModules();
+    T.verbunden.clear();
+    const App = (await import('@/App')).default as unknown as ComponentType<AppEigenschaften>;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    render(<App {...eigenschaften} />);
+  }
+
+  it('[REQ-189/AK-13] Android: bis 2 Sekunden nur der Hintergrund, danach mittig der Hinweis; er verschwindet, sobald das Öffnen gelingt', async () => {
+    nativ();
+    await speichern(buch('Momo'));
+    let ok = () => {};
+    T.halt = new Promise<void>((r) => (ok = r));
+    await zeichne();
+    for (const ms of [0, 1000, 990]) {
+      await weiter(ms);
+      expect(bild()).toBe('');
+      expect(q('[data-app-wurzel]')!.style.backgroundColor).not.toBe('');
+    }
+    await weiter(20);
+    expect(bild()).toBe(HINWEIS);
+    expect([nav(), warnung(), q('button')]).toEqual([null, null, null]);
+    let mittig = false;
+    for (let e = screen.getByText(HINWEIS).parentElement; e && e !== document.body; e = e.parentElement)
+      mittig ||= (e.style.alignItems === 'center' && e.style.justifyContent === 'center') || e.style.placeItems === 'center' || e.style.margin === 'auto';
+    expect(mittig, 'mittig').toBe(true);
+    await weiter(30_000);
+    expect(bild()).toBe(HINWEIS);
+    ok();
+    await weiter(50);
+    vi.useRealTimers();
+    await appDa();
+    expect(screen.queryByText(HINWEIS)).toBeNull();
+    expect(await alleTitel()).toEqual(['Momo']);
+  });
+
+  it('[REQ-189/AK-13] beide Versuche zählen zusammen; mit der Warnung verschwindet der Hinweis und kommt bei „Erneut versuchen“ nicht wieder', async () => {
+    const offen: (() => void)[] = [];
+    const speicherOeffnen = () => new Promise<void>((_, f) => void offen.push(() => f(new Error('Test'))));
+    const scheitere = async () => {
+      expect(offen).toHaveLength(1);
+      offen.shift()!();
+      await weiter(1);
+    };
+    await zeichne({ speicherOeffnen });
+    await weiter(1500);
+    await scheitere();
+    expect(bild()).toBe('');
+    await weiter(600);
+    expect(bild()).toBe(HINWEIS);
+    await scheitere();
+    expect(warnung()).not.toBeNull();
+    expect(bild()).not.toContain(HINWEIS);
+    await act(async () => void fireEvent.click(knopf()));
+    await weiter(5000);
+    expect(warnung()).not.toBeNull();
+    expect(bild()).not.toContain(HINWEIS);
+  });
+
+  it('[REQ-189/AK-13] Öffnen gelingt vor Ablauf von 2 Sekunden: der Hinweis erscheint nie', async () => {
+    await zeichne({ speicherOeffnen: () => new Promise<void>((ok) => void setTimeout(ok, 1900)) });
+    await weiter(1890);
+    expect(bild()).toBe('');
+    for (let i = 0; i < 10; i++) {
+      await weiter(300);
+      expect(bild()).not.toContain(HINWEIS);
+    }
+    expect(nav()).not.toBeNull();
+  });
+
+  it('[REQ-189/AK-13] Web-Prototyp: der Hinweis erscheint nie', async () => {
+    await zeichne();
+    for (let i = 0; i < 10; i++) {
+      expect(bild()).not.toContain(HINWEIS);
+      expect(nav()).not.toBeNull();
+      await weiter(500);
+    }
   });
 });
 

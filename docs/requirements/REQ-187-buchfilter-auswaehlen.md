@@ -1,7 +1,7 @@
 ---
 id: REQ-187
 titel: Buchfilter – Trichter und Blatt „Filter“ zum Auswählen der Eigenschaften
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

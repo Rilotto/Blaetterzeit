@@ -1,7 +1,7 @@
 ---
 id: REQ-188
 titel: Buchfilter – Zusammenwirken, aktive Filter, Ergebnis und Dauer
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

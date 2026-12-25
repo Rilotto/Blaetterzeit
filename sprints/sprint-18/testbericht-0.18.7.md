@@ -53,3 +53,29 @@
 ## Empfehlung
 
 Aus Testersicht abnahmefähig, kein AK verletzt. Befunde 2 und 3 sind kleine Rückschritte und sollten möglichst mit behoben werden, Befund 1 braucht eine Entscheidung. Vor der Freigabe stehen aus: Ergebnis zu den Migrationen, grüne CI mit voller Suite und Regression, Sichtprüfung am Gerät.
+
+## Nachtest
+
+**Stand:** 2026-12-25, Code 770687a. Die geänderten Tests zu REQ-189 sind noch nicht eingecheckt.
+**Ausführung:** lokal REQ-187 bis 189, 034, 037, 020, 111, 113, Vertragstests, `speicherstart`, `bildLesefehler` und grobe Tests 187 bis 189: 31 Dateien, 642 von 642 grün. Typecheck grün, Lint ohne Fehler (nur Warnungen). Volle Suite, Regression und CI hat der Tester nicht ausgeführt.
+
+| REQ-189 | Geprüft | Ergebnis |
+|---|---|---|
+| AK-8 (geändert) | `localStorage` nicht lesbar, nicht beschreibbar, beides, gar nicht ansprechbar: Wahl hält bis zum Beenden, danach nicht mehr. Datenbank-Speicher weichen nicht aus | bestanden |
+| AK-11 (neu) | Lesen scheitert einmal bzw. dauerhaft; eine Zeile mit ungültigem Status bzw. unlesbaren Zusatzangaben | bestanden |
+| AK-12 (neu) | Neue Datenbank und Bestand ab Schemaversion 2, Abbruch vor jeder Anweisung: Bücher und Schema wie ungestört | bestanden |
+| AK-13 (neu) | Hinweis ab 2 s über beide Versuche zusammen, verschwindet bei Erfolg und Warnung, im Web nie | bestanden |
+
+**Frühere Befunde:** 1 bis 5 behoben. Befund 1 (Bücher nicht lesbar) führt jetzt zur Speicherwarnung.
+
+**Review:** keine neuen Befunde.
+- `migrationen.ts`: Übersprungen wird nur die einzelne Anweisung `ADD COLUMN`. Datenübernahmen (Migrationen 12, 13, 16, 18, 21) sind eigene Schritte und laufen bei der Wiederholung erneut, denn die Version wird erst am Ende eingetragen. Eine nötige Übernahme fällt dadurch nicht aus. Andere SQL-Fehler werden weiterhin gemeldet.
+- `capacitorSqlite.ts`: Scheitert der Lesetest, wird die Verbindung geschlossen und neu geöffnet; die Datei bleibt unberührt. Der Lesetest umfasst nur die Bücher, nicht Listen, Regale oder Zitate (so im REQ). Alle Bücher werden beim Start einmal zusätzlich gelesen; die Dauer am Gerät ist nicht gemessen.
+
+**Gegenprobe:** 2 Fehler in einer Wegwerfkopie, beide erkannt (Lesetest entfernt, Spaltenprüfung entfernt).
+
+**Verdacht widerlegt:** SQLCipher könnte eine beschädigte Datenbank löschen. Der Scrum Master hat das im Quelltext von v4.17.0 geprüft: `DefaultDatabaseErrorHandler` kehrt bei `hasCodec()` vor dem Löschen zurück. Vom Tester nicht selbst geprüft, am Gerät nicht getestet.
+
+**Bekannt und akzeptiert:** Fehlt ein Buch wegen einer ungültigen Zeile, verliert es beim Öffnen der Bibliothek seinen Regalplatz. Buch und Listen bleiben.
+
+**Empfehlung:** aus Testersicht abnahmefähig. Vor der Freigabe stehen aus: grüne CI mit voller Suite und Regression, Sichtprüfung am Gerät.
