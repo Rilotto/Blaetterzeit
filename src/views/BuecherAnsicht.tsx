@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import BarcodeAblauf from '@/barcode/BarcodeAblauf';
 import { standardBarcodeScanner, type BarcodeScanner } from '@/barcode/scanner';
 import { standardCoverSuche, standardIsbnSuche, standardOnlineSuche, type CoverSuche, type IsbnSuche, type OnlineSuche } from '@/barcode/suche';
@@ -15,6 +15,7 @@ import {
 } from '@/buecher/abschnitte';
 import BlattFuerDich from '@/buecher/BlattFuerDich';
 import { ladeBuecher, standardAnsichtRepository, standardBildspeicher, standardListenRepository } from '@/buecher/buchQuelle';
+import { useBuchfilter } from '@/buecher/buchfilterStand';
 import Filterleiste from '@/buecher/Filterleiste';
 import {
   filterKonfiguration,
@@ -246,6 +247,8 @@ export default function BuecherAnsicht({
   const [reihenfolge, reihenfolgeGeladen, reihenfolgeAendern] = useIdListe(einstellungen, 'fuerDichReihenfolge');
   const [pillenReihenfolge, pillenGeladen, pillenReihenfolgeAendern] = useIdListe(einstellungen, 'filterReihenfolge');
   const [wunschSortierung, wunschSortierungAendern] = useWunschSortierung(einstellungen);
+  const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'liste' });
+  const buchfilter = useBuchfilter(einstellungen, ansicht.art === 'liste');
   const [blattOffen, setBlattOffen] = useState(false);
   const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
   const { listen, neuLaden: listenNeuLaden } = useListen(listenRepo);
@@ -261,7 +264,6 @@ export default function BuecherAnsicht({
   // Suchfenster „Online suchen“ (REQ-116) als Blatt über der Seite.
   const [sucheOffen, setSucheOffen] = useState(false);
   const ansichtSpeicher = useMemo(() => ansichtRepository ?? standardAnsichtRepository(), [ansichtRepository]);
-  const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'liste' });
   const [ort, setOrt] = useState<Ort>(() => (ziel ? { art: 'uebersicht', liste: ziel.uebersicht } : { art: 'seite' }));
   // Übersicht von der Startseite aus geöffnet: Zurück führt dorthin, bis der Nutzer eine Pille antippt (REQ-179, AK-4).
   const [vonStart, setVonStart] = useState(ziel !== undefined);
@@ -304,6 +306,9 @@ export default function BuecherAnsicht({
     setSeitenFilterId(f.id);
     setOrt({ art: 'seite' });
   };
+
+  // Gleich bleibende Funktion, damit die Übersicht nur bei Änderungen neu filtert und zählt.
+  const wunschAuswahl = useCallback((b: Buch[]) => wunschlisteSortiert(wunschbuecher(b), wunschSortierung ?? STANDARD_WUNSCH_SORTIERUNG), [wunschSortierung]);
 
   if (ansicht.art === 'listen') {
     return (
@@ -455,7 +460,7 @@ export default function BuecherAnsicht({
         ? {
             // Erst mit bekannter Sortierung anzeigen, damit die Bücher nicht umspringen.
             buecher: wunschSortierung && alle,
-            auswahl: (b: Buch[]) => wunschlisteSortiert(wunschbuecher(b), wunschSortierung ?? STANDARD_WUNSCH_SORTIERUNG),
+            auswahl: wunschAuswahl,
             sortierung: {
               text: wunschSortierung ? wunschSortierungName(wunschSortierung) : '',
               onAntippen: () => wunschSortierung && wunschSortierungAendern(wunschSortierung === 'az' ? 'neueste' : 'az'),
@@ -478,6 +483,7 @@ export default function BuecherAnsicht({
           onFilter={uebersichtFilterAntippen}
           onBuchAntippen={oeffnen}
           kopf={kopf}
+          buchfilter={buchfilter}
           {...wunschliste}
         />
       </>

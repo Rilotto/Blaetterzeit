@@ -24,7 +24,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 ## Anforderung (Satzschablone)
 
 - Das System muss die Sprache aller Texte der App als Deutsch auszeichnen (**Auslegung**: Dokumentsprache `de`), damit die Silbentrennung nach deutschen Regeln erfolgt.
-- Das System muss für Fließtext und Beschriftungen app-weit die automatische Silbentrennung anwenden. Bricht ein Wort um, steht am Zeilenende ein Trennstrich (**Auslegung**: eine zentrale, globale Trennregel).
+- Das System muss für Fließtext und Beschriftungen app-weit die automatische Silbentrennung anwenden. Bricht ein Wort um, steht am Zeilenende ein Trennstrich (**Auslegung**: eine zentrale, globale Trennregel). Einzige Ausnahme ist die Speicherwarnung (REQ-189), sie zeigt keine Worttrennung.
 - Das System darf Wörter nicht ohne Trennstrich mitten im Wort umbrechen. Regeln, die Wörter an beliebiger Stelle umbrechen, sind nicht erlaubt (**Auslegung**: kein `word-break: break-all`, kein `word-break: break-word`, kein `overflow-wrap: anywhere`).
 - Das System darf Text nie über die Grenzen seiner Box hinaus darstellen und keine benachbarte Beschriftung überdecken. Das gilt besonders für die Beschriftungen in Kennzahlen-Boxen (**Auslegung**: Statistik-Pille der Buchdetails REQ-026, Kacheln der Seite „Statistik“ REQ-081, Kacheln der Startseite REQ-101 bis REQ-104 und REQ-108).
 - Das System muss die Einhaltung dieser Regeln durch eine automatische Prüfung im Testlauf absichern, die bei jedem `npm run verify` (CI) mitläuft (**Auslegung**: Prüfung von Dokumentsprache, globaler Trennregel und Fehlen der verbotenen Umbruchregeln im gesamten Quellcode der App).
@@ -40,7 +40,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Gegeben** die zentrale Stildefinition der App
 - **Wenn** geprüft wird, welche Trennregel für Texte gilt
 - **Dann** ist für das gesamte Dokument die automatische Silbentrennung eingeschaltet
-- **Und** keine Stilregel der App schaltet sie für Text- oder Beschriftungselemente wieder aus
+- **Und** keine Stilregel der App schaltet sie für Text- oder Beschriftungselemente wieder aus, ausgenommen genau die Speicherwarnung (REQ-189 AK-3)
 
 ### AK-3 Keine verbotenen Umbruchregeln
 - **Gegeben** der gesamte Quellcode der App (Stylesheets und Stilangaben in Komponenten)
@@ -84,3 +84,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-25 | Erstellt aus den gesammelten Punkten für Sprint 11 (Fehler „Hauptfigur / en“ und Kennzahlen-Box). CEO (wörtlich): „Allgemein muss bitte eine Prüfung Appweit eingebaut werden, bezüglich der Silbentrennung und Textumbrüchen, wenn der Platz ausgeht.“ Beauftragt (wörtlich): „okay, setze bitte Sprint 11 um als Prototypen“. Auslegungen vom CEO ohne Gegenrede. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-25 | Anpassung 0.18.7 (REQ-189): Speicherwarnung als einzige Ausnahme von der Silbentrennung. Anforderung und AK-2 angepasst. Status unverändert | Anforderungsmanager |

@@ -304,7 +304,7 @@ describe('REQ-034 Buchdaten dauerhaft speichern', () => {
     });
   });
 
-  describe('AK-7 Gesperrter Browser-Speicher', () => {
+  describe('AK-7 Gesperrter Browser-Speicher (nur Web-Prototyp; Android: REQ-189)', () => {
     class GesperrteDb {
       open(): IDBOpenDBRequest {
         throw new DOMException('The operation is insecure.', 'SecurityError');

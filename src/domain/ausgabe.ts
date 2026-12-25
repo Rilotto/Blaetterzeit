@@ -232,7 +232,7 @@ export function datumFiltern(wert: string): string {
 }
 
 /** Existierendes Kalenderdatum im Format TT.MM.JJJJ → [Jahr, Monat 1–12, Tag]; sonst undefined. */
-function datumTeile(wert: string): [number, number, number] | undefined {
+export function datumTeile(wert: string): [number, number, number] | undefined {
   const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(wert);
   if (!m) return undefined;
   const [t, mo, j] = [Number(m[1]), Number(m[2]), Number(m[3])];

@@ -23,9 +23,10 @@ Antworten des CEO (wörtlich, 2026-11-12): F6.1 Suchfeld-Text „wie im screensh
 - Das System muss im oberen Bereich der Übersicht ein Suchfeld darstellen, das, solange es leer ist, nach dem Muster „In [Liste] suchen“ beschriftet ist: bei „Alle“ genau „In Alle Bücher suchen“, bei „Noch zu lesen“ genau „In Noch zu lesen suchen“ (CEO: „Muster, bitte merken: "In [Status] suchen"“).
 - Das System muss bereits während der Eingabe nach jedem Zeichen das Ergebnis aktualisieren.
 - Das System muss genau die Bücher darstellen, deren Buchtitel oder Autor den Suchbegriff als Zeichenfolge enthält (auch Wortteile), ohne Unterscheidung von Groß- und Kleinschreibung.
-- Das System muss nur innerhalb der Bücher der gewählten Filterpille bzw. Übersicht suchen.
-- Wenn kein Buch passt, muss das System eine leere Liste ohne Hinweistext darstellen.
-- Wenn das Suchfeld leer ist, muss das System alle Bücher der Übersicht darstellen.
+- Das System muss nur innerhalb der Bücher der gewählten Filterpille bzw. Übersicht suchen, bei aktivem Buchfilter nur in den dazu passenden (REQ-188).
+- Wenn kein Buch zum Suchbegriff passt, muss das System eine leere Liste ohne Hinweistext darstellen. Findet schon der Buchfilter allein nichts, gilt REQ-188.
+- Wenn das Suchfeld leer ist, muss das System alle Bücher der Übersicht darstellen, die zum Buchfilter passen.
+- Neben dem Suchfeld steht der Trichter (REQ-187).
 
 ## Akzeptanzkriterien
 
@@ -46,7 +47,7 @@ Antworten des CEO (wörtlich, 2026-11-12): F6.1 Suchfeld-Text „wie im screensh
 - **Dann** wird jeweils nur das Buch von „Sable Sorensen“ angezeigt
 
 ### AK-4 Kein Treffer
-- **Gegeben** kein Buch enthält „xyz“
+- **Gegeben** kein Buch enthält „xyz“, kein Buchfilter ist aktiv (mit Buchfilter: REQ-188 AK-12)
 - **Wenn** der Nutzer „xyz“ eingibt
 - **Dann** wird kein Buch und kein Hinweistext angezeigt
 
@@ -56,7 +57,7 @@ Antworten des CEO (wörtlich, 2026-11-12): F6.1 Suchfeld-Text „wie im screensh
 - **Dann** wird nur „Alpha“ angezeigt
 
 ### AK-6 Suchfeld leeren
-- **Gegeben** eine Suche ist aktiv
+- **Gegeben** eine Suche ist aktiv, aber kein Buchfilter
 - **Wenn** der Nutzer das Suchfeld leert
 - **Dann** werden wieder alle Bücher der Übersicht angezeigt
 
@@ -83,3 +84,4 @@ Antworten des CEO (wörtlich, 2026-11-12): F6.1 Suchfeld-Text „wie im screensh
 | 2026-11-12 | Erstellt (Entwurf aus CEO-Vorgabe) | Anforderungsmanager |
 | 2026-11-12 | CEO-Antworten F6 eingearbeitet. Status bleibt Entwurf | Anforderungsmanager |
 | 2026-11-12 | CEO-Antwort 5.1: Suchfeld-Muster „In [Liste] suchen“ (AK-1 ergänzt). Status bleibt Entwurf | Anforderungsmanager |
+| 2026-12-25 | Anpassung 0.18.7 (REQ-187, REQ-188): Trichter neben dem Suchfeld, Suche im gefilterten Ergebnis, leere Liste ohne Hinweis, außer der Buchfilter allein findet nichts. Anforderung, AK-4 und AK-6 angepasst. Status unverändert | Anforderungsmanager |

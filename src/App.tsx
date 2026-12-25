@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
 import UpdateHinweis from '@/aenderungen/UpdateHinweis';
 import { einstellungsstandLesen, type Einstellungsstand } from '@/aenderungen/updatePruefen';
@@ -9,6 +9,9 @@ import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZu
 import Hauptnavigation from '@/navigation/Hauptnavigation';
 import { startMenuePunkt, type MenuePunktId, type NavigationsZiel } from '@/navigation/menu';
 import { UhrAnbieter, type Uhr } from '@/plattform/uhr';
+import { BuchfilterAnbieter } from '@/buecher/buchfilterStand';
+import Speicherwarnung from '@/speicher/Speicherwarnung';
+import { useSpeicherstart } from '@/speicher/speicherstart';
 import { createEinstellungRepository, type EinstellungRepository, type ImageStore } from '@/storage';
 import {
   farbVariablen,
@@ -86,10 +89,29 @@ interface Props {
   jetzt?: Uhr;
   /** Bildablage der Hintergrundbilder (REQ-128); ohne Angabe die der App. In Tests ersetzbar. */
   bildspeicher?: ImageStore;
+  /** Öffnet den Speicher vor dem Start (REQ-189); ohne Angabe in Android die Datenbank, im Web nichts. In Tests ersetzbar. */
+  speicherOeffnen?: () => Promise<void>;
 }
 
-export default function App({ einstellungRepository, jetzt, bildspeicher }: Props) {
+/**
+ * Startet die App erst, wenn der Speicher offen ist (REQ-189). Bis dahin läuft nur das Design: Es liest Einstellungen,
+ * schreibt aber nichts und braucht die Datenbank nicht.
+ */
+export default function App({ einstellungRepository, jetzt, bildspeicher, speicherOeffnen }: Props) {
   const repo = useMemo(() => einstellungRepository ?? standardEinstellungRepository(), [einstellungRepository]);
+  const speicher = useSpeicherstart(speicherOeffnen);
+  return (
+    <DesignAnbieter repository={repo}>
+      {speicher.offen ? (
+        <GestarteteApp repo={repo} jetzt={jetzt} bildspeicher={bildspeicher} />
+      ) : (
+        <Wurzel>{speicher.gescheitert ? <Speicherwarnung laeuft={speicher.laeuft} onErneut={speicher.erneut} /> : null}</Wurzel>
+      )}
+    </DesignAnbieter>
+  );
+}
+
+function GestarteteApp({ repo, jetzt, bildspeicher }: { repo: EinstellungRepository; jetzt?: Uhr; bildspeicher?: ImageStore }) {
   // Stand der Einstellungen für das Update-Fenster (REQ-165): schon beim Rendern angestoßen, also bevor irgendein
   // Effekt der App selbst Einstellungen schreibt. Fehler meldet UpdateHinweis; die App startet dann normal.
   const einstellungsstand = useMemo(() => {
@@ -108,13 +130,32 @@ export default function App({ einstellungRepository, jetzt, bildspeicher }: Prop
     })().catch((fehler: unknown) => console.warn('Sammelbibliothek konnte nicht eingerichtet werden:', fehler));
   }, []);
   return (
-    <DesignAnbieter repository={repo}>
-      <HintergrundKontext.Provider value={hintergrund}>
-        <UhrAnbieter jetzt={jetzt}>
+    <HintergrundKontext.Provider value={hintergrund}>
+      <UhrAnbieter jetzt={jetzt}>
+        <BuchfilterAnbieter>
           <AppInhalt hintergrund={hintergrund} einstellungen={repo} einstellungsstand={einstellungsstand} />
-        </UhrAnbieter>
-      </HintergrundKontext.Provider>
-    </DesignAnbieter>
+        </BuchfilterAnbieter>
+      </UhrAnbieter>
+    </HintergrundKontext.Provider>
+  );
+}
+
+/** App-Wurzel mit den Farben, Schriften und Maßen der aktuellen Wahl. */
+function Wurzel({ children }: { children: ReactNode }) {
+  const design = useDesign();
+  const { farbdesign, schriftText, schriftUeberschrift, stil } = design;
+  return (
+    <div
+      data-app-wurzel=""
+      data-farbdesign={farbdesign}
+      data-schrift={schriftText}
+      data-schrift-ueberschrift={schriftUeberschrift}
+      data-schrift-text={schriftText}
+      data-stil={stil}
+      style={appStil(design)}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -125,8 +166,6 @@ interface InhaltProps {
 }
 
 function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProps) {
-  const design = useDesign();
-  const { farbdesign, schriftText, schriftUeberschrift, stil } = design;
   const hz = useHintergrundZustand(hintergrund);
   const bild = aktivesBild(hz);
   const [aktiv, setAktiv] = useState<MenuePunktId>(startMenuePunkt);
@@ -150,15 +189,7 @@ function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProp
   };
 
   return (
-    <div
-      data-app-wurzel=""
-      data-farbdesign={farbdesign}
-      data-schrift={schriftText}
-      data-schrift-ueberschrift={schriftUeberschrift}
-      data-schrift-text={schriftText}
-      data-stil={stil}
-      style={appStil(design)}
-    >
+    <Wurzel>
       {bild ? (
         <div data-hintergrundbild="" aria-hidden="true" style={bildEbeneStil(bild)}>
           <div data-hintergrund-abdeckung="" data-abdeckung={String(hz.abdeckung)} style={abdeckungStil(hz.abdeckung)} />
@@ -169,6 +200,6 @@ function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProp
       </main>
       <Hauptnavigation aktiv={aktiv} onAuswahl={(id) => auswaehlen(id)} />
       <UpdateHinweis einstellungen={einstellungen} stand={einstellungsstand} />
-    </div>
+    </Wurzel>
   );
 }

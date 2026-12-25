@@ -26,6 +26,10 @@ const VERBOTEN: RegExp[] = [
   /(Webkit)?Hyphens\s*:\s*['"`](none|manual)['"`]/,
 ];
 
+/** Einzige Ausnahme (REQ-189): In der Speicherwarnung ist die Trennung abgeschaltet, sonst gilt auch dort alles. */
+const AUSNAHME = '/src/speicher/Speicherwarnung.tsx';
+const istTrennungAus = (r: RegExp) => /hyphens/i.test(r.source);
+
 describe('Silbentrennung und Textumbruch app-weit (REQ-111)', () => {
   it('Dokumentsprache Deutsch', () => {
     expect(lies('index.html')).toMatch(/<html[^>]*\blang="de"/);
@@ -40,8 +44,9 @@ describe('Silbentrennung und Textumbruch app-weit (REQ-111)', () => {
   it('keine verbotenen Umbruchregeln und kein Ausschalten der Trennung in src/', () => {
     const dateien = Object.keys(quellen).filter((d) => d.startsWith('/src/'));
     expect(dateien.length).toBeGreaterThan(50);
-    const funde = dateien.flatMap((d) => VERBOTEN.filter((r) => r.test(quellen[d])).map((r) => `${d}: ${r}`));
+    const funde = dateien.flatMap((d) => VERBOTEN.filter((r) => r.test(quellen[d]) && !(d === AUSNAHME && istTrennungAus(r))).map((r) => `${d}: ${r}`));
     expect(funde).toEqual([]);
+    expect(VERBOTEN.some((r) => istTrennungAus(r) && r.test(quellen[AUSNAHME])), 'Speicherwarnung ohne Worttrennung').toBe(true);
   });
 
   it('die Prüfung erkennt eingebaute Verstöße', () => {
