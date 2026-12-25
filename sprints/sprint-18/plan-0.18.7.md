@@ -38,8 +38,14 @@
 - Lässt sich die Datenbank in der **Android-App** nicht öffnen, versucht die App es einmal selbst erneut. Scheitert auch das, erscheint bildschirmfüllend, ohne Navigation: „Deine Bücher konnten nicht geladen werden“, „An deinen gespeicherten Daten wurde nichts geändert.“, „Erneut versuchen“, Karte „Hilft das nicht? Starte dein Handy neu und öffne die App noch einmal. **Bitte die App nicht deinstallieren**, sonst gehen deine Daten verloren.“ Keine Worttrennung in dieser Ansicht (einzige Ausnahme zu REQ-111). Farbdesign und Schrift wie vom Nutzer gewählt: Einstellungen liegen in `localStorage` und sind auch ohne Datenbank lesbar.
 - Bis der Speicher offen ist, startet kein anderer Teil der App (keine Seite, kein Update-Fenster, keine Ersteinrichtung), damit nichts angelegt oder überschrieben wird. Die Datenbank wird dabei nie gelöscht oder neu angelegt.
 - „Erneut versuchen“ öffnet erneut; bei Erfolg startet die App normal, während des Versuchs ist der Knopf inaktiv.
-- In der Android-App entfällt damit der stille Rückfall auf den Arbeitsspeicher bei allen Speichern. Im Web-Prototyp bleibt er (REQ-034 AK-7) (A).
+- In der Android-App entfällt damit der stille Rückfall auf den Arbeitsspeicher bei allen **Datenbank-Speichern**. Einstellungen und gemerkte Ansichten (`localStorage`) behalten den Rückfall, weil dort nur Darstellung verloren gehen kann. Im Web-Prototyp bleibt er (REQ-034 AK-7) (A).
 - Kein Zeitlimit: Lange Migrationen dürfen keine Warnung auslösen (A).
+
+### Nachtrag nach dem Test (2026-12-25)
+- Zum Öffnen gehört in Android auch, dass sich die Bücher lesen lassen. Scheitert das Lesen, gilt der Speicher als nicht geöffnet (gleiche Warnung, gleiche Versuche).
+- Jede Migration lässt sich nach einem Abbruch an beliebiger Stelle wiederholen, ohne Daten zu verlieren.
+- Dauert das Öffnen länger als 2 Sekunden, steht mittig „Einen Moment, deine Bücher werden vorbereitet …“ (`[data-speicher-laedt]`), bei Erfolg oder Warnung verschwindet der Text.
+- Ein nicht lesbares Bild lässt nur sein eigenes Cover fehlen (Platzhalter), nicht die der ganzen Seite.
 
 ## Schnittstellen-Absprache (Entwickler und Tester verbindlich)
 - Domain `src/domain/buchfilter.ts`: `interface Buchfilter { status: LesestatusId[]; genres: string[]; tropes: string[]; formate: string[]; sterne: number[]; ohneWarnungen: string[]; seitenVon?: number; seitenBis?: number; beendetJahre: number[]; autoren: string[]; erscheinungsjahre: number[]; verlage: string[]; sonderausgaben: string[] }`, `LEERER_FILTER`, `filterAnwenden(buecher, filter): Buch[]`, `filterAnzahl(filter): number`, `ohneWarnungsangabe(buecher): number`. Format-Werte: `print|hardcover|paperback|taschenbuch|kleinformat|ebook|hoerbuch`. Autoren-Wert: „Nachname, Vorname“ intern, Anzeige wie überall.

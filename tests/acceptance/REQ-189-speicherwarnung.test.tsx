@@ -11,7 +11,7 @@ import '@testing-library/jest-dom/vitest';
 import { Capacitor } from '@capacitor/core';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
-import type { ComponentType } from 'react';
+import { StrictMode, type ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Buch } from '@/domain/buch';
 import { farbdesigns, farbVariablen, schriften, type FarbdesignId } from '@/theme';
@@ -311,6 +311,66 @@ describe('REQ-189 Start in der Android-App', () => {
       ['Bingo', () => st.createBingoRepository().alle()],
     ];
     for (const [name, f] of zugriffe) await expect(f(), name).rejects.toBeDefined();
+  });
+});
+
+describe('REQ-189 Start: Versuche und Geräteeinstellungen', () => {
+  it('[REQ-189/AK-6] Android: ein Tipp auf „Erneut versuchen“ ist genau ein Versuch', async () => {
+    nativ();
+    T.fehler = 99;
+    await starte();
+    await warnungDa();
+    expect(T.gescheitert).toBe(2);
+    for (const n of [3, 4]) {
+      await tippe(knopf());
+      await vi.waitFor(() => expect(knopf()).toBeEnabled(), W);
+      await warte(100);
+      expect(T.gescheitert).toBe(n);
+    }
+  });
+
+  it('[REQ-189/AK-1] gelingt das Öffnen, bleibt es bei einem Versuch, auch bei doppelt laufenden Effekten (StrictMode) und erneutem Zeichnen', async () => {
+    vi.resetModules();
+    const App = (await import('@/App')).default as unknown as ComponentType<AppEigenschaften>;
+    const speicherOeffnen = vi.fn(() => new Promise<void>((ok) => void setTimeout(ok, 30)));
+    const el = () => (
+      <StrictMode>
+        <App speicherOeffnen={() => speicherOeffnen()} />
+      </StrictMode>
+    );
+    const { rerender } = render(el());
+    rerender(el());
+    await appDa();
+    rerender(el());
+    await warte(100);
+    expect(speicherOeffnen).toHaveBeenCalledTimes(1);
+    expect(nav()).not.toBeNull();
+  });
+
+  it.each(['lesen', 'speichern', 'lesen und speichern'])('[REQ-189/AK-8] Android, Einstellungen lassen sich nicht %s: App startet ohne Warnung, alle Seiten und die Bücher sind da', async (art) => {
+    nativ();
+    await speichern(buch('Momo'));
+    const gesperrt = () => {
+      throw new DOMException('gesperrt', 'SecurityError');
+    };
+    if (art.includes('lesen')) vi.spyOn(Storage.prototype, 'getItem').mockImplementation(gesperrt);
+    if (art.includes('speichern')) vi.spyOn(Storage.prototype, 'setItem').mockImplementation(gesperrt);
+    await starte();
+    await appDa();
+    for (const r of ['Bibliothek', 'Statistik', 'Profil', 'Start']) {
+      await tippe(within(nav()!).getByRole('button', { name: r }));
+      await warte();
+      expect(norm(q('main')!.textContent).length, r).toBeGreaterThan(10);
+    }
+    expect(await alleTitel()).toEqual(['Momo']);
+    for (const a of ['liste', 'raster']) {
+      await tippe(q(`[data-ansicht-wahl="${a}"]`));
+      expect(q('[data-uebersicht]')).toHaveAttribute('data-ansicht', a);
+    }
+    // Kein stilles Ausweichen: Der Zugriff selbst scheitert.
+    const e = (await import('@/storage')).createEinstellungRepository();
+    if (art.includes('lesen')) await expect(e.lesen('stil')).rejects.toBeDefined();
+    if (art.includes('speichern')) await expect(e.speichern('stil', 'feuilleton')).rejects.toBeDefined();
   });
 });
 

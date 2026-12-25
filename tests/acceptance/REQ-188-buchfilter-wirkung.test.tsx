@@ -423,6 +423,67 @@ describe('REQ-188 Anzeige der aktiven Filter', () => {
   });
 });
 
+describe('REQ-188 Reihenfolge und geänderte Bücher', () => {
+  it('[REQ-188/AK-10] Pillen eines Abschnitts in der Reihenfolge des Antippens, die Abschnitte wie im Blatt', async () => {
+    await starte([buch('A', { genres: ['Fantasy', 'Krimi', 'Thriller'], ...tb })]);
+    await oeffneUebersicht('alle');
+    await filtere(['format', 'taschenbuch'], ['genres', 'Thriller'], ['genres', 'Fantasy'], ['genres', 'Krimi']);
+    expect(aktive()).toEqual(['Thriller', 'Fantasy', 'Krimi', 'Taschenbuch']);
+    // ab- und wieder angewählt: steht hinten
+    await filtere(['genres', 'Thriller'], ['genres', 'Thriller']);
+    expect(aktive()).toEqual(['Fantasy', 'Krimi', 'Thriller', 'Taschenbuch']);
+  });
+
+  it('[REQ-188/AK-3] Erscheinungsjahr aus dem Erscheinungsdatum: im Blatt angeboten und gefiltert', async () => {
+    await starte([buch('Datum', { erscheinungsdatum: '03.09.2019' }), buch('Jahr', { erscheinungsjahr: 2019 }), buch('Anders', { erscheinungsjahr: 2020 })]);
+    await oeffneUebersicht('alle');
+    await oeffneBlatt();
+    await aufklappen('erschienen');
+    expect(qa('[data-filter-wert]', abschnitt('erschienen')!).map((e) => norm(e.textContent))).toEqual(['2020', '2019']);
+    await waehle('erschienen', '2019');
+    await anwenden();
+    expect(titel()).toEqual(['Datum', 'Jahr']);
+  });
+
+  it('[REQ-188/AK-1] Schreibvarianten in Büchern ergeben einen Wert im Blatt, der alle trifft', async () => {
+    await starte([buch('A', { genres: ['fantasy'], verlag: 'dtv' }), buch('B', { genres: ['Fantasy'], verlag: 'DTV' }), buch('C', K)]);
+    await oeffneUebersicht('alle');
+    await oeffneBlatt();
+    await aufklappen('verlag');
+    expect(qa('[data-filter-wert]', abschnitt('genres')!).map((e) => norm(e.textContent))).toEqual(['Fantasy', 'Krimi']);
+    expect(qa('[data-filter-wert]', abschnitt('verlag')!)).toHaveLength(1);
+    await waehle('genres', 'Fantasy');
+    await anwenden();
+    expect(titel()).toEqual(['A', 'B']);
+  });
+
+  it('[REQ-188/AK-5] Buch bei aktivem Filter geändert, umbenannt bzw. gelöscht: Übersicht stimmt, der Filter bleibt und lässt sich entfernen', async () => {
+    const [a, b, c] = [buch('A', F), buch('B', F), buch('C', K)];
+    const repo = await starte([a, b, c]);
+    const neuOeffnen = async () => {
+      await menue('Start');
+      await oeffneUebersicht('alle');
+    };
+    await oeffneUebersicht('alle');
+    await filtere(['genres', 'Fantasy']);
+    await repo.save({ ...a, genres: ['Romantasy'] });
+    await neuOeffnen();
+    await wird(titel, ['B']);
+    await repo.remove(b.id);
+    await neuOeffnen();
+    await wird(titel, []);
+    expect([aktive(), norm(leer()?.textContent).includes(LEER)]).toEqual([['Fantasy'], true]);
+    await tippe(q('[data-filter-pille]'));
+    expect([aktive(), titel(), leer()]).toEqual([[], ['A', 'C'], null]);
+    // letztes Buch weg: weder Trichter noch Pillen noch Absturz
+    await filtere(['genres', 'Krimi']);
+    for (const x of [a, c]) await repo.remove(x.id);
+    await neuOeffnen();
+    await wird(zahl, '0 Bücher');
+    expect([trichter(), aktive(), leer()]).toEqual([null, [], null]);
+  });
+});
+
 describe('REQ-188 Kein Treffer', () => {
   it('[REQ-188/AK-12] Filter ohne passendes Buch: „0 Bücher“, Text und „Filter zurücksetzen“; danach Treffer zum stehen gebliebenen Suchtext', async () => {
     await starte([buch('Rabenherz', F), buch('Glasherz', { format: 'hoerbuch' })]);
