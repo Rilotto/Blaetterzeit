@@ -9,7 +9,7 @@ import { RueckfallBookRepository } from './RueckfallBookRepository';
 import { RueckfallImageStore } from './RueckfallImageStore';
 import type { AnsichtRepository } from './AnsichtRepository';
 import { InMemoryAnsichtRepository } from './InMemoryAnsichtRepository';
-import { RueckfallAnsichtRepository, WebAnsichtRepository, type Schluesselspeicher } from './WebAnsichtRepository';
+import { RueckfallAnsichtRepository, WebAnsichtRepository } from './WebAnsichtRepository';
 import type { EinstellungRepository } from './EinstellungRepository';
 import type { ListenRepository } from './ListenRepository';
 import { InMemoryListenRepository } from './InMemoryListenRepository';
@@ -61,12 +61,6 @@ export async function speicherOeffnen(): Promise<void> {
   const { sqliteOeffnen } = await import('./sqlite/capacitorSqlite');
   await sqliteOeffnen();
 }
-
-/** localStorage erst beim Zugriff ansprechen: Ein gesperrter Speicher lässt dann den Zugriff scheitern, nicht den Start. */
-const geraetespeicher: Schluesselspeicher = {
-  getItem: (k) => localStorage.getItem(k),
-  setItem: (k, w) => localStorage.setItem(k, w),
-};
 
 /**
  * Einzige Stelle, an der entschieden wird, welche Speicher-Implementierung läuft.
@@ -126,10 +120,10 @@ export function createImageStore(): ImageStore {
 
 /**
  * Gemerkte Ansicht je Liste (REQ-037): dauerhaft im Schlüssel-Wert-Speicher der WebView bzw. des Browsers
- * (bleibt im Web-Prototyp und in der APK über Neustarts erhalten). Ohne nutzbaren Speicher im Web: Arbeitsspeicher.
+ * (bleibt im Web-Prototyp und in der APK über Neustarts erhalten). Ohne nutzbaren Speicher: Arbeitsspeicher, auch in
+ * der Android-App, weil dort nur Darstellung verloren gehen kann (REQ-189).
  */
 export function createAnsichtRepository(): AnsichtRepository {
-  if (Capacitor.isNativePlatform()) return new WebAnsichtRepository(geraetespeicher);
   let dauerhaft: AnsichtRepository | undefined;
   try {
     if (typeof localStorage !== 'undefined') dauerhaft = new WebAnsichtRepository(localStorage);
@@ -141,10 +135,9 @@ export function createAnsichtRepository(): AnsichtRepository {
 
 /**
  * App-Einstellungen (REQ-068 Farbdesign, REQ-069 Schrift): dauerhaft im Schlüssel-Wert-Speicher der WebView
- * bzw. des Browsers (wie REQ-037). Ohne nutzbaren Speicher im Web: Arbeitsspeicher.
+ * bzw. des Browsers (wie REQ-037). Ohne nutzbaren Speicher: Arbeitsspeicher, auch in der Android-App (REQ-189).
  */
 export function createEinstellungRepository(): EinstellungRepository {
-  if (Capacitor.isNativePlatform()) return new WebEinstellungRepository(geraetespeicher);
   let dauerhaft: EinstellungRepository | undefined;
   try {
     if (typeof localStorage !== 'undefined') dauerhaft = new WebEinstellungRepository(localStorage);

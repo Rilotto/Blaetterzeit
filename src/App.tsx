@@ -10,7 +10,7 @@ import Hauptnavigation from '@/navigation/Hauptnavigation';
 import { startMenuePunkt, type MenuePunktId, type NavigationsZiel } from '@/navigation/menu';
 import { UhrAnbieter, type Uhr } from '@/plattform/uhr';
 import { BuchfilterAnbieter } from '@/buecher/buchfilterStand';
-import Speicherwarnung from '@/speicher/Speicherwarnung';
+import Speicherwarnung, { Speicherhinweis } from '@/speicher/Speicherwarnung';
 import { useSpeicherstart } from '@/speicher/speicherstart';
 import { createEinstellungRepository, type EinstellungRepository, type ImageStore } from '@/storage';
 import {
@@ -105,7 +105,7 @@ export default function App({ einstellungRepository, jetzt, bildspeicher, speich
       {speicher.offen ? (
         <GestarteteApp repo={repo} jetzt={jetzt} bildspeicher={bildspeicher} />
       ) : (
-        <Wurzel>{speicher.gescheitert ? <Speicherwarnung laeuft={speicher.laeuft} onErneut={speicher.erneut} /> : null}</Wurzel>
+        <Wurzel>{speicher.gescheitert ? <Speicherwarnung laeuft={speicher.laeuft} onErneut={speicher.erneut} /> : <Speicherhinweis />}</Wurzel>
       )}
     </DesignAnbieter>
   );

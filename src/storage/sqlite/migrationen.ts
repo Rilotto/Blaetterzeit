@@ -3,7 +3,9 @@ import type { SqlVerbindung } from './SqlVerbindung';
 
 /**
  * Versionierte Schemaänderungen der lokalen SQLite-Datenbank (ADR-0002).
- * Regeln: Einträge werden nur angehängt, nie geändert oder entfernt.
+ * Regeln: Einträge werden nur angehängt, nie geändert oder entfernt. Jede Migration läuft ohne Transaktion und muss nach
+ * einem Abbruch an jeder Stelle wiederholbar sein: `CREATE … IF NOT EXISTS`, `ALTER TABLE … ADD COLUMN` (vorhandene
+ * Spalten überspringt `migrieren`), Datenübernahmen mit gleichem Ergebnis bei Wiederholung.
  */
 export interface Migration {
   version: number;
@@ -441,7 +443,20 @@ export async function schemaVersion(db: SqlVerbindung): Promise<number> {
   return Number(zeilen[0]?.version ?? 0);
 }
 
-/** Wendet alle noch fehlenden Migrationen in aufsteigender Reihenfolge an. Liefert die neue Version. */
+const SPALTE_ANLEGEN = /^\s*ALTER\s+TABLE\s+(\w+)\s+ADD\s+COLUMN\s+(\w+)/i;
+
+/** Ob die Anweisung eine Spalte anlegt, die es seit einem abgebrochenen Lauf schon gibt. */
+async function spalteSchonAngelegt(db: SqlVerbindung, sql: string): Promise<boolean> {
+  const [, tabelle, spalte] = SPALTE_ANLEGEN.exec(sql) ?? [];
+  if (!tabelle) return false;
+  const spalten = await db.abfragen<{ name: string }>(`PRAGMA table_info(${tabelle})`);
+  return spalten.some((s) => String(s.name).toLowerCase() === spalte.toLowerCase());
+}
+
+/**
+ * Wendet alle noch fehlenden Migrationen in aufsteigender Reihenfolge an. Liefert die neue Version. Die Version wird erst
+ * nach der letzten Anweisung eingetragen: Eine abgebrochene Migration läuft beim nächsten Mal vollständig noch einmal.
+ */
 export async function migrieren(
   db: SqlVerbindung,
   migrationen: readonly Migration[] = MIGRATIONEN,
@@ -449,7 +464,7 @@ export async function migrieren(
   let aktuell = await schemaVersion(db);
   const offen = [...migrationen].filter((m) => m.version > aktuell).sort((a, b) => a.version - b.version);
   for (const m of offen) {
-    for (const sql of m.anweisungen) await db.ausfuehren(sql);
+    for (const sql of m.anweisungen) if (!(await spalteSchonAngelegt(db, sql))) await db.ausfuehren(sql);
     if (m.daten) await m.daten(db);
     await db.ausfuehren('INSERT INTO schema_version (version) VALUES (?)', [m.version]);
     aktuell = m.version;

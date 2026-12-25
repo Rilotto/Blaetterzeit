@@ -184,7 +184,7 @@ function useFrontcover(
   useEffect(() => {
     if (!buecher || !aktiv) return;
     let laeuft = true;
-    void Promise.all(buecher.map(async (b) => [b.id, await speicher.get(b.id, 'cover')] as const)).then((paare) => {
+    void Promise.all(buecher.map(async (b) => [b.id, await speicher.get(b.id, 'cover').catch(() => undefined)] as const)).then((paare) => {
       if (!laeuft) return;
       const neu: Record<string, string> = {};
       for (const [id, bild] of paare) if (bild) neu[id] = bild;

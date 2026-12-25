@@ -230,9 +230,9 @@ const pillenBereichStil: CSSProperties = {
   margin: `${bildschirmrand} ${RAND}px 0`,
 };
 
-/** Bilder aller Bereiche eines Buches aus dem Bildspeicher. */
+/** Bilder aller Bereiche eines Buches aus dem Bildspeicher; ein nicht lesbares Bild fehlt, die übrigen bleiben. */
 export async function ladeBilder(speicher: ImageStore, buchId: string): Promise<Bilder> {
-  const werte = await Promise.all(BILDBEREICHE.map((b) => speicher.get(buchId, b)));
+  const werte = await Promise.all(BILDBEREICHE.map((b) => speicher.get(buchId, b).catch(() => undefined)));
   const bilder: Bilder = {};
   BILDBEREICHE.forEach((b, i) => {
     const w = werte[i];
@@ -357,7 +357,7 @@ export default function BuchDetails({
     const repo = repository ? Promise.resolve(repository) : standardRepository();
     void repo.then((r) => r.get(buchId)).then((b) => {
       if (laeuft) setGeladen(b);
-    });
+    }).catch((fehler: unknown) => console.warn('Buch konnte nicht geladen werden:', fehler));
     return () => {
       laeuft = false;
     };

@@ -40,6 +40,7 @@ Bild: [Ansichten 4 und 5](referenzen/KONZEPT-018-7-ergebnis-warnung.png). Abweic
 **Anzeige der aktiven Filter**
 - Bei aktiven Filtern muss der Trichter Rahmen und Symbol in Primär und die Anzahl der Filter als Plakette zeigen, die das Symbol nicht verdeckt. Gezählt wird wie in REQ-187. Ohne Filter fehlt die Plakette.
 - Unter der Suche muss jeder aktive Filter als Pille mit „✕“ stehen, bei Platzmangel in mehreren Zeilen. Antippen entfernt den Filter sofort.
+- Die Pillen stehen in der Reihenfolge der Abschnitte des Blatts (REQ-187), innerhalb eines Abschnitts in der Reihenfolge des Antippens (**Auslegung SM**).
 - Pillentexte: der Wert selbst; „5 Sterne“ / „1 Stern“; „Ohne: Animal death“; „ab 200 Seiten“, „bis 400 Seiten“, „200–400 Seiten“; „Beendet 2026“; „Erschienen 2019“.
 
 **Kein Treffer**
@@ -139,3 +140,4 @@ Bild: [Ansichten 4 und 5](referenzen/KONZEPT-018-7-ergebnis-warnung.png). Abweic
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus Plan 0.18.7; CEO hat Vorschläge und Bilder gesehen und die Umsetzung beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Nachtrag nach dem Test: Reihenfolge der Pillen aktiver Filter (Auslegung SM). AKs und Status unverändert | Anforderungsmanager |

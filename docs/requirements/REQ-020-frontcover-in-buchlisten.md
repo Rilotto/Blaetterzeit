@@ -23,6 +23,7 @@ Antwort des CEO (wörtlich, Auszug, 2026-11-09): „Wenn ich ein Cover in den Bu
 - Das System muss das Frontcover dort nach den Regeln für Buchcover aus REQ-009 darstellen (einheitliche Größe, nicht verzerrt).
 - Das System darf Bilder der Bereiche „Buchrücken“ und „Schnitt“ nicht als Buchcover in Buchlisten darstellen (CEO: „das Cover (Frontcover)“).
 - Wenn das Frontcover über „Foto entfernen“ (REQ-015) gelöscht wird, muss das System in den Buchlisten wieder den Cover-Platzhalter (REQ-010) darstellen.
+- Lässt sich ein gespeichertes Bild nicht lesen, darf nur das Cover dieses Buches fehlen (Cover-Platzhalter); alle anderen Cover der Seite müssen erscheinen (**Auslegung SM**, 0.18.7).
 
 ## Akzeptanzkriterien
 
@@ -73,3 +74,4 @@ Antwort des CEO (wörtlich, Auszug, 2026-11-09): „Wenn ich ein Cover in den Bu
 |---|---|---|
 | 2026-11-09 | Erstellt aus CEO-Antwort 6 (Sprint 03) | Anforderungsmanager |
 | 2026-11-09 | Priorität Must (CEO). Status „Abgestimmt“ (CEO 2026-11-09) | Anforderungsmanager |
+| 2026-12-25 | Nachtrag aus Plan 0.18.7 (Auslegung SM): nicht lesbares Bild betrifft nur das eigene Cover. AKs und Status unverändert | Anforderungsmanager |

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const plugin = vi.hoisted(() => ({ nativ: false, oeffnenFehler: 0, sqlFehler: 0, protokoll: [] as string[] }));
+const plugin = vi.hoisted(() => ({ nativ: false, oeffnenFehler: 0, sqlFehler: 0, leseFehler: 0, zeilen: [] as object[], protokoll: [] as string[] }));
 vi.mock('@capacitor/core', async (original) => ({
   ...(await original<object>()),
   Capacitor: { isNativePlatform: () => plugin.nativ, getPlatform: () => (plugin.nativ ? 'android' : 'web') },
@@ -29,7 +29,11 @@ vi.mock('@capacitor-community/sqlite', () => {
         run: async () => {
           if (plugin.sqlFehler-- > 0) throw new Error('disk I/O error');
         },
-        query: async () => ({ values: [{ version: 999 }] }),
+        query: async (sql: string) => {
+          if (!/FROM buch\b/.test(sql)) return { values: [{ version: 999 }] };
+          if (plugin.leseFehler-- > 0) throw new Error('database disk image is malformed');
+          return { values: plugin.zeilen };
+        },
       };
     }
     async closeConnection(name: string) {
@@ -42,7 +46,7 @@ vi.mock('@capacitor-community/sqlite', () => {
 
 beforeEach(() => {
   vi.resetModules();
-  Object.assign(plugin, { nativ: false, oeffnenFehler: 0, sqlFehler: 0, protokoll: [] });
+  Object.assign(plugin, { nativ: false, oeffnenFehler: 0, sqlFehler: 0, leseFehler: 0, zeilen: [], protokoll: [] });
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -87,13 +91,104 @@ describe('Datenbank öffnen (Android)', () => {
       () => st.createBingoRepository().alle(),
     ];
     for (const z of zugriffe) await expect(z(), String(z)).rejects.toThrow('unable to open');
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('voll');
-    });
-    await expect(st.createEinstellungRepository().speichern('stil', 'feuilleton')).rejects.toThrow('voll');
     plugin.oeffnenFehler = 0;
     await expect(st.speicherOeffnen()).resolves.toBeUndefined();
     await expect(buecher.remove('x')).resolves.toBeUndefined();
+  });
+});
+
+describe('Bücher lesen gehört zum Öffnen (Android)', () => {
+  it('nicht lesbar: nicht geöffnet, Verbindung geschlossen, nächster Aufruf öffnet neu', async () => {
+    const { sqliteOeffnen } = await import('@/storage/sqlite/capacitorSqlite');
+    plugin.leseFehler = 1;
+    await expect(sqliteOeffnen()).rejects.toThrow('malformed');
+    expect(plugin.protokoll).toEqual(['anlegen', 'öffnen', 'schließen']);
+    await expect(sqliteOeffnen()).resolves.toBeDefined();
+  });
+
+  it('dauerhaft nicht lesbar: Warnung nach zwei Versuchen; wieder lesbar: App startet', async () => {
+    plugin.nativ = true;
+    plugin.leseFehler = 2;
+    await zeige();
+    await warte();
+    expect(plugin.leseFehler).toBe(0);
+    expect(q('nav')).toBeNull();
+    fireEvent.click(q('[data-speicher-erneut]')!);
+    await warte();
+    expect(q('[data-speicherwarnung]')).toBeNull();
+    expect(q('nav')).not.toBeNull();
+  });
+
+  it('eine inhaltlich ungültige Zeile sperrt die App nicht', async () => {
+    plugin.zeilen = [{ id: 'x', titel: null, status: 'unbekannt' }];
+    const { sqliteOeffnen } = await import('@/storage/sqlite/capacitorSqlite');
+    await expect(sqliteOeffnen()).resolves.toBeDefined();
+  });
+});
+
+describe('Einstellungen und Ansichten bei gesperrtem localStorage', () => {
+  it.each([true, false])('halten bis zum Neustart im Arbeitsspeicher, Gespeichertes bleibt lesbar (Android: %s)', async (nativ) => {
+    plugin.nativ = nativ;
+    localStorage.setItem('blaetterzeit.einstellung.farbdesign', 'nachtwald');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('voll');
+    });
+    const st = await import('@/storage');
+    const e = st.createEinstellungRepository();
+    const a = st.createAnsichtRepository();
+    await e.speichern('stil', 'feuilleton');
+    await a.speichern('alle', 'liste');
+    expect([await e.lesen('stil'), await e.lesen('farbdesign'), await a.lesen('alle')]).toEqual(['feuilleton', 'nachtwald', 'liste']);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('gesperrt');
+    });
+    expect([await e.lesen('stil'), await e.lesen('farbdesign'), await a.lesen('alle')]).toEqual(['feuilleton', undefined, 'liste']);
+  });
+});
+
+describe('Hinweis bei langem Öffnen', () => {
+  const hinweis = () => q('[data-speicher-laedt]');
+  afterEach(() => vi.useRealTimers());
+  const start = async () => {
+    const { default: App } = await import('@/App');
+    vi.useFakeTimers();
+    const ende: { ok: () => void; fehler: () => void }[] = [];
+    render(<App speicherOeffnen={() => new Promise<void>((ok, f) => void ende.push({ ok, fehler: () => f(new Error('zu')) }))} />);
+    return { ende, weiter: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)) };
+  };
+
+  it.each(['ok', 'fehler'] as const)('erst nach 2 Sekunden, verschwindet bei Ausgang „%s“', async (art) => {
+    const { ende, weiter } = await start();
+    await weiter(1900);
+    expect(hinweis()).toBeNull();
+    expect(q('[data-app-wurzel]')!.textContent).toBe('');
+    await weiter(200);
+    expect(hinweis()!.textContent).toBe('Einen Moment, deine Bücher werden vorbereitet …');
+    expect(hinweis()!.getAttribute('role')).toBe('status');
+    expect(q('nav')).toBeNull();
+    while (ende.length > 0) {
+      ende.shift()![art]();
+      await weiter(1);
+    }
+    expect(hinweis()).toBeNull();
+    expect(q(art === 'ok' ? 'nav' : '[data-speicherwarnung]')).not.toBeNull();
+  });
+
+  it('die stille Wiederholung beginnt die 2 Sekunden nicht von vorn', async () => {
+    const { ende, weiter } = await start();
+    await weiter(1500);
+    ende.shift()!.fehler();
+    await weiter(600);
+    expect(hinweis()).not.toBeNull();
+  });
+
+  it('Web: nie', async () => {
+    const { default: App } = await import('@/App');
+    vi.useFakeTimers();
+    render(<App />);
+    expect(hinweis()).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(hinweis()).toBeNull();
   });
 });
 

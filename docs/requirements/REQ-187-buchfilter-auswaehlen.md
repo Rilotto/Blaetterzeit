@@ -42,6 +42,7 @@ Begriff: Der **Buchfilter** (Trichter) ist nicht die Filterleiste mit den Pillen
   - Jahre absteigend, Sterne 5 bis 1, Sonderausgaben wie in REQ-058 (**Auslegung**).
 - Format: „Hardcover“, „Paperback“, „Taschenbuch“, „Kleinformat“, „E-Book“, „Hörbuch“. Gibt es Print-Bücher ohne Unterformat, muss davor zusätzlich „Print“ stehen (**Auslegung SM**; Platz: **Auslegung**).
 - Sterne: der Wert des Kriteriums „Sterne“ (REQ-045).
+- Erscheinungsjahr: Ist bei einem Buch nur ein Erscheinungsdatum angegeben, zählt dessen Jahr (REQ-092, **Auslegung SM**).
 
 **Auswahl**
 - Antippen wählt einen Wert, nochmaliges Antippen hebt ihn auf. In jedem Abschnitt sind mehrere Werte wählbar.
@@ -143,3 +144,4 @@ Begriff: Der **Buchfilter** (Trichter) ist nicht die Filterleiste mit den Pillen
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-25 | Erstellt aus Plan 0.18.7; CEO hat Vorschläge und Bilder gesehen und die Umsetzung beauftragt. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-25 | Nachtrag nach dem Test: Erscheinungsjahr auch aus dem Erscheinungsdatum (Auslegung SM). AKs und Status unverändert | Anforderungsmanager |

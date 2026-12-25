@@ -8,11 +8,11 @@ interface DatabaseSync {
   prepare(sql: string): Anweisung;
 }
 
-/** SqlVerbindung auf node:sqlite (In-Memory-Datenbank), um das echte SQL im Test auszuführen. */
-export async function nodeSqlite(): Promise<SqlVerbindung> {
+/** SqlVerbindung auf node:sqlite (ohne `pfad` im Arbeitsspeicher), um das echte SQL im Test auszuführen. */
+export async function nodeSqlite(pfad = ':memory:'): Promise<SqlVerbindung> {
   const modul = 'node:sqlite';
   const { DatabaseSync } = (await import(/* @vite-ignore */ modul)) as { DatabaseSync: new (pfad: string) => DatabaseSync };
-  const db = new DatabaseSync(':memory:');
+  const db = new DatabaseSync(pfad);
   return {
     async ausfuehren(sql, parameter = []) {
       db.prepare(sql).run(...parameter);

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Linie } from '@/bibliothek/Symbole';
 import { sichernStil } from '@/buchdetails/BlattUnten';
 import { symbolFlaecheStil } from '@/buecher/BuchfilterAnzeige';
@@ -57,6 +57,28 @@ const karteStil: CSSProperties = {
   textAlign: 'left',
   color: speicherwarnungFarbe('text'),
 };
+
+/** Ab dieser Dauer des Öffnens erscheint der Hinweis. */
+const HINWEIS_NACH_MS = 2000;
+
+/** Solange der Speicher öffnet: zunächst nur der Hintergrund, bei langem Öffnen (z. B. Migration) ein Hinweis. */
+export function Speicherhinweis() {
+  const [sichtbar, setSichtbar] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSichtbar(true), HINWEIS_NACH_MS);
+    return () => clearTimeout(t);
+  }, []);
+  if (!sichtbar) return null;
+  return (
+    <main data-sicherer-bereich="" style={flaecheStil}>
+      <div style={inhaltStil}>
+        <p data-speicher-laedt="" role="status" style={{ ...textStil, margin: 0 }}>
+          Einen Moment, deine Bücher werden vorbereitet …
+        </p>
+      </div>
+    </main>
+  );
+}
 
 /** Bildschirmfüllende Warnung statt der App, solange sich die Datenbank nicht öffnen lässt. */
 export default function Speicherwarnung({ laeuft, onErneut }: { laeuft: boolean; onErneut: () => void }) {

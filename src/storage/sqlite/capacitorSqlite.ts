@@ -1,4 +1,5 @@
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
+import { buchzeilenLesen } from '../SqliteBookRepository';
 import { migrieren } from './migrationen';
 import type { SqlVerbindung, SqlWert } from './SqlVerbindung';
 
@@ -37,6 +38,8 @@ async function neuOeffnen(): Promise<SqlVerbindung> {
     await db.open();
     const v = new CapacitorSqlVerbindung(db);
     await migrieren(v);
+    // Offen heißt auch: Die Bücher sind lesbar. Sonst sähe die App leer aus, statt zu warnen.
+    await buchzeilenLesen(v);
     return v;
   } catch (fehler) {
     // Halb geöffnete Verbindung schließen, damit der nächste Versuch von vorn beginnt. Die Datei bleibt unberührt.
@@ -46,7 +49,8 @@ async function neuOeffnen(): Promise<SqlVerbindung> {
 }
 
 /**
- * Öffnet die lokale Datenbank einmalig und bringt das Schema per Migration auf den aktuellen Stand. Gleichzeitige Aufrufe
+ * Öffnet die lokale Datenbank einmalig und bringt das Schema per Migration auf den aktuellen Stand; die Bücher müssen
+ * sich danach lesen lassen. Gleichzeitige Aufrufe
  * teilen sich einen Versuch; ein gescheiterter wird nicht gemerkt, der nächste Aufruf öffnet neu (REQ-189).
  */
 export function sqliteOeffnen(): Promise<SqlVerbindung> {
