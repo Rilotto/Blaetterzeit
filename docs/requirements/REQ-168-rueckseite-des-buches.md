@@ -27,7 +27,8 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 - Ein Wischen darf weder das Auswahlmenü noch die 3D-Ansicht öffnen. Senkrechtes Scrollen, das auf dem Buch beginnt, muss möglich bleiben (**Auslegung**).
 
 **Rückseite ohne Foto**
-- Ohne Foto muss das System die Rückseite in der Größe des Covers als gestricheltes Feld in der Art von „Buchrücken +“ und „Schnitt +“ (REQ-014) mit der waagerechten Beschriftung „Rückseite +“ darstellen.
+- Seit 0.18.4: Ohne Foto, aber mit Text „Worum geht es?“ zeigt die Rückseite diesen Text (REQ-177).
+- Ohne Foto und ohne diesen Text muss das System die Rückseite in der Größe des Covers als gestricheltes Feld in der Art von „Buchrücken +“ und „Schnitt +“ (REQ-014) mit der waagerechten Beschriftung „Rückseite +“ darstellen.
 
 **Foto der Rückseite**
 - Wenn der Nutzer die Rückseite antippt, muss das System das Auswahlmenü (REQ-015) mit „Scannen“, „Aus Galerie auswählen“, „Bei Thalia ansehen“ und, nur bei hinterlegtem Foto, „Foto entfernen“ öffnen. „Cover online suchen“ und „Cover in Galerie speichern“ gibt es dort nicht (**Auslegung**).
@@ -36,7 +37,7 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 - Ein Doppeltipp auf die Rückseite muss wie beim Cover die 3D-Ansicht öffnen (REQ-074), beim Hörbuch den Hinweis zeigen (REQ-078) (**Auslegung**).
 
 **3D-Modell**
-- Das System muss das Foto auf der Rückseite des 3D-Modells (REQ-076) zeigen. Ohne Foto bleibt das 3D-Modell wie bisher.
+- Das System muss das Foto auf der Rückseite des 3D-Modells (REQ-076) zeigen. Ohne Foto zeigt es den Text „Worum geht es?“ (REQ-177), ohne beides bleibt das 3D-Modell wie bisher.
 
 ## Akzeptanzkriterien
 
@@ -66,7 +67,7 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 - **Dann** wird der Wechsel als Umdrehen animiert bzw. erfolgt ohne Animation
 
 ### AK-5 Rückseite ohne Foto
-- **Gegeben** ein Buch ohne Foto der Rückseite
+- **Gegeben** ein Buch ohne Foto der Rückseite und ohne Text „Worum geht es?“
 - **Wenn** die Rückseite gezeigt wird
 - **Dann** steht in einem gestrichelten Feld in Covergröße waagerecht „Rückseite +“, Fläche, Rahmen und Schrift wie bei „Buchrücken +“ (REQ-014)
 
@@ -82,13 +83,13 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 - **Und** das Foto ist auch nach einem Neustart auf der Rückseite, Cover, Buchrücken und Schnitt sind unverändert
 
 ### AK-8 Foto entfernen und Buch löschen
-- **Gegeben** ein Buch mit Fotos von Cover und Rückseite
+- **Gegeben** ein Buch mit Fotos von Cover und Rückseite, ohne Text „Worum geht es?“
 - **Wenn** der Nutzer im Auswahlmenü der Rückseite „Foto entfernen“ wählt
 - **Dann** zeigt die Rückseite „Rückseite +“, auch nach Neustart, und das Cover ist unverändert
 - **Und** wird stattdessen das Buch gelöscht (REQ-127), ist das Rückseitenfoto nicht mehr gespeichert
 
 ### AK-9 Rückseite im 3D-Modell
-- **Gegeben** ein Buch mit Foto der Rückseite, im zweiten Durchlauf ohne
+- **Gegeben** ein Buch mit Foto der Rückseite, im zweiten Durchlauf ohne Foto und ohne Text „Worum geht es?“
 - **Wenn** das 3D-Modell auf die Rückseite gedreht wird
 - **Dann** zeigt sie das Foto bzw. die Fläche ohne Bild wie bisher (REQ-076, REQ-163)
 
@@ -100,7 +101,7 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Rückseitentext als Ersatz für ein fehlendes Foto samt dynamischer Schriftgröße (Teil D, 0.18.4).
+- Rückseitentext als Ersatz für ein fehlendes Foto samt dynamischer Schriftgröße (REQ-177).
 - Rückseite in Buchlisten, Regalen und Bibliotheken.
 - Neu Zuschneiden nach Maßänderung (REQ-169).
 
@@ -124,3 +125,4 @@ Quelle: `sprints/sprint-18/plan-0.18.2.md`; Inhalt und Konzept samt Auslegungen 
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.2), vom CEO bestätigt und beauftragt („1. ja 2. ja“). Auslegungen markiert. Priorität „Should“ (Festlegung Anforderungsmanager wie REQ-167). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-22 | AK-2 präzisiert: Wischschwelle 40 px, waagerechter Weg größer als senkrechter (**Auslegung**, Vorgabe Scrum Master, vom CEO noch nicht gesehen). Status unverändert | Anforderungsmanager |
 | 2026-12-22 | Mini-Änderung 0.18.3, Kleinigkeit 4: inaktiver Punkt in hellen Farbdesigns deutlicher (Anforderung, AK-1). Status unverändert | Anforderungsmanager |
+| 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): „Rückseite +“ nur noch ohne Foto und ohne Text „Worum geht es?“ (REQ-177). Anforderung, AK-5, AK-8, AK-9, Abgrenzung angepasst. Status unverändert | Anforderungsmanager |

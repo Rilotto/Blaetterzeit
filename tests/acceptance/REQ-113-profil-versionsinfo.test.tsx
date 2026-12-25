@@ -115,14 +115,14 @@ describe('REQ-113 Profil › App › Versionsinfo', () => {
     });
   });
 
-  describe('AK-2 Aktuelle Version 0.18.3', () => {
-    it('[REQ-113/AK-2] die Versionsquelle enthält 0.18.3', () => {
-      expect(PAKET_VERSION).toBe('0.18.3');
+  describe('AK-2 Aktuelle Version 0.18.4', () => {
+    it('[REQ-113/AK-2] die Versionsquelle enthält 0.18.4', () => {
+      expect(PAKET_VERSION).toBe('0.18.4');
     });
 
-    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.18.3“', async () => {
+    it('[REQ-113/AK-2] die Zeile „Versionsinfo“ zeigt rechts genau „0.18.4“', async () => {
       const karte = await profil();
-      expect(versionsWert(karte)).toBe('0.18.3');
+      expect(versionsWert(karte)).toBe('0.18.4');
     });
   });
 

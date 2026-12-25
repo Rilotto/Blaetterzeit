@@ -38,7 +38,7 @@ interface Props {
   onAuswahl?: (art: KatalogArt) => void;
   /** Abschnitt „Sagas, Sammlungen und Bibliotheken“ (REQ-095). */
   listen?: ListenAbschnittProps;
-  /** Inhalt des Reiters „Notizbuch“: Abschnitt „Zitate“ (REQ-105). */
+  /** Inhalt des Reiters „Notizbuch“: „Zitate“ (REQ-105) und Buchtexte (REQ-176). */
   notizbuch?: ReactNode;
   /** „Buch löschen“ als letztes Element des Reiters „Details“ (REQ-127); ohne Angabe nicht angezeigt. */
   onLoeschen?: () => void;

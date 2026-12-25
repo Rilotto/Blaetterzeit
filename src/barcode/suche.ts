@@ -1,9 +1,10 @@
 // ISBN-Suche (REQ-062): DNB, Open Library und Google Books (REQ-130) gleichzeitig, Cover als Data-URL. Hinter einer Schnittstelle,
 // damit Tests sie durch einen Fake ersetzen können. An die Dienste geht ausschließlich die ISBN (ADR-0003).
+import { ERGAENZEN_FRIST_MS, ergaenzenAus, trefferErgaenzen, vollstaendig } from './ergaenzen';
 import { bildFlaeche } from './bildmasse';
-import { googleBooksIsbnUrl, googleBooksSucheUrl, googleBooksTrefferLesen, googleBooksVolumeUrl, googleVolumeBild, GOOGLE_MAX } from './googlebooks';
+import { googleBooksIsbnUrl, googleBooksSucheUrl, googleBooksTrefferLesen, googleBooksVolumeUrl, googleEinzelabrufLesen, googleVolumeBild, GOOGLE_MAX } from './googlebooks';
 import { standardHttpClient, type HttpClient } from './http';
-import { isbnNormalisieren } from './isbn';
+import { isbn13, isbnNormalisieren } from './isbn';
 import {
   dnbSucheUrl,
   dnbTrefferLesen,
@@ -38,6 +39,11 @@ export interface IsbnSuche {
 
 /** Ohne Antwort einer Quelle nach dieser Zeit gilt sie als nicht erreichbar. */
 export const SUCHE_FRIST_MS = 15000;
+export { ERGAENZEN_FRIST_MS };
+/** Etwas früher enden als das Suchfenster, damit bis dahin eingetroffene Angaben noch zählen. */
+const ERGAENZEN_RESERVE_MS = 100;
+/** So viele Google-Volumes ruft der Barcode-Scan höchstens einzeln ab, passende zuerst (Kontingent ohne Schlüssel). */
+const EINZELABRUFE_MAX = 3;
 
 const mitFrist = <T,>(p: Promise<T>, ms: number): Promise<T> =>
   new Promise<T>((ok, fehler) => {
@@ -94,19 +100,41 @@ async function coverLaden(http: HttpClient, treffer: Treffer[], frist: number): 
   );
 }
 
+/** Angaben aus dem Einzelabruf des eigenen Volumes ergänzen (REQ-175); bei Fehlern bleibt der Treffer, wie er ist. */
+async function mitEinzelabruf(http: HttpClient, t: Treffer, frist: number): Promise<Treffer> {
+  const url = t.quelle === 'google' && t.ausgabe ? googleBooksVolumeUrl(t.ausgabe) : undefined;
+  if (!url) return t;
+  try {
+    const antwort = await mitFrist(http.text(url), frist);
+    const einzeln = antwort.status >= 200 && antwort.status < 300 ? googleEinzelabrufLesen(antwort.text, t) : undefined;
+    return einzeln ? trefferErgaenzen(t, [einzeln]) : t;
+  } catch {
+    return t;
+  }
+}
+
+/** Google-Treffer zu einer ISBN mit den Angaben der Einzelabrufe, in der Reihenfolge der Liste. */
+async function mitEinzelabrufen(http: HttpClient, treffer: Treffer[], isbn: string, frist: number): Promise<Treffer[]> {
+  const passt = (t: Treffer) => !t.isbnAngenommen && isbn13(t.angaben.isbn) === isbn13(isbn);
+  const abrufen = new Set([...treffer.filter(passt), ...treffer.filter((t) => !passt(t))].slice(0, EINZELABRUFE_MAX));
+  return Promise.all(treffer.map((t) => (abrufen.has(t) ? mitEinzelabruf(http, t, frist) : t)));
+}
+
 /** Suche über DNB (SRU), Open Library und Google Books mit dem übergebenen HTTP-Client. */
 export function isbnSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): IsbnSuche {
   return {
     async suchen(isbn) {
       // An Google Books geht nur die ISBN, ohne API-Schlüssel (REQ-130 AK-2); kein Sprachfilter beim Scan.
+      const googleListe = mitFrist(abfragen(http, googleBooksIsbnUrl(isbn), (t) => googleBooksTrefferLesen(t, isbn)), frist);
       const [dnb, ol, google] = await Promise.allSettled([
         mitFrist(abfragen(http, dnbUrl(isbn), (t) => dnbTrefferLesen(t, isbn)), frist),
         mitFrist(abfragen(http, openLibraryUrl(isbn), (t) => openLibraryTrefferLesen(t, isbn)), frist),
-        mitFrist(abfragen(http, googleBooksIsbnUrl(isbn), (t) => googleBooksTrefferLesen(t, isbn)), frist),
+        googleListe.then((liste) => mitEinzelabrufen(http, liste, isbn, Math.min(frist, ERGAENZEN_FRIST_MS))),
       ]);
       if (keineQuelle(dnb, ol, google)) throw new Error('Keine Quelle erreichbar');
       const alle = [...werte(dnb), ...werte(ol), ...werte(google)];
-      return coverLaden(http, alle, frist);
+      // Fehlende Angaben noch in der Suchphase ergänzen (REQ-175 AK-1).
+      return coverLaden(http, alle.map((t) => trefferErgaenzen(t, alle)), frist);
     },
   };
 }
@@ -126,6 +154,11 @@ export interface OnlineSuche {
    * Schlägt fehl, wenn keine Quelle erreichbar war (z. B. keine Internetverbindung).
    */
   suchen(text: string, sprachen?: readonly string[]): Promise<Treffer[]>;
+  /**
+   * Ergänzt dem angetippten Treffer fehlende Angaben zu Format, Maßen und Beschreibung (REQ-175). Schlägt nie fehl:
+   * Was bis kurz vor {@link ERGAENZEN_FRIST_MS} nicht eintrifft, fehlt. Optional, damit einfache Fakes genügen.
+   */
+  ergaenzen?(t: Treffer): Promise<Treffer>;
 }
 
 /** Angaben des Buches bzw. des Manuellen Eintrags für die Zusatzsuche nach Titel/Autor (REQ-118 AK-18). */
@@ -206,6 +239,27 @@ export function onlineSucheMit(http: HttpClient, frist = SUCHE_FRIST_MS): Online
       if (suchwoerter(text).length === 0) return [];
       const listen = await quellenAbfragen(http, text, sprachen, ONLINE_SUCHE_MAX, frist);
       return coverLaden(http, quellenMischen(listen, ONLINE_SUCHE_MAX), frist);
+    },
+    async ergaenzen(t) {
+      const ende = Date.now() + ERGAENZEN_FRIST_MS - ERGAENZEN_RESERVE_MS;
+      const rest = () => Math.max(0, ende - Date.now());
+      const isbn = t.isbnAngenommen ? null : isbnNormalisieren(t.angaben.isbn ?? '');
+      // Ohne ISBN nur das eigene Volume eines Google-Treffers (AK-5).
+      if (!isbn) return mitEinzelabruf(http, t, rest());
+      if (t.quelle !== 'google' && vollstaendig(t)) return t;
+      const abrufen = (url: string, lesen: (text: string) => Treffer[]) => mitFrist(abfragen(http, url, lesen), rest()).catch((): Treffer[] => []);
+      const [eigen, dnb, ol, google] = await Promise.all([
+        mitEinzelabruf(http, t, rest()),
+        t.quelle === 'dnb' ? [] : abrufen(dnbUrl(isbn), (x) => dnbTrefferLesen(x, isbn)),
+        abrufen(openLibraryUrl(isbn), (x) => openLibraryTrefferLesen(x, isbn)),
+        t.quelle === 'google'
+          ? []
+          : abrufen(googleBooksIsbnUrl(isbn), (x) => googleBooksTrefferLesen(x, isbn)).then((l) => mitEinzelabrufen(http, l.filter((x) => !x.isbnAngenommen && isbn13(x.angaben.isbn) === isbn13(isbn)), isbn, rest())),
+      ]);
+      // Die Freitextsuche von Open Library kennt weder Format noch Maße. Der Datensatz der Ausgabe mit dieser ISBN
+      // zählt deshalb auch für einen Open-Library-Treffer.
+      const selbe = [...dnb, ...ol, ...google].filter((x) => !x.isbnAngenommen && isbn13(x.angaben.isbn) === isbn13(isbn));
+      return ergaenzenAus(eigen, selbe);
     },
   };
 }

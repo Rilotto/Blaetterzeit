@@ -288,8 +288,11 @@ describe('REQ-130 AK-2 Barcode-Scan', () => {
     const h = nurGoogle();
     const t = await isbnSucheMit(h).suchen(ISBN);
     expect(t.map((x) => [x.quelle, x.angaben.titel])).toEqual([['google', 'Onyx Storm']]);
-    const g = textUrls(h).filter((u) => u.includes('googleapis.com'));
+    const g = textUrls(h).filter(istGoogleSuche);
     expect(g).toHaveLength(1);
+    // Seit 0.18.4 (REQ-175) zusätzlich der Einzelabruf: nur mit der von Google gelieferten Kennung, ohne Schlüssel.
+    const uebrige = textUrls(h).filter((x) => x.includes('googleapis.com') && !istGoogleSuche(x));
+    expect(uebrige.map((x) => new URL(x)).map((x) => x.pathname + x.search)).toEqual(['/books/v1/volumes/GscanX1']);
     const u = new URL(g[0]);
     expect([...u.searchParams.keys()]).toEqual(['q']);
     expect(u.searchParams.get('q')).toBe(`isbn:${ISBN}`);
@@ -330,8 +333,9 @@ describe('REQ-130 AK-2 Barcode-Scan', () => {
     // Seit REQ-156: Vor- und Nachname getrennt.
     expect([feld('Vorname').value, feld('Nachname').value]).toEqual(['Rebecca', 'Yarros']);
     expect(repo.save).not.toHaveBeenCalled();
-    // keine Anfrage enthält etwas anderes als die ISBN (Cover-Abruf ausgenommen: Google-Bildserver mit Volume-Kennung)
-    for (const u of textUrls(h)) expect(u).toContain(ISBN);
+    // keine Anfrage enthält etwas anderes als die ISBN bzw. beim Einzelabruf (REQ-175) die Google-Kennung
+    // (Cover-Abruf ausgenommen: Google-Bildserver mit Volume-Kennung)
+    for (const u of textUrls(h)) if (!/\/volumes\/GscanX1$/.test(u)) expect(u).toContain(ISBN);
   });
 
   it('[REQ-130/AK-2] Format aus Google Books nur bei zuordenbarer Angabe, sonst leer (Auslegung)', () => {

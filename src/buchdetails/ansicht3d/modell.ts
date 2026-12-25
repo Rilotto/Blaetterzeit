@@ -18,9 +18,10 @@ export const TEXTUR_MAX_KANTE = 1024;
 
 export type Bilder = Partial<Record<Bildbereich, string>>;
 
-/** Inhalt einer Fläche: Bild, „Primär“ (optional mit Titel) oder Seitenmuster (Linien quer zur Fläche). */
+/** Inhalt einer Fläche: Bild, Text der Rückseite (REQ-177), „Primär“ (optional mit Titel) oder Seitenmuster (Linien quer zur Fläche). */
 export type Inhalt =
   | { art: 'bild'; bild: string }
+  | { art: 'text'; text: string }
   | { art: 'primaer'; titel?: string }
   | { art: 'muster'; linien: 'senkrecht' | 'waagerecht' };
 
@@ -88,11 +89,11 @@ export function quader(
   });
 }
 
-/** Inhalte der sechs logischen Buchflächen (REQ-076, AK-3/AK-4); Rückseite mit Foto (REQ-168). */
-export function flaechenInhalte(titel: string, bilder: Bilder): Record<Seite, Inhalt> {
+/** Inhalte der sechs logischen Buchflächen (REQ-076, AK-3/AK-4); Rückseite mit Foto (REQ-168), sonst mit Text (REQ-177). */
+export function flaechenInhalte(titel: string, bilder: Bilder, rueckseitentext?: string): Record<Seite, Inhalt> {
   return {
     vorne: bilder.cover ? { art: 'bild', bild: bilder.cover } : { art: 'primaer', titel },
-    hinten: bilder.rueckseite ? { art: 'bild', bild: bilder.rueckseite } : { art: 'primaer' },
+    hinten: bilder.rueckseite ? { art: 'bild', bild: bilder.rueckseite } : rueckseitentext ? { art: 'text', text: rueckseitentext } : { art: 'primaer' },
     ruecken: bilder.ruecken ? { art: 'bild', bild: bilder.ruecken } : { art: 'primaer' },
     schnitt: bilder.schnitt ? { art: 'bild', bild: bilder.schnitt } : { art: 'muster', linien: 'senkrecht' },
     oben: { art: 'muster', linien: 'waagerecht' },
@@ -113,14 +114,14 @@ export function massstab(breiteMm: number, hoeheMm: number, dickeMm: number): nu
  * 3D-Modell eines Buches (REQ-076): Maße aus `wirksameMasse` (REQ-077), Hardcover mit Deckeln und Überstand,
  * alle anderen Formate (auch E-Book) als Taschenbuch. Rücken links, Schnitt rechts, Cover zum Betrachter.
  */
-export function buchModell(buch: MassQuelle & { titel: string }, bilder: Bilder): Modell {
+export function buchModell(buch: MassQuelle & { titel: string; worumGehtEs?: string }, bilder: Bilder): Modell {
   const w = wirksameMasse(buch);
   const dickeMm = Math.max(w.dickeMm, MIN_DARSTELLUNG_DICKE_MM);
   const f = massstab(w.breiteMm, w.hoeheMm, dickeMm);
   const B = w.breiteMm * f;
   const H = w.hoeheMm * f;
   const D = dickeMm * f;
-  const inhalt = flaechenInhalte(buch.titel, bilder);
+  const inhalt = flaechenInhalte(buch.titel, bilder, buch.worumGehtEs);
   const belegt = (s: Seite) => ({ seite: s, inhalt: inhalt[s] });
   const kante = { seite: 'kante' as const, inhalt: { art: 'primaer' as const } };
 

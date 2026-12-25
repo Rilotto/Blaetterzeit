@@ -4,6 +4,7 @@ import { buchdetailsFarbe, textformatAlleAnsehen, textstufe, abstand } from '@/t
 import { buchfarbeAnzeige, buchfarbeAttr, type BuchfarbeAnzeige } from '@/components/buchfarbeAnzeige';
 import { buchFormAttr, buchFormPx } from '@/components/coverFlaeche';
 import { useDesign } from '@/design/designwahl';
+import Rueckseitentext from './Rueckseitentext';
 import Seitenanzeige from './Seitenanzeige';
 import { bewegungReduziert, GESTE_BEWEGT_PX, wischrichtung, WENDEN_MS, type Buchseite } from './wenden';
 import { BEREICH_ABSTAND, bereichName, darstellungsMasse, imCoverformat, type MassQuelle } from './masse';
@@ -17,6 +18,8 @@ interface Props {
   masse?: MassQuelle;
   /** Buchfarbe (REQ-163): Bereich „Cover“ ohne Bild in dieser Farbe, Titel in Kontrastfarbe; fehlend = „Primär“. */
   buchfarbe?: string;
+  /** „Worum geht es?“ (REQ-177): steht auf der Rückseite, solange sie kein Foto hat. */
+  rueckseitentext?: string;
   onAntippen: (bereich: Bildbereich) => void;
   /** Sichtbare Seite in der Mitte (REQ-168); ohne Angabe das Cover. */
   seite?: Buchseite;
@@ -54,7 +57,7 @@ const grundStil = (bereich: Bildbereich, masse: { hoehe: number; cover: number; 
 /** Breite einer Fläche in px (für die proportionale Eckenrundung, REQ-157). */
 const flaechenBreite = (bereich: Bildbereich, masse: { cover: number; schmal: number }): number => (imCoverformat(bereich) ? masse.cover : masse.schmal);
 
-// Cover (mit und ohne Bild) sowie Rücken, Schnitt und Rückseite mit Foto zeigen Ecken und Schatten nach „Buchschatten“ (REQ-157).
+// Cover (mit und ohne Bild) sowie Rücken, Schnitt und Rückseite mit Foto und die Rückseite mit Text zeigen Ecken und Schatten nach „Buchschatten“ (REQ-157).
 const ohneBildStil = (bereich: Bildbereich, breite: number, ecken: number): CSSProperties =>
   bereich === 'cover'
     ? {
@@ -66,6 +69,12 @@ const ohneBildStil = (bereich: Bildbereich, breite: number, ecken: number): CSSP
         border: `2px dashed ${buchdetailsFarbe('bereichsrahmen')}`,
         backgroundColor: buchdetailsFarbe('bereichsflaeche'),
       };
+
+const mitTextStil = (breite: number, ecken: number): CSSProperties => ({
+  border: 'none',
+  backgroundColor: buchdetailsFarbe('bereichsflaeche'),
+  ...buchFormPx(breite, ecken),
+});
 
 const mitBildStil = (breite: number, ecken: number): CSSProperties => ({
   border: 'none',
@@ -157,7 +166,7 @@ function Inhalt({ bereich, titel, bild, farbe, verdeckt }: { bereich: Bildbereic
  * Buchdarstellung aus Buchrücken, Cover und Schnitt (REQ-014), Proportionen aus den Maßen (REQ-073). Die Mitte lässt sich
  * zur Rückseite wenden (REQ-168); im DOM steht nur die sichtbare Seite, die andere nur während des Umdrehens.
  */
-export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, onAntippen, seite = 'cover', onSeite }: Props) {
+export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, rueckseitentext, onAntippen, seite = 'cover', onSeite }: Props) {
   const d = darstellungsMasse(masse);
   const farbe = buchfarbeAnzeige(buchfarbe);
   // Ecken als fester px-Wert aus der Einstellung „Buchschatten“ (REQ-157); ohne Anbieter der Standard.
@@ -205,7 +214,8 @@ export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, onAnt
   const flaeche = (bereich: Bildbereich, verdeckt = false, zusatz?: CSSProperties) => {
     const bild = bilder[bereich];
     const breite = flaechenBreite(bereich, d);
-    const mitForm = bild !== undefined || bereich === 'cover';
+    const text = bereich === 'rueckseite' && !bild ? rueckseitentext : undefined;
+    const mitForm = bild !== undefined || text !== undefined || bereich === 'cover';
     // Nur der Bereich „Cover“ ohne Bild nimmt die Buchfarbe an; die übrigen leeren Felder bleiben (REQ-163).
     const coverFarbe = bereich === 'cover' && !bild ? farbe : undefined;
     const kennungen = verdeckt
@@ -224,12 +234,16 @@ export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, onAnt
         {...kennungen}
         style={{
           ...grundStil(bereich, d),
-          ...(bild ? mitBildStil(breite, ecken) : ohneBildStil(bereich, breite, ecken)),
+          ...(bild ? mitBildStil(breite, ecken) : text ? mitTextStil(breite, ecken) : ohneBildStil(bereich, breite, ecken)),
           ...(coverFarbe ? { backgroundColor: coverFarbe.flaeche } : {}),
           ...zusatz,
         }}
       >
-        <Inhalt bereich={bereich} titel={titel} bild={bild} farbe={coverFarbe} verdeckt={verdeckt} />
+        {text ? (
+          <Rueckseitentext text={text} breite={breite} hoehe={d.hoehe} verdeckt={verdeckt} />
+        ) : (
+          <Inhalt bereich={bereich} titel={titel} bild={bild} farbe={coverFarbe} verdeckt={verdeckt} />
+        )}
       </button>
     );
   };

@@ -466,6 +466,7 @@ export type BuchdetailsFarbrolle =
   | "bereichsflaeche"
   | "bereichsrahmen"
   | "bereichsbeschriftung"
+  | "rueckseitentext"
   | "seitenanzeigeAktiv"
   | "seitenanzeigeInaktiv"
   | "titel"
@@ -496,6 +497,7 @@ export const buchdetailsFarbrollen: Record<BuchdetailsFarbrolle, FarbrubrikId> =
     bereichsflaeche: "ghost",
     bereichsrahmen: "ghostframe",
     bereichsbeschriftung: "primaer",
+    rueckseitentext: "dunkelbraun",
     seitenanzeigeAktiv: "primaer",
     seitenanzeigeInaktiv: "tertiaer",
     titel: "tertiaer",
@@ -1115,6 +1117,8 @@ export const kartenSchatten = `0 1px 2px color-mix(in srgb, ${schattenFarbe} 10%
 export type Ansicht3dFarbrolle =
   | "modellFlaeche"
   | "modellTitel"
+  | "rueckseiteFlaeche"
+  | "rueckseitentext"
   | "schleier"
   | "titel"
   | "autor"
@@ -1132,6 +1136,9 @@ export type Ansicht3dFarbrolle =
 export const ansicht3dFarbrollen: Record<Ansicht3dFarbrolle, FarbrubrikId> = {
   modellFlaeche: "primaer",
   modellTitel: "hintergrund",
+  // Rückseite mit Text statt Foto: Farbe der leeren Felder (REQ-177).
+  rueckseiteFlaeche: "ghost",
+  rueckseitentext: "dunkelbraun",
   schleier: "hintergrund",
   titel: "dunkelbraun",
   autor: "tertiaer",
@@ -1423,6 +1430,7 @@ export const startFarbe = (rolle: StartFarbrolle): string =>
 
 /** Farbrollen des Reiters „Notizbuch“ und des Blatts „Zitat“ (REQ-105). */
 export type NotizbuchFarbrolle =
+  | "buchtext"
   | "zitatText"
   | "sprecher"
   | "seite"
@@ -1433,6 +1441,7 @@ export type NotizbuchFarbrolle =
   | "loeschenSchrift";
 
 export const notizbuchFarbrollen: Record<NotizbuchFarbrolle, FarbrubrikId> = {
+  buchtext: "dunkelbraun",
   zitatText: "dunkelbraun",
   sprecher: "tertiaer",
   seite: "tertiaer",

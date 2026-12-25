@@ -34,6 +34,7 @@ CEO (2026-11-26, im Chat festgelegt): bis zu 15 statt 9 Treffer; Raster bleibt 3
 
 **Übernahme**
 - Wenn der Nutzer einen Treffer antippt, muss das System genau so fortfahren wie nach Antippen eines Treffers im Auswahlfenster des Barcode-Scans (REQ-062, Abschnitt „Übernahme“): Blatt „Manueller Eintrag“ öffnen und mit den Angaben des Treffers ausfüllen, einschließlich Preis und Format, fehlende Angaben leer, alles bearbeitbar; das Coverfoto wird nach REQ-115 zugeschnitten übernommen. Das Buch wird erst mit „Hinzufügen“ angelegt.
+- Seit 0.18.4: Vor dem Öffnen des Blatts ergänzt das System fehlende Angaben zu Format, Maßen und Beschreibung nach REQ-175, mit Ladeanzeige und höchstens 6 Sekunden Wartezeit. Dabei gelten Treffer verschiedener Quellen weiterhin als getrennte Einträge.
 - Das Schließen des Blatts „Manueller Eintrag“ richtet sich unverändert nach REQ-030 (**Auslegung**: wie beim Barcode-Scan; X, Android-Zurück-Taste und Herunterziehen führen zur Seite „Bücher“).
 - Zurück aus dem Suchfenster: REQ-116.
 
@@ -72,7 +73,7 @@ CEO (2026-11-26, im Chat festgelegt): bis zu 15 statt 9 Treffer; Raster bleibt 3
 
 ### AK-7 Antippen übernimmt wie beim Barcode-Scan
 - **Gegeben** ein Treffer mit Titel, Autor, Seitenzahl, Verlag, Preis, Format und Coverfoto wird angezeigt
-- **Wenn** der Nutzer ihn antippt
+- **Wenn** der Nutzer ihn antippt und das Ergänzen (REQ-175) beendet ist
 - **Dann** ist das Blatt „Manueller Eintrag“ geöffnet und Titel, Autor, Seiten, Verlag, Preis und Format sind mit diesen Angaben ausgefüllt
 - **Und** das Coverfoto ist nach REQ-115 zugeschnitten als Cover eingetragen
 - **Und** es wurde noch kein Buch angelegt
@@ -108,3 +109,4 @@ CEO (2026-11-26, im Chat festgelegt): bis zu 15 statt 9 Treffer; Raster bleibt 3
 | 2026-11-25 | Erstellt. Inhalte vom CEO am 2026-11-25 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-26 | Mini-Änderung: bis zu 15 statt 9 Treffer, Raster 3 × 5, scrollbar (**Auslegung**). Titel, Anforderung, AK-1, AK-2, AK-4 und Abgrenzung angepasst; Verweis auf Sprachfilter REQ-119. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Status „Abgestimmt“ (vorher „Implementiert“) | Anforderungsmanager |
 | 2026-11-30 | S15-5: Wechselreihenfolge mit Google Books als dritter Quelle (REQ-130, Auslegung). Anforderung geändert; bestehende AKs (ohne Google-Treffer) unverändert gültig. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): Ergänzen nach dem Antippen (REQ-175). Anforderung, AK-7 angepasst. Status unverändert | Anforderungsmanager |

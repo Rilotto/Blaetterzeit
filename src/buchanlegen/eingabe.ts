@@ -13,6 +13,7 @@ import {
   type UnterformatId,
 } from '@/domain/ausgabe';
 import { autorBereinigt } from '@/domain/autor';
+import { buchtextNormal } from '@/domain/buchtext';
 import { istBandnummer, neuesBuch, STANDARD_LESESTATUS, type Buch } from '@/domain/buch';
 
 export interface Eingaben {
@@ -39,6 +40,8 @@ export interface Eingaben {
   bandnummer?: number;
   /** Überschriebenes „Hinzugefügt“ als TT.MM.JJJJ (REQ-060, AK-9); fehlend = Zeitpunkt des Anlegens. */
   hinzugefuegt?: string;
+  /** „Worum geht es?“ aus der Vorbelegung (REQ-175); im Blatt nicht zu sehen, wird mit dem Buch gespeichert. */
+  worumGehtEs?: string;
 }
 
 export const LEERE_EINGABEN: Eingaben = { titel: '', vorname: '', nachname: '', seiten: '' };
@@ -77,6 +80,8 @@ export interface Vorbelegung {
   reihe?: string;
   /** Frontcover als Data-URL (wird beim Anlegen im Bildspeicher abgelegt, REQ-019). */
   cover?: string;
+  /** Beschreibung der Quelle als reiner Text mit Absätzen (REQ-175), wird „Worum geht es?“ (REQ-176). */
+  worumGehtEs?: string;
 }
 
 /** Feld „SEITEN“: nur Ziffern, höchstens fünf (Annahme des Entwicklers). */
@@ -115,6 +120,8 @@ export function eingabenAusVorbelegung(v: Vorbelegung | undefined): Eingaben {
   if (istMassMm(v.breiteMm)) e.breiteMm = v.breiteMm;
   if (istMassMm(v.hoeheMm)) e.hoeheMm = v.hoeheMm;
   if (istMassMm(v.dickeMm)) e.dickeMm = v.dickeMm;
+  const text = v.worumGehtEs === undefined ? undefined : buchtextNormal(v.worumGehtEs);
+  if (text) e.worumGehtEs = text;
   return e;
 }
 
@@ -143,5 +150,6 @@ export function buchAusEingaben(e: Eingaben, jetzt: Date = new Date()): Buch {
   if (istMassMm(e.breiteMm)) buch.breiteMm = e.breiteMm;
   if (istMassMm(e.hoeheMm)) buch.hoeheMm = e.hoeheMm;
   if (istMassMm(e.dickeMm)) buch.dickeMm = e.dickeMm;
+  if (e.worumGehtEs) buch.worumGehtEs = e.worumGehtEs;
   return buch;
 }

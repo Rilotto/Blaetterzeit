@@ -4,7 +4,8 @@
 import type { Vorbelegung } from '@/buchanlegen/eingabe';
 import { cmZuMm, type Masse } from '@/domain/ausgabe';
 import { autorAufteilen } from '@/domain/autor';
-import { coverFormatAus, formatAus } from './formatzuordnung';
+import { buchtextAusHtml } from '@/domain/buchtext';
+import { coverFormatAus, formatAus, formatZuordnen } from './formatzuordnung';
 import { isbnNormalisieren } from './isbn';
 import { sprachcodes, textBereinigen, type Treffer } from './treffer';
 
@@ -86,6 +87,8 @@ interface GoogleVolumeInfo {
   industryIdentifiers?: unknown;
   imageLinks?: unknown;
   language?: unknown;
+  /** In der Trefferliste ohne Auszeichnung, im Einzelabruf als HTML (REQ-175). */
+  description?: unknown;
   dimensions?: { height?: unknown; width?: unknown; thickness?: unknown };
 }
 interface GoogleVolume {
@@ -128,8 +131,9 @@ const jahrAus = (w: unknown): number | undefined => {
 
 const ganzeZahl = (w: unknown): number | undefined => (typeof w === 'number' && Number.isInteger(w) && w > 0 ? w : undefined);
 
+/** Erste ISBN des Volumes, bevorzugt die gesuchte; ohne eigene ISBN undefined. */
 function isbnAus(ids: unknown, gesuchteIsbn: string | null | undefined): string | undefined {
-  if (!Array.isArray(ids)) return gesuchteIsbn ?? undefined;
+  if (!Array.isArray(ids)) return undefined;
   const liste = (typ: string) =>
     ids
       .filter((x) => (x as { type?: unknown })?.type === typ)
@@ -137,7 +141,7 @@ function isbnAus(ids: unknown, gesuchteIsbn: string | null | undefined): string 
       .filter((x): x is string => x !== null);
   const alle = [...liste('ISBN_13'), ...liste('ISBN_10')];
   if (gesuchteIsbn && alle.includes(gesuchteIsbn)) return gesuchteIsbn;
-  return alle[0] ?? gesuchteIsbn ?? undefined;
+  return alle[0];
 }
 
 const ohneLeere = (v: Vorbelegung): Vorbelegung =>
@@ -160,6 +164,7 @@ export function googleVolumeLesen(v: GoogleVolume, gesuchteIsbn?: string | null)
   const coverUrl = groesstesBild(info.imageLinks);
   const coverFormat = coverFormatAus(formatText, masse.hoeheMm);
   const id = zeichen(v.id);
+  const eigeneIsbn = isbnAus(info.industryIdentifiers, gesuchteIsbn);
   return {
     quelle: 'google',
     angaben: ohneLeere({
@@ -169,17 +174,39 @@ export function googleVolumeLesen(v: GoogleVolume, gesuchteIsbn?: string | null)
       verlag: textBereinigen(zeichen(info.publisher)),
       erscheinungsjahr: jahrAus(info.publishedDate),
       seitenanzahl: ganzeZahl(info.pageCount),
-      isbn: isbnAus(info.industryIdentifiers, gesuchteIsbn),
+      isbn: eigeneIsbn ?? gesuchteIsbn ?? undefined,
       // Format nur bei zuordenbarer Angabe (REQ-130, Auslegung), sonst leer.
       ...formatAus(formatText, masse.hoeheMm),
       preisCent,
       ...masse,
+      worumGehtEs: buchtextAusHtml(zeichen(info.description)),
     }),
     ...(coverUrl ? { coverUrl } : {}),
     ...(sprachen.length ? { sprachen } : {}),
     ...(id && VOLUME_ID.test(id) ? { ausgabe: id } : {}),
     ...(coverFormat ? { coverFormat } : {}),
+    ...(formatZuordnen(formatText, masse.hoeheMm)?.ohneHoehe ? { formatOhneHoehe: true as const } : {}),
+    ...(!eigeneIsbn && gesuchteIsbn ? { isbnAngenommen: true as const } : {}),
   };
+}
+
+/**
+ * Antwort des Einzelabrufs ({@link googleBooksVolumeUrl}) zu einem Treffer der Liste (REQ-175): Maße und formatierte
+ * Beschreibung liefert Google nur hier. Titel, ISBN und Kennung gelten wie in der Liste. Unlesbar → undefined.
+ */
+export function googleEinzelabrufLesen(json: string, liste: Treffer): Treffer | undefined {
+  let v: GoogleVolume | null;
+  try {
+    v = JSON.parse(json) as GoogleVolume | null;
+  } catch {
+    return undefined;
+  }
+  if (!v || typeof v !== 'object' || !v.volumeInfo || typeof v.volumeInfo !== 'object') return undefined;
+  const t = googleVolumeLesen({ ...v, id: liste.ausgabe, volumeInfo: { ...v.volumeInfo, title: zeichen(v.volumeInfo.title) || liste.angaben.titel } });
+  if (!t) return undefined;
+  const { isbn: _isbn, ...angaben } = t.angaben;
+  void _isbn;
+  return { ...t, angaben: { ...angaben, ...(liste.angaben.isbn ? { isbn: liste.angaben.isbn } : {}) }, ...(liste.isbnAngenommen ? { isbnAngenommen: true as const } : {}) };
 }
 
 /** Liest eine Volumes-Antwort (Liste „items“). Unlesbar oder ohne Treffer → leere Liste. */

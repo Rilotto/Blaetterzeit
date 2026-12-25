@@ -6,6 +6,7 @@ import type { ZitatRepository } from '@/storage';
 import { abstand, fortschrittFarbe, notizbuchFarbe, pillenhoehePx, stilRolle, textstufe, ueberschriftAttr } from '@/theme';
 import BlattUnten, { blattEingabeStil, sichernStil } from '../BlattUnten';
 import { RAND } from '../masse';
+import Buchtext, { type Buchtexte, type Buchtextfeld } from './Buchtext';
 import { gestricheltStil, karteDetails, ueberschriftStil } from './DetailsBereich';
 import { abschnittKopfStil } from './rezension';
 
@@ -18,6 +19,10 @@ interface Props {
   onGeaendert?: () => void;
   /** Bereits geladene Zitate dieses Buches (Anzeige sofort, danach wird neu gelesen). */
   vorab?: Zitat[];
+  /** Texte „Worum geht es?“ und „Klappentext“ des Buches (REQ-176). */
+  texte?: Buchtexte;
+  /** Text gesichert; `undefined` entfernt ihn. Ohne Angabe fehlen beide Abschnitte. */
+  onBuchtext?: (feld: Buchtextfeld, text: string | undefined) => void;
 }
 
 type Blatt = null | { art: 'neu' } | { art: 'aendern'; zitat: Zitat } | { art: 'rueckfrage'; zitat: Zitat };
@@ -223,11 +228,11 @@ function BlattZitat({
 }
 
 /**
- * Reiter „Notizbuch“ (REQ-105): Abschnitt „Zitate“. Ohne Zitate die gestrichelte Pille „+ Zitat hinzufügen“, sonst
+ * Reiter „Notizbuch“: Abschnitt „Zitate“ (REQ-105), darunter „Worum geht es?“ und „Klappentext“ (REQ-176). Ohne Zitate die gestrichelte Pille „+ Zitat hinzufügen“, sonst
  * die Zitate nach Seite (ohne Seite am Ende) und ein „+“. Antippen eines Zitats öffnet das Blatt zum Ändern bzw. Löschen.
  * Speicherzugriff nur über das ZitatRepository (ADR-0002).
  */
-export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vorab }: Props) {
+export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vorab, texte, onBuchtext }: Props) {
   const [zitate, setZitate] = useState<Zitat[] | undefined>(vorab);
   const [blatt, setBlatt] = useState<Blatt>(null);
 
@@ -283,6 +288,7 @@ export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vora
 
   const liste = zitateSortiert(zitate ?? []);
   return (
+    <>
     <section aria-label="Zitate" data-notizbuch-abschnitt="zitate">
       <div style={abschnittKopfStil}>
         <h2 data-abschnitt-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
@@ -337,5 +343,12 @@ export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vora
         </BlattUnten>
       ) : null}
     </section>
+    {onBuchtext ? (
+      <>
+        <Buchtext feld="worumGehtEs" text={texte?.worumGehtEs} onSichern={onBuchtext} />
+        <Buchtext feld="klappentext" text={texte?.klappentext} onSichern={onBuchtext} />
+      </>
+    ) : null}
+    </>
   );
 }

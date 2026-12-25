@@ -171,12 +171,12 @@ describe('Suchen mit Google Books', () => {
     expect(titel(await onlineSucheMit(http).suchen('X', ['ger']))).toEqual(['G1']);
     expect(http.text.mock.calls.map((c) => c[0] as string).find((u) => u.includes('googleapis'))).toMatch(/langRestrict=de/);
   });
-  it('Barcode: nur Google liefert; nur die ISBN geht an Google (AK-2)', async () => {
+  it('Barcode: nur Google liefert; nur ISBN und Google-Kennung gehen an Google (AK-2)', async () => {
     const http = httpFake((u) => (u.includes('googleapis') ? gJson([vol('G1aaaa', { title: 'Nur Google' })]) : undefined), () => null);
     const t = await isbnSucheMit(http).suchen(ISBN);
     expect(t.map((x) => [x.quelle, x.angaben.titel])).toEqual([['google', 'Nur Google']]);
     const g = http.text.mock.calls.map((c) => c[0] as string).filter((u) => u.includes('googleapis'));
-    expect(g.map((u) => decodeURIComponent(u))).toEqual([`https://www.googleapis.com/books/v1/volumes?q=isbn:${ISBN}`]);
+    expect(g.map((u) => decodeURIComponent(u))).toEqual([`https://www.googleapis.com/books/v1/volumes?q=isbn:${ISBN}`, 'https://www.googleapis.com/books/v1/volumes/G1aaaa']);
   });
   it('Ausfall von Google Books wird still übergangen; alle aus → Fehler (AK-6)', async () => {
     const http = httpFake((u) => (u.includes('googleapis') ? null : u.includes('dnb.de') ? `<r>${dnbSatz('D1', isbn13(1))}</r>`

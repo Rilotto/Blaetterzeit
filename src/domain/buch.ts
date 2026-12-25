@@ -82,6 +82,10 @@ export interface Buch {
   bewertungen?: Bewertungen;
   /** Eigene Rezension, ungekürzt und ohne Längenbegrenzung (REQ-047, REQ-049). */
   rezension?: string;
+  /** Text der Buchrückseite (REQ-176), mit Absätzen und ohne Längengrenze; fehlend = kein Text. */
+  worumGehtEs?: string;
+  /** Text aus dem Buchinneren (REQ-176), nur von Hand eingetragen; fehlend = kein Text. */
+  klappentext?: string;
   /** Festgelegte Genres, Tropes, markierte Inhaltswarnungen (REQ-052, REQ-053); fehlend = keine. */
   genres?: string[];
   tropes?: string[];
@@ -195,6 +199,8 @@ export const OPTIONALE_BUCHFELDER = [
   'eingetragenAm',
   'bewertungen',
   'rezension',
+  'worumGehtEs',
+  'klappentext',
   'genres',
   'tropes',
   'inhaltswarnungen',
@@ -317,6 +323,8 @@ export function buchAusDaten(daten: unknown): Buch {
   if (bewertungen) buch.bewertungen = bewertungen;
   // Rezension: nur nicht leerer Text (REQ-049, AK-8).
   if (typeof e.rezension === 'string' && e.rezension.trim() !== '') buch.rezension = e.rezension;
+  if (typeof e.worumGehtEs === 'string' && e.worumGehtEs.trim() !== '') buch.worumGehtEs = e.worumGehtEs;
+  if (typeof e.klappentext === 'string' && e.klappentext.trim() !== '') buch.klappentext = e.klappentext;
   const genres = namenListeAusDaten(e.genres);
   if (genres) buch.genres = genres;
   const tropes = namenListeAusDaten(e.tropes);
