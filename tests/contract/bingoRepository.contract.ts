@@ -8,6 +8,8 @@ export interface BingoUmgebung {
   neustart?: () => Promise<BingoRepository>;
   /** Anzahl der Bilddateien (nur mit Dateiablage). */
   dateien?: () => number;
+  /** Macht die gespeicherte Karte des Jahres unlesbar (nur dauerhafte Speicher). */
+  beschaedigen?: (jahr: number) => Promise<void>;
 }
 
 type Fabrik = () => Promise<BingoUmgebung> | BingoUmgebung;
@@ -52,6 +54,36 @@ export function runBingoRepositoryContract(name: string, fabrik: Fabrik) {
       (await u.repo.laden(2027))!.felder[0].text = 'geändert';
       expect((await u.repo.laden(2027))!.felder[0].text).toBe('A');
       await expect(u.repo.speichern({ ...neueKarte(2027), groesse: 6 } as unknown as BingoKarte)).rejects.toThrow();
+    });
+
+    it('ein Entwurf ersetzt keine gestartete Karte; danach bleiben Karte und Bild, und Speichern geht weiter', async () => {
+      const bild = await u.repo.bildSpeichern(PNG);
+      let entwurf = mitBild(neueKarte(2027, 3), 0, bild);
+      await u.repo.speichern(entwurf);
+      for (let i = 1; i < 9; i++) entwurf = feldSetzen(entwurf, i, { text: `Aufgabe ${i}` });
+      const laufend = starten(entwurf);
+      await u.repo.speichern(laufend);
+      await expect(u.repo.speichern(neueKarte(2027))).rejects.toThrow('gestartet');
+      expect(await u.repo.laden(2027)).toEqual(laufend);
+      expect(await u.repo.bildListe()).toEqual([bild]);
+      const weiter = geschafftSetzen(laufend, 1, { buchId: 'b', titel: 'T', datum: '2027-01-02' });
+      await u.repo.speichern(weiter);
+      expect(await u.repo.laden(2027)).toEqual(weiter);
+      await u.repo.loeschen(2027);
+      await u.repo.speichern(neueKarte(2027));
+      expect(await u.repo.alle()).toEqual([neueKarte(2027)]);
+    });
+
+    it('meldet unlesbare Karten und überschreibt sie nicht', async () => {
+      await u.repo.speichern(neueKarte(2026));
+      await u.repo.speichern(neueKarte(2027));
+      expect(await u.repo.unlesbareJahre()).toEqual([]);
+      if (!u.beschaedigen) return;
+      await u.beschaedigen(2027);
+      expect(await u.repo.unlesbareJahre()).toEqual([2027]);
+      expect(await u.repo.alle()).toEqual([neueKarte(2026)]);
+      await expect(u.repo.speichern(neueKarte(2027))).rejects.toThrow('unlesbar');
+      expect(await u.repo.unlesbareJahre()).toEqual([2027]);
     });
 
     it('speichert Bilder unverändert, auch über einen Neustart', async () => {

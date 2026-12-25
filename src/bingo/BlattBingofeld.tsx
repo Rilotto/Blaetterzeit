@@ -14,6 +14,7 @@ import { useEinpassen } from './einpassen';
 import { STICKER, STICKER_IDS, type StickerId } from './sticker';
 import StickerBild from './StickerBild';
 import { aktionStil, textKnopfStil } from './stile';
+import { NICHT_GESPEICHERT } from './useBingo';
 
 /** Längste Bildseite gespeicherter Bilder und Sticker in px (REQ-182, AK-8). */
 export const BINGO_BILD_MAX = 800;
@@ -42,7 +43,7 @@ interface Props {
   bild: string | undefined;
   /** Neuer Vorschlag, der nicht auf der Karte steht und anders ist als der Text im Blatt. */
   wuerfeln: (text: string) => BingoAufgabe | undefined;
-  /** Übernimmt das Feld; `false`, wenn sich das Bild nicht speichern ließ (das Blatt bleibt dann offen). */
+  /** Übernimmt das Feld; `false`, wenn sich Bild oder Karte nicht speichern ließ (das Blatt bleibt dann offen). */
   onUebernehmen: (ergebnis: FeldErgebnis) => boolean | Promise<boolean>;
   onLeeren: () => void;
   onSchliessen: () => void;
@@ -86,7 +87,7 @@ export default function BlattBingofeld({ feld, bild, wuerfeln, onUebernehmen, on
   const [emoji, setEmoji] = useState(alt?.art === 'emoji' ? alt.wert : '');
   const [sticker, setSticker] = useState<StickerId | EntwurfBild | null>(alt?.art === 'sticker' ? (alt.wert as StickerId) : alt?.art === 'galerieSticker' ? gespeichert : null);
   const [foto, setFoto] = useState<EntwurfBild | null>(alt?.art === 'bild' ? gespeichert : null);
-  const [fehler, setFehler] = useState(false);
+  const [fehler, setFehler] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
   const quelle = useMemo(() => bildquelle ?? standardBildquelle(() => Promise.resolve(null)), [bildquelle]);
 
@@ -102,7 +103,7 @@ export default function BlattBingofeld({ feld, bild, wuerfeln, onUebernehmen, on
   const ausGalerie = async () => {
     if (beschaeftigt) return;
     setBeschaeftigt(true);
-    setFehler(false);
+    setFehler(null);
     try {
       const roh = await (quelle.galerieOriginal ?? quelle.galerie).call(quelle);
       if (roh === null) return;
@@ -110,7 +111,7 @@ export default function BlattBingofeld({ feld, bild, wuerfeln, onUebernehmen, on
       if (art === 'bild') setFoto({ url });
       else setSticker({ url });
     } catch {
-      setFehler(true);
+      setFehler(BILD_FEHLER);
     } finally {
       setBeschaeftigt(false);
     }
@@ -133,7 +134,7 @@ export default function BlattBingofeld({ feld, bild, wuerfeln, onUebernehmen, on
       // Bei Erfolg schließt der Aufrufer das Blatt.
       if (!ok) {
         setBeschaeftigt(false);
-        setFehler(true);
+        setFehler(NICHT_GESPEICHERT);
       }
       return;
     }
@@ -189,7 +190,7 @@ export default function BlattBingofeld({ feld, bild, wuerfeln, onUebernehmen, on
       {art === 'bild' ? galerieKnopf : null}
       {fehler ? (
         <p role="alert" data-bingo-bildfehler="" style={blattHinweisStil}>
-          {BILD_FEHLER}
+          {fehler}
         </p>
       ) : null}
       <button type="button" data-bingo-wuerfeln="" onClick={vorschlagen} style={{ ...aktionStil(), marginTop: abstand('m') }}>

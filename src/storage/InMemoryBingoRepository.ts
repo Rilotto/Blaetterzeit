@@ -1,5 +1,5 @@
 import { bildIds, karteAusDaten, type BingoKarte } from '../domain/bingo';
-import type { BingoRepository } from './BingoRepository';
+import { ersetzenVerboten, type BingoRepository } from './BingoRepository';
 
 /** Bingokarten im Arbeitsspeicher (Tests und Rückfall). */
 export class InMemoryBingoRepository implements BingoRepository {
@@ -10,6 +10,11 @@ export class InMemoryBingoRepository implements BingoRepository {
     return [...this.karten.values()].sort((a, b) => a.jahr - b.jahr).map((k) => karteAusDaten(k)!);
   }
 
+  /** Im Arbeitsspeicher liegen nur geprüfte Karten. */
+  async unlesbareJahre(): Promise<number[]> {
+    return [];
+  }
+
   async laden(jahr: number): Promise<BingoKarte | undefined> {
     return karteAusDaten(this.karten.get(jahr));
   }
@@ -17,8 +22,11 @@ export class InMemoryBingoRepository implements BingoRepository {
   async speichern(karte: BingoKarte): Promise<void> {
     const neu = karteAusDaten(karte);
     if (!neu) throw new Error('Keine gültige Bingokarte');
+    const alt = this.karten.get(neu.jahr);
+    const verbot = ersetzenVerboten(alt !== undefined, alt, neu);
+    if (verbot) throw verbot;
     const bleiben = bildIds(neu);
-    for (const id of bildIds(this.karten.get(neu.jahr))) if (!bleiben.includes(id)) this.bilder.delete(id);
+    for (const id of bildIds(alt)) if (!bleiben.includes(id)) this.bilder.delete(id);
     this.karten.set(neu.jahr, neu);
   }
 

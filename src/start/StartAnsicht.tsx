@@ -618,7 +618,7 @@ export default function StartAnsicht({
       </section>
     ),
     bingo: () =>
-      bingo.karten ? (
+      bingo.karten || bingo.ladefehler ? (
         <section aria-label="Bingo" data-start-abschnitt="bingo" data-ansicht={anpassung?.bingoAnsicht} style={abschnittStil}>
           <BingoStart
             bingo={bingo}

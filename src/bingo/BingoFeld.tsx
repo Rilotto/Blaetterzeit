@@ -55,7 +55,11 @@ const inhaltStil: CSSProperties = {
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: '5px 3px',
+  // Einzeln ausgeschrieben, weil der Galerie-Sticker nur den oberen Abstand ändert.
+  paddingTop: '5px',
+  paddingRight: '3px',
+  paddingBottom: '5px',
+  paddingLeft: '3px',
   fontSize: bingoSchriftgroesse(bingoStandardSchriftPx),
   fontWeight: 600,
   lineHeight: 1.15,
@@ -66,7 +70,7 @@ const zeileStil: CSSProperties = { display: 'block', width: '100%', minWidth: 0 
 const titelStil: CSSProperties = { ...zeileStil, flex: '0 0 auto', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' };
 const bildStil: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8.5px' };
 // Text unten auf halbdeckendem Grund; der Grund folgt den runden Ecken des Feldes.
-const bildInhaltStil: CSSProperties = { ...inhaltStil, justifyContent: 'flex-end', padding: 0 };
+const bildInhaltStil: CSSProperties = { ...inhaltStil, justifyContent: 'flex-end', paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0 };
 const bildTextStil: CSSProperties = {
   ...zeileStil,
   boxSizing: 'border-box',

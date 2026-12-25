@@ -4,6 +4,7 @@ import type { Buch } from '@/domain/buch';
 import type { BingoAnsicht } from '@/start/startEinstellungen';
 import { abstand, bingoFarbe, startFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BingoBrett from './BingoBrett';
+import { BingoLadefehler, BingoSpeicherfehler } from './BingoMeldung';
 import BingoSpiel from './BingoSpiel';
 import BingoStempel from './BingoStempel';
 import type { Bingo } from './useBingo';
@@ -41,23 +42,40 @@ const oeffnenStil: CSSProperties = {
  */
 export default function BingoStart({ bingo, ansicht, buecher, frontcover, heute, onOeffnen, stil }: Props) {
   const karten = bingo.karten ?? [];
-  const jahr = vorgewaehltesJahr(karten, heute);
+  const laufendes = heute.getFullYear();
+  const jahr = bingo.nichtGeladen(laufendes) ? laufendes : vorgewaehltesJahr(karten, heute);
   const karte = karten.find((k) => k.jahr === jahr);
   const name = `Bingo ${jahr}`;
+
+  if (bingo.nichtGeladen(jahr)) {
+    return (
+      <div {...stilRolle('karte')} style={{ ...stil, cursor: 'default' }}>
+        <h2 {...ueberschriftAttr} style={{ margin: 0 }}>
+          <button type="button" data-start-bingo={jahr} onClick={() => onOeffnen(jahr)} style={oeffnenStil}>
+            {`${name} ›`}
+          </button>
+        </h2>
+        <BingoLadefehler bingo={bingo} />
+      </div>
+    );
+  }
 
   if (!karte || !spielbar(karte, heute)) {
     const stand = !karte ? undefined : karte.gestartet ? spielbarAbText(jahr) : `${ausgefuellt(karte)} von ${karte.felder.length} Feldern ausgefüllt`;
     return (
-      <button type="button" data-start-bingo={jahr} onClick={() => onOeffnen(jahr)} {...stilRolle('karte')} style={stil}>
-        <span data-start-bingo-titel="" style={titelStil}>
-          {karte?.gestartet ? name : `${name} ${karte ? 'weiter ausfüllen' : 'anlegen'}`}
-        </span>
-        {stand ? (
-          <span data-start-bingo-stand="" style={standStil}>
-            {stand}
+      <>
+        <button type="button" data-start-bingo={jahr} onClick={() => onOeffnen(jahr)} {...stilRolle('karte')} style={stil}>
+          <span data-start-bingo-titel="" style={titelStil}>
+            {karte?.gestartet ? name : `${name} ${karte ? 'weiter ausfüllen' : 'anlegen'}`}
           </span>
-        ) : null}
-      </button>
+          {stand ? (
+            <span data-start-bingo-stand="" style={standStil}>
+              {stand}
+            </span>
+          ) : null}
+        </button>
+        <BingoSpeicherfehler bingo={bingo} />
+      </>
     );
   }
 
@@ -79,22 +97,25 @@ export default function BingoStart({ bingo, ansicht, buecher, frontcover, heute,
 
   const voll = kartenDatum(karte);
   return (
-    <button type="button" data-start-bingo={jahr} onClick={() => onOeffnen(jahr)} {...stilRolle('karte')} style={{ ...stil, display: 'flex', alignItems: 'center', gap: abstand('l') }}>
-      <span aria-hidden="true" style={{ position: 'relative', isolation: 'isolate', display: 'block', flex: '0 0 auto', width: '140px' }}>
-        <BingoBrett karte={karte} bilder={bingo.bilder} mini />
-        {voll ? <BingoStempel art="karte" datum={voll} mini /> : null}
-      </span>
-      <span style={{ display: 'block', minWidth: 0 }}>
-        <span data-start-bingo-titel="" {...ueberschriftAttr} style={nameStil}>
-          {name}
+    <>
+      <button type="button" data-start-bingo={jahr} onClick={() => onOeffnen(jahr)} {...stilRolle('karte')} style={{ ...stil, display: 'flex', alignItems: 'center', gap: abstand('l') }}>
+        <span aria-hidden="true" style={{ position: 'relative', isolation: 'isolate', display: 'block', flex: '0 0 auto', width: '140px' }}>
+          <BingoBrett karte={karte} bilder={bingo.bilder} mini />
+          {voll ? <BingoStempel art="karte" datum={voll} mini /> : null}
         </span>
-        <span data-start-bingo-zahl="" style={zahlStil}>
-          {`${geschafft(karte)} von ${karte.felder.length}`}
+        <span style={{ display: 'block', minWidth: 0 }}>
+          <span data-start-bingo-titel="" {...ueberschriftAttr} style={nameStil}>
+            {name}
+          </span>
+          <span data-start-bingo-zahl="" style={zahlStil}>
+            {`${geschafft(karte)} von ${karte.felder.length}`}
+          </span>
+          <span data-start-bingo-stand="" style={standStil}>
+            {reihenText(karte)}
+          </span>
         </span>
-        <span data-start-bingo-stand="" style={standStil}>
-          {reihenText(karte)}
-        </span>
-      </span>
-    </button>
+      </button>
+      <BingoSpeicherfehler bingo={bingo} />
+    </>
   );
 }

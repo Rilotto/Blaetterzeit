@@ -233,6 +233,18 @@ describe('REQ-186 Anlegbare Jahre', () => {
     expect(anlegbareJahre(heute)).toEqual(soll);
   });
 
+  it('[REQ-186/AK-1] der Jahreswechsel folgt der Ortszeit des Geräts, nicht UTC', () => {
+    vi.stubEnv('TZ', 'Pacific/Auckland');
+    try {
+      const [vorher, nachher] = [new Date(2027, 11, 31, 23, 30), new Date(2028, 0, 1, 0, 30)];
+      expect(nachher.toISOString().slice(0, 4), 'in UTC noch 2027').toBe('2027');
+      expect([vorher, nachher].map(anlegbareJahre)).toEqual([[2027, 2028], [2028]]);
+      expect([vorher, nachher].map((d) => spielbar(karte({ jahr: 2028 }), d))).toEqual([false, true]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('[REQ-186/AK-1] ohne Karten: am 30.11. nur 2027, am 01.12. 2027 und 2028 anlegbar', async () => {
     uhr(2027, 11, 30, 23, 30);
     await starte();

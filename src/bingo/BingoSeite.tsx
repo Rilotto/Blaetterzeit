@@ -35,6 +35,7 @@ import {
 import type { Buch } from '@/domain/buch';
 import { abstand, bingoFarbe, buchdetailsFarbe, stilRolle, ueberschriftAttr } from '@/theme';
 import BingoBrett from './BingoBrett';
+import { BingoLadefehler, BingoSpeicherfehler } from './BingoMeldung';
 import BingoRueckfrage from './BingoRueckfrage';
 import BingoSpiel from './BingoSpiel';
 import BlattBingofeld from './BlattBingofeld';
@@ -79,16 +80,24 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
   const karte = gespeichert ?? leer;
   const [offen, setOffen] = useState<number | null>(null);
   const [rueckfrage, setRueckfrage] = useState<Rueckfrage | null>(null);
+  // Bleibt die Seite über Neujahr offen, zeigt sie das neue Jahr; offene Fenster galten der alten Karte (REQ-186, AK-1, AK-4).
+  if (jahr < heute.getFullYear()) {
+    setJahr(heute.getFullYear());
+    setOffen(null);
+    setRueckfrage(null);
+  }
   const gitter = useRef<HTMLDivElement>(null);
   const brett = useRef<HTMLDivElement>(null);
   useHereingleiten(brett, jahr);
-  const entwurf = !karte.gestartet;
+  const nichtGeladen = bingo.nichtGeladen(jahr);
+  const entwurf = !karte.gestartet && !nichtGeladen;
   const feld = offen === null ? undefined : karte.felder[offen];
   const kannStarten = startbar(karte);
   const voll = ausgefuellt(karte) === karte.felder.length;
 
   const jahre = anlegbareJahre(heute);
   const jahresName = (j: number): string => {
+    if (bingo.nichtGeladen(j)) return String(j);
     const gestartet = bingo.karten?.some((k) => k.jahr === j && k.gestartet);
     if (j === heute.getFullYear()) return gestartet ? `${j} läuft` : String(j);
     return `${j} ${gestartet ? 'bereit' : 'vorbereiten'}`;
@@ -172,7 +181,7 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
         }
       />
       <div style={seitenInhaltStil}>
-        {jahre.length > 1 ? (
+        {jahre.length > 1 && !bingo.ladefehler ? (
           <div role="group" aria-label="Jahr" style={jahreStil}>
             {jahre.map((j) => (
               <button key={j} type="button" data-bingo-jahr={j} aria-pressed={j === jahr} onClick={() => setJahr(j)} {...stilRolle('reiter')} style={kapselStil(j === jahr)}>
@@ -191,11 +200,13 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
             </button>
           ) : null}
         </div>
-        <p data-bingo-stand="" style={seitenStandStil}>
-          {entwurf
-            ? `Für ${jahr} · ${ausgefuellt(karte)} von ${karte.felder.length} Feldern ausgefüllt`
-            : `${geschafft(karte)} von ${karte.felder.length} Feldern · ${spielbar(karte, heute) ? reihenText(karte) : spielbarAbText(jahr)}`}
-        </p>
+        {nichtGeladen ? null : (
+          <p data-bingo-stand="" style={seitenStandStil}>
+            {entwurf
+              ? `Für ${jahr} · ${ausgefuellt(karte)} von ${karte.felder.length} Feldern ausgefüllt`
+              : `${geschafft(karte)} von ${karte.felder.length} Feldern · ${spielbar(karte, heute) ? reihenText(karte) : spielbarAbText(jahr)}`}
+          </p>
+        )}
         {entwurf ? (
           <div role="group" aria-label="Größe" style={groessenStil}>
             {BINGO_GROESSEN.map((g) => (
@@ -206,7 +217,9 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
           </div>
         ) : null}
         <div ref={brett} style={brettRahmenStil}>
-          {entwurf ? (
+          {nichtGeladen ? (
+            <BingoLadefehler bingo={bingo} />
+          ) : entwurf ? (
             <BingoBrett karte={karte} bilder={bingo.bilder} gitterRef={gitter} onAntippen={setOffen} onTauschen={(a, b) => bingo.aendern(jahr, (k) => tauschen(k, a, b))} />
           ) : (
             <BingoSpiel key={jahr} karte={karte} bingo={bingo} buecher={buecher} frontcover={frontcover} heute={heute} />
@@ -214,6 +227,7 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
         </div>
         {entwurf ? (
           <>
+            <BingoSpeicherfehler bingo={bingo} />
             <div style={aktionenStil}>
               <button type="button" data-bingo-rest-wuerfeln="" disabled={voll} onClick={() => allesNeu(restWuerfeln)} style={aktionStil(!voll)}>
                 <Symbolbild name="wuerfel" farbe={bingoFarbe('aktionSchrift')} groesse={20} />

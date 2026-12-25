@@ -2,7 +2,7 @@
  * Akzeptanztests REQ-181 – Bingo: Karte anlegen, ausfüllen, würfeln, anordnen und starten.
  * Abgeleitet aus dem REQ-Text; Namen und Kennungen laut sprints/sprint-18/plan-0.18.6.md (Schnittstellen-Absprache).
  * Ganze App auf dem Standardspeicher (fake-indexeddb); „Neustart“ = Module neu laden, derselbe Speicher.
- * jsdom kennt kein Layout: Das Ziehen mit dem Finger (AK-8) prüft der Scrum Master im Browser, hier Fachlogik und Tastatur.
+ * jsdom kennt kein Layout: Das Ziehen mit dem Finger (AK-8) läuft hier mit nachgebildeten Maßen, am Gerät zusätzlich ansehen.
  */
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -447,6 +447,32 @@ describe('REQ-181 Anordnen und Größe', () => {
     await vi.waitFor(async () => expect(inhalt(await geladen())).toEqual(soll(1, 4, 2, 3, 0, 5, 6, 7, 8)), W);
     await oeffneBlatt(4);
     expect(textfeld().value).toBe('Aufgabe 0');
+  });
+
+  it('[REQ-181/AK-8] langes Drücken auf Feld 1 und Ziehen auf Feld 7 tauscht nur diese beiden, ohne Blatt; kurzes Wischen tauscht nichts', async () => {
+    await starte({ karten: [entwurf(9, 3)] });
+    await oeffneSeite();
+    // Felder zu je 100 × 100 px in drei Spalten.
+    for (let i = 0; i < 9; i++) {
+      vi.spyOn(feld(i), 'getBoundingClientRect').mockReturnValue(new DOMRect((i % 3) * 100, Math.floor(i / 3) * 100, 100, 100));
+    }
+    const ziehe = async (halten: number) => {
+      const zeiger = (x: number, y: number) => ({ pointerId: 1, button: 0, clientX: x, clientY: y });
+      fireEvent.pointerDown(feld(0), zeiger(50, 50));
+      await warte(halten);
+      fireEvent.pointerMove(feld(0), zeiger(60, 140));
+      fireEvent.pointerMove(feld(0), zeiger(50, 250));
+      fireEvent.pointerUp(feld(0), zeiger(50, 250));
+      fireEvent.click(feld(0));
+      await warte(80);
+    };
+    const soll = [6, 1, 2, 3, 4, 5, 0, 7, 8].map((i) => `Aufgabe ${i}`);
+    await ziehe(600);
+    expect(texte()).toEqual(soll);
+    expect(blatt()).toBeNull();
+    await vi.waitFor(async () => expect(inhalt(await geladen())).toEqual(soll), W);
+    await ziehe(20);
+    expect(texte()).toEqual(soll);
   });
 
   it('[REQ-181/AK-9] 4 × 4 mit 10 Feldern auf 3 × 3: Ablehnen lässt alles, Bestätigen behält die ersten 9 in Lesereihenfolge', async () => {

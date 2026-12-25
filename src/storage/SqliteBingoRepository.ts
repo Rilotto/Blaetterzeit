@@ -1,5 +1,5 @@
 import { bildIds, karteAusDaten, type BingoKarte } from '../domain/bingo';
-import type { BingoRepository } from './BingoRepository';
+import { ersetzenVerboten, type BingoRepository } from './BingoRepository';
 import { dataUrlZerlegen, dateiendung, type Dateiablage } from './GeraeteImageStore';
 import type { SqlVerbindung } from './sqlite/SqlVerbindung';
 
@@ -33,14 +33,31 @@ export class SqliteBingoRepository implements BingoRepository {
     return zeilen.map(ausZeile).filter((k): k is BingoKarte => k !== undefined);
   }
 
+  async unlesbareJahre(): Promise<number[]> {
+    const zeilen = await this.db.abfragen('SELECT jahr, groesse, gestartet, felder FROM bingo_karte ORDER BY jahr');
+    return zeilen.filter((z) => !ausZeile(z)).map((z) => Number(z.jahr));
+  }
+
+  private async zeile(jahr: number): Promise<Record<string, unknown> | undefined> {
+    return (await this.db.abfragen('SELECT jahr, groesse, gestartet, felder FROM bingo_karte WHERE jahr = ?', [jahr]))[0];
+  }
+
+  /** Die Karte ist schon geschrieben: Ein Fehler hier darf sie nicht als gescheitert melden; das Aufräumen beim Start holt es nach. */
+  private async bilderEntfernen(ids: readonly string[]): Promise<void> {
+    for (const id of ids) await this.bildLoeschen(id).catch((f: unknown) => console.warn('Bingobild konnte nicht gelöscht werden:', f));
+  }
+
   async laden(jahr: number): Promise<BingoKarte | undefined> {
-    return ausZeile((await this.db.abfragen('SELECT jahr, groesse, gestartet, felder FROM bingo_karte WHERE jahr = ?', [jahr]))[0]);
+    return ausZeile(await this.zeile(jahr));
   }
 
   async speichern(karte: BingoKarte): Promise<void> {
     const neu = karteAusDaten(karte);
     if (!neu) throw new Error('Keine gültige Bingokarte');
-    const alt = await this.laden(neu.jahr);
+    const zeile = await this.zeile(neu.jahr);
+    const alt = ausZeile(zeile);
+    const verbot = ersetzenVerboten(zeile !== undefined, alt, neu);
+    if (verbot) throw verbot;
     await this.db.ausfuehren('INSERT OR REPLACE INTO bingo_karte (jahr, groesse, gestartet, felder, geaendert) VALUES (?, ?, ?, ?, ?)', [
       neu.jahr,
       neu.groesse,
@@ -49,13 +66,13 @@ export class SqliteBingoRepository implements BingoRepository {
       new Date().toISOString(),
     ]);
     const bleiben = bildIds(neu);
-    for (const id of bildIds(alt)) if (!bleiben.includes(id)) await this.bildLoeschen(id);
+    await this.bilderEntfernen(bildIds(alt).filter((id) => !bleiben.includes(id)));
   }
 
   async loeschen(jahr: number): Promise<void> {
     const alt = await this.laden(jahr);
     await this.db.ausfuehren('DELETE FROM bingo_karte WHERE jahr = ?', [jahr]);
-    for (const id of bildIds(alt)) await this.bildLoeschen(id);
+    await this.bilderEntfernen(bildIds(alt));
   }
 
   async bildSpeichern(bild: string): Promise<string> {

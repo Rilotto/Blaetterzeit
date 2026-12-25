@@ -1,5 +1,5 @@
 import { bildIds, karteAusDaten, type BingoKarte } from '../domain/bingo';
-import type { BingoRepository } from './BingoRepository';
+import { ersetzenVerboten, type BingoRepository } from './BingoRepository';
 import { DB_NAME, STORE_BINGO_BILDER, STORE_BINGO_KARTEN, abgeschlossen, anfrage, oeffnen } from './indexedDb';
 
 /** Bingokarten dauerhaft im Browser (Web-Prototyp, REQ-181, Version 17). Karte und Bilder ändern sich in einer Transaktion. */
@@ -24,6 +24,11 @@ export class IndexedDbBingoRepository implements BingoRepository {
     return saetze.map(karteAusDaten).filter((k): k is BingoKarte => k !== undefined);
   }
 
+  async unlesbareJahre(): Promise<number[]> {
+    const saetze = await this.lesen<unknown[]>(STORE_BINGO_KARTEN, (s) => s.getAll());
+    return saetze.filter((s) => !karteAusDaten(s)).map((s) => Number((s as { jahr: unknown }).jahr));
+  }
+
   async laden(jahr: number): Promise<BingoKarte | undefined> {
     return karteAusDaten(await this.lesen<unknown>(STORE_BINGO_KARTEN, (s) => s.get(jahr)));
   }
@@ -33,13 +38,18 @@ export class IndexedDbBingoRepository implements BingoRepository {
     const fertig = abgeschlossen(tx);
     const karten = tx.objectStore(STORE_BINGO_KARTEN);
     const alt = karten.get(jahr);
+    let verbot: Error | undefined;
     alt.onsuccess = () => {
+      verbot = neu && ersetzenVerboten(alt.result !== undefined, karteAusDaten(alt.result), neu);
+      if (verbot) return tx.abort();
       const bleiben = bildIds(neu);
       for (const id of bildIds(karteAusDaten(alt.result))) if (!bleiben.includes(id)) tx.objectStore(STORE_BINGO_BILDER).delete(id);
       if (neu) karten.put(neu);
       else karten.delete(jahr);
     };
-    await fertig;
+    await fertig.catch((fehler: unknown) => {
+      throw verbot ?? fehler;
+    });
   }
 
   async speichern(karte: BingoKarte): Promise<void> {

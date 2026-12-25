@@ -10,7 +10,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { waehlbareBuecher, type BingoFeld, type BingoKarte } from '@/domain/bingo';
+import { datumsbereich, waehlbareBuecher, type BingoFeld, type BingoKarte } from '@/domain/bingo';
 import type { Buch, LesestatusId } from '@/domain/buch';
 import { APP_VERSION } from '@/plattform/version';
 
@@ -245,6 +245,20 @@ describe('REQ-183 Bücher und Datum', () => {
     await warte(80);
     const g = (await geladen())?.felder[0].geschafft;
     if (g) expect(g.datum, 'Eingabe nicht übernommen').toBe('2027-03-20');
+  });
+
+  it.each([
+    ['Pacific/Auckland', 0],
+    ['America/Los_Angeles', 23],
+  ])('[REQ-183/AK-4] „heute“ ist der Tag am Gerät, nicht der in UTC (%s, %i:30 Uhr)', (zone, stunde) => {
+    vi.stubEnv('TZ', zone);
+    try {
+      const heute = new Date(2027, 2, 25, stunde, 30);
+      expect(heute.toISOString().slice(0, 10), 'in UTC ein anderer Tag').not.toBe('2027-03-25');
+      expect(datumsbereich(karteAk2(), heute)).toEqual({ von: '2027-01-01', bis: '2027-03-25' });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('[REQ-183/AK-6] kein passendes Buch: Hinweis, „Geschafft“ inaktiv', async () => {

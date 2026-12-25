@@ -20,6 +20,9 @@ export class RueckfallBingoRepository implements BingoRepository {
   async alle(): Promise<BingoKarte[]> {
     return (await this.ziel).alle();
   }
+  async unlesbareJahre(): Promise<number[]> {
+    return (await this.ziel).unlesbareJahre();
+  }
   async laden(jahr: number): Promise<BingoKarte | undefined> {
     return (await this.ziel).laden(jahr);
   }

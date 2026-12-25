@@ -8,6 +8,7 @@ import { bingoFeier, geschafftSetzen, kartenDatum, reihen, type BingoFeier, type
 import type { Buch } from '@/domain/buch';
 import { abstand, bingoFarbe, bingoKonfettiFarben, farbdesignGruppe, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BingoBrett from './BingoBrett';
+import { BingoSpeicherfehler } from './BingoMeldung';
 import BingoGross, { SCHLIESSEN_MS } from './BingoGross';
 import BingoStempel from './BingoStempel';
 import { FEDER, spiel, WEICH } from './bewegung';
@@ -17,7 +18,7 @@ import type { Bingo } from './useBingo';
 interface Props {
   /** Gestartete Karte. */
   karte: BingoKarte;
-  bingo: Pick<Bingo, 'aendern' | 'bilder'>;
+  bingo: Pick<Bingo, 'aendern' | 'bilder' | 'speicherfehler'>;
   buecher: readonly Buch[];
   frontcover: Readonly<Record<string, string>>;
   heute: Date;
@@ -72,6 +73,8 @@ export default function BingoSpiel({ karte, bingo, buecher, frontcover, heute, g
   const { farbdesign } = useDesign();
   const [offen, setOffen] = useState<{ index: number; quelle: HTMLElement } | null>(null);
   const [ereignis, setEreignis] = useState<Ereignis | null>(null);
+  // Ließ sich das Feld nicht speichern, ist es wieder offen: Feier und Stempel entfallen.
+  if (ereignis && !karte.felder[ereignis.index]?.geschafft) setEreignis(null);
   const antippen = useCallback((index: number, quelle: HTMLElement) => setOffen({ index, quelle }), []);
 
   const geschaffteReihen = reihen(karte);
@@ -145,7 +148,10 @@ export default function BingoSpiel({ karte, bingo, buecher, frontcover, heute, g
     gesperrtBis.current = performance.now() + ab + 400;
     const wurf = (anzahl: number, ms: number) => setTimeout(() => flaeche.current && k.werfen(anzahl, flaeche.current), ab + ms);
     const timer = feier.ganzeKarte ? [wurf(150, 170), wurf(90, 900), wurf(90, 1700)] : [wurf(75, 170)];
-    return () => timer.forEach(clearTimeout);
+    return () => {
+      timer.forEach(clearTimeout);
+      gesperrtBis.current = 0;
+    };
     // Nur beim Schaffen eines Feldes, nicht beim Wechsel der Palette.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [ereignis]);
@@ -180,6 +186,7 @@ export default function BingoSpiel({ karte, bingo, buecher, frontcover, heute, g
         <BingoBrett karte={karte} bilder={bingo.bilder} gitterRef={gitter} onAntippen={antippen} />
         {ganzeKarte ? <BingoStempel ref={stempel} art="karte" datum={ganzeKarte} /> : reihenstempel ? <BingoStempel ref={stempel} art="reihe" datum={reihenstempel} /> : null}
       </div>
+      <BingoSpeicherfehler bingo={bingo} />
       {eintraege.length > 0 ? (
         <section ref={liste} data-bingo-liste="" aria-label="Deine Bingos" style={listeStil}>
           <h2 {...ueberschriftAttr} data-neu={eintraege.every((e) => e.neu) ? '' : undefined} style={listenTitelStil}>
