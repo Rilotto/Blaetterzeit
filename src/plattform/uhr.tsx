@@ -25,13 +25,18 @@ const minutenSchluessel = (d: Date): string => `${d.getFullYear()}-${d.getMonth(
 
 /**
  * Liefert die aktuelle Zeit und rendert neu, sobald sich die Minute der Uhr ändert (REQ-101: mindestens minütliche
- * Aktualisierung). Die Uhr wird alle TAKT_MS abgefragt; mit gefälschten Timern (vi.useFakeTimers) steuerbar.
+ * Aktualisierung). Die Uhr wird alle TAKT_MS und bei der Rückkehr in die App abgefragt; mit gefälschten Timern (vi.useFakeTimers) steuerbar.
  */
 export function useMinutentakt(uhr: Uhr): Date {
   const [, setSchluessel] = useState(() => minutenSchluessel(uhr()));
   useEffect(() => {
-    const t = setInterval(() => setSchluessel(minutenSchluessel(uhr())), TAKT_MS);
-    return () => clearInterval(t);
+    const pruefen = () => setSchluessel(minutenSchluessel(uhr()));
+    const t = setInterval(pruefen, TAKT_MS);
+    document.addEventListener('visibilitychange', pruefen);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', pruefen);
+    };
   }, [uhr]);
   return uhr();
 }

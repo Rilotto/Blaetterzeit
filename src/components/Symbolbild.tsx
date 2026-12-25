@@ -7,7 +7,7 @@ import { MATERIAL_PFADE, type MaterialSymbol } from '@/assets/material-symbols/p
  */
 const strich = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-const EIGENE: Record<'chili' | 'geist' | 'personKrone' | 'buchPrint' | 'tablet' | 'kopfhoerer' | 'haken' | 'griff', ReactNode> = {
+const EIGENE: Record<'chili' | 'geist' | 'personKrone' | 'buchPrint' | 'tablet' | 'kopfhoerer' | 'haken' | 'griff' | 'wuerfel' | 'mischen', ReactNode> = {
   // Fenster „Format“ (REQ-058), selbst nachgebildet: Buch mit Lesezeichen, Tablet, Kopfhörer, Häkchen.
   buchPrint: (
     <path
@@ -30,6 +30,16 @@ const EIGENE: Record<'chili' | 'geist' | 'personKrone' | 'buchPrint' | 'tablet' 
   ),
   haken: <path {...strich} strokeWidth={100} d="M230-470l160 160 340-340" />,
   // Griff „≡“ zum Verschieben (REQ-155): drei abgerundete Striche.
+  // Bingo (REQ-181): Würfel mit fünf Augen, gekreuzte Pfeile.
+  wuerfel: (
+    <>
+      <rect {...strich} strokeWidth={65} x="150" y="-810" width="660" height="660" rx="130" />
+      {[[330, -630], [630, -630], [480, -480], [330, -330], [630, -330]].map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r={52} />
+      ))}
+    </>
+  ),
+  mischen: <path {...strich} strokeWidth={70} d="M130-690h140L690-270h140M130-270h140l130-130M560-560l130-130h140M730-790l100 100-100 100M730-370l100 100-100 100" />,
   griff: <path {...strich} strokeWidth={70} d="M200-660h560M200-480h560M200-300h560" />,
   chili: (
     <>

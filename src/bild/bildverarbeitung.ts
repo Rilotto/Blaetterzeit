@@ -103,3 +103,22 @@ export async function mittigZuschneiden(dataUrl: string, seitenverhaeltnis: numb
   ctx.drawImage(img, a.x, a.y, a.breite, a.hoehe, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', JPEG_QUALITAET);
 }
+
+/**
+ * Verkleinert ein Bild auf höchstens `maxKante` Pixel (längste Seite), auf Wunsch mittig quadratisch zugeschnitten
+ * (REQ-182). Durchsichtige Bereiche bleiben: Ausgabe als WebP (ohne Unterstützung liefert der Browser PNG). Passende
+ * PNG- und WebP-Bilder kommen unverändert zurück. Ohne Canvas (Testumgebung) bleibt das Bild unverändert.
+ */
+export async function bildVerkleinern(dataUrl: string, maxKante: number, quadratisch = false): Promise<string> {
+  if (!canvasVerfuegbar()) return dataUrl;
+  const img = await bildLaden(dataUrl);
+  const [b, h] = [img.naturalWidth, img.naturalHeight];
+  if (!(b > 0 && h > 0)) throw new Error('Bild ohne Größe');
+  const a = quadratisch ? mittigerAusschnitt(b, h, 1) : { x: 0, y: 0, breite: b, hoehe: h };
+  const f = begrenzungsfaktor(a.breite, a.hoehe, maxKante);
+  if (f === 1 && /^data:image\/(png|webp)[;,]/i.test(dataUrl) && !(quadratisch && ausschnittNoetig(a, b, h))) return dataUrl;
+  const { c, ctx } = leinwand(Math.max(1, Math.round(a.breite * f)), Math.max(1, Math.round(a.hoehe * f)));
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, a.x, a.y, a.breite, a.hoehe, 0, 0, c.width, c.height);
+  return c.toDataURL('image/webp', JPEG_QUALITAET);
+}

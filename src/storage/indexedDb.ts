@@ -15,6 +15,8 @@ export const STORE_ZITATE = 'zitate';
 export const STORE_PROFIL = 'profil';
 export const STORE_JAHRESZIELE = 'jahresziele';
 export const STORE_REGALE = 'regale';
+export const STORE_BINGO_KARTEN = 'bingoKarten';
+export const STORE_BINGO_BILDER = 'bingoBilder';
 
 /** Versionierte Schemaänderungen (Index = Zielversion - 1). */
 const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
@@ -139,6 +141,12 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
   // Version 16: Kriterienauswahl im Bereich „Bewertung“ (REQ-164) als optionales Feld `kriterienAuswahl` im
   // Buchobjekt. Vorhandene Bücher bleiben gültig (keine eigene Auswahl = Standard); kein Umbau nötig.
   () => {},
+  // Version 17: Jahresbingo (REQ-181, REQ-182), eine Karte je Jahr und eigene Bildablage (Schlüssel = Bild-UUID).
+  // Neue Stores, vorhandene Daten bleiben unverändert.
+  (db) => {
+    db.createObjectStore(STORE_BINGO_KARTEN, { keyPath: 'jahr' });
+    db.createObjectStore(STORE_BINGO_BILDER);
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONEN.length;

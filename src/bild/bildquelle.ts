@@ -11,6 +11,8 @@ export interface Bildquelle {
   scannen(): Promise<string | null>;
   /** Bild aus der Galerie des Smartphones auswählen. */
   galerie(): Promise<string | null>;
+  /** Wie `galerie`, aber unverändert im Ausgangsformat, damit durchsichtige Bereiche bleiben (REQ-182). */
+  galerieOriginal?(): Promise<string | null>;
 }
 
 function dateiLesen(datei: Blob): Promise<string> {
@@ -73,8 +75,10 @@ function galerieWeb(): Promise<string | null> {
  */
 export function standardBildquelle(kameraAnzeigen: () => Promise<string | null>): Bildquelle {
   const begrenzt = async (bild: string | null) => (bild === null ? null : bildBegrenzen(bild).catch(() => bild));
+  const galerieOriginal = () => (Capacitor.isNativePlatform() ? galerieGeraet() : galerieWeb());
   return {
     scannen: async () => begrenzt(await kameraAnzeigen()),
-    galerie: async () => begrenzt(Capacitor.isNativePlatform() ? await galerieGeraet() : await galerieWeb()),
+    galerie: async () => begrenzt(await galerieOriginal()),
+    galerieOriginal,
   };
 }

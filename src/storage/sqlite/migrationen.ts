@@ -370,6 +370,27 @@ export const MIGRATIONEN: readonly Migration[] = [
       if (!spalten.has('wunschliste_seit')) await db.ausfuehren('ALTER TABLE buch ADD COLUMN wunschliste_seit TEXT');
     },
   },
+  {
+    version: 25,
+    beschreibung: 'Jahresbingo: eine Karte je Jahr und eigene Bilder (REQ-181, REQ-182)',
+    // `felder`: JSON-Liste der Felder in Lesereihenfolge (src/domain/bingo.ts); Bilddateien im Ordner „bingo“.
+    anweisungen: [
+      `CREATE TABLE IF NOT EXISTS bingo_karte (
+        jahr INTEGER PRIMARY KEY,
+        groesse INTEGER NOT NULL,
+        gestartet INTEGER NOT NULL,
+        felder TEXT NOT NULL,
+        geaendert TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS bingo_bild (
+        id TEXT PRIMARY KEY NOT NULL,
+        datei TEXT NOT NULL,
+        kopf TEXT NOT NULL,
+        base64 INTEGER NOT NULL,
+        geaendert TEXT NOT NULL
+      )`,
+    ],
+  },
 ];
 
 /**

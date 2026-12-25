@@ -4,6 +4,7 @@
 import type { Buch } from '@/domain/buch';
 import {
   createAnsichtRepository,
+  createBingoRepository,
   createBookRepository,
   createEinstellungRepository,
   createImageStore,
@@ -18,6 +19,7 @@ import {
   type AnsichtRepository,
   type EinstellungRepository,
   type ListenRepository,
+  type BingoRepository,
   type BookRepository,
   type ImageStore,
 } from '@/storage';
@@ -30,6 +32,7 @@ let ansichtSpeicher: AnsichtRepository | undefined;
 let listenSpeicher: ListenRepository | undefined;
 let zitatSpeicher: ZitatRepository | undefined;
 let profilSpeicher: ProfilRepository | undefined;
+let bingoSpeicher: BingoRepository | undefined;
 let regalSpeicher: RegalRepository | undefined;
 let einstellungSpeicher: EinstellungRepository | undefined;
 const regalKopplung = new WeakMap<ListenRepository, RegalRepository>();
@@ -97,6 +100,12 @@ export function standardZitatRepository(): ZitatRepository {
 export function standardProfilRepository(): ProfilRepository {
   profilSpeicher ??= createProfilRepository();
   return profilSpeicher;
+}
+
+/** Bingospeicher der App (REQ-181), eine Instanz für alle Ansichten. */
+export function standardBingoRepository(): BingoRepository {
+  bingoSpeicher ??= createBingoRepository();
+  return bingoSpeicher;
 }
 
 /** Einstellungsspeicher (z. B. Standard-Aussehen neuer Bibliotheken, REQ-148), eine Instanz für alle Ansichten. */

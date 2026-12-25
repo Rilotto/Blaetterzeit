@@ -45,6 +45,20 @@ export const schriftgroesse = (stufe: Schriftstufe): string => `var(${schriftstu
  */
 export const rueckseitenSchriftgroesse = (px: number): string => `${px}px`;
 
+/**
+ * Schriftgröße in einem Bingofeld (REQ-181): wie bei der Rückseite zur Feldgröße passend berechnet
+ * (src/bingo/einpassen.ts). Emojis stehen im festen Verhältnis dazu und schrumpfen mit.
+ */
+export const bingoSchriftgroesse = (px: number): string => `${px}px`;
+export const bingoStandardSchriftPx = 9.5;
+export const bingoEmojiGroesse = (anzahl: number): string => (anzahl > 2 ? '1.45em' : anzahl === 2 ? '1.9em' : '2.1em');
+export const bingoPlusGroesse = '2em';
+/** Emoji im vergrößerten Feld (REQ-183). */
+export const bingoEmojiGrossGroesse = '58px';
+/** Stempel „BINGO!“ (REQ-184) im Verhältnis zur Kartenbreite (cqw), auf der Mini-Karte auch das Datum. */
+export const bingoStempelGroesse = 'min(25cqw, 98px)';
+export const bingoStempelDatumMiniGroesse = '6.6cqw';
+
 /** Zeichensperrung der Stufe „Label“. */
 export const labelSperrung = '0.08em';
 

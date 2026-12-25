@@ -21,6 +21,15 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.18.6',
+    punkte: [
+      { stichwort: 'Bingo', text: 'Leg dir ein Jahresbingo mit eigenen Aufgaben an oder lass den Würfel entscheiden.' },
+      { stichwort: 'Sticker', text: 'Verschönere deine Felder mit Emojis, 24 gezeichneten Stickern oder eigenen Bildern.' },
+      { stichwort: 'BINGO!', text: 'Hast du eine Reihe voll, wird gefeiert. Alle Bingos stehen mit Datum unter der Karte.' },
+      { stichwort: 'Startseite', text: 'Dein Bingo steht kompakt oder groß auf der Startseite, einstellbar im Profil.' },
+    ],
+  },
+  {
     version: '0.18.5',
     punkte: [
       { stichwort: 'Deine Startseite', text: 'Im Profil legst du fest, was auf der Startseite steht und in welcher Reihenfolge.' },

@@ -11,9 +11,9 @@ const buch = (titel: string, seit?: string): Buch => ({ id: titel, titel, status
 
 describe('Startbereiche (REQ-178)', () => {
   it('ordnet neue hinter ihren Vorgänger und ignoriert unbekannte und doppelte', () => {
-    expect(startbereicheOrdnen(undefined)).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat']);
-    expect(startbereicheOrdnen(['zitat', 'jahresziel', 'x', 'lesen', 'lesen', 'woche'])).toEqual(['zitat', 'jahresziel', 'lesen', 'wunschliste', 'woche']);
-    expect(startbereicheOrdnen(['zitat'])).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'zitat']);
+    expect(startbereicheOrdnen(undefined)).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat']);
+    expect(startbereicheOrdnen(['zitat', 'jahresziel', 'x', 'lesen', 'lesen', 'woche'])).toEqual(['zitat', 'jahresziel', 'bingo', 'lesen', 'wunschliste', 'woche']);
+    expect(startbereicheOrdnen(['zitat'])).toEqual(['lesen', 'wunschliste', 'woche', 'jahresziel', 'bingo', 'zitat']);
   });
   it('nie alle ausgeblendet; beschädigte Werte gelten als Standard', async () => {
     expect(sichtbareStartbereiche(standard, standard)).toEqual(standard);

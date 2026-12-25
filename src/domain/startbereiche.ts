@@ -12,6 +12,7 @@ const BEREICHE = [
   { id: 'wunschliste', name: WUNSCHLISTE_NAME },
   { id: 'woche', name: 'Diese Woche' },
   { id: 'jahresziel', name: 'Jahresziel' },
+  { id: 'bingo', name: 'Bingo' },
   { id: 'zitat', name: 'Zitat des Tages' },
 ] as const;
 

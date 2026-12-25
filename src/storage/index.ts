@@ -29,9 +29,14 @@ import type { RegalRepository } from './RegalRepository';
 import { InMemoryRegalRepository } from './InMemoryRegalRepository';
 import { IndexedDbRegalRepository } from './IndexedDbRegalRepository';
 import { RueckfallRegalRepository } from './RueckfallRegalRepository';
+import type { BingoRepository } from './BingoRepository';
+import { InMemoryBingoRepository } from './InMemoryBingoRepository';
+import { IndexedDbBingoRepository } from './IndexedDbBingoRepository';
+import { RueckfallBingoRepository } from './RueckfallBingoRepository';
 
-export type { BookRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository, RegalRepository };
+export type { BingoRepository, BookRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository, RegalRepository };
 export { idListeLesen, idListeSpeichern } from './idListe';
+export { InMemoryBingoRepository } from './InMemoryBingoRepository';
 export { InMemoryRegalRepository } from './InMemoryRegalRepository';
 export { InMemoryZitatRepository } from './InMemoryZitatRepository';
 export { InMemoryProfilRepository } from './InMemoryProfilRepository';
@@ -221,6 +226,32 @@ export function createRegalRepository(): RegalRepository {
   if (typeof indexedDB === 'undefined') return new InMemoryRegalRepository();
   return new RueckfallRegalRepository(async () => {
     const repo = new IndexedDbRegalRepository(indexedDB);
+    await repo.bereit();
+    return repo;
+  }, meldung);
+}
+
+/**
+ * Jahresbingo (REQ-181 bis REQ-186):
+ *  - Android-APK: SQLite (Tabellen `bingo_karte`, `bingo_bild`, Migration 25) und Bilddateien im Ordner „bingo“
+ *  - Web/Prototyp: IndexedDB (Stores `bingoKarten`, `bingoBilder`, Version 17)
+ *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
+ */
+export function createBingoRepository(): BingoRepository {
+  const meldung = (fehler: unknown) => console.warn('Bingospeicher nicht dauerhaft verfügbar:', fehler);
+  if (Capacitor.isNativePlatform()) {
+    return new RueckfallBingoRepository(async () => {
+      const [{ sqliteOeffnen }, { capacitorDateiablage }, { SqliteBingoRepository }] = await Promise.all([
+        import('./sqlite/capacitorSqlite'),
+        import('./capacitorDateiablage'),
+        import('./SqliteBingoRepository'),
+      ]);
+      return new SqliteBingoRepository(await sqliteOeffnen(), capacitorDateiablage);
+    }, meldung);
+  }
+  if (typeof indexedDB === 'undefined') return new InMemoryBingoRepository();
+  return new RueckfallBingoRepository(async () => {
+    const repo = new IndexedDbBingoRepository(indexedDB);
     await repo.bereit();
     return repo;
   }, meldung);
