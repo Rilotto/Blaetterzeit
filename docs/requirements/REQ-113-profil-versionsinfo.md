@@ -20,27 +20,27 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 ## Anforderung (Satzschablone)
 
-- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Autorennamen“ (REQ-156), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Hintergrundbild, Regalbretter, Buchschatten, Deine Startseite, Logo, Autorennamen, Versionsinfo; CEO 2026-11-30, **Auslegung**: „Autorennamen“ an REQ-156 angeglichen). Sie ist gestaltet wie die übrigen Zeilen der Karte, mit Pfeil „›“ hinter der Version (REQ-166).
+- Das System muss in der Karte des Abschnitts „App“ der Seite „Profil“ (REQ-066) als letzte Zeile, unter „Autorennamen“ (REQ-156), eine Zeile „Versionsinfo“ darstellen (Reihenfolge Design, Hintergrundbild, Regalbretter, Charakterkarten, Buchschatten, Deine Startseite, Logo, Autorennamen, Versionsinfo; CEO 2026-11-30, **Auslegung**: „Autorennamen“ an REQ-156 angeglichen). Sie ist gestaltet wie die übrigen Zeilen der Karte, mit Pfeil „›“ hinter der Version (REQ-166).
 - Das System muss in der Zeile rechts die Version der laufenden App anzeigen.
 - Wenn der Nutzer die Zeile antippt, muss das System das Fenster „Versionsinfo“ mit den Änderungen öffnen (REQ-166). Der Nutzer kann die Version in der App nicht ändern.
 - Anzeigeformat (**Auslegung**): „<Hauptversion>.<Nebenversion>“, z. B. „0.11“. Die dritte Stelle (Patch) wird nur angezeigt, wenn sie größer als 0 ist, z. B. „0.11.2“.
 
 **Randbedingung: eine einzige Versionsquelle (Auslegung)**
 - Die Version wird an genau einer Stelle im Projekt gepflegt: im Feld `version` der `package.json`. Die angezeigte Version, der `versionName` der Android-APK und das Release-Tag werden daraus abgeleitet, damit sie nie auseinanderlaufen.
-- Aktueller Stand: 0.18.7, angezeigt „0.18.7“.
+- Aktueller Stand: 0.18.8, angezeigt „0.18.8“.
 
 ## Akzeptanzkriterien
 
 ### AK-1 Zeile „Versionsinfo“ als letzte Zeile
 - **Gegeben** die App ist geöffnet
 - **Wenn** der Nutzer den Menüpunkt „Profil“ antippt
-- **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“
+- **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Charakterkarten“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat einen Pfeil „›“
 
-### AK-2 Aktuelle Version 0.18.7
-- **Gegeben** die zentrale Versionsquelle enthält 0.18.7
+### AK-2 Aktuelle Version 0.18.8
+- **Gegeben** die zentrale Versionsquelle enthält 0.18.8
 - **Wenn** die Seite „Profil“ angezeigt wird
-- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.18.7“
+- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.18.8“
 
 ### AK-3 Anzeigeformat
 - **Gegeben** die zentrale Versionsquelle enthält 0.12.0 bzw. 0.11.2 bzw. 1.0.0
@@ -98,3 +98,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-12-25 | Version 0.18.5. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.5; Zeilenreihenfolge in Anforderung und AK-1 um „Buchschatten“ (REQ-157, bisher nicht nachgezogen) und „Deine Startseite“ (REQ-178) ergänzt. AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-25 | Version 0.18.6. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.6. AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-25 | Version 0.18.7. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.7. AK-3 unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-26 | Version 0.18.8. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.8, Zeile „Charakterkarten“ (REQ-195) in Anforderung und AK-1 ergänzt. AK-3 unverändert. Status unverändert | Anforderungsmanager |

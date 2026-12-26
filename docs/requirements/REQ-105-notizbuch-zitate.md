@@ -25,13 +25,12 @@ CEO (2026-11-24, über den Scrum Master): Im Reiter „Notizbuch“ ein Abschnit
 - Das System muss den Zitattext in der Liste in deutschen Anführungszeichen „…“ anzeigen (CEO, 2026-11-25: „Bei den Zitaten hätte ich gerne die Zitate in Anführungszeichen :)“). **Auslegung:** Die Anführungszeichen gehören nur zur Anzeige. Sie werden nicht gespeichert und erscheinen nicht im Feld „Zitat“ des Blatts. Vom Nutzer selbst eingegebene Anführungszeichen bleiben unverändert.
 
 **Blatt „Zitat“**
-- Antippen von „+ Zitat hinzufügen“ bzw. „+“ öffnet ein Blatt von unten (Muster REQ-063) mit: Feld „Zitat“ (mehrzeilig, ohne Längenbegrenzung wie REQ-049, Pflicht), Feld „Wer sagt es?“ (einzeilig, freier Text, optional), Feld „Seite“ (optional, ganze Zahl ≥ 1, **Auslegung**) und „Sichern“.
+- Antippen von „+ Zitat hinzufügen“ bzw. „+“ öffnet ein Blatt von unten (Muster REQ-063) mit: Feld „Zitat“ (mehrzeilig, ohne Längenbegrenzung wie REQ-049, Pflicht), Feld „Wer sagt es?“ (einzeilig, freier Text, optional, beim Tippen mit Vorschlägen passender Figuren, REQ-197), Feld „Seite“ (optional, ganze Zahl ≥ 1, **Auslegung**) und „Sichern“.
 - Leere Felder zeigen Platzhaltertexte, die kein eingetragener Wert sind (wie REQ-030): „Zitat“ → „Was soll bleiben?“, „Wer sagt es?“ → „Xaden“, „Seite“ → „214“ (CEO-bestätigter Konzeptentwurf, 2026-11-24).
 - „Sichern“ speichert das Zitat dauerhaft zum Buch (ADR-0002) und schließt das Blatt. Ist das Feld „Zitat“ leer oder nur Leerzeichen, oder ist die Seite ungültig, darf das System nichts speichern und muss das betroffene Feld in Primär hervorheben wie bei der ISBN (REQ-063: kein Hinweistext, bis der Nutzer etwas im Feld ändert).
 - Schließen ohne „Sichern“ verwirft die Eingabe.
-- Antippen eines vorhandenen Zitats öffnet dasselbe Blatt, vorbefüllt, mit zusätzlich „Zitat löschen“ unter „Sichern“. „Wer sagt es?“ und „Seite“ lassen sich leeren (REQ-093).
+- Antippen eines vorhandenen Zitats (außer auf einem verknüpften Namen, der die Karte der Figur öffnet, REQ-197) öffnet dasselbe Blatt, vorbefüllt, mit zusätzlich „Zitat löschen“ unter „Sichern“. „Wer sagt es?“ und „Seite“ lassen sich leeren (REQ-093).
 - „Zitat löschen“ zeigt eine Rückfrage mit den Knöpfen „Abbrechen“ und „Löschen“. „Löschen“ löscht das Zitat und schließt das Blatt, „Abbrechen“ lässt alles unverändert.
-- Der Reiter „Figuren & Orte“ bleibt unverändert (REQ-043).
 
 ## Akzeptanzkriterien
 
@@ -93,7 +92,7 @@ CEO (2026-11-24, über den Scrum Master): Im Reiter „Notizbuch“ ein Abschnit
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Freie Notizen (CEO: vorerst nur Zitate).
-- Verknüpfung von „Wer sagt es?“ mit dem Reiter „Figuren & Orte“ (CEO: „gern später mit dem reiter figuren und orte verknüpfen“, To-do-Liste).
+- Verknüpfung von „Wer sagt es?“ mit Figuren: Vorschläge, antippbarer Name, Zitate auf der Karte (REQ-197). Die AKs hier gelten für freien Text.
 
 ## Qualitätsanforderungen
 
@@ -101,7 +100,7 @@ CEO (2026-11-24, über den Scrum Master): Im Reiter „Notizbuch“ ein Abschnit
 
 ## Abhängigkeiten
 
-- **REQ-043:** „Notizbuch“ zeigt bisher „under construction :)“ (Anforderung und AK-8). Das wird für „Notizbuch“ abgelöst, für „Figuren & Orte“ bleibt es.
+- **REQ-043:** „Notizbuch“ zeigt bisher „under construction :)“ (Anforderung und AK-8). Das wird für „Notizbuch“ abgelöst, für „Figuren & Orte“ seit 0.18.8 durch REQ-190.
 - **REQ-049** (Muster Mehrzeilenfeld), **REQ-052, REQ-063, REQ-093, REQ-098, REQ-106, ADR-0002.**
 
 ## Offene Fragen
@@ -116,3 +115,4 @@ CEO (2026-11-24, über den Scrum Master): Im Reiter „Notizbuch“ ein Abschnit
 | 2026-11-24 | Vom CEO bestätigt (wörtlich): „sieht alles super aus! Danke!“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-24 | Details aus dem Konzeptentwurf übernommen, vom CEO bestätigt (wörtlich): „perfekt! Bitte auch so umsetzen“. Platzhalter „Was soll bleiben?“, „Xaden“, „214“ (AK-9 neu). Leeres Zitat wird in Primär hervorgehoben wie bei der ISBN (AK-3). Anzeige je nach Sprecher und Seite (AK-10 neu). Rückfrage mit „Abbrechen“ und „Löschen“ (AK-7). Status unverändert | Anforderungsmanager |
 | 2026-11-25 | Mini-Änderung (leichter Weg): Zitattext in der Liste in deutschen Anführungszeichen „…“. CEO (wörtlich): „Bei den Zitaten hätte ich gerne die Zitate in Anführungszeichen :)“, per Konzeptskizze geklärt. Anforderung und AK-2 ergänzt, Auslegung: nur Anzeige, nicht gespeichert. Status unverändert | Anforderungsmanager |
+| 2026-12-26 | Anpassung 0.18.8 (REQ-197): „Wer sagt es?“ schlägt Figuren vor, verknüpfter Name öffnet die Karte. Anforderung, Abgrenzung und Abhängigkeiten angepasst, AKs unverändert. Status unverändert | Anforderungsmanager |

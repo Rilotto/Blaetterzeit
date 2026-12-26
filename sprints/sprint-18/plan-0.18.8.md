@@ -62,12 +62,12 @@ Anzupassen: REQ-043 (Platzhalter „under construction :)“ entfällt), REQ-105
 ### Zitate (REQ-197)
 - „Wer sagt es?“ schlägt beim Tippen passende Figuren vor (Name oder Beiname, Bild 2:3), dazu „Nur „…“ als Text eintragen“. Auswahl verknüpft; freier Text bleibt möglich; Text ändern löst die Verknüpfung.
 - Verknüpfter Name ist im Notizbuch antippbar und öffnet die Karte; Karte zeigt die Zitate aller sichtbaren Bände mit Band und Seite.
-- Vorhandene Zitate mit genau passendem Namen (ohne Groß-/Kleinschreibung und Randleerzeichen; nur Name, nur wenn eindeutig) werden beim Sichern einer Figur verknüpft. Umbenennen ändert den Namen im Zitat mit.
+- Vorhandene Zitate mit genau passendem Namen (ohne Groß-/Kleinschreibung und Randleerzeichen; nur Name, nur wenn eindeutig) werden beim Sichern einer Figur verknüpft. Ausnahme: Wer „Nur … als Text eintragen“ gewählt hat, bekommt keine automatische Verknüpfung (`Zitat.nurText?: true`, entfällt bei Textänderung oder Verknüpfung). Umbenennen ändert den Namen im Zitat mit.
 
 ### Update-Fenster, Einträge 0.18.8 (Entwurf SM, Freigabe durch CEO offen)
 - **Charakterkarten:** Lege Figuren mit Bildern, Steckbrief und Beziehungen an, für die ganze Saga.
 - **Orte und Szenen:** Halte fest, was wo passiert ist, mit Bildern, Figuren und Buchseite.
-- **Spoilerschutz:** In Band 1 siehst du nur, was bis dahin bekannt ist.
+- **Spoilerschutz:** Figuren, Beziehungen und Szenen erscheinen erst ab dem Band, in dem sie vorkommen.
 - **Kartenstile:** Wähle im Profil zwischen Reisetagebuch, Filmplakat und Sammelkarte.
 - **Zitate:** Verknüpfe deine Zitate mit der Figur, die sie sagt.
 
