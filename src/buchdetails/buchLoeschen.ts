@@ -1,6 +1,7 @@
 // „Buch löschen“ (REQ-127): entfernt ein Buch vollständig, nur über die Repository-Schnittstellen (ADR-0002).
-import { regalRepositoryFuer } from '@/buecher/buchQuelle';
-import type { BookRepository, ImageStore, ListenRepository, RegalRepository, ZitatRepository } from '@/storage';
+import { figurenRepositoryFuer, regalRepositoryFuer } from '@/buecher/buchQuelle';
+import { figurenVorBuchLoeschen, karteLoeschen } from '@/figuren/figurenSpeicher';
+import type { BookRepository, FigurenRepository, ImageStore, ListenRepository, RegalRepository, ZitatRepository } from '@/storage';
 import { BILDBEREICHE } from '@/storage';
 import { bildAenderungEinreihen } from './bildWarteschlange';
 
@@ -14,15 +15,20 @@ export interface LoeschSpeicher {
   zitatRepository: ZitatRepository;
   /** Regale der Bibliotheken (REQ-132); ohne Angabe der zum Listenspeicher gehörende. */
   regalRepository?: RegalRepository;
+  /** Figuren und Orte (REQ-190); ohne Angabe der zum Listenspeicher gehörende. */
+  figurenRepository?: FigurenRepository;
 }
 
 /**
  * Entfernt das Buch dauerhaft: Zitate (Notizbuch), Zugehörigkeiten zu Listen (Sagas, Sammlungen, Bibliotheken;
  * die Listen selbst bleiben), alle Bilder samt Ausgangsbildern (REQ-168, REQ-169) und zuletzt die Buchdaten selbst (mit Rezension,
  * Bewertung und Lesefortschritt, die zum Buch gehören). Die Buchdaten kommen zuletzt, damit nach einem Fehler in
- * einem früheren Schritt das Buch noch sichtbar ist und erneut gelöscht werden kann.
+ * einem früheren Schritt das Buch noch sichtbar ist und erneut gelöscht werden kann. Figuren und Orte einer Saga bleiben
+ * (REQ-190); ihr Abgleich kommt zuerst, solange Titel, Band und Zugehörigkeit noch da sind.
  */
 export async function buchLoeschen(buchId: string, s: LoeschSpeicher): Promise<void> {
+  const figuren = s.figurenRepository ?? figurenRepositoryFuer(s.listenRepository);
+  const nurDiesesBuch = await figurenVorBuchLoeschen(buchId, { figuren, listen: s.listenRepository, buecher: s.repository });
   const zitate = await s.zitatRepository.vonBuch(buchId);
   for (const z of zitate) await s.zitatRepository.entfernen(z.id);
   const zugehoerigkeiten = await s.listenRepository.zugehoerigkeiten();
@@ -33,5 +39,6 @@ export async function buchLoeschen(buchId: string, s: LoeschSpeicher): Promise<v
   await bildAenderungEinreihen(s.bildspeicher, buchId, async () => {
     for (const bereich of BILDBEREICHE) await s.bildspeicher.remove(buchId, bereich);
   });
+  for (const id of nurDiesesBuch) await karteLoeschen(id, figuren, s.zitatRepository);
   await s.repository.remove(buchId);
 }

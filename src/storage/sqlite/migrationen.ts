@@ -393,6 +393,32 @@ export const MIGRATIONEN: readonly Migration[] = [
       )`,
     ],
   },
+  {
+    version: 26,
+    beschreibung: 'Figuren, Orte, Beziehungen und ihre Bilder (REQ-190 bis REQ-194), Zitat mit Figur bzw. nur als Text (REQ-197)',
+    // `daten`: Karte bzw. Beziehung als JSON (src/domain/figuren.ts); Bilddateien im Ordner „figuren“.
+    anweisungen: [
+      `CREATE TABLE IF NOT EXISTS figuren_karte (
+        id TEXT PRIMARY KEY NOT NULL,
+        daten TEXT NOT NULL,
+        geaendert TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS figuren_beziehung (
+        id TEXT PRIMARY KEY NOT NULL,
+        daten TEXT NOT NULL,
+        geaendert TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS figuren_bild (
+        id TEXT PRIMARY KEY NOT NULL,
+        datei TEXT NOT NULL,
+        kopf TEXT NOT NULL,
+        base64 INTEGER NOT NULL,
+        geaendert TEXT NOT NULL
+      )`,
+      'ALTER TABLE zitat ADD COLUMN figur_id TEXT',
+      'ALTER TABLE zitat ADD COLUMN nur_text INTEGER',
+    ],
+  },
 ];
 
 /**

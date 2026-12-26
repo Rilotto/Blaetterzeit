@@ -22,7 +22,8 @@
  * REQ-178: ausgeblendete Bereiche der Startseite und Reihenfolge aller Bereiche als JSON-Listen (src/domain/startbereiche.ts),
  * REQ-179: Sortierung der Wunschliste, "az" oder "neueste",
  * REQ-180: Reihenfolge der Filterpillen als JSON-Liste der Filter-IDs,
- * REQ-185: Ansicht des Bingos auf der Startseite, "kompakt" oder "gross".
+ * REQ-185: Ansicht des Bingos auf der Startseite, "kompakt" oder "gross",
+ * REQ-195: Kartenstil der Figuren, Orte und Szenen, z. B. "reisetagebuch" (src/domain/figuren.ts).
  */
 export const EINSTELLUNG_SCHLUESSEL = [
   'farbdesign',
@@ -56,6 +57,7 @@ export const EINSTELLUNG_SCHLUESSEL = [
   'wunschlisteSortierung',
   'filterReihenfolge',
   'startBingoAnsicht',
+  'kartenstil',
 ] as const;
 
 export type EinstellungSchluessel = (typeof EINSTELLUNG_SCHLUESSEL)[number];

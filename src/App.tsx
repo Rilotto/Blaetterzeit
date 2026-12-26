@@ -4,7 +4,8 @@ import UpdateHinweis from '@/aenderungen/UpdateHinweis';
 import { einstellungsstandLesen, type Einstellungsstand } from '@/aenderungen/updatePruefen';
 import { DesignAnbieter, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
 import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
-import { regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository as standardSammelEinstellungen, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
+import { figurenAbgleichen, figurenBilderAufraeumen } from '@/figuren/figurenSpeicher';
+import { figurenRepositoryFuer, regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository as standardSammelEinstellungen, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
 import Hauptnavigation from '@/navigation/Hauptnavigation';
 import { startMenuePunkt, type MenuePunktId, type NavigationsZiel } from '@/navigation/menu';
@@ -126,6 +127,10 @@ function GestarteteApp({ repo, jetzt, bildspeicher }: { repo: EinstellungReposit
   useEffect(() => {
     void (async () => {
       const listen = standardListenRepository();
+      const figuren = figurenRepositoryFuer(listen);
+      // Figuren und Orte (REQ-190): Versäumtes eines abgebrochenen Laufs nachholen. Beides meldet Fehler selbst.
+      void figurenAbgleichen({ figuren, listen, buecher: standardRepository });
+      void figurenBilderAufraeumen(figuren);
       await sammelbibliothekEinrichten({ buecher: await standardRepository(), listen, regale: regalRepositoryFuer(listen), einstellungen: standardSammelEinstellungen() });
     })().catch((fehler: unknown) => console.warn('Sammelbibliothek konnte nicht eingerichtet werden:', fehler));
   }, []);

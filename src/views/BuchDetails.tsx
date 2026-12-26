@@ -9,7 +9,7 @@ import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
 import type { Ecken } from '@/bild/entzerren';
-import { standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
+import { figurenRepositoryFuer, standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
 import Auswahlmenue, { type MenueAktion } from '@/buchdetails/Auswahlmenue';
 import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
@@ -46,6 +46,7 @@ import { autorSetzen, autorText as autorTextIn, hatAutor, STANDARD_AUTORFORMAT }
 import { useAutorText, useDesign } from '@/design/designwahl';
 import type { KatalogArt } from '@/domain/katalog';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
+import { figurenAbgleichen } from '@/figuren/figurenSpeicher';
 import BlattZuListe from '@/listen/BlattZuListe';
 import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher } from '@/bild/galerie';
 import { useListen } from '@/listen/gemeinsam';
@@ -1011,6 +1012,8 @@ export default function BuchDetails({
           }}
           onGesichert={() => {
             setListenBlatt(null);
+            // Figuren und Orte folgen den Sagas (REQ-190).
+            void figurenAbgleichen({ figuren: figurenRepositoryFuer(listenRepo), listen: listenRepo, buecher: repository ?? standardRepository });
             void listenNeuLaden();
           }}
           onSchliessen={() => setListenBlatt(null)}
