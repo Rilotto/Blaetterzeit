@@ -1,40 +1,32 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Ceo, Linie } from '@/bibliothek/Symbole';
 import BlattUnten from '@/buchdetails/BlattUnten';
-import { MATERIAL_PFADE } from '@/assets/material-symbols/pfade';
-import { abstand, figurenFarbe, tippflaeche } from '@/theme';
+import { useDesign } from '@/design/designwahl';
+import { abstand } from '@/theme';
+import { Ausschnitt } from './bausteine';
 import { Bilderleiste, Bildstellen } from './Bilderleiste';
 import Grossansicht from './Grossansicht';
 import { kartenInhalt, type KartenInhalt } from './karteninhalt';
-import { KARTENSTIL_BAUSTEINE } from './kartenstile';
+import { inhaltStil, KARTENSTIL_BAUSTEINE } from './kartenstile';
+import { Goldrand } from './Schimmer';
+import { HerzKnopf, kartenAkzent, symbolStil } from './stile/gemeinsam';
 import type { FigurenBereit, KartenZiel } from './useFiguren';
 
-const symbolStil: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: tippflaeche,
-  height: tippflaeche,
-  margin: 0,
-  padding: 0,
-  border: 'none',
-  background: 'none',
-  color: 'inherit',
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-};
-
-/** Herz im Umriss bzw. gefüllt. */
-function Herz({ an }: { an: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 -960 960 960" width={24} height={24} style={{ display: 'block', overflow: 'visible' }}>
-      <path d={MATERIAL_PFADE.herz} fill={an ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={60} strokeLinejoin="round" />
-    </svg>
-  );
-}
+/** Breite des Goldrands um das Blatt einer Lieblingsfigur (REQ-196). */
+const GOLDRAND = 3;
 
 /** Inhalt einer Karte im gewählten Stil, mit Bildern und Großansicht. */
-function KartenAnsicht({ f, inhalt, scroll, merken }: { f: FigurenBereit; inhalt: KartenInhalt; scroll: number; merken: (scroll: () => number) => void }) {
+function KartenAnsicht({ f, inhalt, scroll, merken, umschalten, ueberlagerung }: {
+  f: FigurenBereit;
+  inhalt: KartenInhalt;
+  scroll: number;
+  merken: (scroll: () => number) => void;
+  umschalten: () => void;
+  /** Hier entsteht die Großansicht, damit sie über dem ganzen Blatt liegt. */
+  ueberlagerung: Element | null;
+}) {
+  const { farbdesign } = useDesign();
   const [stelle, setStelle] = useState(0);
   const [gross, setGross] = useState(false);
   const wurzel = useRef<HTMLDivElement>(null);
@@ -52,14 +44,21 @@ function KartenAnsicht({ f, inhalt, scroll, merken }: { f: FigurenBereit; inhalt
   }, []);
 
   const mitBild = inhalt.bilder.length > 0;
+  const weiteres = inhalt.bilder.length > 1 ? inhalt.bilder[(aktiv + 1) % inhalt.bilder.length] : undefined;
   return (
     <div ref={wurzel} style={{ paddingBottom: `calc(${abstand('xl')} + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))` }}>
       <Inhalt
         inhalt={inhalt}
         bild={mitBild ? <Bilderleiste bilder={inhalt.bilder} aktiv={aktiv} onAktiv={setStelle} onAntippen={() => setGross(true)} verhaeltnis={inhalt.verhaeltnis} name={inhalt.name} laden={f.ausschnitt} /> : null}
         seitenanzeige={inhalt.bilder.length > 1 ? <Bildstellen anzahl={inhalt.bilder.length} aktiv={aktiv} /> : null}
+        weiteresBild={weiteres ? <Ausschnitt bild={weiteres} name={inhalt.name} laden={f.ausschnitt} verhaeltnis={inhalt.verhaeltnis} radius={0} schatten={false} /> : undefined}
+        akzent={kartenAkzent(f.stand.stil, farbdesign)}
+        farbdesign={farbdesign}
+        herz={inhalt.art === 'figur' ? { an: inhalt.liebling, umschalten } : undefined}
       />
-      {gross && mitBild ? <Grossansicht bilder={inhalt.bilder} aktiv={aktiv} onAktiv={setStelle} name={inhalt.name} laden={f.ganzesBild} onSchliessen={() => setGross(false)} /> : null}
+      {gross && mitBild && ueberlagerung
+        ? createPortal(<Grossansicht bilder={inhalt.bilder} aktiv={aktiv} onAktiv={setStelle} name={inhalt.name} laden={f.ganzesBild} onSchliessen={() => setGross(false)} />, ueberlagerung)
+        : null}
     </div>
   );
 }
@@ -76,6 +75,8 @@ export default function KartenBlatt({ f }: { f: FigurenBereit }) {
   const lesen = useRef<() => number>(() => 0);
   const schaltet = useRef(false);
   const [herzFehler, setHerzFehler] = useState(false);
+  const [ueberlagerung, setUeberlagerung] = useState<Element | null>(null);
+  const { farbdesign } = useDesign();
   if (!inhalt) return null;
 
   const oeffnen = (z: KartenZiel) => {
@@ -99,50 +100,63 @@ export default function KartenBlatt({ f }: { f: FigurenBereit }) {
   };
 
   const stil = KARTENSTIL_BAUSTEINE[f.stand.stil];
+  // Ohne Polaroid liegt der Goldschimmer auch im Reisetagebuch um das Blatt.
+  const goldrand = inhalt.liebling && (f.stand.stil === 'filmplakat' || (f.stand.stil === 'reisetagebuch' && inhalt.bilder.length === 0)) ? GOLDRAND : 0;
   return (
-    <BlattUnten
-      titel={inhalt.name}
-      onSchliessen={f.schliessen}
-      vorSchliessen={(weg) => {
-        if (weg === 'schliessen' || tiefe <= 1) return true;
-        f.zurueck();
-        return false;
-      }}
-      ziehbar
-      nurInhaltScrollt
-      hoch
-      attribute={{ 'data-kartenansicht': inhalt.art, 'data-stil': f.stand.stil }}
-      stil={{ paddingBottom: 0, ...stil.flaeche }}
-      kopf={(schliessen) => (
-        <div style={{ display: 'flex', flexShrink: 0, justifyContent: 'flex-end', margin: `calc(-1 * ${abstand('s')}) calc(-1 * ${abstand('m')}) 0 0`, color: stil.symbolfarbe ?? figurenFarbe('kopfSymbol') }}>
-          {inhalt.art === 'figur' ? (
-            <button type="button" data-karte-herz="" aria-label="Lieblingsfigur" aria-pressed={inhalt.liebling} onClick={() => void umschalten()} style={{ ...symbolStil, ...(inhalt.liebling ? { color: stil.herzfarbe ?? figurenFarbe('herz') } : {}) }}>
-              <Herz an={inhalt.liebling} />
-            </button>
-          ) : null}
-          <button type="button" data-karte-stift="" aria-label="Ändern" onClick={() => f.setBlatt(ziel)} style={symbolStil}>
-            <Linie name="stift" groesse={24} />
-          </button>
-          <button type="button" data-karte-schliessen="" aria-label="Schließen" onClick={schliessen} style={symbolStil}>
-            <Ceo name="x" farbe="currentColor" groesse={20} />
-          </button>
-        </div>
-      )}
-    >
-      {herzFehler ? (
-        <p role="alert" data-figuren-fehler="" style={{ margin: 0, textAlign: 'center' }}>
-          Das ließ sich nicht speichern. Versuch es bitte noch einmal.
-        </p>
-      ) : null}
-      <KartenAnsicht
-        key={`${tiefe}:${ziel.id}`}
-        f={mitStapel}
-        inhalt={kartenInhalt(mitStapel, ziel) ?? inhalt}
-        scroll={positionen.current[tiefe] ?? 0}
-        merken={(scroll) => {
-          lesen.current = scroll;
+    <>
+      <BlattUnten
+        titel={inhalt.name}
+        onSchliessen={f.schliessen}
+        vorSchliessen={(weg) => {
+          if (weg === 'schliessen' || tiefe <= 1) return true;
+          f.zurueck();
+          return false;
         }}
-      />
-    </BlattUnten>
+        ziehbar
+        nurInhaltScrollt
+        hoch
+        attribute={{ 'data-kartenansicht': inhalt.art, 'data-stil': f.stand.stil, ...(stil.aufFlaeche ? { 'data-karte-grund': '' } : {}) }}
+        stil={{ paddingBottom: 0, ...stil.flaeche, ...(goldrand ? { overflowY: 'visible' } : {}) }}
+        griffFarbe={stil.symbolfarbe}
+        inhaltStil={inhaltStil(stil.randlos, goldrand)}
+        hintergrund={
+          goldrand ? <Goldrand schimmer="blatt" lang radius={28} breite={goldrand} fuellend stil={{ position: 'absolute', inset: 0, zIndex: -1, borderRadius: '28px 28px 0 0' }} innenStil={{ ...stil.flaeche, borderRadius: '25px 25px 0 0' }} /> : null
+        }
+        kopf={(schliessen) => (
+          <div style={{ position: 'relative', zIndex: 1, flexShrink: 0, color: stil.symbolfarbe }}>
+            <div style={{ display: 'flex', margin: `calc(-1 * ${abstand('s')}) calc(-1 * ${abstand('m')}) 0` }}>
+              {inhalt.art === 'figur' && stil.herzfarbe !== null ? (
+                <HerzKnopf an={inhalt.liebling} umschalten={() => void umschalten()} stil={inhalt.liebling ? { color: stil.herzfarbe ?? kartenAkzent(f.stand.stil, farbdesign) } : undefined} />
+              ) : null}
+              <span style={{ flex: '1 1 auto' }} />
+              <button type="button" data-karte-stift="" aria-label="Ändern" onClick={() => f.setBlatt(ziel)} style={symbolStil}>
+                <Linie name="stift" groesse={24} />
+              </button>
+              <button type="button" data-karte-schliessen="" aria-label="Schließen" onClick={schliessen} style={symbolStil}>
+                <Ceo name="x" farbe="currentColor" groesse={20} />
+              </button>
+            </div>
+            {herzFehler ? (
+              <p role="alert" data-figuren-fehler="" style={{ margin: 0, textAlign: 'center' }}>
+                Das ließ sich nicht speichern. Versuch es bitte noch einmal.
+              </p>
+            ) : null}
+          </div>
+        )}
+      >
+        <KartenAnsicht
+          key={`${tiefe}:${ziel.id}`}
+          f={mitStapel}
+          inhalt={kartenInhalt(mitStapel, ziel) ?? inhalt}
+          scroll={positionen.current[tiefe] ?? 0}
+          merken={(scroll) => {
+            lesen.current = scroll;
+          }}
+          umschalten={() => void umschalten()}
+          ueberlagerung={ueberlagerung}
+        />
+      </BlattUnten>
+      <div ref={setUeberlagerung} />
+    </>
   );
 }

@@ -29,6 +29,7 @@ export type SteckbriefId = (typeof STECKBRIEF)[number]['id'];
 
 export const KARTENSTILE = ['reisetagebuch', 'filmplakat', 'sammelkarte'] as const;
 export type Kartenstil = (typeof KARTENSTILE)[number];
+export const KARTENSTIL_NAMEN: Record<Kartenstil, string> = { reisetagebuch: 'Reisetagebuch', filmplakat: 'Filmplakat', sammelkarte: 'Sammelkarte' };
 /** Gespeicherter Kartenstil (Einstellung `kartenstil`, REQ-195); fehlend oder unbekannt: Reisetagebuch. */
 export const kartenstilAus = (wert: string | undefined): Kartenstil => KARTENSTILE.find((s) => s === wert) ?? 'reisetagebuch';
 

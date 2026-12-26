@@ -1863,3 +1863,85 @@ export const grossansichtFarben = {
   schrift: "#FFFFFF",
   zaehler: "#D8CFC4",
 } as const;
+
+/**
+ * Feste Farben der Kartenstile (REQ-195). Papier, Plakatgrund und Goldrahmen sehen in jedem Farbdesign gleich aus.
+ * `akzent` gilt, wenn „Primär“ auf `vergleich` keinen Kontrast von 4,5 : 1 erreicht (src/figuren/stile/gemeinsam.tsx).
+ */
+export const kartenFarben = {
+  reisetagebuch: {
+    grund: "#F4EAD4",
+    papier:
+      "radial-gradient(circle at 20% 10%, #FFFAF0 0, transparent 50%), radial-gradient(circle at 90% 80%, #E9D9BA 0, transparent 45%)",
+    /** Dunkelste Stelle des Papiers. */
+    vergleich: "#E9D9BA",
+    akzent: "#76312C",
+    text: "#392F25",
+    nebentext: "#6B5849",
+    linie: "#B59F7D",
+    bildFlaeche: "#E6D8BB",
+    zettel: "#FFFDF8",
+    bunteZettel: ["#FFFDF8", "#ECD3CC", "#D8E0CF", "#F3E3B8"],
+    notiz: "#F9EECB",
+    notizLinie: "#DCC994",
+    klebebandRot: "#C98F86",
+    klebebandGruen: "#8FA58A",
+    schatten: "#392F25",
+    siegelTief: "#00000045",
+    siegelHoch: "#FFFFFF38",
+    siegelSchrift: "#F3D9D2",
+  },
+  filmplakat: {
+    grund: "#1F1216",
+    vergleich: "#1F1216",
+    akzent: "#F0CDB6",
+    text: "#FFFFFF",
+    nebentext: "#D3B7AC",
+    linie: "#FFFFFF2E",
+    bildFlaeche: "#3A2329",
+    pilleRahmen: "#FFFFFF88",
+    pilleFlaeche: "#00000033",
+    /** Übergang vom Bild in den Grund. */
+    verlauf: "linear-gradient(#1F121600 46%, #1F1216D9 82%, #1F1216 99%), linear-gradient(#1A121699, #1A121600 18%)",
+    verlaufQuer: "linear-gradient(#1F121600 40%, #1F1216D9 82%, #1F1216 99%), linear-gradient(#1A121699, #1A121600 34%)",
+    /** Kopf über gescrolltem Inhalt. */
+    kopf: "linear-gradient(#1F1216 62%, #1F121600)",
+    ohneBild: "radial-gradient(circle at 78% 0, #6A3A40 0, #1F121600 62%)",
+    schriftSchatten: "0 1px 14px #1F1216B3",
+  },
+  sammelkarte: {
+    grund: "#4C1F1D",
+    wand: "radial-gradient(circle at 50% 38%, #8A4A42 0, #4C1F1D 62%, #351413 100%)",
+    symbol: "#F3DFC8",
+    goldlinie: "#C9A23F",
+    abzeichenRand: "#E9CF87",
+    abzeichenSchrift: "#FBEED2",
+    herzRand: "#FFFFFF",
+    seitenanzeige: "#FFFFFF",
+    schatten: "0 18px 38px #00000099",
+    glanz: "linear-gradient(118deg, #FFFFFF00 30%, #FFFFFF55 42%, #FFE9B833 48%, #FFE9B800 58%)",
+  },
+} as const;
+
+/** Goldschimmer am Rand von Lieblingsfiguren (REQ-196), unabhängig vom Farbdesign. */
+export const schimmerFarben = {
+  rand: "linear-gradient(135deg, #E3C579, #B98F3A 32%, #ECD596 55%, #B48A36 78%, #DFC072)",
+  glanz:
+    "conic-gradient(#FFF8DC00 0 18%, #FFF3C9AA 30%, #FFFDF3 36%, #FFF3C9AA 42%, #FFF8DC00 54% 72%, #FFF3C955 82%, #FFF8DC00 92%)",
+  schein: "0 0 16px 2px #DCB14ECC, 0 0 34px 5px #E6C46A66",
+} as const;
+
+/** Neutrale Zeichnung in den Vorschauen des Fensters „Charakterkarten“ (REQ-195). */
+export const kartenVorschauFarben = {
+  himmelOben: "#4B4560",
+  himmelMitte: "#8A6A7C",
+  himmelUnten: "#C99B86",
+  mond: "#FBEED2",
+  berge: "#2A3350",
+  haar: "#3A2520",
+  haut: "#DDB096",
+  gewand: "#66303A",
+  band: "#76312C",
+  gold: "#C9A23F",
+  karte: "#FAF6EB",
+} as const;

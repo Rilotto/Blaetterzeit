@@ -11,6 +11,7 @@ import {
   type Figur,
   type KartenBild,
   type Ort,
+  type SteckbriefId,
   type Szene,
 } from '@/domain/figuren';
 import { seitenText, zitatAnzeige } from '@/domain/zitat';
@@ -23,11 +24,13 @@ import type { FigurenBereit, KartenZiel } from './useFiguren';
 /** Eigenschaften für `<button {...knopf}>`: Kennung und Antippen. */
 export type Knopf = { onClick: () => void } & Record<`data-${string}`, string>;
 
-/** Antippbare andere Karte. `bild` füllt die Breite seines Elternelements (Figuren 2:3, Orte 3:2). */
+/** Antippbare andere Karte. */
 export interface Verweis {
   id: string;
   name: string;
-  bild: ReactNode;
+  /** Füllt die Breite seines Elternelements (Figuren 2:3, Orte 3:2); ohne Bild der Anfangsbuchstabe. */
+  bild: (radius?: number) => ReactNode;
+  mitBild: boolean;
   knopf: Knopf;
 }
 
@@ -53,7 +56,7 @@ export interface SzeneInhalt {
 
 /** Abschnitt der Karte; das umschließende Element bekommt `abschnittAttribute(abschnitt)`. Ohne `titel` keine Überschrift. */
 export type KartenAbschnitt = { titel?: string } & (
-  | { art: 'zeilen'; id: 'steckbrief'; zeilen: { name: string; wert: string }[] }
+  | { art: 'zeilen'; id: 'steckbrief'; zeilen: { name: string; wert: string; feld?: SteckbriefId }[] }
   | { art: 'worte'; id: 'eigenschaften'; worte: string[] }
   | { art: 'text'; id: 'beschreibung' | 'eindruck' | 'wunschbesetzung'; text: string }
   | { art: 'beziehungen'; id: 'beziehungen'; eintraege: BeziehungInhalt[] }
@@ -68,8 +71,12 @@ export interface KartenInhalt {
   id: string;
   name: string;
   liebling: boolean;
-  /** Unter dem Namen: Beinamen, Rolle bzw. Art des Ortes. */
-  unterzeilen: string[];
+  /** Nur Figur. */
+  beinamen?: string;
+  /** Rolle der Figur bzw. Art des Ortes. */
+  rolle?: string;
+  /** „Band 1“ bzw. Titel des Buches, in dem Figur, Ort oder Szene zuerst vorkommt; für die Bildunterschrift. */
+  seit: string;
   /** Nur Szene: „Band 2, S. 87“. */
   stelle?: string;
   /** Nur Szene: ihr Ort. */
@@ -90,7 +97,8 @@ export function kartenInhalt(f: FigurenBereit, ziel: KartenZiel): KartenInhalt |
   const verweis = (k: Figur | Ort): Verweis => ({
     id: k.id,
     name: k.name,
-    bild: <Ausschnitt bild={k.bilder[0]} name={k.name} laden={f.ausschnitt} verhaeltnis={k.art === 'figur' ? HOCH : QUER} radius={10} buchstabe="abschnitt" />,
+    bild: (radius = 10) => <Ausschnitt bild={k.bilder[0]} name={k.name} laden={f.ausschnitt} verhaeltnis={k.art === 'figur' ? HOCH : QUER} radius={radius} buchstabe="abschnitt" schatten={radius > 0} />,
+    mitBild: k.bilder.length > 0,
     knopf: { 'data-karte-verweis': k.id, onClick: () => f.oeffnen({ art: k.art, id: k.id }) },
   });
   const szene = (s: Szene, ort: Ort, mitOrt: boolean): SzeneInhalt => ({
@@ -99,7 +107,7 @@ export function kartenInhalt(f: FigurenBereit, ziel: KartenZiel): KartenInhalt |
     text: s.text,
     stelle: stelle(s.buch, s.seite),
     ...(mitOrt ? { ort: ort.name } : {}),
-    ...(s.bilder[0] ? { bild: <Ausschnitt bild={s.bilder[0]} name={s.titel} laden={f.ausschnitt} verhaeltnis={QUER} radius={8} schatten={false} /> } : {}),
+    ...(s.bilder[0] ? { bild: <Ausschnitt bild={s.bilder[0]} name={s.titel} laden={f.ausschnitt} verhaeltnis={QUER} radius={0} schatten={false} /> } : {}),
     knopf: { 'data-szene': s.id, onClick: () => f.oeffnen({ art: 'szene', ortId: ort.id, id: s.id }) },
   });
   const bekannt = (szenen: readonly Szene[]) => szenen.filter((s) => giltIn(s.buch, buch, buecher));
@@ -119,7 +127,7 @@ export function kartenInhalt(f: FigurenBereit, ziel: KartenZiel): KartenInhalt |
       id: s.id,
       name: s.titel,
       liebling: false,
-      unterzeilen: [],
+      seit: stelle(s.buch),
       stelle: stelle(s.buch, s.seite),
       ort: verweis(ort),
       bilder: s.bilder,
@@ -136,7 +144,8 @@ export function kartenInhalt(f: FigurenBereit, ziel: KartenZiel): KartenInhalt |
       id: ort.id,
       name: ort.name,
       liebling: false,
-      unterzeilen: ort.ortsart ? [ort.ortsart] : [],
+      rolle: ort.ortsart,
+      seit: stelle(ort.erstes),
       bilder: ort.bilder,
       verhaeltnis: QUER,
       abschnitte: [
@@ -167,7 +176,9 @@ export function kartenInhalt(f: FigurenBereit, ziel: KartenZiel): KartenInhalt |
     id: figur.id,
     name: figur.name,
     liebling: figur.liebling === true,
-    unterzeilen: [figur.beinamen, figur.rolle].filter((x): x is string => x !== undefined),
+    beinamen: figur.beinamen,
+    rolle: figur.rolle,
+    seit: stelle(figur.erstes),
     bilder: figur.bilder,
     verhaeltnis: HOCH,
     abschnitte: [
@@ -175,7 +186,7 @@ export function kartenInhalt(f: FigurenBereit, ziel: KartenZiel): KartenInhalt |
         art: 'zeilen',
         id: 'steckbrief',
         zeilen: [
-          ...STECKBRIEF.flatMap((s) => (figur.steckbrief[s.id] ? [{ name: s.text, wert: figur.steckbrief[s.id]! }] : [])),
+          ...STECKBRIEF.flatMap((s) => (figur.steckbrief[s.id] ? [{ name: s.text, wert: figur.steckbrief[s.id]!, feld: s.id }] : [])),
           ...figur.eigene,
           ...(status ? [{ name: 'Status', wert: status }] : []),
           { name: 'Erstes Auftreten', wert: stelle(figur.erstes) },

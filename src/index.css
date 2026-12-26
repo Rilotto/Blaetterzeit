@@ -167,6 +167,33 @@ button::before,
   }
 }
 
+/* Goldschimmer der Lieblingsfiguren (REQ-196): Glanz läuft um den Rand, Schein schwillt an und ab. */
+@keyframes bz-schimmer-lauf {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes bz-schimmer-schein {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-schimmer] > *,
+  [data-schimmer] [data-schimmer-glanz] {
+    animation: none !important;
+  }
+}
+
+/* Anfangsbuchstabe im Siegel des Reisetagebuchs (REQ-195): reine Zierde, daher nicht im Text der Karte. */
+[data-siegel]::after {
+  content: attr(data-siegel);
+}
+
 /* Gezeichnete Bingo-Sticker (REQ-182): Teile der Klasse „f“ sind in der Linienfarbe gefüllt. */
 [data-bingo-zeichnung] .f {
   fill: currentColor;

@@ -24,7 +24,8 @@ export function Ausschnitt({ bild, url, name, laden, verhaeltnis, radius = 14, b
   url?: string;
   name: string;
   laden: LadeBild;
-  verhaeltnis: number;
+  /** Ohne Angabe füllt das Bild auch die Höhe des Elternelements. */
+  verhaeltnis?: number;
   radius?: number;
   buchstabe?: Schriftstufe;
   schatten?: boolean;
@@ -51,7 +52,7 @@ export function Ausschnitt({ bild, url, name, laden, verhaeltnis, radius = 14, b
         alignItems: 'center',
         justifyContent: 'center',
         width: '100%',
-        aspectRatio: String(verhaeltnis),
+        ...(verhaeltnis === undefined ? { height: '100%' } : { aspectRatio: String(verhaeltnis) }),
         borderRadius: `${radius}px`,
         overflow: 'hidden',
         backgroundColor: figurenFarbe('bildFlaeche'),

@@ -21,6 +21,16 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.18.8',
+    punkte: [
+      { stichwort: 'Charakterkarten', text: 'Lege Figuren mit Bildern, Steckbrief und Beziehungen an, für die ganze Saga.' },
+      { stichwort: 'Orte und Szenen', text: 'Halte fest, was wo passiert ist, mit Bildern, Figuren und Buchseite.' },
+      { stichwort: 'Spoilerschutz', text: 'Figuren, Beziehungen und Szenen erscheinen erst ab dem Band, in dem sie vorkommen.' },
+      { stichwort: 'Kartenstile', text: 'Wähle im Profil zwischen Reisetagebuch, Filmplakat und Sammelkarte.' },
+      { stichwort: 'Zitate', text: 'Verknüpfe deine Zitate mit der Figur, die sie sagt.' },
+    ],
+  },
+  {
     version: '0.18.7',
     punkte: [
       { stichwort: 'Filter', text: 'Finde Bücher nach Genre, Tropes, Format, Sternen und mehr. Tippe dafür auf den Trichter neben der Suche.' },

@@ -7,6 +7,7 @@ import { abschnittKopfStil } from '@/buchdetails/reiter/rezension';
 import type { Karte } from '@/domain/figuren';
 import { abstand, figurenFarbe, tippflaeche, textstufe, ueberschriftAttr } from '@/theme';
 import { Ausschnitt, HOCH, kachelStil, QUER } from './bausteine';
+import { Goldrand } from './Schimmer';
 import type { Figurensteuerung } from './useFiguren';
 
 const ABSCHNITTE = [
@@ -49,8 +50,16 @@ export default function FigurenBereich({ f }: { f: Figurensteuerung }) {
                 return (
                   <button key={k.id} type="button" data-karte={k.id} data-liebling={liebling ? 'true' : undefined} onClick={() => oeffnen(k)} style={kachelStil}>
                     <span style={{ position: 'relative', display: 'block' }}>
-                      <Ausschnitt bild={k.bilder[0]} name={k.name} laden={f.ausschnitt} verhaeltnis={a.verhaeltnis} />
-                      {liebling ? <LieblingsHerz /> : null}
+                      {liebling ? (
+                        <>
+                          <Goldrand schimmer="bild" radius={14} breite={3} fuellend stil={{ aspectRatio: String(a.verhaeltnis) }}>
+                            <Ausschnitt bild={k.bilder[0]} name={k.name} laden={f.ausschnitt} radius={11} schatten={false} />
+                          </Goldrand>
+                          <LieblingsHerz />
+                        </>
+                      ) : (
+                        <Ausschnitt bild={k.bilder[0]} name={k.name} laden={f.ausschnitt} verhaeltnis={a.verhaeltnis} />
+                      )}
                     </span>
                     <span style={{ display: 'block', marginTop: abstand('s'), ...textstufe('text'), fontWeight: 600, lineHeight: 1.25, overflowWrap: 'break-word' }}>{k.name}</span>
                   </button>

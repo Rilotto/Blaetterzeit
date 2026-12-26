@@ -18,6 +18,12 @@ interface Props {
   kopf?: (schliessen: () => void) => ReactNode;
   /** Zusätzliche Gestaltung der Blattfläche. */
   stil?: CSSProperties;
+  /** Ebenen hinter dem Inhalt, z. B. der Goldrand einer Lieblingsfigur (REQ-196). */
+  hintergrund?: ReactNode;
+  /** Zusätzliche Gestaltung des scrollenden Inhalts (nur mit `nurInhaltScrollt`). */
+  inhaltStil?: CSSProperties;
+  /** Farbe des Ziehgriffs, zurückhaltend dargestellt; ohne Angabe die der Blätter. */
+  griffFarbe?: string;
   children: ReactNode;
   /** Herunterziehen am Ziehgriff schließt ohne Speichern (z. B. Blatt „Maße“, REQ-072 AK-6); sonst nur optisch. */
   ziehbar?: boolean;
@@ -78,7 +84,7 @@ const scrollInhaltStil: CSSProperties = { flex: '1 1 auto', minHeight: 0, overfl
 
 // Hohes Blatt: oben bleibt ein Streifen der Seite sichtbar. Mit geöffneter Tastatur ist die WebView niedriger, das Blatt
 // schrumpft mit, Suchfeld und „Sichern“ bleiben sichtbar.
-const HOHES_BLATT = 'calc(100vh - 60px - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))';
+export const HOHES_BLATT = 'calc(100vh - 60px - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))';
 const hochStil: CSSProperties = { height: HOHES_BLATT, maxHeight: HOHES_BLATT };
 /** Unterer Rand des Inhalts läuft vor dem festen Fuß weich aus. */
 const auslaufStil: CSSProperties = {
@@ -188,7 +194,7 @@ export const sichernStil: CSSProperties = {
 };
 
 /** Blatt von unten mit Abdunklung der Buchdetails, Ziehgriff (nur optisch), Überschrift und X (REQ-024, REQ-025). */
-export default function BlattUnten({ titel, onSchliessen, vorSchliessen, kopf, stil, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, ebene = 0, attribute }: Props) {
+export default function BlattUnten({ titel, onSchliessen, vorSchliessen, kopf, stil, hintergrund, inhaltStil, griffFarbe, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, ebene = 0, attribute }: Props) {
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
   // Android-Zurück-Taste schließt das Blatt ohne Speichern (REQ-059 AK-4, REQ-063 AK-6).
@@ -241,8 +247,9 @@ export default function BlattUnten({ titel, onSchliessen, vorSchliessen, kopf, s
         {...stilRolle('blatt')}
         style={{ ...blattStil, zIndex: 31 + 2 * ebene, ...(nurInhaltScrollt ? blattFestStil : {}), ...(hoch ? hochStil : {}), ...stil, ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
       >
-        <div {...ziehen} style={{ ...griffBereichStil, ...(ziehbar ? { touchAction: 'none', cursor: 'grab' } : {}) }}>
-          <div data-ziehgriff="" style={griffStil} />
+        {hintergrund}
+        <div {...ziehen} style={{ ...griffBereichStil, ...(inhaltStil ? { position: 'relative', zIndex: 1 } : {}), ...(ziehbar ? { touchAction: 'none', cursor: 'grab' } : {}) }}>
+          <div data-ziehgriff="" style={griffFarbe ? { ...griffStil, backgroundColor: griffFarbe, opacity: 0.5 } : griffStil} />
         </div>
         {kopf ? (
           kopf(schliessen)
@@ -257,7 +264,7 @@ export default function BlattUnten({ titel, onSchliessen, vorSchliessen, kopf, s
         {nurInhaltScrollt ? (
           <>
             {oben ? <div style={{ flexShrink: 0, marginTop: abstand('m') }}>{oben}</div> : null}
-            <div data-blatt-inhalt="" style={fuss ? { ...scrollInhaltStil, ...auslaufStil } : scrollInhaltStil}>
+            <div data-blatt-inhalt="" style={{ ...scrollInhaltStil, ...(fuss ? auslaufStil : {}), ...inhaltStil }}>
               {children}
             </div>
             {fuss ? <div style={{ flexShrink: 0 }}>{fuss}</div> : null}
