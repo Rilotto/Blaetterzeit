@@ -9,6 +9,15 @@ interface Props {
   titel: string;
   /** X-Schaltfläche oder Tippen auf die Abdunklung: schließen ohne Speichern. */
   onSchliessen: () => void;
+  /**
+   * Vor dem Schließen gefragt (X, Abdunklung, Herunterziehen, Android-Zurück): `false` hält das Blatt offen, z. B. für
+   * „Änderungen verwerfen?“ (REQ-191) oder die vorige Karte (REQ-192).
+   */
+  vorSchliessen?: (weg: 'zurueck' | 'schliessen') => boolean;
+  /** Eigene Kopfzeile statt Überschrift und X; bekommt die Funktion zum Schließen. */
+  kopf?: (schliessen: () => void) => ReactNode;
+  /** Zusätzliche Gestaltung der Blattfläche. */
+  stil?: CSSProperties;
   children: ReactNode;
   /** Herunterziehen am Ziehgriff schließt ohne Speichern (z. B. Blatt „Maße“, REQ-072 AK-6); sonst nur optisch. */
   ziehbar?: boolean;
@@ -63,7 +72,9 @@ const blattStil: CSSProperties = {
 };
 
 const blattFestStil: CSSProperties = { display: 'flex', flexDirection: 'column', overflowY: 'hidden' };
-const scrollInhaltStil: CSSProperties = { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', marginTop: abstand('m') };
+// Bis an die Blattkante, damit Schatten und Umrandungen im Inhalt nicht abgeschnitten werden.
+const bisZumRand: CSSProperties = { marginLeft: `-${BLATT_RAND}px`, marginRight: `-${BLATT_RAND}px`, paddingLeft: `${BLATT_RAND}px`, paddingRight: `${BLATT_RAND}px` };
+const scrollInhaltStil: CSSProperties = { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', marginTop: abstand('m'), ...bisZumRand };
 
 // Hohes Blatt: oben bleibt ein Streifen der Seite sichtbar. Mit geöffneter Tastatur ist die WebView niedriger, das Blatt
 // schrumpft mit, Suchfeld und „Sichern“ bleiben sichtbar.
@@ -177,11 +188,12 @@ export const sichernStil: CSSProperties = {
 };
 
 /** Blatt von unten mit Abdunklung der Buchdetails, Ziehgriff (nur optisch), Überschrift und X (REQ-024, REQ-025). */
-export default function BlattUnten({ titel, onSchliessen, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, ebene = 0, attribute }: Props) {
+export default function BlattUnten({ titel, onSchliessen, vorSchliessen, kopf, stil, children, ziehbar = false, nurInhaltScrollt = false, oben, fuss, hoch = false, ohneAbdunklung = false, ebene = 0, attribute }: Props) {
   const [versatz, setVersatz] = useState(0);
   const zug = useRef<{ start: number; strecke: number } | null>(null);
   // Android-Zurück-Taste schließt das Blatt ohne Speichern (REQ-059 AK-4, REQ-063 AK-6).
   const verlassen = useZurueckTaste(() => {
+    if (vorSchliessen && !vorSchliessen('zurueck')) return true;
     onSchliessen();
     return false;
   });
@@ -190,6 +202,7 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
   verlassenRef.current = verlassen;
   useEffect(() => () => verlassenRef.current(), []);
   const schliessen = () => {
+    if (vorSchliessen && !vorSchliessen('schliessen')) return;
     verlassen();
     onSchliessen();
   };
@@ -226,17 +239,21 @@ export default function BlattUnten({ titel, onSchliessen, children, ziehbar = fa
         data-blatt-unten=""
         {...attribute}
         {...stilRolle('blatt')}
-        style={{ ...blattStil, zIndex: 31 + 2 * ebene, ...(nurInhaltScrollt ? blattFestStil : {}), ...(hoch ? hochStil : {}), ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
+        style={{ ...blattStil, zIndex: 31 + 2 * ebene, ...(nurInhaltScrollt ? blattFestStil : {}), ...(hoch ? hochStil : {}), ...stil, ...(versatz > 0 ? { transform: `translateY(${versatz}px)` } : {}) }}
       >
         <div {...ziehen} style={{ ...griffBereichStil, ...(ziehbar ? { touchAction: 'none', cursor: 'grab' } : {}) }}>
           <div data-ziehgriff="" style={griffStil} />
         </div>
-        <div style={kopfStil}>
-          <h2 style={ueberschriftStil}>{titel}</h2>
-          <button type="button" aria-label="Schließen" onClick={schliessen} style={schliessenStil}>
-            <Icon datei="icon-x.png" url={iconX} farbe={fortschrittFarbe('schliessenIcon')} groesse={16} />
-          </button>
-        </div>
+        {kopf ? (
+          kopf(schliessen)
+        ) : (
+          <div style={kopfStil}>
+            <h2 style={ueberschriftStil}>{titel}</h2>
+            <button type="button" aria-label="Schließen" onClick={schliessen} style={schliessenStil}>
+              <Icon datei="icon-x.png" url={iconX} farbe={fortschrittFarbe('schliessenIcon')} groesse={16} />
+            </button>
+          </div>
+        )}
         {nurInhaltScrollt ? (
           <>
             {oben ? <div style={{ flexShrink: 0, marginTop: abstand('m') }}>{oben}</div> : null}

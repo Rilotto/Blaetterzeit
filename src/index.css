@@ -35,6 +35,15 @@ textarea[data-rezension-eingabe]::placeholder {
   opacity: 1;
 }
 
+/* REQ-191: Kamera über einem Blatt. Bei nativer Vorschau (hinter der WebView) ist nur sie sichtbar. */
+html[data-kamera-aktiv][data-kamera-fenster] body * {
+  visibility: hidden;
+}
+html[data-kamera-aktiv][data-kamera-fenster] [data-kamera-ueberlagerung],
+html[data-kamera-aktiv][data-kamera-fenster] [data-kamera-ueberlagerung] * {
+  visibility: visible;
+}
+
 /* REQ-038: Suchfeld der Übersichten – Platzhalter kursiv wie im Referenzbild, ohne Browser-Löschkreuz. */
 input[data-suchfeld]::placeholder {
   font-style: italic;

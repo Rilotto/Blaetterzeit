@@ -2,14 +2,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { KriteriumId } from '@/domain/bewertung';
 import type { Buch } from '@/domain/buch';
 import type { KatalogArt } from '@/domain/katalog';
-import UnderConstruction from '@/views/UnderConstruction';
 import Bewertung from './Bewertung';
 import DeineRezension from './DeineRezension';
 import DetailsBereich, { type ListenAbschnittProps } from './DetailsBereich';
 import type { ReiterId } from './rezension';
 import { abstand, rueckfrageFarbe, textstufe } from '@/theme';
-
-const platzhalterStil: CSSProperties = { padding: `calc(${abstand('xl')} * 2) ${abstand('xl')}` };
 
 interface Props {
   reiter: ReiterId;
@@ -40,6 +37,8 @@ interface Props {
   listen?: ListenAbschnittProps;
   /** Inhalt des Reiters „Notizbuch“: „Zitate“ (REQ-105) und Buchtexte (REQ-176). */
   notizbuch?: ReactNode;
+  /** Inhalt des Reiters „Figuren & Orte“ (REQ-190). */
+  figuren?: ReactNode;
   /** „Buch löschen“ als letztes Element des Reiters „Details“ (REQ-127); ohne Angabe nicht angezeigt. */
   onLoeschen?: () => void;
 }
@@ -63,8 +62,8 @@ const buchLoeschenStil: CSSProperties = {
   WebkitTapHighlightColor: 'transparent',
 };
 
-/** Inhalt des aktiven Reiters (REQ-043). Notizbuch: Zitate (REQ-105). Figuren & Orte: „under construction :)“. */
-export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBewertungFilter, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, onAuswahl, listen, notizbuch, onLoeschen }: Props) {
+/** Inhalt des aktiven Reiters (REQ-043). Notizbuch: Zitate (REQ-105). Figuren & Orte: REQ-190. */
+export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBewertungFilter, onSchreiben, onSeiten, onFormat, onPreis, onMasse, onVerlag, onIsbn, onHinzugefuegt, onBeendet, onErschienen, onBand, onAuswahl, listen, notizbuch, figuren, onLoeschen }: Props) {
   if (reiter === 'details') {
     return (
       <div role="tabpanel" aria-label="Details" data-reiter-bereich="details">
@@ -107,8 +106,8 @@ export default function ReiterBereich({ reiter, buch, onBewertungAntippen, onBew
     );
   }
   return (
-    <div role="tabpanel" data-reiter-bereich={reiter} style={platzhalterStil}>
-      <UnderConstruction />
+    <div role="tabpanel" aria-label="Figuren & Orte" data-reiter-bereich={reiter}>
+      {figuren}
     </div>
   );
 }

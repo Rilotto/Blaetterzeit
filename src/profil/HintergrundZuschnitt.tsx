@@ -29,12 +29,13 @@ const flaecheStil: CSSProperties = {
   justifyContent: 'center',
   alignItems: 'center',
   margin: `${abstand('l')} ${RAND}px 0`,
+  containerType: 'size',
 };
 
 const rahmenStil = (verhaeltnis: number): CSSProperties => ({
   position: 'relative',
-  height: '100%',
-  maxWidth: '100%',
+  // So groß wie möglich, ohne das Verhältnis zu verzerren (auch 2:3 und 3:2, REQ-191).
+  width: `min(100cqw, calc(100cqh * ${verhaeltnis}))`,
   aspectRatio: String(verhaeltnis),
   overflow: 'hidden',
   boxSizing: 'border-box',

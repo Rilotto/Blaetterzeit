@@ -1433,6 +1433,7 @@ export type NotizbuchFarbrolle =
   | "buchtext"
   | "zitatText"
   | "sprecher"
+  | "verknuepfung"
   | "seite"
   | "trennlinie"
   | "plusFlaeche"
@@ -1444,6 +1445,7 @@ export const notizbuchFarbrollen: Record<NotizbuchFarbrolle, FarbrubrikId> = {
   buchtext: "dunkelbraun",
   zitatText: "dunkelbraun",
   sprecher: "tertiaer",
+  verknuepfung: "primaer",
   seite: "tertiaer",
   trennlinie: "ghostframe",
   plusFlaeche: "primaer",
@@ -1807,3 +1809,57 @@ export const speicherwarnungFarbrollen: Record<SpeicherwarnungFarbrolle, Farbrub
 /** CSS-Ausdruck einer Farbrolle der Speicherwarnung. */
 export const speicherwarnungFarbe = (rolle: SpeicherwarnungFarbrolle): string =>
   rubrikFarbe(speicherwarnungFarbrollen[rolle]);
+
+/** Farbrollen des Reiters „Figuren & Orte“ mit Blättern und schlichter Kartenansicht (REQ-190 bis REQ-194, REQ-197). */
+export type FigurenFarbrolle =
+  | "plus"
+  | "bildFlaeche"
+  | "bildBuchstabe"
+  | "name"
+  | "neuFlaeche"
+  | "neuRahmen"
+  | "neuSchrift"
+  | "herz"
+  | "herzRand"
+  | "text"
+  | "nebentext"
+  | "akzent"
+  | "gewaehlt"
+  | "trennlinie"
+  | "flaeche"
+  | "markeSchrift"
+  | "fehler"
+  | "kopfSymbol";
+
+export const figurenFarbrollen: Record<FigurenFarbrolle, FarbrubrikId> = {
+  plus: "primaer",
+  bildFlaeche: "ghost",
+  bildBuchstabe: "tertiaer",
+  name: "dunkelbraun",
+  neuFlaeche: "ghost",
+  neuRahmen: "sekundaer",
+  neuSchrift: "primaer",
+  herz: "primaer",
+  herzRand: "hintergrund",
+  text: "dunkelbraun",
+  nebentext: "tertiaer",
+  // Aktueller Beziehungsstand, Buch und Seite einer Szene, Hinweise.
+  akzent: "primaer",
+  gewaehlt: "primaer",
+  trennlinie: "ghostframe",
+  flaeche: "kartenflaeche",
+  markeSchrift: "hintergrund",
+  fehler: "primaer",
+  kopfSymbol: "tertiaer",
+};
+
+/** CSS-Ausdruck einer Farbrolle von „Figuren & Orte“. */
+export const figurenFarbe = (rolle: FigurenFarbrolle): string =>
+  rubrikFarbe(figurenFarbrollen[rolle]);
+
+/** Großansicht der Bilder (REQ-192): in allen Farbdesigns dunkel. */
+export const grossansichtFarben = {
+  grund: "#16100E",
+  schrift: "#FFFFFF",
+  zaehler: "#D8CFC4",
+} as const;
