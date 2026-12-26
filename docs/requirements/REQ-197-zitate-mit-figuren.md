@@ -34,6 +34,7 @@ Bild: [Zitat, rechts](referenzen/KONZEPT-018-8-5-ort-und-zitat.jpg).
 
 **Vorhandene Zitate, Umbenennen, Löschen**
 - Beim Sichern einer Figur muss das System nicht verknüpfte Zitate aus den Büchern, zu denen sie gehört, mit ihr verknüpfen, wenn „Wer sagt es?“ genau ihrem Namen entspricht (ohne Groß-/Kleinschreibung und Randleerzeichen). Beinamen zählen nicht. Tragen mehrere Figuren diesen Namen, darf nichts verknüpft werden.
+- Hat der Nutzer „Nur … als Text eintragen“ gewählt, darf das System dieses Zitat nicht automatisch verknüpfen, bis er den Text bei „Wer sagt es?“ ändert oder eine Figur wählt (**Auslegung**).
 - Umbenennen der Figur muss den Namen in allen verknüpften Zitaten mitändern.
 - Löschen der Figur muss die Verknüpfung lösen, der Name bleibt als Text (REQ-191).
 
@@ -92,6 +93,13 @@ Bild: [Zitat, rechts](referenzen/KONZEPT-018-8-5-ort-und-zitat.jpg).
 - **Wenn** in Band 1 „Ru“ eingetippt bzw. das Notizbuch betrachtet wird
 - **Dann** wird „Ruben“ nicht vorgeschlagen, und der Name am Zitat ist nicht antippbar
 
+### AK-11 „Nur als Text“ bleibt Text
+- **Gegeben** ein Zitat, bei dem der Nutzer „Nur „Mira“ als Text eintragen“ gewählt und gesichert hat
+- **Wenn** danach die Figur „Mira“ gesichert wird, auch nach einem Neustart oder einer Änderung nur der Seite des Zitats
+- **Dann** bleibt „Mira“ am Zitat nicht antippbarer Text
+- **Und** wählt der Nutzer am Zitat die Figur „Mira“ aus und sichert, ist es verknüpft
+- **Und** ändert er stattdessen den Text zu „Lina“ und sichert ihn ohne „Nur … als Text eintragen“, wird das Zitat beim nächsten Sichern der eindeutigen Figur „Lina“ verknüpft
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Zitate von der Karte aus anlegen, Zitate mit Orten oder Szenen verknüpfen, mehrere Sprecher je Zitat.
@@ -114,3 +122,4 @@ Bild: [Zitat, rechts](referenzen/KONZEPT-018-8-5-ort-und-zitat.jpg).
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-26 | Erstellt aus dem vom CEO bestätigten Plan 0.18.8 („Ja starte mit der Umsetzung“). Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
+| 2026-12-26 | Nachtrag Scrum Master (Auslegung): „Nur … als Text eintragen“ verhindert das automatische Verknüpfen. Anforderung ergänzt, AK-11 neu. Status unverändert | Anforderungsmanager |
