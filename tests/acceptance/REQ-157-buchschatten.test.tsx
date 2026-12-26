@@ -203,15 +203,15 @@ const traeger = (r: ParentNode = main()) => qa(TRAEGER, r);
 
 describe('REQ-157 Buchschatten', () => {
   describe('AK-1 Zeile „Buchschatten“', () => {
-    it('[REQ-157/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Buchschatten, Deine Startseite, Logo, Autorennamen, Versionsinfo; „Buchschatten“ mit Pfeil, ohne Wert, gestaltet wie „Regalbretter“', async () => {
+    it('[REQ-157/AK-1] Karte „App“: Design, Hintergrundbild, Regalbretter, Charakterkarten, Buchschatten, Deine Startseite, Logo, Autorennamen, Versionsinfo; „Buchschatten“ mit Pfeil, ohne Wert, gestaltet wie „Regalbretter“', async () => {
       await starte();
       await menue('Profil');
       await vi.waitFor(() => expect(zeile()).not.toBeNull(), W);
       const karte = q('[data-profil-karte]')!;
       const namen = (Array.from(karte.children) as HTMLElement[]).map((z) => norm(q('[data-zeile-bezeichnung]', z)?.textContent ?? z.textContent).split(' ')[0]);
-      expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Buchschatten', 'Deine', 'Logo', 'Autorennamen', 'Versionsinfo']);
+      expect(namen).toEqual(['Design', 'Hintergrundbild', 'Regalbretter', 'Charakterkarten', 'Buchschatten', 'Deine', 'Logo', 'Autorennamen', 'Versionsinfo']);
       const z = zeile()!;
-      expect(z.previousElementSibling).toBe(q('[data-profil-zeile="regalbretter"]'));
+      expect(z.previousElementSibling).toBe(q('[data-profil-zeile="charakterkarten"]')); // 0.18.8 (REQ-195)
       expect(z.nextElementSibling).toBe(q('[data-profil-zeile="deine-startseite"]')); // 0.18.5 (REQ-178)
       expect(norm(q('[data-zeile-bezeichnung]', z)?.textContent)).toBe('Buchschatten');
       expect(q('[data-zeile-pfeil]', z)).not.toBeNull();

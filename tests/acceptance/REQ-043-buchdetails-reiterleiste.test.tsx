@@ -139,15 +139,14 @@ describe('REQ-043 Reiterleiste', () => {
     expect(p1.style.transition).toMatch(/left|transform|translate/);
   });
 
-  it('[REQ-043/AK-8] „Figuren & Orte“ zeigt „under construction :)“ in Tertiär', async () => {
+  it('[REQ-043/AK-8] „Figuren & Orte“ zeigt die Abschnitte „Figuren“ und „Orte“, kein „under construction :)“ (REQ-190)', async () => {
     const d = await zeige();
     await tippe(reiterVon(d, 'figuren'));
-    const bereich = d.querySelector<HTMLElement>('[data-reiter-bereich="figuren"]')!;
-    const text = [...bereich.querySelectorAll<HTMLElement>('*')].find((e) => e.textContent?.trim() === 'under construction :)' && e.children.length === 0);
-    expect(text).toBeTruthy();
-    let el: HTMLElement | null = text!;
-    while (el && !el.style.color) el = el.parentElement;
-    expect(el?.style.color).toBe('var(--bz-farbe-tertiaer)');
+    await vi.waitFor(() => {
+      for (const [id, titel] of [['figuren', 'Figuren'], ['orte', 'Orte']])
+        expect(d.querySelector(`[data-reiter-bereich="figuren"] [data-figuren-abschnitt="${id}"]`)?.textContent).toContain(titel);
+    });
+    expect(d.querySelector('[data-reiter-bereich="figuren"]')?.textContent).not.toContain('under construction');
   });
 
   it('[REQ-043/AK-8] „Notizbuch“ zeigt den Abschnitt „Zitate“ und kein „under construction :)“ (REQ-105)', async () => {
@@ -160,9 +159,9 @@ describe('REQ-043 Reiterleiste', () => {
     });
     expect(bereich.textContent).not.toContain('under construction');
     expect(screen.getByRole('button', { name: /Zitat hinzufügen/ })).toBeInTheDocument();
-    // Wechsel Notizbuch → Figuren → Notizbuch: Platzhalter nur bei „Figuren & Orte“
+    // Wechsel Notizbuch → Figuren → Notizbuch: kein Platzhalter mehr
     await tippe(reiterVon(d, 'figuren'));
-    expect(d.querySelector('[data-reiter-bereich="figuren"]')?.textContent).toContain('under construction :)');
+    expect(d.querySelector('[data-reiter-bereich="figuren"]')?.textContent).not.toContain('under construction');
     await tippe(reiterVon(d, 'notizbuch'));
     expect(d.querySelector('[data-reiter-bereich="notizbuch"]')?.textContent).not.toContain('under construction');
   });
