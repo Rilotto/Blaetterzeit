@@ -4,6 +4,7 @@ import UpdateHinweis from '@/aenderungen/UpdateHinweis';
 import { einstellungsstandLesen, type Einstellungsstand } from '@/aenderungen/updatePruefen';
 import { DesignAnbieter, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
 import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
+import { verwaisteZugehoerigkeitenEntfernen } from '@/buchdetails/buchLoeschen';
 import { figurenAbgleichen, figurenBilderAufraeumen } from '@/figuren/figurenSpeicher';
 import { figurenRepositoryFuer, regalRepositoryFuer, standardBildspeicher, standardEinstellungRepository as standardSammelEinstellungen, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { aktivesBild, HintergrundKontext, HintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
@@ -128,7 +129,8 @@ function GestarteteApp({ repo, jetzt, bildspeicher }: { repo: EinstellungReposit
     void (async () => {
       const listen = standardListenRepository();
       const figuren = figurenRepositoryFuer(listen);
-      // Figuren und Orte (REQ-190): Versäumtes eines abgebrochenen Laufs nachholen. Beides meldet Fehler selbst.
+      // Versäumtes eines abgebrochenen Laufs nachholen (REQ-127, REQ-190). Alle drei melden Fehler selbst.
+      await verwaisteZugehoerigkeitenEntfernen(listen, await standardRepository());
       void figurenAbgleichen({ figuren, listen, buecher: standardRepository });
       void figurenBilderAufraeumen(figuren);
       await sammelbibliothekEinrichten({ buecher: await standardRepository(), listen, regale: regalRepositoryFuer(listen), einstellungen: standardSammelEinstellungen() });

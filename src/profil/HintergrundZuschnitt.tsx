@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import { RAND } from '@/buchdetails/masse';
 import { zuschneiden } from '@/bild/bildverarbeitung';
@@ -32,10 +32,36 @@ const flaecheStil: CSSProperties = {
   containerType: 'size',
 };
 
-const rahmenStil = (verhaeltnis: number): CSSProperties => ({
+/** Größter Rahmen im Verhältnis innerhalb der Fläche; `undefined`, solange sie keine Größe hat. */
+function rahmenGroesse(breite: number, hoehe: number, verhaeltnis: number): { width: number; height: number } | undefined {
+  if (!(breite > 0 && hoehe > 0)) return undefined;
+  const width = Math.min(breite, hoehe * verhaeltnis);
+  return { width, height: width / verhaeltnis };
+}
+
+/** Kennt die WebView `cqw`/`cqh` (ab Chromium 105)? */
+const mitContainerEinheiten = (): boolean => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('width', '1cqw');
+
+/** Größe des Rahmens: so groß wie möglich, ohne das Verhältnis zu verzerren (auch 2:3 und 3:2, REQ-191). */
+function useRahmenGroesse(verhaeltnis: number) {
+  const flaeche = useRef<HTMLDivElement>(null);
+  const [einheiten] = useState(mitContainerEinheiten);
+  const [gemessen, setGemessen] = useState<CSSProperties | undefined>(undefined);
+  useLayoutEffect(() => {
+    const el = flaeche.current;
+    if (einheiten || !el) return;
+    const messen = () => setGemessen(rahmenGroesse(el.clientWidth, el.clientHeight, verhaeltnis));
+    messen();
+    window.addEventListener('resize', messen);
+    return () => window.removeEventListener('resize', messen);
+  }, [einheiten, verhaeltnis]);
+  const groesse: CSSProperties = einheiten ? { width: `min(100cqw, calc(100cqh * ${verhaeltnis}))` } : (gemessen ?? { height: '100%', maxWidth: '100%' });
+  return { flaeche, groesse };
+}
+
+const rahmenStil = (verhaeltnis: number, groesse: CSSProperties): CSSProperties => ({
   position: 'relative',
-  // So groß wie möglich, ohne das Verhältnis zu verzerren (auch 2:3 und 3:2, REQ-191).
-  width: `min(100cqw, calc(100cqh * ${verhaeltnis}))`,
+  ...groesse,
   aspectRatio: String(verhaeltnis),
   overflow: 'hidden',
   boxSizing: 'border-box',
@@ -111,6 +137,7 @@ export default function HintergrundZuschnitt({ bild, verhaeltnis, onUebernehmen,
   const [stellung, setStellung] = useState<Stellung>(START_STELLUNG);
   const [arbeitet, setArbeitet] = useState(false);
   const [fehler, setFehler] = useState(0);
+  const { flaeche, groesse } = useRahmenGroesse(verhaeltnis);
   const rahmenRef = useRef<HTMLDivElement>(null);
   const zeiger = useRef(new Map<number, { x: number; y: number }>());
 
@@ -200,7 +227,7 @@ export default function HintergrundZuschnitt({ bild, verhaeltnis, onUebernehmen,
       style={ansichtStil}
     >
       <Kopfzeile onZurueck={abbrechen} />
-      <div style={flaecheStil}>
+      <div ref={flaeche} style={flaecheStil}>
         <div
           ref={rahmenRef}
           data-zuschnitt-rahmen=""
@@ -212,7 +239,7 @@ export default function HintergrundZuschnitt({ bild, verhaeltnis, onUebernehmen,
           onPointerUp={loslassen}
           onPointerCancel={loslassen}
           onWheel={rad}
-          style={rahmenStil(verhaeltnis)}
+          style={rahmenStil(verhaeltnis, groesse)}
         >
           <img
             src={bild}

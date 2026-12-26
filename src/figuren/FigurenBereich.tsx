@@ -29,6 +29,8 @@ function LieblingsHerz() {
 /** Reiter „Figuren & Orte“ (REQ-190): alle in diesem Band bekannten Figuren und Orte der Saga. */
 export default function FigurenBereich({ f }: { f: Figurensteuerung }) {
   const oeffnen = (k: Karte) => f.oeffnen({ art: k.art, id: k.id });
+  // Unter einer geöffneten Karte bzw. einem Blatt ruht der Schimmer.
+  const verdeckt = f.stapel.length > 0 || f.blatt !== null;
   return (
     <>
       {ABSCHNITTE.map((a) => {
@@ -52,7 +54,7 @@ export default function FigurenBereich({ f }: { f: Figurensteuerung }) {
                     <span style={{ position: 'relative', display: 'block' }}>
                       {liebling ? (
                         <>
-                          <Goldrand schimmer="bild" radius={14} breite={3} fuellend stil={{ aspectRatio: String(a.verhaeltnis) }}>
+                          <Goldrand schimmer="bild" pausiert={verdeckt} radius={14} breite={3} fuellend stil={{ aspectRatio: String(a.verhaeltnis) }}>
                             <Ausschnitt bild={k.bilder[0]} name={k.name} laden={f.ausschnitt} radius={11} schatten={false} />
                           </Goldrand>
                           <LieblingsHerz />

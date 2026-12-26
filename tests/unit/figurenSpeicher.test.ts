@@ -1,9 +1,9 @@
 // Abläufe für Figuren und Orte über die Repository-Schnittstellen (REQ-190, REQ-191).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buchLoeschen } from '@/buchdetails/buchLoeschen';
+import { buchLoeschen, verwaisteZugehoerigkeitenEntfernen } from '@/buchdetails/buchLoeschen';
 import { refVon, type Figur } from '@/domain/figuren';
 import { figurenAbgleichen, figurenBilderAufraeumen, karteLoeschen, karteSichern } from '@/figuren/figurenSpeicher';
-import { InMemoryFigurenRepository, InMemoryListenRepository, InMemoryZitatRepository } from '@/storage';
+import { InMemoryFigurenRepository, InMemoryListenRepository, InMemoryRegalRepository, InMemoryZitatRepository } from '@/storage';
 import { InMemoryBookRepository } from '@/storage/InMemoryBookRepository';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
 
@@ -25,7 +25,7 @@ const abgleichen = () => figurenAbgleichen({ figuren, listen, buecher });
 const mitBild = (id: string, f: Partial<Figur> = {}) =>
   karteSichern<Figur>(figuren, id, async (ablegen) => figur(id, { ...f, bilder: [{ id: await ablegen(PNG), ausschnittId: await ablegen(PNG) }] }));
 
-beforeEach(async () => {
+const aufbauen = async () => {
   figuren = new InMemoryFigurenRepository();
   listen = new InMemoryListenRepository();
   buecher = new InMemoryBookRepository();
@@ -33,7 +33,8 @@ beforeEach(async () => {
   await buecher.save(b1);
   await buecher.save(b2);
   await listen.listeSpeichern({ id: 's', art: 'saga', name: 'S' });
-});
+};
+beforeEach(aufbauen);
 
 describe('Buch löschen', () => {
   it('Karten der Saga bleiben mit Band, Titel und Bildern, auch wenn danach die Saga gelöscht wird', async () => {
@@ -59,6 +60,70 @@ describe('Buch löschen', () => {
     expect((await figuren.alleKarten()).map((k) => k.id)).toEqual(['c']);
     expect(await figuren.alleBeziehungen()).toEqual([]);
     expect(await figuren.bildListe()).toHaveLength(2);
+  });
+
+  it.each([true, false])('Abbruch an jeder Stelle, Neustart und erneutes Löschen (einziges Buch einer Saga: %s): Saga-Karten bleiben, sonst bleibt nichts zurück', async (saga) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let schritte = 0;
+    for (let abbruch = 1; ; abbruch++) {
+      await aufbauen();
+      if (saga) await listen.zuordnen({ listeId: 's', buchId: 'b1' });
+      await listen.listeSpeichern({ id: 'm', art: 'sammlung', name: 'M' });
+      for (const buchId of ['b1', 'b2']) await listen.zuordnen({ listeId: 'm', buchId });
+      await mitBild('mira', saga ? { sagaId: 's' } : {});
+      await zitate.speichern({ id: 'z', buchId: 'b1', text: 'Z', angelegtAm: T });
+      const bilder = new InMemoryImageStore();
+      await bilder.put('b1', 'cover', PNG);
+      // Ab dem n-ten Schreibzugriff ist die App beendet: Nichts wird mehr geschrieben.
+      let n = 0;
+      let aus = true;
+      const endend = <T extends object>(ziel: T): T =>
+        new Proxy(ziel, {
+          get: (o, name) => {
+            const w = Reflect.get(o, name) as unknown;
+            if (typeof w !== 'function') return w;
+            const schreibt = /^(save|speichern|loeschen|bildLoeschen|remove|entfernen|herausnehmen|buchUeberall)/.test(String(name));
+            return (...a: unknown[]) => (aus && schreibt && ++n >= abbruch ? Promise.reject(new Error('beendet')) : (w as (...x: unknown[]) => unknown).apply(o, a));
+          },
+        });
+      const speicher = {
+        repository: endend(buecher), bildspeicher: endend(bilder), listenRepository: endend(listen), zitatRepository: endend(zitate),
+        figurenRepository: endend(figuren), regalRepository: endend(new InMemoryRegalRepository()),
+      };
+      await buchLoeschen('b1', speicher).catch(() => undefined);
+      const fertig = n < abbruch;
+      aus = false;
+      const neustart = async () => {
+        await verwaisteZugehoerigkeitenEntfernen(listen, buecher);
+        await abgleichen();
+        await figurenBilderAufraeumen(figuren);
+      };
+      // Abgleich auch ohne Aufräumen (Änderung an einer Saga in derselben Sitzung).
+      await abgleichen();
+      await neustart();
+      if (await buecher.get('b1')) await buchLoeschen('b1', speicher);
+      await neustart();
+      const stelle = `Abbruch bei Schreibzugriff ${abbruch}`;
+      expect(await buecher.get('b1'), stelle).toBeUndefined();
+      expect((await figuren.alleKarten()).map((k) => [k.id, k.sagaId, k.bilder.length]), stelle).toEqual(saga ? [['mira', 's', 1]] : []);
+      expect(await figuren.bildListe(), stelle).toHaveLength(saga ? 2 : 0);
+      expect(await listen.zugehoerigkeiten(), stelle).toEqual([{ listeId: 'm', buchId: 'b2' }]);
+      expect(await bilder.get('b1', 'cover'), stelle).toBeUndefined();
+      expect(await zitate.alle(), stelle).toEqual([]);
+      if (fertig) break;
+      schritte = abbruch;
+    }
+    expect(schritte).toBeGreaterThanOrEqual(9);
+  });
+
+  it('Aufräumen lässt Zugehörigkeiten unlesbarer Bücher und bei leerem Buchspeicher alles stehen', async () => {
+    for (const buchId of ['b1', 'kaputt', 'weg']) await listen.zuordnen({ listeId: 's', buchId });
+    const get = buecher.get.bind(buecher);
+    buecher.get = (id) => (id === 'kaputt' ? Promise.reject(new Error('ungültig')) : get(id));
+    await verwaisteZugehoerigkeitenEntfernen(listen, new InMemoryBookRepository());
+    expect(await listen.zugehoerigkeiten()).toHaveLength(3);
+    await verwaisteZugehoerigkeitenEntfernen(listen, buecher);
+    expect((await listen.zugehoerigkeiten()).map((z) => z.buchId)).toEqual(['b1', 'kaputt']);
   });
 
   it('lassen sich die Karten nicht lesen, wird nichts gelöscht', async () => {

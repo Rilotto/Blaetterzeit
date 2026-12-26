@@ -99,7 +99,11 @@ export function useFiguren({ buch, figuren, listen, buecher, zitate, einstellung
     (id: string) => {
       let p = ausschnitte.current.get(id);
       if (!p) {
-        p = figuren.bildLaden(id).catch(() => undefined);
+        p = figuren.bildLaden(id).catch(() => {
+          // Nicht merken: Das nächste Anzeigen versucht es erneut.
+          ausschnitte.current.delete(id);
+          return undefined;
+        });
         ausschnitte.current.set(id, p);
       }
       return p;

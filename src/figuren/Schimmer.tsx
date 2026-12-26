@@ -7,7 +7,7 @@ import { schimmerFarben } from '@/theme';
 const flaeche: CSSProperties = { position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none' };
 
 /** Goldrand der Breite `breite` um den Inhalt; mit `schimmer` laufen Glanz und Schein, solange er zu sehen ist. */
-export function Goldrand({ schimmer, radius, breite, lang = false, fuellend = false, attribute, stil, innenStil, children }: {
+export function Goldrand({ schimmer, radius, breite, lang = false, pausiert = false, fuellend = false, attribute, stil, innenStil, children }: {
   /** Kennung `data-schimmer`; ohne Angabe bleibt der Rand ruhig. */
   schimmer?: string;
   /** Außenradius in px. */
@@ -15,6 +15,8 @@ export function Goldrand({ schimmer, radius, breite, lang = false, fuellend = fa
   breite: number;
   /** Rand etwa so hoch wie der Bildschirm oder höher: Der Glanz läuft im sichtbaren Teil. */
   lang?: boolean;
+  /** Hält Glanz und Schein an, z. B. solange etwas darüber liegt. */
+  pausiert?: boolean;
   /** Der Inhalt füllt die durch `stil` vorgegebene Größe. */
   fuellend?: boolean;
   attribute?: Record<`data-${string}`, string>;
@@ -33,7 +35,7 @@ export function Goldrand({ schimmer, radius, breite, lang = false, fuellend = fa
     return () => beobachter.disconnect();
   }, [an]);
   const still = bewegungReduziert();
-  const laeuft = an && sichtbar && !still;
+  const laeuft = an && sichtbar && !pausiert && !still;
   const bewegung = (name: string): CSSProperties => (still ? { animation: 'none' } : { animation: `${name} infinite${laeuft ? '' : ' paused'}` });
   // Der Glanz überdeckt auch die Ecken, wenn er sich dreht.
   const seite = lang ? 'max(250%, 125vh)' : '250%';

@@ -29,10 +29,26 @@ export interface BilderEntwurf {
 }
 export const bilderEntwurf = (bilder: readonly KartenBild[] = []): BilderEntwurf => ({ liste: bilder.map((bild) => ({ bild })), haupt: 0 });
 
+/** Reihenfolge in der Karte: das Hauptfoto zuerst. */
+const kartenReihenfolge = ({ liste, haupt }: BilderEntwurf): BildEntwurf[] => [...liste.slice(haupt, haupt + 1), ...liste.filter((_, i) => i !== haupt)];
+
+/** `aktuell` nach dem Sichern von `gesichert` als `bilder`; was währenddessen geändert wurde, bleibt Entwurf. */
+export function bilderNachSichern(aktuell: BilderEntwurf, gesichert: BilderEntwurf, bilder: readonly KartenBild[]): BilderEntwurf {
+  if (aktuell === gesichert) return bilderEntwurf(bilder);
+  const reihenfolge = kartenReihenfolge(gesichert);
+  return {
+    ...aktuell,
+    liste: aktuell.liste.map((b) => {
+      const i = reihenfolge.indexOf(b);
+      return i < 0 ? b : { bild: bilder[i] };
+    }),
+  };
+}
+
 /** Legt neue Bilder und Ausschnitte ab und liefert die Bilder der Karte, das Hauptfoto zuerst. */
-export async function bilderAblegen({ liste, haupt }: BilderEntwurf, ablegen: (bild: string) => Promise<string>): Promise<KartenBild[]> {
+export async function bilderAblegen(entwurf: BilderEntwurf, ablegen: (bild: string) => Promise<string>): Promise<KartenBild[]> {
   const bilder: KartenBild[] = [];
-  for (const b of [...liste.slice(haupt, haupt + 1), ...liste.filter((_, i) => i !== haupt)]) {
+  for (const b of kartenReihenfolge(entwurf)) {
     const id = b.bild?.id ?? (await ablegen(b.ganz!));
     bilder.push({ id, ausschnittId: b.ausschnitt === undefined ? b.bild!.ausschnittId : await ablegen(b.ausschnitt) });
   }

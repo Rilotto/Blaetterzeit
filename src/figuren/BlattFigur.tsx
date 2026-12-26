@@ -25,7 +25,7 @@ import { abstand, figurenFarbe, stilRolle, textstufe } from '@/theme';
 import { Aufklappen, Ausschnitt, BuchWahl, EinfachWahl, Feld, HOCH, kachelStil, LoeschFrage, LoeschKnopf, LOESCH_FEHLER, useBlattAblauf } from './bausteine';
 import BlattBeziehung from './BlattBeziehung';
 import { naechsterZeitpunkt } from './naechsterZeitpunkt';
-import { bilderAblegen, bilderEntwurf, useBilderFeld, type BilderEntwurf } from './useBilderFeld';
+import { bilderAblegen, bilderEntwurf, bilderNachSichern, useBilderFeld, type BilderEntwurf } from './useBilderFeld';
 import type { FigurenBereit } from './useFiguren';
 
 interface Entwurf {
@@ -129,10 +129,10 @@ export default function BlattFigur({ f, id: vorhanden, jetzt, bildquelle }: { f:
           bilder: await bilderAblegen(e.bilder, ablegen),
         };
       });
-      const neu = { ...e, eigenschaften, bilder: bilderEntwurf(figur.bilder) };
-      setStart(neu);
-      setE(neu);
-      setEigenschaft('');
+      setStart({ ...e, eigenschaften, bilder: bilderEntwurf(figur.bilder) });
+      // Während des Sicherns Eingegebenes bleibt als Entwurf stehen.
+      setE((alt) => ({ ...alt, eigenschaften: mitEigenschaft(alt.eigenschaften, eigenschaft), bilder: bilderNachSichern(alt.bilder, e.bilder, figur.bilder) }));
+      setEigenschaft((alt) => (alt === eigenschaft ? '' : alt));
       danach();
     });
   };

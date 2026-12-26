@@ -57,6 +57,51 @@ describe('Blatt „Neue Figur“ (REQ-191)', () => {
     expect(await figuren.alleKarten()).toHaveLength(1);
   });
 
+  it('„+ Beziehung“ an neuer Figur: während des Sicherns Getipptes bleibt', async () => {
+    const figuren = await neueFigur('Mira');
+    const speichern = figuren.speichernKarte.bind(figuren);
+    let weiter = () => {};
+    const sperre = new Promise<void>((r) => (weiter = r));
+    vi.spyOn(figuren, 'speichernKarte').mockImplementationOnce(async (k) => {
+      await sperre;
+      await speichern(k);
+    });
+    await tippe('[data-aufklappen="beziehungen"]');
+    await tippe('[data-beziehung-neu]');
+    act(() => void fireEvent.change(q('[data-feld="beinamen"]'), { target: { value: 'Die Rabin' } }));
+    weiter();
+    await warte();
+    expect(await figuren.alleKarten()).toHaveLength(1);
+    expect(q('[data-feld="beinamen"]')).toHaveValue('Die Rabin');
+    await tippe('[data-sichern]');
+    expect(await figuren.alleKarten()).toMatchObject([{ name: 'Mira', beinamen: 'Die Rabin' }]);
+  });
+
+  it('nach einem Lesefehler wird das Bild beim nächsten Anzeigen erneut geladen; Schimmer ruht unter Karte und Blatt', async () => {
+    const figuren = await neueFigur('Mira');
+    await tippe('[data-sichern]');
+    const [k] = await figuren.alleKarten();
+    const bild = 'data:image/png;base64,AAAA';
+    await figuren.speichernKarte({ ...k, liebling: true, bilder: [{ id: await figuren.bildSpeichern(bild), ausschnittId: await figuren.bildSpeichern(bild) }] } as typeof k);
+    const laden = vi.spyOn(figuren, 'bildLaden').mockRejectedValueOnce(new Error('Lesefehler'));
+    // Neu laden über eine Änderung: ein weiterer Ort.
+    await tippe('[data-karte-neu="ort"]');
+    act(() => void fireEvent.change(q('[data-feld="name"]'), { target: { value: 'Turm' } }));
+    await tippe('[data-sichern]');
+    const kachel = `[data-karte="${k.id}"]`;
+    expect(laden).toHaveBeenCalledTimes(1);
+    expect(q(`${kachel} img`)).toBeNull();
+    expect(q(`${kachel} [data-schimmer]`)).toHaveAttribute('data-laeuft', 'true');
+    await tippe(kachel);
+    expect(q(`${kachel} [data-schimmer]`)).toHaveAttribute('data-laeuft', 'false');
+    expect(laden.mock.calls.length).toBeGreaterThan(1);
+    await tippe('[data-karte-schliessen]');
+    await warte(400);
+    expect(q(`${kachel} [data-schimmer]`)).toHaveAttribute('data-laeuft', 'true');
+    await tippe('[data-karte-neu="ort"]');
+    expect(q(`${kachel} [data-schimmer]`)).toHaveAttribute('data-laeuft', 'false');
+  });
+
   it('leere eigene Rolle stellt die bisherige Wahl wieder her', async () => {
     await neueFigur('Mira');
     await tippe('[data-rolle="Hauptfigur"]');
