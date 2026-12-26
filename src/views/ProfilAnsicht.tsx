@@ -6,6 +6,7 @@ import { useDesign } from '@/design/designwahl';
 import { ladeBuecher, standardProfilRepository } from '@/buecher/buchQuelle';
 import { betragText, bibliothekswertCent } from '@/domain/bibliothekswert';
 import type { Buch } from '@/domain/buch';
+import { KARTENSTIL_NAMEN, kartenstilAus, type Kartenstil } from '@/domain/figuren';
 import { jahreszielPruefen, jahreszielWertText, jahreszielZeileText, nameBereinigt } from '@/domain/startseite';
 import { useUhr } from '@/plattform/uhr';
 import { APP_VERSION, versionAnzeige } from '@/plattform/version';
@@ -14,6 +15,7 @@ import { standardBildspeicher } from '@/buecher/buchQuelle';
 import BlattStartseite, { STARTSEITE_TITEL } from '@/profil/BlattStartseite';
 import { STANDARD_START_EINSTELLUNGEN, startEinstellungenLaden, startEinstellungenSpeichern, type StartEinstellungen } from '@/start/startEinstellungen';
 import FensterBuchschatten from '@/profil/FensterBuchschatten';
+import FensterCharakterkarten from '@/profil/FensterCharakterkarten';
 import FensterDesign from '@/profil/FensterDesign';
 import FensterHintergrundbild from '@/profil/FensterHintergrundbild';
 import { bildschirmVerhaeltnis, hintergrundWert, useHintergrundSteuerung, useHintergrundZustand } from '@/profil/hintergrundbild';
@@ -69,7 +71,7 @@ interface Props {
 /**
  * Zielansicht des Menüpunkts „Profil“: Abschnitt „Du“ mit Zeile „Name“ (REQ-107), Abschnitt „Deine Bibliothek“ mit
  * Zeilen „Aktueller Wert“ und „Jahresziel <Jahr>“ (REQ-121) und Abschnitt „App“ mit Zeilen „Design“ (REQ-066),
- * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Buchschatten“ (REQ-157), „Deine Startseite“ (REQ-178), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
+ * „Hintergrundbild“ (REQ-128), „Regalbretter“ (REQ-125), „Charakterkarten“ (REQ-195), „Buchschatten“ (REQ-157), „Deine Startseite“ (REQ-178), „Logo“ (REQ-122), „Autorennamen“ (REQ-156) und „Versionsinfo“ (REQ-113).
  */
 export default function ProfilAnsicht({
   profilRepository,
@@ -152,6 +154,25 @@ export default function ProfilAnsicht({
     regalGewaehlt.current = true;
     setRegal(v);
     void regalVarianteSpeichern(einstellungen, v).catch((f: unknown) => console.warn('Regalbrett nicht gespeichert:', f));
+  };
+  // Stil der Karten von Figuren, Orten und Szenen (REQ-195) über die Repository-Schnittstelle (ADR-0002).
+  const [kartenstil, setKartenstil] = useState<Kartenstil>(kartenstilAus(undefined));
+  const [kartenstilOffen, setKartenstilOffen] = useState(false);
+  const kartenstilGewaehlt = useRef(false);
+  useEffect(() => {
+    let aktiv = true;
+    void einstellungen
+      .lesen('kartenstil')
+      .then((s) => aktiv && !kartenstilGewaehlt.current && setKartenstil(kartenstilAus(s)))
+      .catch((f: unknown) => console.warn('Kartenstil nicht lesbar:', f));
+    return () => {
+      aktiv = false;
+    };
+  }, [einstellungen]);
+  const kartenstilWaehlen = (s: Kartenstil) => {
+    kartenstilGewaehlt.current = true;
+    setKartenstil(s);
+    void einstellungen.speichern('kartenstil', s).catch((f: unknown) => console.warn('Kartenstil nicht gespeichert:', f));
   };
   // Standard-Aussehen neuer Bibliotheken (REQ-148) über die Repository-Schnittstelle (ADR-0002).
   const [bibAussehen, setBibAussehen] = useState<Aussehen>(STANDARD_AUSSEHEN);
@@ -309,7 +330,7 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setHintergrundOffen(true)}
           />
-          {/* Regalbretter (REQ-125): zwischen „Hintergrundbild“ und „Buchschatten“, mit Pfeil, ohne Wert. */}
+          {/* Regalbretter (REQ-125): zwischen „Hintergrundbild“ und „Charakterkarten“, mit Pfeil, ohne Wert. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'regalbretter' }}
             beschriftung="Regalbretter"
@@ -317,7 +338,16 @@ export default function ProfilAnsicht({
             pfeil
             onAntippen={() => setRegalOffen(true)}
           />
-          {/* Buchschatten (REQ-157): zwischen „Regalbretter“ und „Deine Startseite“, mit Pfeil, ohne Wert. */}
+          {/* Charakterkarten (REQ-195): zwischen „Regalbretter“ und „Buchschatten“, gewählter Stil mit Pfeil. */}
+          <KartenZeile
+            zeilenAttribute={{ 'data-profil-zeile': 'charakterkarten' }}
+            anzeigeAttribute={{ 'data-kartenstil-anzeige': '' }}
+            beschriftung="Charakterkarten"
+            wert={`${KARTENSTIL_NAMEN[kartenstil]} `}
+            pfeil
+            onAntippen={() => setKartenstilOffen(true)}
+          />
+          {/* Buchschatten (REQ-157): zwischen „Charakterkarten“ und „Deine Startseite“, mit Pfeil, ohne Wert. */}
           <KartenZeile
             zeilenAttribute={{ 'data-profil-zeile': 'buchschatten' }}
             beschriftung="Buchschatten"
@@ -364,6 +394,7 @@ export default function ProfilAnsicht({
         </div>
       </section>
       {offen ? <FensterDesign onSchliessen={() => setOffen(false)} /> : null}
+      {kartenstilOffen ? <FensterCharakterkarten aktiv={kartenstil} onWaehlen={kartenstilWaehlen} onSchliessen={() => setKartenstilOffen(false)} /> : null}
       {schattenOffen ? <FensterBuchschatten onSchliessen={() => setSchattenOffen(false)} /> : null}
       {startseiteOffen ? (
         <BlattStartseite

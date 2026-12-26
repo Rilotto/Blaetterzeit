@@ -17,6 +17,9 @@ export const STORE_JAHRESZIELE = 'jahresziele';
 export const STORE_REGALE = 'regale';
 export const STORE_BINGO_KARTEN = 'bingoKarten';
 export const STORE_BINGO_BILDER = 'bingoBilder';
+export const STORE_FIGUREN_KARTEN = 'figurenKarten';
+export const STORE_FIGUREN_BEZIEHUNGEN = 'figurenBeziehungen';
+export const STORE_FIGUREN_BILDER = 'figurenBilder';
 
 /** Versionierte Schemaänderungen (Index = Zielversion - 1). */
 const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
@@ -146,6 +149,13 @@ const MIGRATIONEN: ((db: IDBDatabase, tx: IDBTransaction) => void)[] = [
   (db) => {
     db.createObjectStore(STORE_BINGO_KARTEN, { keyPath: 'jahr' });
     db.createObjectStore(STORE_BINGO_BILDER);
+  },
+  // Version 18: Figuren und Orte, Beziehungen und ihre Bildablage (REQ-190 bis REQ-194); Zitate erhalten die optionalen
+  // Felder `figurId` und `nurText` (REQ-197). Neue Stores, vorhandene Daten bleiben unverändert.
+  (db) => {
+    db.createObjectStore(STORE_FIGUREN_KARTEN, { keyPath: 'id' });
+    db.createObjectStore(STORE_FIGUREN_BEZIEHUNGEN, { keyPath: 'id' });
+    db.createObjectStore(STORE_FIGUREN_BILDER);
   },
 ];
 

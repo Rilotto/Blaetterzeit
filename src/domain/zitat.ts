@@ -10,6 +10,10 @@ export interface Zitat {
   text: string;
   /** „Wer sagt es?“, freier Text; fehlt ohne Angabe. */
   sprecher?: string;
+  /** Verknüpfte Figur (REQ-197), nur zusammen mit `sprecher`; der Name steht dort auch als Text. */
+  figurId?: string;
+  /** „Nur … als Text eintragen“ gewählt: nicht von selbst verknüpfen (REQ-197), nur mit `sprecher` und ohne `figurId`. */
+  nurText?: true;
   /** Seite, ganze Zahl ≥ 1; fehlt ohne Angabe. */
   seite?: number;
   /** ISO-Zeitpunkt des Anlegens (Reihenfolge des Anlegens bei gleicher bzw. ohne Seite). */
@@ -33,7 +37,11 @@ export function zitatAusDaten(daten: unknown): Zitat | undefined {
   if (!istText(d.text) || d.text.trim() === '') return undefined;
   if (!istText(d.angelegtAm) || Number.isNaN(Date.parse(d.angelegtAm))) return undefined;
   const z: Zitat = { id: d.id, buchId: d.buchId, text: d.text, angelegtAm: d.angelegtAm };
-  if (istText(d.sprecher) && d.sprecher.trim() !== '') z.sprecher = d.sprecher;
+  if (istText(d.sprecher) && d.sprecher.trim() !== '') {
+    z.sprecher = d.sprecher;
+    if (istText(d.figurId) && d.figurId !== '') z.figurId = d.figurId;
+    else if (d.nurText === true || d.nurText === 1) z.nurText = true;
+  }
   const seite = typeof d.seite === 'string' ? Number(d.seite) : d.seite;
   if (istSeite(seite)) z.seite = seite;
   return z;
@@ -98,10 +106,22 @@ export function zitatPruefen(e: ZitatEingabe): ZitatPruefung {
   return { ok: true, werte };
 }
 
-/** Übernimmt geprüfte Werte in ein (neues oder vorhandenes) Zitat; geleerte Angaben entfallen (REQ-093). */
-export function zitatMitWerten(basis: Pick<Zitat, 'id' | 'buchId' | 'angelegtAm'>, werte: { text: string; sprecher?: string; seite?: number }): Zitat {
+/**
+ * Übernimmt geprüfte Werte in ein (neues oder vorhandenes) Zitat; geleerte Angaben entfallen (REQ-093). „Wer sagt es?“
+ * (REQ-197): `figurId` verknüpft, `nurText` hält es als Text fest; ohne beides bleibt es, wie es war, solange der Text
+ * unverändert ist.
+ */
+export function zitatMitWerten(
+  basis: Pick<Zitat, 'id' | 'buchId' | 'angelegtAm' | 'sprecher' | 'figurId' | 'nurText'>,
+  werte: { text: string; sprecher?: string; seite?: number; figurId?: string; nurText?: true },
+): Zitat {
   const z: Zitat = { id: basis.id, buchId: basis.buchId, angelegtAm: basis.angelegtAm, text: werte.text };
-  if (werte.sprecher !== undefined) z.sprecher = werte.sprecher;
+  if (werte.sprecher !== undefined) {
+    z.sprecher = werte.sprecher;
+    const quelle = werte.figurId || werte.nurText || werte.sprecher !== basis.sprecher ? werte : basis;
+    if (quelle.figurId) z.figurId = quelle.figurId;
+    else if (quelle.nurText) z.nurText = true;
+  }
   if (werte.seite !== undefined) z.seite = werte.seite;
   return z;
 }

@@ -2,9 +2,13 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import iconPlus from '@/assets/icons/icon-plus.png';
 import Icon from '@/components/Icon';
 import { anlegeZeitpunkt, seitenText, zitatAnzeige, zitatMitWerten, zitatPruefen, zitateSortiert, type Zitat, type ZitatEingabe } from '@/domain/zitat';
+import { figurVorschlaege, type Figur } from '@/domain/figuren';
+import type { Figurensteuerung } from '@/figuren/useFiguren';
 import type { ZitatRepository } from '@/storage';
+import { Ausschnitt, HOCH } from '@/figuren/bausteine';
 import { abstand, fortschrittFarbe, notizbuchFarbe, pillenhoehePx, stilRolle, textstufe, ueberschriftAttr } from '@/theme';
 import BlattUnten, { blattEingabeStil, sichernStil } from '../BlattUnten';
+import { fehlerRahmen, feldBeschriftungStil, loeschenStil } from '../blattFelder';
 import { RAND } from '../masse';
 import Buchtext, { type Buchtexte, type Buchtextfeld } from './Buchtext';
 import { gestricheltStil, karteDetails, ueberschriftStil } from './DetailsBereich';
@@ -23,7 +27,12 @@ interface Props {
   texte?: Buchtexte;
   /** Text gesichert; `undefined` entfernt ihn. Ohne Angabe fehlen beide Abschnitte. */
   onBuchtext?: (feld: Buchtextfeld, text: string | undefined) => void;
+  /** Figuren zum Verknüpfen (REQ-197); ohne Angabe bleibt „Wer sagt es?“ freier Text. */
+  figuren?: Figurensteuerung;
 }
+
+/** Geprüfte Werte des Blatts „Zitat“ samt Verknüpfung (REQ-197). */
+type Zitatwerte = Parameters<typeof zitatMitWerten>[1];
 
 type Blatt = null | { art: 'neu' } | { art: 'aendern'; zitat: Zitat } | { art: 'rueckfrage'; zitat: Zitat };
 
@@ -74,31 +83,6 @@ const zitatTextStil: CSSProperties = {
 
 const quelleStil: CSSProperties = { display: 'flex', gap: abstand('s'), marginTop: abstand('xs'), ...textstufe('meta') };
 
-const feldBeschriftungStil: CSSProperties = {
-  display: 'block',
-  marginTop: abstand('m'),
-  ...textstufe('meta'),
-  fontWeight: 600,
-  color: fortschrittFarbe('blattUntertitel'),
-};
-
-const fehlerRahmen = (fehler: boolean): CSSProperties =>
-  fehler ? { border: `2px solid ${notizbuchFarbe('feldFehler')}`, color: notizbuchFarbe('feldFehler') } : {};
-
-const loeschenStil: CSSProperties = {
-  display: 'block',
-  width: '100%',
-  margin: `${abstand('s')} 0 ${abstand('xs')}`,
-  padding: abstand('m'),
-  border: 'none',
-  background: 'none',
-  fontFamily: 'inherit',
-  ...textstufe('text'),
-  fontWeight: 600,
-  color: notizbuchFarbe('loeschenSchrift'),
-  cursor: 'pointer',
-};
-
 const abbrechenStil: CSSProperties = {
   ...sichernStil,
   marginTop: abstand('s'),
@@ -107,8 +91,45 @@ const abbrechenStil: CSSProperties = {
   boxShadow: 'none',
 };
 
+/** Verknüpfter Name: öffnet die Karte der Figur (REQ-197). */
+const sprecherKnopfStil: CSSProperties = {
+  minWidth: 0,
+  margin: 0,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  fontFamily: 'inherit',
+  ...textstufe('meta'),
+  fontWeight: 600,
+  textAlign: 'left',
+  overflowWrap: 'break-word',
+  color: notizbuchFarbe('verknuepfung'),
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+};
+
+const vorschlagStil: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: abstand('m'),
+  boxSizing: 'border-box',
+  width: '100%',
+  minHeight: '44px',
+  margin: 0,
+  padding: `${abstand('s')} 0`,
+  border: 'none',
+  background: 'none',
+  fontFamily: 'inherit',
+  ...textstufe('text'),
+  textAlign: 'left',
+  overflowWrap: 'break-word',
+  color: notizbuchFarbe('zitatText'),
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+};
+
 /** Sprecher und Seite unter dem Zitat, soweit vorhanden (REQ-105). */
-export function ZitatQuelle({ zitat, buchtitel }: { zitat: Zitat; buchtitel?: string }) {
+export function ZitatQuelle({ zitat, buchtitel, onSprecher }: { zitat: Zitat; buchtitel?: string; onSprecher?: () => void }) {
   if (!buchtitel && zitat.sprecher === undefined && zitat.seite === undefined) return null;
   return (
     <span data-zitat-quelle="" style={quelleStil}>
@@ -117,7 +138,11 @@ export function ZitatQuelle({ zitat, buchtitel }: { zitat: Zitat; buchtitel?: st
           {buchtitel}
         </span>
       ) : null}
-      {zitat.sprecher !== undefined ? (
+      {zitat.sprecher !== undefined && onSprecher ? (
+        <button type="button" data-zitat-sprecher="" onClick={onSprecher} style={sprecherKnopfStil}>
+          {zitat.sprecher}
+        </button>
+      ) : zitat.sprecher !== undefined ? (
         <span data-zitat-sprecher="" style={{ color: notizbuchFarbe('sprecher') }}>
           {zitat.sprecher}
         </span>
@@ -134,12 +159,14 @@ export function ZitatQuelle({ zitat, buchtitel }: { zitat: Zitat; buchtitel?: st
 /** Blatt „Zitat“ (REQ-105): Zitat (mehrzeilig, Pflicht), „Wer sagt es?“, Seite, „Sichern“, beim Ändern „Zitat löschen“. */
 function BlattZitat({
   start,
+  figuren,
   onSichern,
   onLoeschen,
   onSchliessen,
 }: {
   start?: Zitat;
-  onSichern: (werte: { text: string; sprecher?: string; seite?: number }) => void;
+  figuren?: Figurensteuerung;
+  onSichern: (werte: Zitatwerte) => void;
   onLoeschen?: () => void;
   onSchliessen: () => void;
 }) {
@@ -149,6 +176,13 @@ function BlattZitat({
     seite: start?.seite !== undefined ? String(start.seite) : '',
   });
   const [fehler, setFehler] = useState({ text: false, seite: false });
+  // „Wer sagt es?“ (REQ-197): Vorschläge nur, solange getippt und noch nichts gewählt wurde.
+  const [wahl, setWahl] = useState<{ figurId?: string; nurText?: true } | null>({});
+  const vorschlaege: Figur[] = wahl === null && figuren ? figurVorschlaege(eingabe.sprecher, figuren.figuren) : [];
+  const sprecherWaehlen = (sprecher: string, w: { figurId?: string; nurText?: true }) => {
+    setEingabe((e) => ({ ...e, sprecher }));
+    setWahl(w);
+  };
   const aendern = (feld: keyof ZitatEingabe, wert: string) => {
     setEingabe((e) => ({ ...e, [feld]: wert }));
     if (feld !== 'sprecher') setFehler((f) => ({ ...f, [feld]: false }));
@@ -159,7 +193,7 @@ function BlattZitat({
       setFehler(p.fehler);
       return;
     }
-    onSichern(p.werte);
+    onSichern({ ...p.werte, ...wahl });
   };
   return (
     <BlattUnten titel="Zitat" onSchliessen={onSchliessen}>
@@ -195,10 +229,34 @@ function BlattZitat({
           autoComplete="off"
           placeholder={ZITAT_PLATZHALTER.sprecher}
           value={eingabe.sprecher}
-          onChange={(e) => aendern('sprecher', e.target.value)}
+          onChange={(e) => {
+            aendern('sprecher', e.target.value);
+            setWahl(null);
+          }}
           style={{ ...blattEingabeStil, marginTop: abstand('xs') }}
         />
       </label>
+      {vorschlaege.length > 0 && figuren ? (
+        <div {...stilRolle('karte')} style={{ ...karteDetails, margin: `${abstand('s')} 0 0`, padding: `${abstand('xs')} ${abstand('l')}` }}>
+          {vorschlaege.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              data-figur-vorschlag={f.id}
+              onClick={() => sprecherWaehlen(f.name, { figurId: f.id })}
+              style={{ ...vorschlagStil, borderBottom: `1.5px solid ${notizbuchFarbe('trennlinie')}` }}
+            >
+              <span style={{ flex: '0 0 30px' }}>
+                <Ausschnitt bild={f.bilder[0]} name={f.name} laden={figuren.ausschnitt} verhaeltnis={HOCH} radius={7} buchstabe="meta" />
+              </span>
+              <span style={{ minWidth: 0 }}>{f.name}</span>
+            </button>
+          ))}
+          <button type="button" data-nur-text="" onClick={() => sprecherWaehlen(eingabe.sprecher, { nurText: true })} style={{ ...vorschlagStil, color: notizbuchFarbe('sprecher') }}>
+            Nur „{eingabe.sprecher.trim()}“ als Text eintragen
+          </button>
+        </div>
+      ) : null}
       <label style={feldBeschriftungStil}>
         Seite
         <input
@@ -232,7 +290,7 @@ function BlattZitat({
  * die Zitate nach Seite (ohne Seite am Ende) und ein „+“. Antippen eines Zitats öffnet das Blatt zum Ändern bzw. Löschen.
  * Speicherzugriff nur über das ZitatRepository (ADR-0002).
  */
-export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vorab, texte, onBuchtext }: Props) {
+export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vorab, texte, onBuchtext, figuren }: Props) {
   const [zitate, setZitate] = useState<Zitat[] | undefined>(vorab);
   const [blatt, setBlatt] = useState<Blatt>(null);
 
@@ -253,14 +311,16 @@ export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vora
     return () => {
       aktiv = false;
     };
-  }, [laden]);
+    // Eine gesicherte oder gelöschte Figur ändert auch Zitate (REQ-197).
+  }, [laden, figuren?.version]);
 
   const nachAenderung = async () => {
     setZitate(await laden());
+    void figuren?.neuLaden();
     onGeaendert?.();
   };
 
-  const sichern = async (werte: { text: string; sprecher?: string; seite?: number }) => {
+  const sichern = async (werte: Zitatwerte) => {
     const aktuell = blatt;
     if (aktuell === null || aktuell.art === 'rueckfrage') return;
     const basis =
@@ -308,22 +368,39 @@ export default function Notizbuch({ buchId, repository, jetzt, onGeaendert, vora
         </div>
       ) : (
         <ul data-zitate="" {...stilRolle('karte')} style={listeStil}>
-          {liste.map((z, i) => (
-            <li key={z.id} data-zitat={z.id}>
-              <button type="button" onClick={() => setBlatt({ art: 'aendern', zitat: z })} {...stilRolle('eintrag')} style={eintragStil(i === liste.length - 1)}>
-                <span data-zitat-text="" style={{ ...zitatTextStil, display: 'block' }}>
-                  {zitatAnzeige(z.text)}
-                </span>
-                <ZitatQuelle zitat={z} />
-              </button>
-            </li>
-          ))}
+          {liste.map((z, i) => {
+            const letzter = i === liste.length - 1;
+            const { figurId } = z;
+            const aendern = () => setBlatt({ art: 'aendern', zitat: z });
+            const text = (
+              <span data-zitat-text="" style={{ ...zitatTextStil, display: 'block' }}>
+                {zitatAnzeige(z.text)}
+              </span>
+            );
+            // Verknüpft und in diesem Band schon bekannt: Der Name öffnet die Karte, alles andere das Zitat (REQ-197).
+            return figuren && figurId !== undefined && figuren.figuren.some((f) => f.id === figurId) ? (
+              <li key={z.id} data-zitat={z.id} {...stilRolle('eintrag')} style={{ ...eintragStil(letzter), cursor: 'default' }}>
+                <button type="button" onClick={aendern} style={{ ...eintragStil(true), padding: 0 }}>
+                  {text}
+                </button>
+                <ZitatQuelle zitat={z} onSprecher={() => figuren.oeffnen({ art: 'figur', id: figurId })} />
+              </li>
+            ) : (
+              <li key={z.id} data-zitat={z.id}>
+                <button type="button" onClick={aendern} {...stilRolle('eintrag')} style={eintragStil(letzter)}>
+                  {text}
+                  <ZitatQuelle zitat={z} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
-      {blatt?.art === 'neu' ? <BlattZitat onSichern={(w) => void sichern(w)} onSchliessen={() => setBlatt(null)} /> : null}
+      {blatt?.art === 'neu' ? <BlattZitat figuren={figuren} onSichern={(w) => void sichern(w)} onSchliessen={() => setBlatt(null)} /> : null}
       {blatt?.art === 'aendern' ? (
         <BlattZitat
           start={blatt.zitat}
+          figuren={figuren}
           onSichern={(w) => void sichern(w)}
           onLoeschen={() => setBlatt({ art: 'rueckfrage', zitat: blatt.zitat })}
           onSchliessen={() => setBlatt(null)}

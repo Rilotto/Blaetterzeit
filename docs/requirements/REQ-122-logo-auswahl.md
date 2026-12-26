@@ -46,7 +46,7 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 ### AK-1 Zeile „Logo“ in der Karte „App“
 - **Gegeben** es gibt keine gespeicherte Logo-Wahl
 - **Wenn** der Nutzer die Seite „Profil“ öffnet
-- **Dann** zeigt die Karte „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
+- **Dann** zeigt die Karte „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Charakterkarten“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
 - **Und** die Zeile „Logo“ zeigt rechts „Herbst ›“
 
 ### AK-2 Fenster „Logo“ mit vorhandenen Logos
@@ -129,3 +129,4 @@ CEO (2026-11-30, im Chat festgelegt): Im Profil, Abschnitt „App“, eine neue 
 | 2026-12-08 | Mini-Änderung (0.16.1): Reihenfolge an REQ-156 angeglichen, „Autorennamen“ direkt unter „Logo“ (**Auslegung**, abgeleitet aus REQ-156). Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-157): Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“ ergänzt. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-25 | Mini-Änderung 0.18.5 (REQ-178): Zeile „Deine Startseite“ zwischen „Buchschatten“ und „Logo“. Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-26 | Mini-Änderung 0.18.8 (REQ-195): Zeile „Charakterkarten“ zwischen „Regalbretter“ und „Buchschatten“. AK-1 angepasst. Status unverändert | Anforderungsmanager |

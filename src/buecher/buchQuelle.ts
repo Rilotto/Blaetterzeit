@@ -7,11 +7,13 @@ import {
   createBingoRepository,
   createBookRepository,
   createEinstellungRepository,
+  createFigurenRepository,
   createImageStore,
   createListenRepository,
   createProfilRepository,
   createZitatRepository,
   createRegalRepository,
+  InMemoryFigurenRepository,
   InMemoryRegalRepository,
   type RegalRepository,
   type ProfilRepository,
@@ -20,6 +22,7 @@ import {
   type EinstellungRepository,
   type ListenRepository,
   type BingoRepository,
+  type FigurenRepository,
   type BookRepository,
   type ImageStore,
 } from '@/storage';
@@ -33,9 +36,11 @@ let listenSpeicher: ListenRepository | undefined;
 let zitatSpeicher: ZitatRepository | undefined;
 let profilSpeicher: ProfilRepository | undefined;
 let bingoSpeicher: BingoRepository | undefined;
+let figurenSpeicher: FigurenRepository | undefined;
 let regalSpeicher: RegalRepository | undefined;
 let einstellungSpeicher: EinstellungRepository | undefined;
 const regalKopplung = new WeakMap<ListenRepository, RegalRepository>();
+const figurenKopplung = new WeakMap<ListenRepository, FigurenRepository>();
 
 /** Ob Demodaten eingespielt werden (Build-Schalter `VITE_DEMODATEN=aus` schaltet sie ab). */
 export function demodatenAktiv(wert: string | undefined = import.meta.env.VITE_DEMODATEN): boolean {
@@ -138,4 +143,25 @@ export function regalRepositoryFuer(listen?: ListenRepository): RegalRepository 
 /** Ordnet einem Listenspeicher seinen Regalspeicher zu (z. B. in Tests beide ersetzt). */
 export function regalKoppeln(listen: ListenRepository, regal: RegalRepository): void {
   regalKopplung.set(listen, regal);
+}
+
+/** Speicher der Figuren und Orte (REQ-190), eine Instanz für alle Ansichten. */
+export function standardFigurenRepository(): FigurenRepository {
+  figurenSpeicher ??= createFigurenRepository();
+  return figurenSpeicher;
+}
+
+/** Figurenspeicher zu einem Listenspeicher (Karten folgen den Sagas, REQ-190); in Tests wie bei `regalRepositoryFuer`. */
+export function figurenRepositoryFuer(listen: ListenRepository): FigurenRepository {
+  let f = figurenKopplung.get(listen);
+  if (!f) {
+    f = listen === listenSpeicher ? standardFigurenRepository() : new InMemoryFigurenRepository();
+    figurenKopplung.set(listen, f);
+  }
+  return f;
+}
+
+/** Ordnet einem Listenspeicher seinen Figurenspeicher zu (z. B. in Tests beide ersetzt). */
+export function figurenKoppeln(listen: ListenRepository, figuren: FigurenRepository): void {
+  figurenKopplung.set(listen, figuren);
 }

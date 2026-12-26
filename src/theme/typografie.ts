@@ -59,6 +59,28 @@ export const bingoEmojiGrossGroesse = '58px';
 export const bingoStempelGroesse = 'min(25cqw, 98px)';
 export const bingoStempelDatumMiniGroesse = '6.6cqw';
 
+/** Feste Schriftgrößen der Kartenstile (REQ-195); übrige Texte der Karten nutzen die Stufen. */
+export const kartenGroessen = {
+  tagebuchTitel: '31px',
+  tagebuchBildtext: '21px',
+  tagebuchSiegel: '36px',
+  tagebuchText: '16px',
+  sammelkarteFeld: '11px',
+} as const;
+/** Größte und kleinste Schrift des Namens je Kartenstil, mittlere Zeichenbreite in em und seitlicher Platz in px. */
+const kartenNamen = {
+  reisetagebuch: { max: 46, min: 28, zeichen: 0.42, rand: 40 },
+  filmplakat: { max: 53, min: 26, zeichen: 0.56, rand: 48 },
+  sammelkarte: { max: 26, min: 20, zeichen: 0.56, rand: 108 },
+} as const;
+/** Schriftgröße des Namens auf einer Karte: Das längste Wort passt nach Möglichkeit in eine Zeile, lange Namen werden kleiner. */
+export const kartenNameGroesse = (stil: keyof typeof kartenNamen, name: string): string => {
+  const { max, min, zeichen, rand } = kartenNamen[stil];
+  const wort = Math.max(1, ...name.split(/[\s-]+/).map((w) => w.length));
+  const oben = name.length > 32 ? Math.max(min, Math.round(max * 0.72)) : max;
+  return `clamp(${min}px, calc((100vw - ${rand}px) / ${(wort * zeichen).toFixed(2)}), ${oben}px)`;
+};
+
 /** Zeichensperrung der Stufe „Label“. */
 export const labelSperrung = '0.08em';
 

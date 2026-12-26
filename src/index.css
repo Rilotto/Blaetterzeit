@@ -35,6 +35,15 @@ textarea[data-rezension-eingabe]::placeholder {
   opacity: 1;
 }
 
+/* REQ-191: Kamera über einem Blatt. Bei nativer Vorschau (hinter der WebView) ist nur sie sichtbar. */
+html[data-kamera-aktiv][data-kamera-fenster] body * {
+  visibility: hidden;
+}
+html[data-kamera-aktiv][data-kamera-fenster] [data-kamera-ueberlagerung],
+html[data-kamera-aktiv][data-kamera-fenster] [data-kamera-ueberlagerung] * {
+  visibility: visible;
+}
+
 /* REQ-038: Suchfeld der Übersichten – Platzhalter kursiv wie im Referenzbild, ohne Browser-Löschkreuz. */
 input[data-suchfeld]::placeholder {
   font-style: italic;
@@ -156,6 +165,33 @@ button::before,
   [data-leuchtrahmen] {
     animation: none !important;
   }
+}
+
+/* Goldschimmer der Lieblingsfiguren (REQ-196): Glanz läuft um den Rand, Schein schwillt an und ab. */
+@keyframes bz-schimmer-lauf {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes bz-schimmer-schein {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-schimmer] > *,
+  [data-schimmer] [data-schimmer-glanz] {
+    animation: none !important;
+  }
+}
+
+/* Anfangsbuchstabe im Siegel des Reisetagebuchs (REQ-195): reine Zierde, daher nicht im Text der Karte. */
+[data-siegel]::after {
+  content: attr(data-siegel);
 }
 
 /* Gezeichnete Bingo-Sticker (REQ-182): Teile der Klasse „f“ sind in der Linienfarbe gefüllt. */

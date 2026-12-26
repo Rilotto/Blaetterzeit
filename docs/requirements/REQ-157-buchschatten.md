@@ -19,7 +19,7 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-1, vom CEO am 2026-12-0
 ## Anforderung (Satzschablone)
 
 **Zeile „Buchschatten“**
-- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Buchschatten“ zwischen „Regalbretter“ (REQ-125) und „Logo“ (REQ-122) anzeigen, gestaltet wie die Zeile „Regalbretter“, mit Pfeil.
+- Das System muss in der Karte „App“ der Seite „Profil“ (REQ-066) die Zeile „Buchschatten“ zwischen „Charakterkarten“ (REQ-195) und „Deine Startseite“ (REQ-178) anzeigen, gestaltet wie die Zeile „Regalbretter“, mit Pfeil.
 - **Auslegung:** Die Zeile zeigt rechts keinen Wert, nur den Pfeil (zwei Einstellungen passen nicht in eine Zeile, Muster REQ-125).
 - Wenn der Nutzer die Zeile antippt, muss das System das Fenster „Buchschatten“ öffnen.
 
@@ -59,10 +59,10 @@ Die Ecken von B und C beschreiben die vom CEO gezeigten Vorschläge. Maßgeblich
 
 ## Akzeptanzkriterien
 
-### AK-1 Zeile „Buchschatten“ zwischen „Regalbretter“ und „Logo“
+### AK-1 Zeile „Buchschatten“ zwischen „Charakterkarten“ und „Deine Startseite“
 - **Gegeben** die Seite „Profil“
 - **Wenn** der Nutzer die Karte „App“ betrachtet
-- **Dann** stehen die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Buchschatten“, „Deine Startseite“ (REQ-178), „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
+- **Dann** stehen die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Charakterkarten“ (REQ-195), „Buchschatten“, „Deine Startseite“ (REQ-178), „Logo“, „Autorennamen“, „Versionsinfo“ in dieser Reihenfolge
 - **Und** „Buchschatten“ trägt einen Pfeil
 
 ### AK-2 Fenster „Buchschatten“
@@ -145,3 +145,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 | 2026-12-09 | Erstellt aus Sprint-17-Planung S17-1 (CEO-Entscheidungen 2026-12-08/09). Auslegungen: kein Wert in der Zeile, Beispielbücher der Vorschau, Beschriftungen der Regler, Umfang „überall“, Feuilleton, schwarzer Schatten in dunklen Designs, Regler „Schatten“ ändert die Ecken nicht. Status „Entwurf“ | Anforderungsmanager |
 | 2026-12-09 | CEO-Antworten eingearbeitet: Standard = heutiges Aussehen (heutiger Schatten als fester Punkt zwischen „Aus“ und „Papier“, Ecken 6 px bezogen auf 112 px Coverbreite, proportionale Skalierung als Auslegung); Anforderung, Tabelle, AK-3, AK-4, AK-5, AK-7 angepasst. Vom CEO mit diesen Änderungen bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-25 | Mini-Änderung 0.18.5 (REQ-178): Zeile „Deine Startseite“ zwischen „Buchschatten“ und „Logo“. AK-1 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-26 | Mini-Änderung 0.18.8 (REQ-195): Zeile „Charakterkarten“ direkt über „Buchschatten“; Anforderung zugleich an REQ-178 angeglichen („Deine Startseite“ direkt darunter). Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |

@@ -89,6 +89,22 @@ export async function zuschneiden(dataUrl: string, eckenNormiert: Ecken, seitenv
 }
 
 /**
+ * Achsenparalleler Ausschnitt zwischen den Ecken (normiert 0…1), längste Seite höchstens `maxKante` Pixel (REQ-191).
+ * Durchsichtige Bereiche bleiben. Ohne Canvas (Testumgebung) bleibt das Bild unverändert.
+ */
+export async function ausschneiden(dataUrl: string, [links, , rechts]: Ecken, seitenverhaeltnis: number, maxKante: number): Promise<string> {
+  if (!canvasVerfuegbar()) return dataUrl;
+  const img = await bildLaden(dataUrl);
+  const b = Math.max(1, (rechts.x - links.x) * img.naturalWidth);
+  const h = Math.max(1, (rechts.y - links.y) * img.naturalHeight);
+  const hoehe = h * begrenzungsfaktor(h * seitenverhaeltnis, h, maxKante);
+  const { c, ctx } = leinwand(Math.max(1, Math.round(hoehe * seitenverhaeltnis)), Math.max(1, Math.round(hoehe)));
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, links.x * img.naturalWidth, links.y * img.naturalHeight, b, h, 0, 0, c.width, c.height);
+  return c.toDataURL('image/webp', JPEG_QUALITAET);
+}
+
+/**
  * Mittiger Zuschnitt auf ein Seitenverhältnis (REQ-115): größtmöglicher mittiger Ausschnitt, unverzerrt,
  * ohne Ränder. Passt das Bild bereits, kommt es unverändert zurück (AK-2). Ohne Canvas (Testumgebung)
  * bleibt das Bild unverändert.

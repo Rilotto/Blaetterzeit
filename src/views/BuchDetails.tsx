@@ -9,7 +9,7 @@ import { standardBildquelle, type Bildquelle } from '@/bild/bildquelle';
 import { standardCoverSuche, type CoverSuche } from '@/barcode/suche';
 import CoverSuchfenster, { coverSuchtext } from '@/onlinesuche/CoverSuchfenster';
 import type { Ecken } from '@/bild/entzerren';
-import { standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
+import { figurenRepositoryFuer, standardBildspeicher, standardEinstellungRepository, standardListenRepository, standardRepository, standardZitatRepository } from '@/buecher/buchQuelle';
 import Auswahlmenue, { type MenueAktion } from '@/buchdetails/Auswahlmenue';
 import BlattAktuelleSeite from '@/buchdetails/BlattAktuelleSeite';
 import BlattBuchlaenge from '@/buchdetails/BlattBuchlaenge';
@@ -46,6 +46,10 @@ import { autorSetzen, autorText as autorTextIn, hatAutor, STANDARD_AUTORFORMAT }
 import { useAutorText, useDesign } from '@/design/designwahl';
 import type { KatalogArt } from '@/domain/katalog';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
+import FigurenBereich from '@/figuren/FigurenBereich';
+import FigurenFenster from '@/figuren/FigurenFenster';
+import { useFiguren } from '@/figuren/useFiguren';
+import { figurenAbgleichen } from '@/figuren/figurenSpeicher';
 import BlattZuListe from '@/listen/BlattZuListe';
 import { coverInGalerieSpeichern, standardGalerieSpeicher, type GalerieSpeicher } from '@/bild/galerie';
 import { useListen } from '@/listen/gemeinsam';
@@ -308,6 +312,28 @@ export default function BuchDetails({
   const geloescht = useRef(false);
   // Abfrage „Beendet am“ nach dem Wechsel auf *gelesen* (REQ-167).
   const [beendetFrage, setBeendetFrage] = useState<BeendetSchritt | null>(null);
+
+  // „Figuren & Orte“ (REQ-190 bis REQ-197); das Notizbuch verweist auf die Figuren.
+  const einstellungen = useMemo(
+    () => einstellungRepository ?? design.einstellungRepository ?? standardEinstellungRepository(),
+    [einstellungRepository, design.einstellungRepository],
+  );
+  const figurenRepo = useMemo(() => figurenRepositoryFuer(listenRepo), [listenRepo]);
+  const figurenSchluessel = useMemo(() => ({ reiter, zug }), [reiter, zug]);
+  const figuren = useFiguren({
+    buch,
+    figuren: figurenRepo,
+    listen: listenRepo,
+    buecher: async () => {
+      // Noch laufende Änderungen dieses Buches (Titel, Band) abwarten.
+      await ausstehend.current;
+      return repository ?? (await standardRepository());
+    },
+    zitate: zitatRepo,
+    einstellungen,
+    aktiv: listen !== undefined && (reiter === 'figuren' || reiter === 'notizbuch'),
+    schluessel: figurenSchluessel,
+  });
 
   useEffect(() => {
     aktiv.current = true;
@@ -917,7 +943,8 @@ export default function BuchDetails({
               onPille: (art) => setListenBlatt(art),
               onZeile: (art) => setListenZiel({ art: 'uebersicht', listenArt: art, buchId: buch.id }),
             }}
-            notizbuch={<Notizbuch buchId={buch.id} repository={zitatRepo} jetzt={jetzt} vorab={zitateVorab} texte={buch} onBuchtext={buchtextSpeichern} />}
+            notizbuch={<Notizbuch buchId={buch.id} repository={zitatRepo} jetzt={jetzt} vorab={zitateVorab} texte={buch} onBuchtext={buchtextSpeichern} figuren={figuren} />}
+            figuren={<FigurenBereich f={figuren} />}
             onLoeschen={() => setLoeschFrage(true)}
           />
         </>
@@ -990,7 +1017,7 @@ export default function BuchDetails({
           key={auswahl}
           art={auswahl}
           buch={buch}
-          einstellungen={einstellungRepository ?? design.einstellungRepository ?? standardEinstellungRepository()}
+          einstellungen={einstellungen}
           buecherLaden={buecherLaden}
           buecherAendern={buecherUmbauen}
           onSichern={(namen, keineWarnungen) => auswahlSichern(auswahl, namen, keineWarnungen)}
@@ -1011,6 +1038,8 @@ export default function BuchDetails({
           }}
           onGesichert={() => {
             setListenBlatt(null);
+            // Figuren und Orte folgen den Sagas (REQ-190).
+            void figurenAbgleichen({ figuren: figurenRepositoryFuer(listenRepo), listen: listenRepo, buecher: repository ?? standardRepository });
             void listenNeuLaden();
           }}
           onSchliessen={() => setListenBlatt(null)}
@@ -1031,6 +1060,7 @@ export default function BuchDetails({
         />
       ) : null}
     </section>
+    <FigurenFenster f={figuren} jetzt={jetzt} bildquelle={bildquelle} />
     {buch && ansicht3d ? (
       <Ansicht3d
         buch={buch}

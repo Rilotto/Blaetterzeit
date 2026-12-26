@@ -32,8 +32,12 @@ export function runZitatRepositoryContract(name: string, fabrik: Fabrik) {
     });
 
     it('speichert vollständige und minimale Zitate, auch mehrzeilig', async () => {
-      const voll = zitat({ sprecher: 'Violet', seite: 312, text: 'Zeile 1\nZeile 2' });
+      const voll = zitat({ sprecher: 'Violet', figurId: 'figur-1', seite: 312, text: 'Zeile 1\nZeile 2' });
       const minimal = zitat({ buchId: 'buch-2', text: 'Nur Text' });
+      const nurText = zitat({ buchId: 'buch-3', sprecher: 'Violet', nurText: true });
+      await u.repo.speichern(nurText);
+      expect(await u.repo.vonBuch('buch-3')).toEqual([nurText]);
+      await u.repo.entfernen(nurText.id);
       await u.repo.speichern(voll);
       await u.repo.speichern(minimal);
       expect(await u.repo.alle()).toHaveLength(2);
@@ -42,7 +46,7 @@ export function runZitatRepositoryContract(name: string, fabrik: Fabrik) {
     });
 
     it('überschreibt per Upsert und entfernt geleerte Angaben', async () => {
-      const z = zitat({ sprecher: 'Violet', seite: 312 });
+      const z = zitat({ sprecher: 'Violet', figurId: 'figur-1', seite: 312 });
       await u.repo.speichern(z);
       const geaendert: Zitat = { id: z.id, buchId: z.buchId, text: z.text, angelegtAm: z.angelegtAm, seite: 313 };
       await u.repo.speichern(geaendert);

@@ -132,12 +132,6 @@ describe('REQ-105 Ohne Zitate', () => {
     const ueber = within(bereich()).getByText('Zitate');
     expect(ueber.compareDocumentPosition(p!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
-
-  it('[REQ-105/AK-1] „Figuren & Orte“ zeigt weiterhin „under construction :)“', async () => {
-    await neu();
-    await tippe(within(screen.getByRole('region', { name: 'Buchdetails' })).getByRole('tab', { name: 'Figuren & Orte' }));
-    expect(document.querySelector('[data-reiter-bereich="figuren"]')?.textContent).toContain('under construction :)');
-  });
 });
 
 describe('REQ-105 Zitat anlegen', () => {

@@ -1,9 +1,8 @@
 import { bildIds, karteAusDaten, type BingoKarte } from '../domain/bingo';
 import { ersetzenVerboten, type BingoRepository } from './BingoRepository';
-import { dataUrlZerlegen, dateiendung, type Dateiablage } from './GeraeteImageStore';
+import type { Dateiablage } from './GeraeteImageStore';
+import { SqliteBildtabelle } from './SqliteBildtabelle';
 import type { SqlVerbindung } from './sqlite/SqlVerbindung';
-
-const ORDNER = 'bingo';
 
 function ausZeile(z: Record<string, unknown> | undefined): BingoKarte | undefined {
   if (!z) return undefined;
@@ -21,11 +20,11 @@ function ausZeile(z: Record<string, unknown> | undefined): BingoKarte | undefine
  */
 export class SqliteBingoRepository implements BingoRepository {
   private readonly db: SqlVerbindung;
-  private readonly dateien: Dateiablage;
+  private readonly bilder: SqliteBildtabelle;
 
   constructor(db: SqlVerbindung, dateien: Dateiablage) {
     this.db = db;
-    this.dateien = dateien;
+    this.bilder = new SqliteBildtabelle(db, dateien, 'bingo_bild', 'bingo');
   }
 
   async alle(): Promise<BingoKarte[]> {
@@ -75,49 +74,19 @@ export class SqliteBingoRepository implements BingoRepository {
     await this.bilderEntfernen(bildIds(alt));
   }
 
-  async bildSpeichern(bild: string): Promise<string> {
-    const { kopf, daten, base64 } = dataUrlZerlegen(bild);
-    const id = crypto.randomUUID();
-    const datei = `${ORDNER}/${id}.${dateiendung(kopf)}`;
-    try {
-      await this.dateien.schreiben(datei, daten, base64);
-      await this.db.ausfuehren('INSERT INTO bingo_bild (id, datei, kopf, base64, geaendert) VALUES (?, ?, ?, ?, ?)', [
-        id,
-        datei,
-        kopf,
-        base64 ? 1 : 0,
-        new Date().toISOString(),
-      ]);
-    } catch (fehler) {
-      // Auch eine angefangene Datei (z. B. Speicher voll) nicht liegen lassen.
-      await this.dateien.loeschen(datei).catch(() => undefined);
-      throw fehler;
-    }
-    return id;
+  bildSpeichern(bild: string): Promise<string> {
+    return this.bilder.speichern(bild);
   }
 
-  private async bildZeile(id: string) {
-    return (await this.db.abfragen<{ datei: string; kopf: string; base64: number }>('SELECT datei, kopf, base64 FROM bingo_bild WHERE id = ?', [id]))[0];
+  bildLaden(id: string): Promise<string | undefined> {
+    return this.bilder.laden(id);
   }
 
-  async bildLaden(id: string): Promise<string | undefined> {
-    const z = await this.bildZeile(id);
-    if (!z) return undefined;
-    try {
-      return `${z.kopf},${await this.dateien.lesen(z.datei, Number(z.base64) === 1)}`;
-    } catch {
-      return undefined;
-    }
+  bildLoeschen(id: string): Promise<void> {
+    return this.bilder.loeschen(id);
   }
 
-  async bildLoeschen(id: string): Promise<void> {
-    const z = await this.bildZeile(id);
-    if (!z) return;
-    await this.db.ausfuehren('DELETE FROM bingo_bild WHERE id = ?', [id]);
-    await this.dateien.loeschen(z.datei).catch(() => undefined);
-  }
-
-  async bildListe(): Promise<string[]> {
-    return (await this.db.abfragen<{ id: string }>('SELECT id FROM bingo_bild ORDER BY rowid')).map((z) => String(z.id));
+  bildListe(): Promise<string[]> {
+    return this.bilder.liste();
   }
 }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Bildquelle } from '@/bild/bildquelle';
-import { ladeBuecher, standardAnsichtRepository, standardBildspeicher, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
+import { figurenRepositoryFuer, ladeBuecher, standardAnsichtRepository, standardBildspeicher, standardListenRepository, standardRepository } from '@/buecher/buchQuelle';
 import { bandnummerSetzen, type Buch } from '@/domain/buch';
 import type { ListenArt } from '@/domain/listen';
+import { figurenAbgleichen } from '@/figuren/figurenSpeicher';
 import type { AnsichtRepository, BookRepository, ImageStore, ListenRepository } from '@/storage';
 import BuchDetails from '@/views/BuchDetails';
 import { useListen } from './gemeinsam';
@@ -92,6 +93,11 @@ export default function ListenNavigation({
     setStand((n) => n + 1);
     void neuLaden();
   };
+  /** Nach jeder Änderung: Figuren und Orte folgen den Sagas (REQ-190), Listen neu laden. */
+  const geaendert = () => {
+    void figurenAbgleichen({ figuren: figurenRepositoryFuer(listenRepo), listen: listenRepo, buecher: repository ?? standardRepository });
+    return neuLaden();
+  };
   const zurueckMoeglich = verlauf.length > 1 || onZurueck !== undefined;
 
   if (ziel.art === 'buch') {
@@ -124,7 +130,7 @@ export default function ListenNavigation({
         bildspeicher={speicher}
         listenbild={listenbilder[liste.id]}
         bildquelle={bildquelle}
-        onGeaendert={neuLaden}
+        onGeaendert={geaendert}
         onGeloescht={() =>
           // Danach die Listenübersicht dieser Art (REQ-098, AK-4).
           setVerlauf((v) => {
@@ -159,7 +165,7 @@ export default function ListenNavigation({
       listenbilder={listenbilder}
       repository={listenRepo}
       onBandnummer={buch ? bandnummerSpeichern : undefined}
-      onGeaendert={neuLaden}
+      onGeaendert={geaendert}
       onListeOeffnen={(l) => oeffnen({ art: 'liste', listeId: l.id })}
       onZurueck={zurueckMoeglich ? zurueck : undefined}
     />

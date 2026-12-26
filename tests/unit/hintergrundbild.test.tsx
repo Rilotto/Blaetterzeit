@@ -148,7 +148,7 @@ describe('Hintergrundbild – Profil und App (REQ-128)', () => {
       return k!;
     }, W);
     const reihenfolge = Array.from(karte.children).map((z) => z.getAttribute('data-profil-zeile'));
-    expect(reihenfolge).toEqual(['design', 'hintergrundbild', 'regalbretter', 'buchschatten', 'deine-startseite', 'logo', 'autorennamen', 'versionsinfo']);
+    expect(reihenfolge).toEqual(['design', 'hintergrundbild', 'regalbretter', 'charakterkarten', 'buchschatten', 'deine-startseite', 'logo', 'autorennamen', 'versionsinfo']);
     const zeile = karte.querySelector<HTMLElement>('[data-profil-zeile="hintergrundbild"]')!;
     expect(zeile.textContent).toMatch(/Hintergrundbild\s*Kein Bild/);
     expect(document.querySelector('[data-hintergrundbild]')).toBeNull();
@@ -241,5 +241,21 @@ describe('Hintergrundbild – Zuschnitt schlägt fehl (REQ-128)', () => {
     expect(onUebernehmen).not.toHaveBeenCalled();
     expect(container.querySelector('[data-zuschnitt-hinweis]')!.textContent).toBe(ZUSCHNITT_FEHLER_TEXT);
     expect(container.querySelector('[data-hintergrund-zuschnitt]')).not.toBeNull();
+  });
+});
+
+describe('Zuschnittrahmen ohne cqw/cqh (alte WebView)', () => {
+  it.each([[2 / 3, 340, 480, 320, 480], [3 / 2, 340, 480, 340, 340 / 1.5], [2 / 3, 300, 600, 300, 450]])('Verhältnis %f in %i × %i', async (v, b, h, breite, hoehe) => {
+    const { default: HintergrundZuschnitt } = await import('@/profil/HintergrundZuschnitt');
+    vi.stubGlobal('CSS', { supports: () => false });
+    const w = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(b);
+    const k = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(h);
+    render(<HintergrundZuschnitt bild="data:image/png;base64,AA" verhaeltnis={v} onUebernehmen={() => {}} onAbbrechen={() => {}} />);
+    const { style } = document.querySelector<HTMLElement>('[data-zuschnitt-rahmen]')!;
+    expect(parseFloat(style.width)).toBeCloseTo(breite, 2);
+    expect(parseFloat(style.height)).toBeCloseTo(hoehe, 2);
+    w.mockRestore();
+    k.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

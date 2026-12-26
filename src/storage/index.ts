@@ -33,10 +33,15 @@ import type { BingoRepository } from './BingoRepository';
 import { InMemoryBingoRepository } from './InMemoryBingoRepository';
 import { IndexedDbBingoRepository } from './IndexedDbBingoRepository';
 import { RueckfallBingoRepository } from './RueckfallBingoRepository';
+import type { FigurenRepository } from './FigurenRepository';
+import { InMemoryFigurenRepository } from './InMemoryFigurenRepository';
+import { IndexedDbFigurenRepository } from './IndexedDbFigurenRepository';
+import { RueckfallFigurenRepository } from './RueckfallFigurenRepository';
 
-export type { BingoRepository, BookRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository, RegalRepository };
+export type { BingoRepository, BookRepository, FigurenRepository, ImageStore, AnsichtRepository, EinstellungRepository, ListenRepository, ZitatRepository, ProfilRepository, RegalRepository };
 export { idListeLesen, idListeSpeichern } from './idListe';
 export { InMemoryBingoRepository } from './InMemoryBingoRepository';
+export { InMemoryFigurenRepository } from './InMemoryFigurenRepository';
 export { InMemoryRegalRepository } from './InMemoryRegalRepository';
 export { InMemoryZitatRepository } from './InMemoryZitatRepository';
 export { InMemoryProfilRepository } from './InMemoryProfilRepository';
@@ -268,6 +273,33 @@ export function createBingoRepository(): BingoRepository {
   if (typeof indexedDB === 'undefined') return new InMemoryBingoRepository();
   return new RueckfallBingoRepository(async () => {
     const repo = new IndexedDbBingoRepository(indexedDB);
+    await repo.bereit();
+    return repo;
+  }, { beiFehler });
+}
+
+/**
+ * Figuren, Orte und Beziehungen (REQ-190 bis REQ-194):
+ *  - Android-APK: SQLite (Tabellen `figuren_karte`, `figuren_beziehung`, `figuren_bild`, Migration 26) und Bilddateien im
+ *    Ordner „figuren“
+ *  - Web/Prototyp: IndexedDB (Stores `figurenKarten`, `figurenBeziehungen`, `figurenBilder`, Version 18)
+ *  - ohne IndexedDB (Testumgebung): Arbeitsspeicher
+ */
+export function createFigurenRepository(): FigurenRepository {
+  const beiFehler = (fehler: unknown) => console.warn('Figurenspeicher nicht dauerhaft verfügbar:', fehler);
+  if (Capacitor.isNativePlatform()) {
+    return new RueckfallFigurenRepository(async () => {
+      const [{ sqliteOeffnen }, { capacitorDateiablage }, { SqliteFigurenRepository }] = await Promise.all([
+        import('./sqlite/capacitorSqlite'),
+        import('./capacitorDateiablage'),
+        import('./SqliteFigurenRepository'),
+      ]);
+      return new SqliteFigurenRepository(await sqliteOeffnen(), capacitorDateiablage);
+    }, { beiFehler, nurDauerhaft: true });
+  }
+  if (typeof indexedDB === 'undefined') return new InMemoryFigurenRepository();
+  return new RueckfallFigurenRepository(async () => {
+    const repo = new IndexedDbFigurenRepository(indexedDB);
     await repo.bereit();
     return repo;
   }, { beiFehler });
