@@ -1,7 +1,7 @@
 ---
 id: REQ-190
 titel: Reiter „Figuren & Orte“ – Übersicht, sagaweite Karten und Spoilerschutz
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

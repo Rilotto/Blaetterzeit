@@ -1,7 +1,7 @@
 ---
 id: REQ-191
 titel: Figur anlegen, ändern und löschen – mit Bildern, Steckbrief und Status-Verlauf
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

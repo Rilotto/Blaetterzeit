@@ -1,7 +1,7 @@
 ---
 id: REQ-196
 titel: Goldschimmer am Rand von Lieblingsfiguren
-status: In Umsetzung
+status: Implementiert
 prioritaet: Should
 art: funktional
 quelle: CEO

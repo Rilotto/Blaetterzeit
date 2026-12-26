@@ -1,7 +1,7 @@
 ---
 id: REQ-195
 titel: Profil – Zeile „Charakterkarten“ mit den Kartenstilen Reisetagebuch, Filmplakat und Sammelkarte
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

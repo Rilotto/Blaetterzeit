@@ -1,7 +1,7 @@
 ---
 id: REQ-197
 titel: Zitate mit Figuren verknüpfen – Vorschläge bei „Wer sagt es?“ und Zitate auf der Karte
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

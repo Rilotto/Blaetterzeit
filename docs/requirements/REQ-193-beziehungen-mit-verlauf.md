@@ -1,7 +1,7 @@
 ---
 id: REQ-193
 titel: Beziehungen zwischen Figuren – gegenseitig oder einseitig, mit Verlauf über die Bände
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

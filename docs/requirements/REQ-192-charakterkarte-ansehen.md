@@ -1,7 +1,7 @@
 ---
 id: REQ-192
 titel: Charakterkarte ansehen – Inhalt, Lieblingsfigur, Bilder durchwischen und groß ansehen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO

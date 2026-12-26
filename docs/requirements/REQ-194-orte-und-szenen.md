@@ -1,7 +1,7 @@
 ---
 id: REQ-194
 titel: Orte und Szenen – anlegen, ansehen, ändern und löschen
-status: In Umsetzung
+status: Implementiert
 prioritaet: Must
 art: funktional
 quelle: CEO
