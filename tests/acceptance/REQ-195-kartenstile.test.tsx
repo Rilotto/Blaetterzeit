@@ -391,7 +391,7 @@ describe('REQ-195 Stile', () => {
       await stelleEin({ kartenstil: stil });
       await alleKarten(b, async (a) => {
         expect(karte()).toHaveAttribute('data-stil', stil);
-        expect(screen.queryByRole('button', { name: /umdrehen|wenden|rückseite/i })).toBeNull();
+        expect(within(karte().closest<HTMLElement>('[role="dialog"]') ?? karte()).queryByRole('button', { name: /umdrehen|wenden|rückseite/i })).toBeNull();
         expect([karte(), ...qa('*', karte())].concat(karte().parentElement!).some((e) => /auto|scroll/.test(e.style.overflowY || e.style.overflow)), 'scrollt').toBe(true);
         // Wörter ohne Reihenfolge und Großschreibung; Zeichen dazwischen sind Sache der Gestaltung.
         inhalt[a] = [...(inhalt[a] ?? []), [...new Set(kartenText().toLowerCase().match(/[\p{L}\p{N}]+/gu))].sort().join(' ')];

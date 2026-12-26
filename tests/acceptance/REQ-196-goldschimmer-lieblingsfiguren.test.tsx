@@ -272,7 +272,7 @@ beforeEach(() => {
         const melde = (isIntersecting: boolean) =>
           this.rueckruf([{ target: el, isIntersecting, intersectionRatio: isIntersecting ? 1 : 0 } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
         beobachter.push({ el, melde });
-        setTimeout(() => beobachter.some((b) => b.el === el) && void act(async () => melde(true)), 0);
+        setTimeout(() => beobachter.some((b) => b.el === el) && act(() => melde(true)), 0);
       }
       unobserve(el: Element) {
         beobachter = beobachter.filter((b) => b.el !== el);
