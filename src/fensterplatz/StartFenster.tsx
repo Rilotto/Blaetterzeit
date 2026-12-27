@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { bildschirmrand, fensterFesteFarben as fest, szenenFarbe as f, ueberschriftSchrift, textstufe, type Fensterzeit } from '@/theme';
+import { bildschirmrand, fensterFesteFarben as fest, schriftgroesse, szenenFarbe as f, ueberschriftSchrift, textstufe, type Fensterzeit } from '@/theme';
 import { Gestirn, Himmelsbaender, Sterne, Wolke } from './Himmel';
 
 const B = 412;
@@ -29,7 +29,7 @@ const datumStil: CSSProperties = { margin: 0, ...textstufe('meta'), color: f('hi
 const grussStil: CSSProperties = {
   margin: 0,
   fontFamily: ueberschriftSchrift,
-  fontSize: 'clamp(24px, 8.200vw, 36px)',
+  fontSize: `calc(${schriftgroesse('seite')} * 1.4)`,
   fontWeight: 400,
   lineHeight: 1.1,
   textWrap: 'balance',

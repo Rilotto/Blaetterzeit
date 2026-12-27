@@ -1,4 +1,4 @@
-import { bildschirmrand, fensterFesteFarben as fest, szenenFarbe as f, ueberschriftSchrift, type Fensterzeit } from '@/theme';
+import { bildschirmrand, fensterFesteFarben as fest, schriftgroesse, szenenFarbe as f, ueberschriftSchrift, type Fensterzeit } from '@/theme';
 import { Gestirn, Himmelsbaender, Sterne, Wolke } from './Himmel';
 
 /** Kopf des Profils im Stil „Fensterplatz“ (REQ-198): das eigene Fenster von außen. Abends und nachts brennt Licht. */
@@ -51,7 +51,7 @@ export default function HausSzene({ zeit, name }: { zeit: Fensterzeit; name?: st
           width: '44%',
           margin: 0,
           fontFamily: ueberschriftSchrift,
-          fontSize: 'clamp(22px, 8vw, 34px)',
+          fontSize: `calc(${schriftgroesse('seite')} * 1.4)`,
           fontWeight: 400,
           lineHeight: 1.12,
           overflowWrap: 'break-word',
