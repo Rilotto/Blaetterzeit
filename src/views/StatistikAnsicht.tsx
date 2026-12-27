@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Flamme from '@/buchdetails/Flamme';
 import { ladeBuecher, standardBildspeicher } from '@/buecher/buchQuelle';
-import { useDesign } from '@/design/designwahl';
+import { useDesign, useFensterplatz } from '@/design/designwahl';
+import { SerienKerze } from '@/fensterplatz/Kerze';
 import type { Buch } from '@/domain/buch';
 import {
   balken,
@@ -205,6 +206,7 @@ const fluechtig = (): EinstellungRepository => {
  */
 export default function StatistikAnsicht({ buecher, repository, bildspeicher, einstellungRepository, jetzt }: Props) {
   const design = useDesign();
+  const fensterplatz = useFensterplatz();
   const [ersatz] = useState(fluechtig);
   const einstellungen = einstellungRepository ?? design.einstellungRepository ?? ersatz;
   const speicher = useMemo(() => bildspeicher ?? standardBildspeicher(), [bildspeicher]);
@@ -360,11 +362,15 @@ export default function StatistikAnsicht({ buecher, repository, bildspeicher, ei
 
       <div data-statistik-zeile="" style={zeileStil}>
         <span data-serie={serieTage} style={serieStil}>
-          <span style={flammeStil}>
-            <span style={{ display: 'block', ...flammeInnenStil }}>
-              <Flamme zahl={serieTage} zustand={serieZustand(alle, heute)} />
+          {fensterplatz ? (
+            <SerienKerze zustand={serieTage > 0 ? serieZustand(alle, heute) : 'inaktiv'} />
+          ) : (
+            <span style={flammeStil}>
+              <span style={{ display: 'block', ...flammeInnenStil }}>
+                <Flamme zahl={serieTage} zustand={serieZustand(alle, heute)} />
+              </span>
             </span>
-          </span>
+          )}
           <span data-serie-text="">
             Serie <span data-serie-zahl="" style={fettStil}>{serieTage} Tage</span>
           </span>

@@ -36,4 +36,4 @@ Gepflegt vom Anforderungsmanager. Hier stehen Wünsche, die der CEO ausdrücklic
 | 2026-11-24 | ~~Verknüpfung „Wer sagt es?“ (Zitate) mit dem Reiter „Figuren & Orte“~~ Erledigt am 2026-12-26: REQ-197. | „gern später mit dem reiter figuren und orte verknüpfen“ | REQ-105 |
 | 2026-11-30 | Übersicht „Gelesene Bücher“: auch frühere Jahre ansehen | „erstmal nur das aktuelle Jahr, behalte die Idee aber bitte auf der Ideen Liste“ | REQ-123 |
 | 2026-11-30 | Regalbrett für „Bibliothek“ | Zeile „Bibliothek“ im Fenster „Regalbretter“ vorerst ohne Funktion: „Das hat dann später mit dem Reiter "Bibliothek" zu tun.“ | REQ-125 |
-| 2026-12-26 | Dynamische Beziehungskarte zwischen den Figuren | „Später möchte ich eine dynamische Beziehungskarte haben.“ Datenmodell ist vorbereitet (Stand je Band). | REQ-193 |
+| 2026-12-26 | Dynamische Beziehungskarte zwischen den Figuren (vorgesehen für 0.20, `sprints/sprint-20/plan.md`) | „Später möchte ich eine dynamische Beziehungskarte haben.“ Datenmodell ist vorbereitet (Stand je Band). | REQ-193 |

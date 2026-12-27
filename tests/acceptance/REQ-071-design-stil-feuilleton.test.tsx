@@ -190,10 +190,12 @@ describe('REQ-071 Stil', () => {
     await starte();
     const f = await oeffneStil();
     const zeilen = Array.from(f.querySelectorAll<HTMLElement>('button[data-stil-zeile]'));
-    expect(zeilen.map((z) => z.getAttribute('data-stil-zeile'))).toEqual(['klassisch', 'feuilleton']);
+    expect(zeilen.map((z) => z.getAttribute('data-stil-zeile'))).toEqual(['klassisch', 'feuilleton', 'fensterplatz']);
     const soll = [
       ['Klassisch', 'Karten, Pillen, weiche Schatten'],
       ['Feuilleton', 'Linien statt Karten, wie gedruckt'],
+      // Seit 0.19.0; Aussehen prüft REQ-198.
+      ['Fensterplatz', 'Fenster, Kerzen und ein Himmel, der mit dem Tag geht'],
     ];
     zeilen.forEach((z, i) => {
       expect(norm(z.querySelector('[data-stil-name]')?.textContent)).toBe(soll[i][0]);
@@ -203,7 +205,7 @@ describe('REQ-071 Stil', () => {
       const skizze = z.querySelector<HTMLElement>('[data-stil-skizze]')!;
       expect(skizze).not.toBeNull();
       expect(skizze.compareDocumentPosition(z.querySelector('[data-stil-name]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      for (const teil of ['filter', 'eintrag', 'cover', 'balken']) expect(skizze.querySelector(`[data-skizze-${teil}]`), teil).not.toBeNull();
+      if (i < 2) for (const teil of ['filter', 'eintrag', 'cover', 'balken']) expect(skizze.querySelector(`[data-skizze-${teil}]`), teil).not.toBeNull();
     });
     expect(hatHaken('klassisch')).toBe(true);
     expect(hatKreis('feuilleton')).toBe(true);
@@ -333,7 +335,8 @@ describe('REQ-071 Stil', () => {
     // Skizzen-Farben folgen den App-Farben (Variablen), nicht festen Werten
     const aktivFilter = stilZeile('feuilleton').querySelector('[data-skizze-filter="aktiv"]')!;
     expect(cs(aktivFilter).color).toBe(PRIMAER());
-    const htmlSkizzen = Array.from(f.querySelectorAll('[data-stil-skizze]')).map((s) => s.outerHTML).join('');
+    // Die Skizze „Fensterplatz“ zeigt fest den Abend (REQ-198).
+    const htmlSkizzen = Array.from(f.querySelectorAll('[data-stil-skizze]:not([data-stil-skizze="fensterplatz"])')).map((s) => s.outerHTML).join('');
     expect(htmlSkizzen).toContain('var(--bz-farbe-');
     expect(htmlSkizzen).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
     // Stil in den neuen Farben: Navigation auf „Hintergrund“ des Designs Salbei

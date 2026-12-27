@@ -1,7 +1,7 @@
 import { memo, type CSSProperties } from 'react';
 import sternDunkel from '@/assets/bingo/stern-dunkel.png';
 import sternHell from '@/assets/bingo/stern-hell.png';
-import { useDesign } from '@/design/designwahl';
+import { useDunkleOberflaeche } from '@/design/designwahl';
 import { emojiAnzahl, istAusgefuellt, type BingoFeld as Feld } from '@/domain/bingo';
 import {
   bingoBildtextFlaeche,
@@ -11,7 +11,6 @@ import {
   bingoSchriftgroesse,
   bingoStandardSchriftPx,
   bingoStickerSchatten,
-  farbdesignGruppe,
 } from '@/theme';
 import StickerBild from './StickerBild';
 
@@ -102,7 +101,7 @@ const ringStil = (mini: boolean): CSSProperties => ({
 
 /** Stern eines geschafften Feldes; helle und dunkle Paletten haben eine eigene Zeichnung (REQ-183, AK-11). */
 export function BingoStern({ groesse, stil }: { groesse: string; stil?: CSSProperties }) {
-  const art = farbdesignGruppe(useDesign().farbdesign);
+  const art = useDunkleOberflaeche() ? 'dunkel' : 'hell';
   return (
     <img
       data-bingo-stern={art}

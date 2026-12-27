@@ -4,6 +4,7 @@ import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import Icon from '@/components/Icon';
 import { coverBreite, coverFlaecheStil } from '@/components/coverFlaeche';
 import type { Buch } from '@/domain/buch';
+import Fensterbank from '@/fensterplatz/Fensterbank';
 import { buecherFarbe, textformatAlleAnsehen, abstand, stilRolle, ueberschriftAttr } from '@/theme';
 import { abschnittKonfiguration, buecherNochZuLesen } from './abschnittKonfiguration';
 import PlatzhalterText from './PlatzhalterText';
@@ -137,13 +138,17 @@ export default function AbschnittNochZuLesen({ buecher, frontcover, onBuchAntipp
         </button>
       </div>
       {auswahl === undefined ? null : auswahl.length === 0 ? (
-        <LeereListePlatzhalter onAntippen={onLeereListeAntippen} />
+        <Fensterbank>
+          <LeereListePlatzhalter onAntippen={onLeereListeAntippen} />
+        </Fensterbank>
       ) : (
-        <ul aria-label={titel} style={listeStil}>
-          {auswahl.map((b) => (
-            <Bucheintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />
-          ))}
-        </ul>
+        <Fensterbank>
+          <ul aria-label={titel} style={listeStil}>
+            {auswahl.map((b) => (
+              <Bucheintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />
+            ))}
+          </ul>
+        </Fensterbank>
       )}
     </section>
   );

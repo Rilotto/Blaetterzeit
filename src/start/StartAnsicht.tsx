@@ -24,8 +24,11 @@ import {
   standardZitatRepository,
 } from '@/buecher/buchQuelle';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
-import { buchFormAttr, coverFlaecheStilFuer } from '@/components/coverFlaeche';
-import { useAutorText, useDesign } from '@/design/designwahl';
+import { buchForm, buchFormAttr, coverFlaecheStilFuer } from '@/components/coverFlaeche';
+import { useAutorText, useDesign, useFensterplatz } from '@/design/designwahl';
+import Fensterbank from '@/fensterplatz/Fensterbank';
+import { SerienKerze } from '@/fensterplatz/Kerze';
+import StartFenster from '@/fensterplatz/StartFenster';
 import type { Buch, Fortschrittsmodus } from '@/domain/buch';
 import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
 import {
@@ -53,7 +56,7 @@ import { KalenderKarte } from '@/statistik/Kalender';
 import Regal from '@/regal/Regal';
 import { regalBuecher, regalVarianteLaden, STANDARD_REGAL_VARIANTE, type RegalBuch, type RegalVariante } from '@/regal/regal';
 import type { AnsichtRepository, BingoRepository, BookRepository, EinstellungRepository, ImageStore, ListenRepository, ProfilRepository, ZitatRepository } from '@/storage';
-import { abstand, bildschirmrand, kartenSchatten, startFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
+import { abstand, bildschirmrand, kartenSchatten, rubrikFarbe, startFarbe, stilRolle, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import { startEinstellungenLaden, type StartEinstellungen } from './startEinstellungen';
 import GelesenUebersicht from './GelesenUebersicht';
@@ -171,6 +174,23 @@ const autorStil: CSSProperties = {
   textOverflow: 'ellipsis',
   color: startFarbe('autor'),
 };
+// Stil „Fensterplatz“ (REQ-198): Das erste gelesene Buch steht im Fenster, darunter nur Titel, Stand und „Weiterlesen“.
+const fensterLesezeileStil: CSSProperties = { display: 'flex', alignItems: 'center', gap: abstand('l'), cursor: 'pointer', WebkitTapHighlightColor: 'transparent' };
+const weiterlesenStil: CSSProperties = {
+  flex: '0 0 auto',
+  height: '48px',
+  padding: `0 ${abstand('l')}`,
+  border: 'none',
+  borderRadius: '24px',
+  backgroundColor: startFarbe('jahreszielLinie'),
+  color: rubrikFarbe('hintergrund'),
+  fontFamily: 'inherit',
+  ...textstufe('text'),
+  fontWeight: 600,
+  cursor: 'pointer',
+};
+const fensterCoverStil: CSSProperties = { display: 'block', width: '100%', aspectRatio: '2 / 3', objectFit: 'cover', ...buchForm(COVER_BREITE) };
+
 const leerStil: CSSProperties = { margin: 0, ...textstufe('text'), color: startFarbe('leerText') };
 
 const wocheStil: CSSProperties = { ...karteStil, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' };
@@ -242,6 +262,7 @@ export default function StartAnsicht({
   const heute = useMinutentakt(uhr);
   const jahr = heute.getFullYear();
   const design = useDesign();
+  const fensterplatz = useFensterplatz();
   const autorText = useAutorText();
   const [ersatz] = useState(fluechtig);
   const einstellungen = einstellungRepository ?? design.einstellungRepository ?? ersatz;
@@ -470,19 +491,52 @@ export default function StartAnsicht({
   }
 
   const zeit = tageszeit(heute);
+  const reihenfolge = anpassung ? sichtbareStartbereiche(anpassung.reihenfolge, anpassung.ausgeblendet) : [];
+  // Ist „Gerade am Lesen“ ausgeblendet (REQ-178), steht auch kein Buch im Fenster.
+  const fensterbuch = fensterplatz && reihenfolge.includes('lesen') ? lesend[0] : undefined;
+  const serieTage = serie(alle, heute);
   const wuensche = wunschlisteSortiert(wunschbuecher(alle), anpassung?.sortierung ?? STANDARD_WUNSCH_SORTIERUNG);
   /** Darstellung je Bereich aus src/domain/startbereiche.ts; ein neuer Bereich braucht hier genau einen Eintrag. */
   const darstellungen: Record<StartbereichId, () => ReactNode> = {
     lesen: () => (
       <section aria-label={geradeAmLesenTitel} data-start-abschnitt="lesen" style={abschnittStil}>
-        <h2 {...ueberschriftAttr} style={ueberschriftStil}>{geradeAmLesenTitel}</h2>
+        {/* Direkt unter dem Fenster mit dem Buch erklärt sich der Bereich selbst. */}
+        {fensterbuch && reihenfolge[0] === 'lesen' ? null : <h2 {...ueberschriftAttr} style={ueberschriftStil}>{geradeAmLesenTitel}</h2>}
         {buecher === undefined ? null : lesend.length === 0 ? (
           <p data-start-leer="" style={leerStil}>
             Gerade kein Buch offen
           </p>
         ) : (
           <ul style={lesekartenStil}>
-            {lesend.map((b) => (
+            {fensterbuch ? (
+              <li data-start-lesekarte={fensterbuch.id} style={fensterLesezeileStil} onClick={() => setAnsicht({ art: 'details', buch: fensterbuch })}>
+                <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+                  <p data-buchtitel="" {...stilRolle('buchtitel')} style={buchtitelStil}>
+                    {fensterbuch.titel}
+                  </p>
+                  {autorText(fensterbuch) ? (
+                    <p data-autor="" style={autorStil}>
+                      {autorText(fensterbuch)}
+                    </p>
+                  ) : null}
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Fortschritt buch={fensterbuch} anordnung="zeile" onAktuelleSeite={() => fortschrittOeffnen(fensterbuch)} onBuchlaenge={() => fortschrittOeffnen(fensterbuch)} />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-start-weiterlesen=""
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fortschrittOeffnen(fensterbuch);
+                  }}
+                  style={weiterlesenStil}
+                >
+                  Weiterlesen
+                </button>
+              </li>
+            ) : null}
+            {lesend.filter((b) => b !== fensterbuch).map((b) => (
               <li key={b.id} data-start-lesekarte={b.id} {...stilRolle('karte')} style={lesekarteStil} onClick={() => setAnsicht({ art: 'details', buch: b })}>
                 <div style={{ gridColumn: 1, gridRow: '1 / span 3' }}>
                   {frontcover[b.id] ? (
@@ -529,11 +583,15 @@ export default function StartAnsicht({
             {WUNSCHLISTE_LEER}
           </p>
         ) : (
-          <ul aria-label={WUNSCHLISTE_NAME} style={wunschReiheStil}>
-            {wuensche.map((b) => (
-              <Bucheintrag key={b.id} buch={b} cover={frontcover[b.id] ?? b.cover} onAntippen={(x) => setAnsicht({ art: 'details', buch: x })} />
-            ))}
-          </ul>
+          <div style={fensterplatz ? { margin: `0 -${seitenRand}px` } : undefined}>
+            <Fensterbank>
+              <ul aria-label={WUNSCHLISTE_NAME} style={fensterplatz ? buchreiheStil : wunschReiheStil}>
+                {wuensche.map((b) => (
+                  <Bucheintrag key={b.id} buch={b} cover={frontcover[b.id] ?? b.cover} onAntippen={(x) => setAnsicht({ art: 'details', buch: x })} />
+                ))}
+              </ul>
+            </Fensterbank>
+          </div>
         )}
       </section>
     ),
@@ -553,12 +611,19 @@ export default function StartAnsicht({
         >
           <div style={wocheKopfStil}>
             <h2 {...ueberschriftAttr} style={{ ...ueberschriftStil, margin: 0 }}>Diese Woche</h2>
-            <span data-start-straehne={serie(alle, heute)} style={straehneStil}>
+            <span data-start-straehne={serieTage} style={straehneStil}>
+              {fensterplatz ? (
+                <>
+                  {serieTage > 0 ? <span data-start-serientext="">{serieTage === 1 ? '1 Tag' : `${serieTage} Tage in Folge`}</span> : null}
+                  <SerienKerze zustand={serieTage > 0 ? serieZustand(alle, heute) : 'inaktiv'} />
+                </>
+              ) : (
               <span style={{ display: 'block', width: '20px', height: '27px' }}>
                 <span style={{ display: 'block', transform: 'scale(0.7)', transformOrigin: 'top left' }}>
-                  <Flamme zahl={serie(alle, heute)} zustand={serieZustand(alle, heute)} />
+                  <Flamme zahl={serieTage} zustand={serieZustand(alle, heute)} />
                 </span>
               </span>
+              )}
             </span>
           </div>
           <KalenderKarte kalender={kalender(alle, zeitraumFuer('woche', heute), heute)} art="woche" frontcover={frontcover} />
@@ -644,7 +709,7 @@ export default function StartAnsicht({
             {...stilRolle('karte')}
             style={kachelStil}
           >
-            <span style={{ ...ueberschriftStil, display: 'block' }}>Zitat des Tages</span>
+            <span data-zitat-titel="" style={{ ...ueberschriftStil, display: 'block' }}>Zitat des Tages</span>
             <span data-zitat-text="" style={zitatTextStil}>
               {zitatAnzeige(zitatHeute.text)}
             </span>
@@ -655,7 +720,7 @@ export default function StartAnsicht({
         // Standard-Zitat ohne eigene Zitate (REQ-106, AK-1/AK-6): keine Schaltfläche, Antippen öffnet nichts.
         <section aria-label="Zitat des Tages" data-start-abschnitt="zitat" style={abschnittStil}>
           <div data-start-zitat="standard" data-standard-zitat="true" {...stilRolle('karte')} style={{ ...kachelStil, cursor: 'default' }}>
-            <span style={{ ...ueberschriftStil, display: 'block' }}>Zitat des Tages</span>
+            <span data-zitat-titel="" style={{ ...ueberschriftStil, display: 'block' }}>Zitat des Tages</span>
             <span data-zitat-text="" style={zitatTextStil}>
               {zitatAnzeige(STANDARD_ZITAT.text)}
             </span>
@@ -669,7 +734,37 @@ export default function StartAnsicht({
   };
   return (
     <>
-    <div data-startseite="" style={ansicht3d && !backdrop ? { ...seiteStil, filter: UNSCHAERFE } : seiteStil}>
+    <div data-startseite="" style={{ ...seiteStil, ...(fensterplatz ? { paddingTop: 0 } : {}), ...(ansicht3d && !backdrop ? { filter: UNSCHAERFE } : {}) }}>
+      {fensterplatz ? (
+        <StartFenster
+          zeit={fensterplatz}
+          datum={
+            <>
+              <span data-start-tag="">{datumKopfText(heute)}</span>
+              {' · '}
+              <span data-start-uhrzeit="">{uhrzeitText(heute)}</span>
+            </>
+          }
+          gruss={name === undefined ? '' : grussText(heute, name ?? undefined)}
+          grussAttribute={{ 'data-tageszeit': zeit }}
+          buch={
+            fensterbuch ? (
+              <button
+                type="button"
+                aria-label={`${fensterbuch.titel} öffnen`}
+                onClick={() => setAnsicht({ art: 'details', buch: fensterbuch })}
+                style={{ display: 'block', width: '100%', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
+              >
+                {frontcover[fensterbuch.id] ? (
+                  <img src={frontcover[fensterbuch.id]} alt="" data-start-cover="" {...buchFormAttr(COVER_BREITE)} style={fensterCoverStil} />
+                ) : (
+                  <CoverPlatzhalter breite={COVER_BREITE} hoehe={COVER_HOEHE} buchfarbe={fensterbuch.buchfarbe} />
+                )}
+              </button>
+            ) : undefined
+          }
+        />
+      ) : (
       <header data-start-kopf="" style={kopfStil}>
         <p data-start-datum="" style={datumStil}>
           <span data-start-tag="">{datumKopfText(heute)}</span>
@@ -683,11 +778,12 @@ export default function StartAnsicht({
           <TageszeitIcon tageszeit={zeit} />
         </div>
       </header>
+      )}
 
       {/* Bereiche in der Reihenfolge des Nutzers (REQ-178); vor dem Laden der Anpassung keine, damit nichts umspringt. */}
-      {anpassung
-        ? sichtbareStartbereiche(anpassung.reihenfolge, anpassung.ausgeblendet).map((id) => <Fragment key={id}>{darstellungen[id]()}</Fragment>)
-        : null}
+      {reihenfolge.map((id) => (
+        <Fragment key={id}>{darstellungen[id]()}</Fragment>
+      ))}
 
       {blattBuch && blatt?.art === 'buchlaenge' ? (
         <BlattBuchlaenge

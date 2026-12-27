@@ -855,8 +855,12 @@ export const navFarbe = (rolle: NavigationsFarbrolle): string =>
 export function farbVariablen(
   design: FarbdesignId = standardFarbdesign,
 ): Record<string, string> {
+  return farbVariablenAus(farbdesigns[design].werte, farbdesigns[design].dunkel);
+}
+
+/** Wie `farbVariablen`, aber aus einem Satz Werte ohne Farbdesign (Tageszeiten des Stils „Fensterplatz“, REQ-199). */
+export function farbVariablenAus(werte: Readonly<Record<FarbrubrikId, string>>, dunkel: boolean): Record<string, string> {
   const vars: Record<string, string> = {};
-  const { werte, dunkel } = farbdesigns[design];
   for (const id of Object.keys(farbrubriken) as FarbrubrikId[]) {
     vars[rubrikVariable(id)] = werte[id];
   }

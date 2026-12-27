@@ -23,10 +23,11 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 **Pille und Liste**
 - Das System muss die Umschaltpille im Fenster „Design“ (REQ-067) um eine dritte Pille „Stil“ erweitern, Reihenfolge „Farben | Schriftart | Stil“.
 - Wenn „Stil“ aktiv ist, muss das System darunter die Liste der Stile anzeigen.
-- Das System muss Stile an genau einer zentralen Stelle definieren und zum Start genau „Klassisch“ und „Feuilleton“ in dieser Reihenfolge bereitstellen.
+- Das System muss Stile an genau einer zentralen Stelle definieren und „Klassisch“, „Feuilleton“ und seit 0.19.0 „Fensterplatz“ (REQ-198) in dieser Reihenfolge bereitstellen.
 - Das System muss je Stil eine Zeile darstellen: links eine Mini-Skizze im jeweiligen Stil und in den aktuellen Farben (Filterreihe, Bucheintrag mit Cover und Fortschrittsbalken), rechts den Namen und darunter einen kurzen kursiven Satz:
   - „Klassisch“: „Karten, Pillen, weiche Schatten“
   - „Feuilleton“: „Linien statt Karten, wie gedruckt“
+  - „Fensterplatz“: siehe REQ-198
 - Das System muss beim aktiven Stil ein Häkchen darstellen und bei allen anderen einen leeren Kreis.
 
 **Wirkung und Speicherung**
@@ -60,8 +61,8 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 ### AK-2 Liste der Stile
 - **Gegeben** „Stil“ ist aktiv
 - **Wenn** der Nutzer die Liste betrachtet
-- **Dann** stehen dort „Klassisch“ mit „Karten, Pillen, weiche Schatten“ und „Feuilleton“ mit „Linien statt Karten, wie gedruckt“ (kursiv), je mit Mini-Skizze links
-- **Und** der aktive Stil trägt ein Häkchen, der andere einen leeren Kreis
+- **Dann** stehen dort „Klassisch“ mit „Karten, Pillen, weiche Schatten“ und „Feuilleton“ mit „Linien statt Karten, wie gedruckt“ (kursiv), danach „Fensterplatz“ (REQ-198), je mit Mini-Skizze links
+- **Und** der aktive Stil trägt ein Häkchen, die anderen einen leeren Kreis
 
 ### AK-3 Standard „Klassisch“ unverändert
 - **Gegeben** der Nutzer hat noch nie einen Stil gewählt
@@ -150,3 +151,4 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 | 2026-11-18 | F5 und AK-9: Cover-Platzhalter im Feuilleton nur als dünner Rahmen in GhostFrame, eckig (CEO: „B passt für mich“), löst den Widerspruch zu REQ-010 | Anforderungsmanager |
 | 2026-11-18 | Erstellt aus CEO-Wunsch, CEO-Antwort („ja überall“) und dem vom CEO angenommenen Vorschlag des Scrum Masters. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158, REQ-160): Farbdesign-Namen „Pergament“/„Salbeigarten“ in Beispiel und AK; der Stil „Klassisch“ behält seinen Namen. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | 0.19.0: dritter Stil „Fensterplatz“ (REQ-198), Liste und AK-2 ergänzt. Status unverändert | Scrum Master |

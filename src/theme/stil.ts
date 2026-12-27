@@ -9,8 +9,11 @@
 // (`data-stil-skizze`, `data-skizze-rolle`), damit die Skizze „Klassisch“ unabhängig vom App-Stil bleibt.
 
 import { rubrikFarbe } from './farben';
+import { szenenFarbe } from './fensterplatz';
+import { ueberschriftSchrift } from './schrift';
+import { schriftgroesse } from './typografie';
 
-export type StilId = 'klassisch' | 'feuilleton';
+export type StilId = 'klassisch' | 'feuilleton' | 'fensterplatz';
 
 export interface Stil {
   /** Anzeigename in der Stil-Liste. */
@@ -23,10 +26,11 @@ export interface Stil {
 export const stile: Record<StilId, Stil> = {
   klassisch: { name: 'Klassisch', satz: 'Karten, Pillen, weiche Schatten' },
   feuilleton: { name: 'Feuilleton', satz: 'Linien statt Karten, wie gedruckt' },
+  fensterplatz: { name: 'Fensterplatz', satz: 'Fenster, Kerzen und ein Himmel, der mit dem Tag geht' },
 };
 
 /** Reihenfolge in der Stil-Liste (REQ-071). */
-export const stilReihenfolge: readonly StilId[] = ['klassisch', 'feuilleton'];
+export const stilReihenfolge: readonly StilId[] = ['klassisch', 'feuilleton', 'fensterplatz'];
 
 /** Stil ohne Nutzerwahl (REQ-071 AK-3). */
 export const standardStil: StilId = 'klassisch';
@@ -176,10 +180,54 @@ function feuilletonRegeln(): Regel[] {
   ];
 }
 
+/**
+ * Stil „Fensterplatz“ (REQ-198): Inhalte liegen ohne Karten auf dem Hintergrund, die Hauptnavigation ist abgesetzt.
+ * Die Fensterszenen selbst stehen in src/fensterplatz/ und werden nur in diesem Stil gezeigt.
+ */
+function fensterplatzRegeln(): Regel[] {
+  return [
+    { rolle: 'karte', deklarationen: { 'background-color': 'transparent', 'box-shadow': 'none', 'border-color': 'transparent' } },
+    { rolle: 'seitentitel', deklarationen: { 'font-weight': '400', 'font-size': `calc(${schriftgroesse('seite')} * 1.3 * var(--bz-ueberschrift-faktor))`, color: rubrikFarbe('dunkelbraun') } },
+    { rolle: 'navigation', deklarationen: { 'background-color': szenenFarbe('leiste') } },
+    { rolle: 'navmarke', deklarationen: { 'background-color': 'transparent' } },
+  ];
+}
+
+/** Zusätzliche Regeln des Stils „Fensterplatz“ für Überschriften und Abstände der Hauptseiten. */
+const fensterplatzZusatz = (): string => {
+  const s = '[data-stil="fensterplatz"]';
+  return [
+    block([`${s} [data-start-abschnitt] [data-ueberschrift]`, `${s} [data-zitat-titel]`, `${s} [data-profil-ueberschrift]`], {
+      'font-family': ueberschriftSchrift,
+      'font-size': schriftgroesse('titel'),
+      'font-weight': '600',
+      'text-transform': 'none',
+      'letter-spacing': 'normal',
+      color: rubrikFarbe('dunkelbraun'),
+    }),
+    // Ohne Karte braucht der Inhalt keinen inneren Rand: volle Breite wie der übrige Seiteninhalt.
+    block([`${s} [data-start-abschnitt] > [data-stil-rolle~="karte"]`, `${s} [data-seite="statistik"] > [data-stil-rolle~="karte"]`, `${s} [data-profil-abschnitt] > [data-stil-rolle~="karte"]`], {
+      'padding-left': '0',
+      'padding-right': '0',
+    }),
+    block([`${s} [data-statistik-karte]`, `${s} [data-start-abschnitt] > [data-stil-rolle~="karte"]`], { 'padding-top': '0', 'padding-bottom': '0' }),
+    block([`${s} [data-abschnitt] [data-ueberschrift]`], { color: rubrikFarbe('dunkelbraun') }),
+    block([`${s} [data-filter][aria-pressed="true"]`], { 'background-color': rubrikFarbe('primaer') }),
+    // „Bibliothek“ bleibt auch auf schmalen Handys in einer Zeile.
+    block([`${s} [data-stil-rolle~="navigation"] button`], { 'white-space': 'nowrap' }),
+    // Titel stehen unter der Fensterbank, die Cover innerhalb des Rahmens (src/fensterplatz/Fensterbank.tsx).
+    block([`${s} [data-fensterbank-inhalt] [data-buchtitel]`, `${s} [data-fensterbank-inhalt] [data-listentitel]`, `${s} [data-fensterbank-inhalt] [data-platzhaltertext]`], {
+      'margin-top': '20px',
+    }),
+    block([`${s} [data-fensterbank-inhalt] > *`], { 'padding-left': '34px' }),
+  ].join('\n');
+};
+
 /** Regeln je Stil; „Klassisch“ hat keine (bisheriges Aussehen aus den Inline-Stilen, REQ-071 AK-3). */
 const regelnJeStil: Record<StilId, () => Regel[]> = {
   klassisch: () => [],
   feuilleton: feuilletonRegeln,
+  fensterplatz: fensterplatzRegeln,
 };
 
 const block = (selektoren: string[], d: Deklarationen): string =>
@@ -199,5 +247,6 @@ function selektoren(stil: StilId, r: Regel): string[] {
 export function stilRegeln(): string {
   return stilReihenfolge
     .flatMap((stil) => regelnJeStil[stil]().map((r) => block(selektoren(stil, r), r.deklarationen)))
+    .concat(fensterplatzZusatz())
     .join('\n');
 }

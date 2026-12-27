@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import FensterVersionsinfo from '@/aenderungen/FensterVersionsinfo';
 import BlattFeld from '@/buchdetails/BlattFeld';
 import { KartenZeile, karteDetails } from '@/buchdetails/reiter/DetailsBereich';
-import { useDesign } from '@/design/designwahl';
+import { useDesign, useFensterplatz } from '@/design/designwahl';
+import HausSzene from '@/fensterplatz/HausSzene';
 import { ladeBuecher, standardProfilRepository } from '@/buecher/buchQuelle';
 import { betragText, bibliothekswertCent } from '@/domain/bibliothekswert';
 import type { Buch } from '@/domain/buch';
@@ -84,8 +85,9 @@ export default function ProfilAnsicht({
   bildspeicher,
 }: Props = {}) {
   const kontextUhr = useUhr();
+  const fensterplatz = useFensterplatz();
   const jahr = (jetzt ?? kontextUhr)().getFullYear();
-  const { farbdesign, schriftUeberschrift, schriftText, stil, einstellungRepository: designEinstellungen, autorformat: kontextAutorformat, autorformatWaehlen } = useDesign();
+  const { farbdesign, schriftUeberschrift, schriftText, stil, fenster, einstellungRepository: designEinstellungen, autorformat: kontextAutorformat, autorformatWaehlen } = useDesign();
   // Logo-Wahl (REQ-122) über die Repository-Schnittstelle (ADR-0002); ohne Anbieter (Tests) im Arbeitsspeicher.
   const einstellungen = useMemo(
     () => einstellungRepository ?? designEinstellungen ?? new InMemoryEinstellungRepository(),
@@ -264,8 +266,9 @@ export default function ProfilAnsicht({
     void profil.nameSpeichern(neu).catch((f: unknown) => console.warn('Name nicht gespeichert:', f));
   };
   return (
-    <div data-profil-seite="" style={seiteStil}>
-      <section aria-label="Du" data-profil-abschnitt="du">
+    <div data-profil-seite="" style={fensterplatz ? { ...seiteStil, paddingTop: 0 } : seiteStil}>
+      {fensterplatz ? <HausSzene zeit={fensterplatz} name={name} /> : null}
+      <section aria-label="Du" data-profil-abschnitt="du" style={fensterplatz ? { marginTop: abstand('l') } : undefined}>
         <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Du
         </h2>
@@ -317,7 +320,8 @@ export default function ProfilAnsicht({
             zeilenAttribute={{ 'data-profil-zeile': 'design' }}
             anzeigeAttribute={{ 'data-design-anzeige': '' }}
             beschriftung="Design"
-            wert={`${farbdesigns[farbdesign].name} · ${schriftAnzeige(schriftUeberschrift, schriftText)} · ${stile[stil].name} `}
+            // Mit den eigenen Farben des Stils „Fensterplatz“ gilt kein Farbdesign (REQ-200).
+            wert={`${fensterplatz && fenster.farben === 'eigene' ? '' : `${farbdesigns[farbdesign].name} · `}${schriftAnzeige(schriftUeberschrift, schriftText)} · ${stile[stil].name} `}
             pfeil
             onAntippen={() => setOffen(true)}
           />

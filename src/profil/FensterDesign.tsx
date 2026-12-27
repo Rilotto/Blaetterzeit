@@ -3,7 +3,7 @@ import Symbolbild from '@/components/Symbolbild';
 import { SCHREIBFENSTER_ZUG_SCHWELLE } from '@/buchdetails/reiter/rezension';
 import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import { geradeAmLesenTitel } from '@/buecher/filterKonfiguration';
-import { designVariablen, useDesign } from '@/design/designwahl';
+import { designFarbVariablen, designVariablen, useDesign } from '@/design/designwahl';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
 import Umschaltleiste, { umschalterKnopfStil, umschalterPilleStil, umschalterStil } from './Umschaltleiste';
@@ -16,7 +16,10 @@ import {
   farbdesignGruppen,
   farbdesigns,
   farbdesignsDerGruppe,
-  farbVariablen,
+  fensterFesteFarben,
+  fensterplatzFarben,
+  fensterzeitWahlen,
+  FENSTERZEITEN,
   kartenSchatten,
   rezensionFarbe,
   rubrikFarbe,
@@ -253,8 +256,30 @@ const skizzeFuellungStil: CSSProperties = {
   backgroundColor: rubrikFarbe("primaer"),
 };
 
+// Mini-Skizze „Fensterplatz“ (REQ-198): Bogenfenster mit Buch und Kerze. Die Szenenfarben sind außerhalb des Stils nicht
+// gesetzt, deshalb zeigt sie fest den Abend.
+const abendSzene = fensterplatzFarben.abend.szene;
+function FensterSkizze() {
+  return (
+    <svg data-stil-skizze="fensterplatz" aria-hidden="true" width={84} height={64} viewBox="0 0 84 64" style={{ flex: "0 0 auto", display: "block", borderRadius: "10px" }}>
+      <rect width={84} height={64} fill={fensterplatzFarben.abend.werte.hintergrund} />
+      <path d="M14 54V32a28 26 0 0 1 56 0V54Z" fill={abendSzene.rahmenkante} />
+      <path d="M17 54V32a25 23 0 0 1 50 0V54Z" fill={abendSzene.himmel2} />
+      <path d="M17 34h50V54H17Z" fill={abendSzene.himmel4} />
+      <path d="M17 41h50V54H17Z" fill={abendSzene.himmel5} />
+      <path d="M17 48h50V54H17Z" fill={abendSzene.himmel6} />
+      <circle cx={54} cy={26} r={5} fill={abendSzene.gestirn} />
+      <path d="M27 34h13v20H27z" fill={fensterFesteFarben.buchA} />
+      <path d="M43 45h5v9h-5z" fill={abendSzene.kerze} />
+      <path d="M45.500 44c-3 0-3-4 0-8 3 4 3 8 0 8z" fill={fensterFesteFarben.flamme} />
+      <path d="M8 54h68v4H8z" fill={abendSzene.holz} />
+    </svg>
+  );
+}
+
 /** Mini-Skizze eines Stils in den aktuellen Farben (REQ-071 AK-2, AK-6). */
 function StilSkizze({ id }: { id: StilId }) {
+  if (id === "fensterplatz") return <FensterSkizze />;
   return (
     <span data-stil-skizze={id} aria-hidden="true" style={skizzeStil}>
       <span data-skizze-filterreihe="" style={skizzeFilterReiheStil}>
@@ -343,7 +368,7 @@ const VORSCHAU_FILTER: readonly string[] = ["Alle", "Lese ich", "Gelesen"];
  */
 function Vorschau() {
   const wahl = useDesign();
-  const variablen = { ...farbVariablen(wahl.farbdesign), ...designVariablen(wahl) };
+  const variablen = { ...designFarbVariablen(wahl), ...designVariablen(wahl) };
   return (
     <div
       data-design-vorschau=""
@@ -461,10 +486,16 @@ export default function FensterDesign({ onSchliessen }: Props) {
     schriftUeberschrift,
     schriftText,
     stil,
+    fenster,
     farbdesignWaehlen,
     schriftWaehlen,
     stilWaehlen,
+    fensterzeitWaehlen,
+    fensterFarbenWaehlen,
   } = useDesign();
+  const fensterplatz = stil === "fensterplatz";
+  // Mit den eigenen Farben des Stils ist kein Farbdesign aktiv (REQ-200).
+  const eigeneFarben = fensterplatz && fenster.farben === "eigene";
   const [reiter, setReiter] = useState<DesignReiter>("farben");
   // Pille „Hell“ / „Dunkel“: beim Öffnen und bei jedem Wechsel zurück auf „Farben“ die des aktiven Designs, nicht gespeichert (REQ-110).
   const [gruppe, setGruppe] = useState<FarbdesignGruppe>(() =>
@@ -607,6 +638,46 @@ export default function FensterDesign({ onSchliessen }: Props) {
         <div data-design-inhalt={reiter} style={inhaltStil}>
           {reiter === "farben" ? (
             <>
+              {fensterplatz ? (
+                <>
+                  <p data-fensterzeit-titel="" style={{ ...zeileNameStil, margin: `${abstand("m")} 0 0` }}>
+                    Tageszeit
+                  </p>
+                  <Umschaltleiste
+                    eintraege={fensterzeitWahlen}
+                    aktiv={fenster.zeitwahl}
+                    onWaehlen={fensterzeitWaehlen}
+                    label="Tageszeit"
+                    leisteAttribute={{ "data-fensterzeiten": "" }}
+                    knopfAttribute={(id) => ({ "data-fensterzeit": id })}
+                  />
+                  <div role="radiogroup" aria-label="Farben des Stils" style={listeStil}>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={eigeneFarben}
+                      data-fensterfarben="eigene"
+                      data-aktiv={eigeneFarben ? "true" : "false"}
+                      onClick={() => fensterFarbenWaehlen("eigene")}
+                      {...stilRolle("eintrag")}
+                      style={zeileStil(eigeneFarben)}
+                    >
+                      <span style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column" }}>
+                        <span style={zeileNameStil}>Fensterplatz</span>
+                        <span style={{ ...textstufe("meta"), fontStyle: "italic", color: detailsFarbe("zeileWert") }}>
+                          Farben wechseln mit dem Tag
+                        </span>
+                      </span>
+                      <span style={kreiseStil}>
+                        {FENSTERZEITEN.map((z) => (
+                          <span key={z} style={farbkreisStil(fensterplatzFarben[z].szene.himmel4)} />
+                        ))}
+                      </span>
+                      <Marke aktiv={eigeneFarben} />
+                    </button>
+                  </div>
+                </>
+              ) : null}
               <Unterleiste eintraege={farbdesignGruppen} aktiv={gruppe} onWaehlen={setGruppe} label="Hell oder Dunkel" attr="gruppen" />
               <div
                 role="radiogroup"
@@ -616,7 +687,7 @@ export default function FensterDesign({ onSchliessen }: Props) {
                 style={listeStil}
               >
                 {farbdesignsDerGruppe(gruppe).map((id) => {
-                  const aktiv = id === farbdesign;
+                  const aktiv = !eigeneFarben && id === farbdesign;
                   const design = farbdesigns[id];
                   return (
                     <button
@@ -626,7 +697,10 @@ export default function FensterDesign({ onSchliessen }: Props) {
                       aria-checked={aktiv}
                       data-farbdesign={id}
                       data-aktiv={aktiv ? "true" : "false"}
-                      onClick={() => farbdesignWaehlen(id)}
+                      onClick={() => {
+                        farbdesignWaehlen(id);
+                        if (fensterplatz) fensterFarbenWaehlen("palette");
+                      }}
                       {...stilRolle("eintrag")}
                       style={zeileStil(aktiv)}
                     >

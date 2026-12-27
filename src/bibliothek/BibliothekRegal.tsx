@@ -22,7 +22,8 @@ import { type BookRepository, type EinstellungRepository, type ImageStore, type 
 import { abstand, ansicht3dFarbe, bibliothekFarbe, farbdesigns, rubrikVariable, bibliothekFesteFarbe, regalSchatten, schrift, schriftgroesse, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BuchDetails, { ladeBilder } from '@/views/BuchDetails';
 import AussehenAnsicht, { type AussehenEntwurf } from './AussehenAnsicht';
-import { WAND_EIGENES_BILD, brettEintrag, regalFuerNeueBibliothek, wandEintrag } from './aussehen';
+import { WAND_EIGENES_BILD, brettEintrag, regalFuerNeueBibliothek, wandEintrag, wandEintragFuer } from './aussehen';
+import Himmelwand from '@/fensterplatz/Himmelwand';
 import { SAMMEL_LEUCHTEN_MS, sammelbibliothekEinrichten, sammelNeuLeeren, sammelNeuLesen } from './sammelbibliothek';
 import Bearbeitungsleiste, { panelStil, pille, type LeistenReiter } from './Bearbeitungsleiste';
 import { ghostKarteStil, ghostKnopfStil, gruppenTitelStil, karteStil, navBeschriftungStil, navKnopfStil, primaerPilleStil, sekundaerMarkeStil, suchfeldStil } from './bausteine';
@@ -40,7 +41,7 @@ import {
   type ZweitesKriterium,
 } from './einraeumen';
 import { cssFarbeZuHex, farbeAusBild, farbrolleAufloesen } from './farbe';
-import { useDesign } from '@/design/designwahl';
+import { useDesign, useFensterplatz } from '@/design/designwahl';
 import Buecherauswahl, { neuerAuswahlZustand, type AuswahlZustand } from './Buecherauswahl';
 import { buchMitMass, masseAusBuechern, masseGleich, masseWieVorher } from './buchMasse';
 import {
@@ -401,6 +402,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     void einstellungen.speichern(LIEBLINGSPLAETZE_SCHLUESSEL, lieblingsplaetzeAlsText(neu)).catch((f: unknown) => console.warn('Lieblingsplätze nicht gespeichert:', f));
   };
   const { farbdesign } = useDesign();
+  const fensterplatz = useFensterplatz();
   /** Wert der Standardfarbe im Regal („Primär“ des aktiven Farbdesigns) als „#RRGGBB“. */
   const standardHex = (): string => {
     const el = wurzelRef.current;
@@ -703,7 +705,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
     setEd((e) => {
       const ein = e.regal.einstellungen;
       // Palette (REQ-147): Ansicht „Aussehen“ mit der aktuellen Wahl der Bibliothek.
-      const aussehen = w === 'palette' ? { wand: wandEintrag(ein.wand).id, brett: brettEintrag(ein.brett).id, wandBild: ein.wandBild, kopfschrift: kopfschriftVon(ein) } : null;
+      const aussehen = w === 'palette' ? { wand: wandEintragFuer(ein.wand, true).id, brett: brettEintrag(ein.brett).id, wandBild: ein.wandBild, kopfschrift: kopfschriftVon(ein) } : null;
       return { ...auswahlSichern(e), werkzeug: w, benennen: null, aussehen };
     });
   };
@@ -1119,7 +1121,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
 
   // Wand und Regalbrett der Bibliothek (REQ-131, REQ-147); ein eigenes Bild ohne Abdeckung, steht beim Scrollen still.
   const einAnzeige = regalAnzeige?.einstellungen;
-  const wand = wandEintrag(einAnzeige?.wand);
+  const wand = wandEintragFuer(einAnzeige?.wand, fensterplatz !== null);
   const eigeneWandUrl = wand.art === 'eigenesBild' ? wandUrl(einAnzeige?.wandBild) : undefined;
   const brettArt = brettEintrag(einAnzeige?.brett);
   // Solange das eigene Bild lädt (oder fehlt), steht die Standardwand dahinter.
@@ -1128,7 +1130,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const wandStil: CSSProperties = {
     position: 'absolute',
     inset: 0,
-    backgroundImage: `url("${wandBildAdresse}")`,
+    backgroundImage: wand.art === 'himmel' ? undefined : `url("${wandBildAdresse}")`,
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     pointerEvents: 'none',
@@ -1137,7 +1139,8 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   const funkeln = ed?.werkzeug === 'funkeln' && !ziehen;
 
   // Kopfschrift der Bibliothek (REQ-151): „dunkel“ = bisherige Darstellung, „hell“ = Farbrolle „Kopfschrift hell“.
-  const kopfschrift = kopfschriftVon(einAnzeige);
+  // Vor dem Fensterhimmel richtet sie sich nach der Tageszeit, damit sie immer lesbar ist (REQ-198).
+  const kopfschrift = wand.art === 'himmel' ? (fensterplatz === 'abend' || fensterplatz === 'nacht' ? 'hell' : 'dunkel') : kopfschriftVon(einAnzeige);
   const kopfFarbe = (dunkel: string): string => (kopfschrift === 'hell' ? bibliothekFesteFarbe('kopfschriftHell') : dunkel);
   const kopfIcon = kopfFarbe(bibliothekFesteFarbe('kopfIcon'));
   // Hintergrund hinter den Kopfknöpfen passend zur Kopfschrift, damit der Kontrast in beiden Fällen stimmt.
@@ -1692,7 +1695,9 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
           ...(ansicht3d && !backdrop ? { filter: UNSCHAERFE } : {}),
         }}
       >
-        <div data-wand={wand.id} {...(einAnzeige?.wandBild && wand.art === 'eigenesBild' ? { 'data-wand-bild': einAnzeige.wandBild } : {})} aria-hidden="true" style={wandStil} />
+        <div data-wand={wand.id} {...(einAnzeige?.wandBild && wand.art === 'eigenesBild' ? { 'data-wand-bild': einAnzeige.wandBild } : {})} aria-hidden="true" style={wandStil}>
+          {wand.art === 'himmel' && fensterplatz ? <Himmelwand zeit={fensterplatz} /> : null}
+        </div>
         {kopf}
         <div
           ref={scrollRef}

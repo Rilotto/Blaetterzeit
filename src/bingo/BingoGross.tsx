@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { hauptKnopfStil } from '@/components/Rueckfragefenster';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { buchFormAttr, coverFlaecheStilFuer } from '@/components/coverFlaeche';
-import { useDesign } from '@/design/designwahl';
+import { useDunkleOberflaeche } from '@/design/designwahl';
 import { beendetDatumText } from '@/domain/ausgabe';
 import { datumsbereich, dekoBildId, spielbar, spielbarAbText, waehlbareBuecher, type BingoGeschafft, type BingoKarte } from '@/domain/bingo';
 import type { Buch } from '@/domain/buch';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
-import { abdunklung, abstand, bildschirmrand, bingoEmojiGrossGroesse, bingoFarbe, bingoStickerSchatten, farbdesignGruppe, kartenSchatten, stilRolle, textstufe } from '@/theme';
+import { abdunklung, abstand, bildschirmrand, bingoEmojiGrossGroesse, bingoFarbe, bingoStickerSchatten, kartenSchatten, stilRolle, textstufe } from '@/theme';
 import { BingoStern } from './BingoFeld';
 import { spiel, WEICH } from './bewegung';
 import StickerBild from './StickerBild';
@@ -149,7 +149,7 @@ export default function BingoGross({ karte, index, quelle, bilder, buecher, fron
   const [wahl, setWahl] = useState<string | undefined>(alt?.buchId);
   // `undefined`, solange das Datum dem gewählten Buch folgt.
   const [eingabe, setEingabe] = useState<string | undefined>(undefined);
-  const dunkel = farbdesignGruppe(useDesign().farbdesign) === 'dunkel';
+  const dunkel = useDunkleOberflaeche();
 
   const auswahl = useMemo(() => {
     const liste = waehlbareBuecher(karte, buecher, index);

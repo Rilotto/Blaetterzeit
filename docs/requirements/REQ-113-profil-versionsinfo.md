@@ -27,7 +27,7 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 
 **Randbedingung: eine einzige Versionsquelle (Auslegung)**
 - Die Version wird an genau einer Stelle im Projekt gepflegt: im Feld `version` der `package.json`. Die angezeigte Version, der `versionName` der Android-APK und das Release-Tag werden daraus abgeleitet, damit sie nie auseinanderlaufen.
-- Aktueller Stand: 0.18.8, angezeigt „0.18.8“.
+- Aktueller Stand: 0.19.0, angezeigt „0.19“.
 
 ## Akzeptanzkriterien
 
@@ -37,10 +37,10 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 - **Dann** enthält die Karte im Abschnitt „App“ die Zeilen „Design“, „Hintergrundbild“, „Regalbretter“, „Charakterkarten“, „Buchschatten“, „Deine Startseite“, „Logo“, „Autorennamen“ und als letzte „Versionsinfo“
 - **Und** die Zeile „Versionsinfo“ hat einen Pfeil „›“
 
-### AK-2 Aktuelle Version 0.18.8
-- **Gegeben** die zentrale Versionsquelle enthält 0.18.8
+### AK-2 Aktuelle Version 0.19.0
+- **Gegeben** die zentrale Versionsquelle enthält 0.19.0
 - **Wenn** die Seite „Profil“ angezeigt wird
-- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.18.8“
+- **Dann** zeigt die Zeile „Versionsinfo“ rechts als Version genau „0.19“ (Format nach AK-3)
 
 ### AK-3 Anzeigeformat
 - **Gegeben** die zentrale Versionsquelle enthält 0.12.0 bzw. 0.11.2 bzw. 1.0.0
@@ -99,3 +99,4 @@ Beauftragt vom CEO (wörtlich, 2026-11-25): „okay, setze bitte Sprint 11 um al
 | 2026-12-25 | Version 0.18.6. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.6. AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-25 | Version 0.18.7. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.7. AK-3 unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-26 | Version 0.18.8. Mini-Änderung: aktueller Stand und AK-2 auf 0.18.8, Zeile „Charakterkarten“ (REQ-195) in Anforderung und AK-1 ergänzt. AK-3 unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | Version 0.19.0. Mini-Änderung: aktueller Stand und AK-2 auf 0.19.0. Status unverändert | Scrum Master |

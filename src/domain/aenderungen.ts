@@ -21,6 +21,16 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.19.0',
+    punkte: [
+      { stichwort: 'Fensterplatz', text: 'Ein neuer Stil für die ganze App. Du findest ihn im Profil unter „Design“ › „Stil“.' },
+      { stichwort: 'Tageszeiten', text: 'Himmel und Farben wechseln mit dem Tag. Du kannst auch eine Tageszeit festhalten.' },
+      { stichwort: 'Kerzen', text: 'An jedem Lesetag steht dein Buch im Fenster und eine Kerze brennt.' },
+      { stichwort: 'Farben', text: 'Alle bisherigen Paletten passen auch zum neuen Stil.' },
+      { stichwort: 'Fensterhimmel', text: 'Mit Fensterplatz gibt es ihn auch als Wand für deine Bibliotheken.' },
+    ],
+  },
+  {
     version: '0.18.8',
     punkte: [
       { stichwort: 'Charakterkarten', text: 'Lege Figuren mit Bildern, Steckbrief und Beziehungen an, für die ganze Saga.' },

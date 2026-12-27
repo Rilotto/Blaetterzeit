@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { KOPFSCHRIFTEN, type Kopfschrift } from '@/domain/regal';
 import { Brett, Winkel } from '@/regal/Regal';
-import { abstand, bibliothekFarbe, detailsFarbe, regalSchatten, textstufe } from '@/theme';
-import { BRETTER, WAENDE, brettEintrag, type WandEintrag } from './aussehen';
+import { useFensterplatz } from '@/design/designwahl';
+import { abstand, bibliothekFarbe, detailsFarbe, himmelVerlauf, regalSchatten, textstufe } from '@/theme';
+import { BRETTER, brettEintrag, waendeFuer, wandEintragFuer, type WandEintrag } from './aussehen';
 import { panelStil } from './Bearbeitungsleiste';
 import { SchliessenIcon, gruppenTitelStil, pilleStil, primaerPilleStil, schliessenKnopfStil } from './bausteine';
 import { Ceo } from './Symbole';
@@ -27,6 +28,7 @@ export const KOPFSCHRIFT_NAMEN: Readonly<Record<Kopfschrift, string>> = { dunkel
 
 /** Hintergrund einer Wand als CSS (Textur, eigenes Bild oder leer). */
 export function wandHintergrund(w: WandEintrag, bildUrl: string | undefined): CSSProperties {
+  if (w.art === 'himmel') return { background: himmelVerlauf };
   const url = w.art === 'textur' ? w.bild : bildUrl;
   return url ? { backgroundImage: `url("${url}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : { backgroundColor: bibliothekFarbe('knopfFlaeche') };
 }
@@ -78,7 +80,8 @@ interface Props {
 }
 
 export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onKopfschrift, onBildWaehlen, onSichern, onVerwerfen }: Props) {
-  const wand = WAENDE.find((w) => w.id === entwurf.wand) ?? WAENDE[0];
+  const fensterplatz = useFensterplatz() !== null;
+  const wand = wandEintragFuer(entwurf.wand, fensterplatz);
   const brett = brettEintrag(entwurf.brett);
   const hatBild = !!entwurf.wandBild;
   const gruppe = (id: 'wand' | 'brett' | 'kopfschrift', titel: string, inhalt: ReactNode) => (
@@ -113,7 +116,7 @@ export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onK
           'wand',
           'Wand',
           <>
-            {WAENDE.map((w) => {
+            {waendeFuer(fensterplatz).map((w) => {
               const an = w.id === wand.id;
               return (
                 <button
