@@ -70,6 +70,10 @@ describe('REQ-200 Farben', () => {
           ['text', v['--bz-farbe-dunkelbraun'], v['--bz-farbe-hintergrund']],
           ['gruss1', v['--bz-fenster-himmelschrift'], v['--bz-fenster-himmel1']],
           ['gruss2', v['--bz-fenster-himmelschrift'], v['--bz-fenster-himmel2']],
+          ['unterseite', v['--bz-fenster-himmelschrift'], v['--bz-fenster-himmel3']],
+          ['unterzeile2', v['--bz-fenster-himmelnebenschrift'], v['--bz-fenster-himmel2']],
+          ['unterzeile3', v['--bz-fenster-himmelnebenschrift'], v['--bz-fenster-himmel3']],
+          ['pille', v['--bz-farbe-hintergrund'], v['--bz-farbe-primaer']],
           ['datum', v['--bz-fenster-himmelnebenschrift'], v['--bz-fenster-himmel1']],
         ];
         for (const [was, a, b] of paare) if (kontrast(a, b) < 4.5) schwach.push(`${zeit}/${name}/${was}: ${kontrast(a, b).toFixed(2)}`);

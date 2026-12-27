@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Buch } from '@/domain/buch';
 import { anzeigeProzent, laengsterStreak } from '@/domain/fortschritt';
 import { fortschrittFarbe, textstufe, kartenSchatten, abstand, stilRolle } from '@/theme';
+import { useFensterplatz } from '@/design/designwahl';
+import { SerienKerze } from '@/fensterplatz/Kerze';
 import Flamme from './Flamme';
 import { RAND } from './masse';
 
@@ -81,9 +83,19 @@ function Teil({ merkmal, oben, text }: { merkmal: string; oben: ReactNode; text:
 export default function Statistik({ buch }: Props) {
   // Rekord je Buch (REQ-109): unabhängig von heute, daher nie ausgegraut.
   const tage = laengsterStreak(buch.sitzungen);
+  const fensterplatz = useFensterplatz();
   return (
     <div data-statistik="" {...stilRolle('eintrag')} style={pilleStil}>
-      <Teil merkmal="data-streak" oben={<Flamme zahl={tage} />} text="Längste Serie" />
+      <Teil merkmal="data-streak" oben={
+          fensterplatz ? (
+            <span data-statistik-zahl="" style={{ ...zahlStil, gap: abstand('s') }}>
+              <SerienKerze zustand={tage > 0 ? 'aktiv' : 'inaktiv'} />
+              {tage}
+            </span>
+          ) : (
+            <Flamme zahl={tage} />
+          )
+        } text="Längste Serie" />
       <div data-trennlinie="" aria-hidden="true" style={trennlinieStil} />
       <Teil
         merkmal="data-prozent"

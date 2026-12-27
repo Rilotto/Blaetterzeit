@@ -6,6 +6,7 @@ import type { Ecken } from '@/bild/entzerren';
 import BlattFeld from '@/buchdetails/BlattFeld';
 import BlattUnten, { sichernStil } from '@/buchdetails/BlattUnten';
 import KameraAnsicht from '@/buchdetails/KameraAnsicht';
+import Himmelskopf from '@/fensterplatz/Himmelskopf';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import Zuschnitt from '@/buchdetails/Zuschnitt';
 import Uebersicht from '@/buecher/Uebersicht';
@@ -270,7 +271,7 @@ export default function ListeAnsicht({
   }
 
   const kopf = (
-    <>
+    <Himmelskopf>
       {onZurueck ? <Kopfzeile onZurueck={onZurueck} /> : null}
       <header style={kopfStil}>
         {/* Listenbild klein links neben dem Namen; ohne Bild kein Platzhalter (REQ-100, AK-2/AK-7). */}
@@ -285,7 +286,7 @@ export default function ListeAnsicht({
         {/* Plus: Bücher auswählen, legt weder Buch noch Liste an (REQ-098, AK-6). */}
         <PlusSchaltflaeche beschriftung="Bücher auswählen" onClick={() => setBlatt('auswahl')} />
       </header>
-    </>
+    </Himmelskopf>
   );
 
   return (

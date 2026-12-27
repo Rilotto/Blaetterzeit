@@ -59,12 +59,12 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
-- Buchdetails, Blätter und Menüs bekommen Farben und Schriften des Stils, aber keine eigenen Szenen.
+- Unterseiten, Blätter und Menüs: REQ-203.
 - Dekoobjekte im Regal (Wunsch vom 2026-12-01).
 
 ## Abhängigkeiten
 
-- REQ-071 (Liste der Stile erweitert), REQ-101, REQ-102, REQ-147, REQ-148, REQ-179, REQ-199 bis REQ-202.
+- REQ-071 (Liste der Stile erweitert), REQ-101, REQ-102, REQ-147, REQ-148, REQ-179, REQ-199 bis REQ-203.
 
 ## Offene Fragen
 
@@ -75,3 +75,4 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-27 | Erstellt aus den Konzeptbildern und CEO-Entscheidungen, umgesetzt in 0.19.0. Status „Implementiert“ | Scrum Master |
+| 2026-12-27 | Abgrenzung angepasst: Unterseiten, Blätter und Menüs gehören jetzt über REQ-203 dazu | Scrum Master |

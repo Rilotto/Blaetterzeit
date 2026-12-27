@@ -1,10 +1,12 @@
 import { bildschirmrand, fensterFesteFarben as fest, schriftgroesse, szenenFarbe as f, ueberschriftSchrift, type Fensterzeit } from '@/theme';
+import { STATUSLEISTE } from './Himmelskopf';
 import { Gestirn, Himmelsbaender, Sterne, Wolke } from './Himmel';
 
 /** Kopf des Profils im Stil „Fensterplatz“ (REQ-198): das eigene Fenster von außen. Abends und nachts brennt Licht. */
 export default function HausSzene({ zeit, name }: { zeit: Fensterzeit; name?: string }) {
   return (
-    <header data-profil-haus={zeit} style={{ position: 'relative', aspectRatio: '412 / 300', overflow: 'hidden' }}>
+    <header data-profil-haus={zeit} style={{ marginTop: `calc(-1 * ${STATUSLEISTE})`, paddingTop: STATUSLEISTE, backgroundColor: f('himmel1') }}>
+      <div style={{ position: 'relative', aspectRatio: '412 / 300', overflow: 'hidden' }}>
       <svg aria-hidden="true" viewBox="0 0 412 300" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
         <Himmelsbaender b={412} h={300} kanten={[96, 168, 226]} />
         <Sterne b={400} h={300} />
@@ -60,6 +62,7 @@ export default function HausSzene({ zeit, name }: { zeit: Fensterzeit; name?: st
       >
         {name || 'Profil'}
       </h1>
+      </div>
     </header>
   );
 }

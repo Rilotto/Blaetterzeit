@@ -213,6 +213,34 @@ const fensterplatzZusatz = (): string => {
     block([`${s} [data-statistik-karte]`, `${s} [data-start-abschnitt] > [data-stil-rolle~="karte"]`], { 'padding-top': '0', 'padding-bottom': '0' }),
     block([`${s} [data-abschnitt] [data-ueberschrift]`], { color: rubrikFarbe('dunkelbraun') }),
     block([`${s} [data-filter][aria-pressed="true"]`], { 'background-color': rubrikFarbe('primaer') }),
+    // App-weit (REQ-203): Überschriften ohne Versalien, aktive Pillen in „Primär“, Holz statt Kartenflächen.
+    block([`${s} [data-ueberschrift]`], { 'text-transform': 'none', 'letter-spacing': 'normal' }),
+    block([`${s} [data-abschnitt-ueberschrift]`], { 'font-size': schriftgroesse('abschnitt'), color: rubrikFarbe('dunkelbraun') }),
+    block([`${s} [data-buchdetails-titel]`, `${s} [data-stil-rolle~="blatt"]:not([data-update-fenster]) h2`], { 'font-family': ueberschriftSchrift, 'font-weight': '600' }),
+    block([`${s} [data-stil-rolle~="reiter"][aria-pressed="true"]:not([data-kachel])`], { 'background-color': rubrikFarbe('primaer'), color: rubrikFarbe('hintergrund') }),
+    block([`${s} [data-stil-rolle~="blatt"]:not([data-update-fenster])`], { 'box-shadow': `inset 0 5px 0 ${szenenFarbe('holz')}, inset 0 6.5px 0 ${szenenFarbe('holzkante')}, 0 -6px 24px color-mix(in srgb, ${szenenFarbe('dunkel')} 30%, transparent)` }),
+    // Work Sans läuft breiter: „Figuren & Orte“ passt auch auf schmalen Geräten in die Pille.
+    block([`${s} [data-reiter-bezeichnung]`], { 'font-size': `min(${schriftgroesse('meta')}, 3.5vw)` }),
+    // Menüs decken vollständig, der Text dahinter scheint nicht durch.
+    block([`${s} [role="menu"][data-stil-rolle~="blatt"]`], { 'background-color': rubrikFarbe('hintergrund'), 'backdrop-filter': 'none' }),
+    // Listenansicht: Das Buch steht auf einem Brett.
+    block([`${s} [data-listenkarte]`], {
+      'align-items': 'flex-end',
+      padding: '0 0 0 4px',
+      'background-color': 'transparent',
+      'border-radius': '0',
+      'border-bottom': `9px solid ${szenenFarbe('holz')}`,
+      'box-shadow': `inset 0 -3px 0 ${szenenFarbe('holzkante')}`,
+    }),
+    block([`${s} [data-liste-zeile]`], { 'align-items': 'flex-end', 'padding-bottom': '0', 'margin-bottom': '14px', 'border-bottom': `9px solid ${szenenFarbe('holz')}`, 'box-shadow': `inset 0 -3px 0 ${szenenFarbe('holzkante')}` }),
+    block([`${s} [data-liste-zeile] > *`], { 'margin-bottom': '3px' }),
+    block([`${s} [data-modus][aria-pressed="true"]`], { 'background-color': rubrikFarbe('primaer'), color: rubrikFarbe('hintergrund') }),
+    block([`${s} [data-listenkarte] > :last-child`], { 'padding-bottom': '12px' }),
+    block([`${s} [data-listenkarte] > :first-child`], { 'margin-bottom': '3px' }),
+    block([`${s} [data-statistik]`], { 'background-color': 'transparent', 'box-shadow': 'none' }),
+    block([`${s} [data-seitenanzeige]`], { 'margin-top': '8px' }),
+    // Bingofelder als Fenster.
+    block([`${s} [data-bingo-feld]`, `${s} [data-bingo-vorschau]`], { 'border-top-left-radius': '22px', 'border-top-right-radius': '22px', 'border-bottom-left-radius': '3px', 'border-bottom-right-radius': '3px' }),
     // „Bibliothek“ bleibt auch auf schmalen Handys in einer Zeile.
     block([`${s} [data-stil-rolle~="navigation"] button`], { 'white-space': 'nowrap' }),
     // Titel stehen unter der Fensterbank, die Cover innerhalb des Rahmens (src/fensterplatz/Fensterbank.tsx).

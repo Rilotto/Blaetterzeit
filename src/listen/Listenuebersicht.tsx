@@ -2,6 +2,8 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { neueBibliothekAusstatten } from '@/bibliothek/aussehen';
 import { regalRepositoryFuer, standardEinstellungRepository } from '@/buecher/buchQuelle';
 import BlattUnten from '@/buchdetails/BlattUnten';
+import LeeresFenster from '@/fensterplatz/LeeresFenster';
+import Himmelskopf from '@/fensterplatz/Himmelskopf';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import { bandText as bandAnzeige, type Buch } from '@/domain/buch';
 import { anzahlJeListe, bandPruefen, listenArt, listenDerArt, neueListe, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
@@ -153,6 +155,7 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
 
   return (
     <section aria-label={texte.mehrzahl} data-listenuebersicht={art} data-mit-buch={buch ? 'true' : 'false'} style={{ paddingBottom: abstand('xl') }}>
+      <Himmelskopf>
       {onZurueck ? <Kopfzeile onZurueck={onZurueck} /> : null}
       <header style={kopfStil}>
         <h1 {...ueberschriftAttr} {...stilRolle('seitentitel')} style={ueberschriftStil}>
@@ -160,6 +163,7 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
         </h1>
         <PlusSchaltflaeche beschriftung={texte.neu} onClick={() => setNeuOffen(true)} />
       </header>
+      </Himmelskopf>
       {alle && alle.length > 0 ? (
         <ul {...stilRolle('karte')} style={karteStil}>
           {alle.map((l, i) => {
@@ -181,6 +185,8 @@ export default function Listenuebersicht({ art, buch, listen, zug, buecher, list
             );
           })}
         </ul>
+      ) : alle ? (
+        <LeeresFenster />
       ) : null}
       {mitBandFeld ? (
         <div style={{ padding: `0 ${bildschirmrandPx}px` }}>

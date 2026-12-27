@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
+import Himmelskopf from '@/fensterplatz/Himmelskopf';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import { useFensterSchliessen } from '@/components/Rueckfragefenster';
 import { beendetDatumText } from '@/domain/ausgabe';
@@ -62,11 +63,15 @@ export default function VergangeneJahre({ bingo, buecher, frontcover, heute, onZ
         <VergangeneKarte karte={karte} bingo={bingo} buecher={buecher} frontcover={frontcover} heute={heute} onZurueck={() => setJahr(null)} />
       ) : (
         <>
-          <Kopfzeile onZurueck={zurueck} />
-          <div style={seitenInhaltStil}>
-            <h1 {...ueberschriftAttr} {...stilRolle('seitentitel')} style={seitenTitelStil}>
-              Vergangene Jahre
-            </h1>
+          <Himmelskopf>
+            <Kopfzeile onZurueck={zurueck} />
+            <div style={seitenInhaltStil}>
+              <h1 {...ueberschriftAttr} {...stilRolle('seitentitel')} style={seitenTitelStil}>
+                Vergangene Jahre
+              </h1>
+            </div>
+          </Himmelskopf>
+          <div style={{ ...seitenInhaltStil, paddingTop: 0 }}>
             <ul style={listeStil}>
               {karten.map((k) => (
                 <li key={k.jahr}>
@@ -96,6 +101,7 @@ function VergangeneKarte({ karte, onZurueck, ...rest }: Props & { karte: BingoKa
   const zurueck = useFensterSchliessen(useObenBeginnen(wurzel, onZurueck));
   return (
     <div ref={wurzel}>
+      <Himmelskopf>
       <Kopfzeile onZurueck={zurueck} />
       <div style={seitenInhaltStil}>
         <h1 data-bingo-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={seitenTitelStil}>
@@ -104,6 +110,9 @@ function VergangeneKarte({ karte, onZurueck, ...rest }: Props & { karte: BingoKa
         <p data-bingo-stand="" style={seitenStandStil}>
           {`${geschafft(karte)} von ${karte.felder.length} Feldern · ${reihenText(karte)}`}
         </p>
+      </div>
+      </Himmelskopf>
+      <div style={{ ...seitenInhaltStil, paddingTop: 0 }}>
         <div style={{ marginTop: abstand('l') }}>
           <BingoSpiel karte={karte} {...rest} />
         </div>

@@ -11,6 +11,7 @@
 | REQ-200 | Eigene Farben als Standard, alle elf Farbdesigns wählbar |
 | REQ-201 | Lesetage als Fenster mit Cover und Kerze, Balken als Häuser |
 | REQ-202 | Fraunces und Work Sans als Vorschlag |
+| REQ-203 | Durchgängig: Unterseiten, Listen, Bingo, Blätter und Menüs |
 | REQ-071, REQ-113 | Folgeänderungen (Liste der Stile, Version) |
 
 Alles, was aus 0.18 offen war, ist nach 0.20 verschoben: `sprints/sprint-20/plan.md`.
