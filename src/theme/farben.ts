@@ -1212,14 +1212,17 @@ export type HolzFarbrolle = "oberkante" | "brett" | "maserung" | "eisen";
  * CSS-Variable einer Farbrubrik (wie das Seitenmuster).
  */
 export const holzFarben: Record<HolzFarbrolle, Farbrubrik> = {
-  oberkante: { name: "Holz Oberkante", wert: "#7A5232" },
-  brett: { name: "Holz Brett", wert: "#5C3A21" },
-  maserung: { name: "Holz Maserung", wert: "#4A2E1A" },
+  oberkante: { name: "Holz Oberkante", wert: "#5E3F2A" },
+  brett: { name: "Holz Brett", wert: "#3F2818" },
+  maserung: { name: "Holz Maserung", wert: "#2B1A0F" },
   eisen: { name: "Eisen", wert: "#2B2622" },
 };
 
 /** Farbwert einer Farbrolle des Regalbretts (unabhängig vom aktiven Farbdesign). */
 export const holzFarbe = (rolle: HolzFarbrolle): string => holzFarben[rolle].wert;
+
+/** Einfaches Walnussbrett (Oberkante 3 px, darunter das Brett) für die Regalbretter im Stil „Fensterplatz“. */
+export const brettVerlauf = `linear-gradient(${holzFarben.oberkante.wert} 0 3px, ${holzFarben.brett.wert} 3px)`;
 
 /** Schatten unter dem 3D-Modell bzw. der X-Schaltfläche, aus „Dunkelbraun“ abgeleitet. */
 export const ansicht3dSchatten = `0 6px 18px color-mix(in srgb, ${schattenFarbe} 22%, transparent)`;

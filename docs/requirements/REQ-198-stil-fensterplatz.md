@@ -20,18 +20,20 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 
 ## Anforderung (Satzschablone)
 
-- Das System muss im Fenster „Design“, Pille „Stil“, als dritten Stil „Fensterplatz“ anbieten (Satz: „Fenster, Kerzen und ein Himmel, der mit dem Tag geht“). „Klassisch“ bleibt Standard; „Klassisch“ und „Feuilleton“ sehen aus wie bisher.
+- Das System muss im Fenster „Design“, Pille „Stil“, als zweiten Stil „Fensterplatz“ anbieten (Satz: „Fenster, Kerzen und ein Himmel, der mit dem Tag geht“). „Klassisch“ bleibt Standard; „Klassisch“ sieht aus wie bisher.
 - Solange „Fensterplatz“ aktiv ist, muss das System zeigen: auf „Start“ ein Bogenfenster mit Datum, Gruß und dem ersten gerade gelesenen Buch auf der Fensterbank; auf „Bücher“ und in der Wunschliste der Startseite je Buchreihe ein Fenster mit Bank, die Titel darunter; auf „Profil“ das Haus von außen mit dem Namen (ohne Namen „Profil“).
 - Das Buch im Fenster öffnet die Buchdetails. Darunter stehen Titel, Autor, Fortschritt und „Weiterlesen“, das wie der Fortschritt das Menü „Aktuelle Seite“ bzw. „Buchlänge“ öffnet. Weitere gerade gelesene Bücher stehen darunter wie bisher (**Auslegung**). Ist „Gerade am Lesen“ ausgeblendet (REQ-178), steht kein Buch im Fenster (**Auslegung**).
 - Das System muss für Bibliotheken (REQ-147) und als Standard-Aussehen (REQ-148) zusätzlich die Wand „Fensterhimmel“ direkt hinter „Helles Holz“ anbieten, nur solange „Fensterplatz“ aktiv ist. Bestehende Wandwahlen bleiben. In anderen Stilen erscheint eine Bibliothek mit „Fensterhimmel“ mit „Helles Holz“, die Wahl bleibt gespeichert (**Auslegung**). Vor dem Fensterhimmel richtet sich die Kopfschrift nach der Tageszeit (**Auslegung**).
 - Karten liegen ohne eigene Fläche auf dem Hintergrund. Alle Funktionen, Reihenfolgen und die Icons des CEO bleiben unverändert.
+
+Der „Fensterhimmel“ ist ein durchgehender Himmel ohne Sprossen.
 
 ## Akzeptanzkriterien
 
 ### AK-1 Auswahl
 - **Gegeben** das Fenster „Design“ ist offen, „Stil“ ist aktiv
 - **Wenn** der Nutzer die Liste betrachtet und „Fensterplatz“ antippt
-- **Dann** stehen dort „Klassisch“, „Feuilleton“, „Fensterplatz“ in dieser Reihenfolge
+- **Dann** stehen dort „Klassisch“, „Fensterplatz“ in dieser Reihenfolge
 - **Und** der Stil gilt sofort und auch nach einem Neustart
 
 ### AK-2 Startseite
@@ -76,3 +78,4 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 |---|---|---|
 | 2026-12-27 | Erstellt aus den Konzeptbildern und CEO-Entscheidungen, umgesetzt in 0.19.0. Status „Implementiert“ | Scrum Master |
 | 2026-12-27 | Abgrenzung angepasst: Unterseiten, Blätter und Menüs gehören jetzt über REQ-203 dazu | Scrum Master |
+| 2026-12-27 | „Feuilleton“ entfernt (zwei Stile). CEO: weißer Balken in der Bibliothek entfernt, der „Fensterhimmel“ hat keine Sprosse mehr | Scrum Master |

@@ -19,7 +19,7 @@ CEO (2026-11-22): Gestaltung wie in den Screenshots, mit bestehenden Farbrubrike
 ## Anforderung (Satzschablone)
 
 - Das System muss alle Farben der Seite „Statistik“ (REQ-079 bis REQ-089) aus Farbrubriken beziehen; einzige neue Farbrubrik ist „Gold“ (REQ-084).
-- Das System muss die Seite in jedem Farbdesign (REQ-068) und in beiden Stilen „Klassisch“ und „Feuilleton“ (REQ-071) mit allen Elementen lesbar darstellen; im Stil „Feuilleton“ gelten dessen Regeln (Linien statt Karten, Text mit Unterstrich statt Pillen).
+- Das System muss die Seite in jedem Farbdesign (REQ-068) und in beiden Stilen „Klassisch“ und „Fensterplatz“ (REQ-071) mit allen Elementen lesbar darstellen.
 
 ## Akzeptanzkriterien
 
@@ -28,10 +28,10 @@ CEO (2026-11-22): Gestaltung wie in den Screenshots, mit bestehenden Farbrubrike
 - **Wenn** nacheinander jedes Farbdesign gewählt wird
 - **Dann** ändern sich die Farben aller Elemente der Seite entsprechend, und kein Element hat eine fest eingetragene Farbe
 
-### AK-2 Stil „Feuilleton“
-- **Gegeben** Stil „Feuilleton“ ist gewählt
+### AK-2 Stil „Fensterplatz“
+- **Gegeben** Stil „Fensterplatz“ ist gewählt
 - **Wenn** die Seite „Statistik“ angezeigt wird
-- **Dann** erscheinen Karten als Linien und Pillen als unterstrichener Text wie in den übrigen Seiten im Stil „Feuilleton“
+- **Dann** liegen die Karten der Seite ohne Fläche und Schatten auf dem Hintergrund, in „Klassisch“ mit Fläche
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -52,3 +52,4 @@ CEO (2026-11-22): Gestaltung wie in den Screenshots, mit bestehenden Farbrubrike
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-11-22 | Erstellt aus CEO-Festlegungen; Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

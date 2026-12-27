@@ -1,4 +1,4 @@
-/** Akzeptanztests REQ-201 – Lesetage als Fenster mit Cover und Kerze, Balken als Häuser. */
+/** Akzeptanztests REQ-201 – Lesetage als Fenster mit Cover und Kerze; Statistik mit Covern. */
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,24 +45,23 @@ describe('REQ-201 Streak und Statistik', () => {
     expect(q('[data-serienkerze]')).toHaveAttribute('data-serienkerze', 'aktiv');
   });
 
-  it('[REQ-201/AK-3] Statistik: Fenster in Woche und Monat, Häuser mit denselben Werten wie in „Klassisch“', async () => {
+  it('[REQ-201/AK-3] Statistik: Cover ohne Fenster und Kerzen, schlichte Balken mit denselben Werten wie in „Klassisch“', async () => {
     const werte = async (stil: string) => {
       const { unmount } = await starte({ stil });
       await zu('Statistik');
       await vi.waitFor(() => expect(q('[data-balken="2"]')).toHaveAttribute('data-wert', '40'), W);
-      const w = qa('[data-balken]').map((e) => e.dataset.wert);
-      return { w, unmount };
+      return { w: qa('[data-balken]').map((e) => e.dataset.wert), unmount };
     };
     const klassisch = await werte('klassisch');
-    expect(q('[data-stadt]')).toBeNull();
     klassisch.unmount();
-    const fenster = await werte('fensterplatz');
-    expect(fenster.w).toEqual(klassisch.w);
-    expect(q('[data-stadt]')).not.toBeNull();
-    expect(qa('[data-hauszahl]').map((e) => e.textContent)).toEqual(klassisch.w.filter((x) => x !== '0'));
-    expect(qa('[data-fenstertage] [data-kalender-tag]')).toHaveLength(7);
-    await tippe(q('[data-zeitraum-pille="monat"]'));
-    expect(qa('[data-fenstertage] [data-kalender-tag]')).toHaveLength(31);
-    expect(tag(23).querySelector('[data-kalender-tagzahl]')).toHaveTextContent(/^23$/);
+    expect((await werte('fensterplatz')).w).toEqual(klassisch.w);
+    expect(q('[data-stadt], [data-hauszahl], [data-dach]')).toBeNull();
+    for (const [zeitraum, tage] of [['woche', 7], ['monat', 31]] as const) {
+      await tippe(q(`[data-zeitraum-pille="${zeitraum}"]`));
+      expect(qa('[data-kalender-raster] [data-kalender-tag]')).toHaveLength(tage);
+      expect(q('[data-fenstertage], [data-kerze]')).toBeNull();
+      expect(tag(23).querySelector('[data-kalender-cover], [data-kalender-cover-platzhalter]')).not.toBeNull();
+      expect(tag(21).querySelector('[data-kalender-tagzahl]')).toHaveTextContent(/^21$/);
+    }
   });
 });

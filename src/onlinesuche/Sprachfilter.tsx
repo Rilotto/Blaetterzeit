@@ -33,7 +33,7 @@ const hinweisStil: CSSProperties = { ...blattHinweisStil, width: '100%', margin:
 
 /**
  * Sprachfilter (REQ-119): Beschriftung „Sprache“, dann „Deutsch“ und „Englisch“ als Mehrfachauswahl.
- * Klassisch: Pillen wie aktive/inaktive Filter (REQ-006); Feuilleton: Text, gewählte unterstrichen (Stil-Rolle „reiter“,
+ * Pillen wie aktive/inaktive Filter (REQ-006; Stil-Rolle „reiter“,
  * aktiv über aria-pressed, REQ-071). Die letzte gewählte Sprache bleibt gewählt, mit kurzem Hinweis.
  */
 export default function Sprachfilter({ auswahl, onAendern }: Props) {

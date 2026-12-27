@@ -31,7 +31,7 @@ const tagStil = (spalte: number, erster: boolean, heute: boolean): CSSProperties
   alignItems: 'center',
   justifyContent: 'center',
   backgroundColor: statistikFarbe('tagFlaeche'),
-  // Umrandung als outline (nicht border), damit sie auch im Stil „Feuilleton“ sichtbar bleibt.
+  // Umrandung als outline (nicht border), damit sie keinen Platz braucht.
   ...(heute ? { outline: `2px solid ${statistikFarbe('heuteRahmen')}`, outlineOffset: '-2px' } : {}),
 });
 
@@ -80,8 +80,8 @@ const simsStil: CSSProperties = {
   color: fensterFesteFarben.bankschrift,
 };
 
-/** Tage als Fenster (REQ-201); in der Woche mit Wochentag auf der Fensterbank, im Monat unter der Wochentagszeile. */
-function FensterTage({ kalender, art, frontcover }: KalenderProps) {
+/** Tage der Woche als Fenster (REQ-201, nur Startseite) mit Wochentag und Tag auf der Fensterbank. */
+function FensterTage({ kalender, frontcover }: Pick<KalenderProps, 'kalender' | 'frontcover'>) {
   return (
     <div data-kalender-raster="" data-fenstertage="" style={{ ...rasterStil, rowGap: '12px' }}>
       {kalender.tage.map((t, i) => {
@@ -119,7 +119,7 @@ function FensterTage({ kalender, art, frontcover }: KalenderProps) {
               )}
             </div>
             <div data-kalender-tagzahl="" style={simsStil}>
-              {art === 'woche' ? `${KALENDER_WOCHENTAGE[spalte].charAt(0)}${KALENDER_WOCHENTAGE[spalte].slice(1).toLowerCase()} ${t.tag}` : t.tag}
+              {`${KALENDER_WOCHENTAGE[spalte].charAt(0)}${KALENDER_WOCHENTAGE[spalte].slice(1).toLowerCase()} ${t.tag}`}
             </div>
           </div>
         );
@@ -133,6 +133,8 @@ interface KalenderProps {
   art: 'woche' | 'monat';
   /** Frontcover je Buch-ID (REQ-020). */
   frontcover: Record<string, string>;
+  /** Startseite „Diese Woche“: im Stil „Fensterplatz“ Fenster mit Kerzen; in der Statistik immer Cover (REQ-201). */
+  alsFenster?: boolean;
 }
 
 /**
@@ -140,12 +142,12 @@ interface KalenderProps {
  * Lesetagen das Cover des Buches mit der letzten Sitzung des Tages (ohne Cover: Platzhalter), heute umrandet.
  * Antippen bewirkt nichts.
  */
-export function KalenderKarte({ kalender, art, frontcover }: KalenderProps) {
-  const fenster = useFensterplatz();
-  if (fenster && art === 'woche') {
+export function KalenderKarte({ kalender, art, frontcover, alsFenster = false }: KalenderProps) {
+  const fensterplatz = useFensterplatz();
+  if (fensterplatz && alsFenster) {
     return (
       <div data-kalender={art}>
-        <FensterTage kalender={kalender} art={art} frontcover={frontcover} />
+        <FensterTage kalender={kalender} frontcover={frontcover} />
       </div>
     );
   }
@@ -158,9 +160,6 @@ export function KalenderKarte({ kalender, art, frontcover }: KalenderProps) {
           </span>
         ))}
       </div>
-      {fenster ? (
-        <FensterTage kalender={kalender} art={art} frontcover={frontcover} />
-      ) : (
       <div data-kalender-raster="" style={rasterStil}>
         {kalender.tage.map((t, i) => {
           const spalte = (kalender.versatz + i) % 7;
@@ -194,7 +193,6 @@ export function KalenderKarte({ kalender, art, frontcover }: KalenderProps) {
           );
         })}
       </div>
-      )}
     </div>
   );
 }

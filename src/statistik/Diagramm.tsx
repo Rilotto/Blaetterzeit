@@ -1,8 +1,6 @@
 import type { CSSProperties } from 'react';
 import { hilfslinien, kachelWert, type Balken, type Kachel } from '@/domain/statistik';
-import { useFensterplatz } from '@/design/designwahl';
-import { Gestirn, Himmelsbaender, Sterne, Wolke } from '@/fensterplatz/Himmel';
-import { abstand, statistikFarbe, szenenFarbe, textstufe } from '@/theme';
+import { abstand, statistikFarbe, textstufe } from '@/theme';
 
 // Balkendiagramm (REQ-083) mit gestapelten Seiten (REQ-084). Maße nach REF-statistik-01/-07, kein Akzeptanzkriterium.
 const HOEHE = 150;
@@ -112,52 +110,6 @@ const punktStil = (farbe: string): CSSProperties => ({
   backgroundColor: farbe,
 });
 
-// Stil „Fensterplatz“ (REQ-201): Balken als Häuser einer Stadt vor dem Himmel der Tageszeit.
-/** Platz über dem höchsten Haus für Dach und Zahl. */
-const STADT_OBEN = 74;
-const stadtStil: CSSProperties = {
-  position: 'relative',
-  boxSizing: 'border-box',
-  marginTop: abstand('m'),
-  padding: `${STADT_OBEN}px 12px 0`,
-  overflow: 'hidden',
-  borderRadius: '96px 96px 0 0',
-  border: `5px solid ${szenenFarbe('rahmenkante')}`,
-  borderBottom: 'none',
-  boxShadow: `inset 0 0 0 5px ${szenenFarbe('rahmen')}`,
-};
-const bankStil: CSSProperties = { height: '12px', boxSizing: 'border-box', borderTop: `3px solid ${szenenFarbe('holzkante')}`, backgroundColor: szenenFarbe('holz') };
-const dachStil = (schmal: boolean): CSSProperties => ({
-  flex: '0 0 auto',
-  width: schmal ? '96%' : '84%',
-  height: schmal ? '7px' : '15px',
-  backgroundColor: szenenFarbe('dunkel'),
-  clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
-});
-const hauszahlStil: CSSProperties = {
-  flex: '0 0 auto',
-  marginBottom: '2px',
-  ...textstufe('meta'),
-  fontWeight: 600,
-  lineHeight: 1.2,
-  color: szenenFarbe('hauszahl'),
-};
-/** Fensterreihen eines Hauses als Maske: je Stockwerk zwei Bogenfenster. */
-const FENSTER_MASKE = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 19'><path d='M8 18v-6a4.500 4.500 0 0 1 9 0v6zM23 18v-6a4.500 4.500 0 0 1 9 0v6z'/></svg>")}")`;
-const fensterreihenStil: CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  opacity: 0.7,
-  backgroundColor: szenenFarbe('dunkel'),
-  maskImage: FENSTER_MASKE,
-  maskSize: '100% auto',
-  maskRepeat: 'repeat-y',
-  WebkitMaskImage: FENSTER_MASKE,
-  WebkitMaskSize: '100% auto',
-  WebkitMaskRepeat: 'repeat-y',
-};
-const wieseStil: CSSProperties = { width: '80%', height: '8px', borderRadius: '50% 50% 0 0 / 100% 100% 0 0', backgroundColor: szenenFarbe('huegel3') };
-
 interface Props {
   balken: Balken[];
   kachel: Kachel;
@@ -169,18 +121,15 @@ interface Props {
  * (REQ-084). „Bücher“: einfarbig Primär. Wert 0 = leere Grundlinie.
  */
 export default function Diagramm({ balken, kachel }: Props) {
-  const zeit = useFensterplatz();
   const werte = balken.map((b) => kachelWert(b, kachel));
   const linien = hilfslinien(Math.max(0, ...werte));
   const oben = linien[linien.length - 1];
   const schmal = balken.length > 12;
-  const farben = zeit
-    ? { sessions: szenenFarbe('haus'), beendet: szenenFarbe('hausoben'), buecher: szenenFarbe('haus') }
-    : { sessions: statistikFarbe('balkenSessions'), beendet: statistikFarbe('balkenBeendet'), buecher: statistikFarbe('balkenBuecher') };
-  const flaeche: CSSProperties = zeit ? { ...flaecheStil, marginRight: 0 } : flaecheStil;
-  const saeulen = (
-      <div data-diagramm-flaeche="" style={flaeche}>
-        {(zeit ? [] : linien)
+  const farben = { sessions: statistikFarbe('balkenSessions'), beendet: statistikFarbe('balkenBeendet'), buecher: statistikFarbe('balkenBuecher') };
+  return (
+    <div data-diagramm={kachel} style={rahmenStil}>
+      <div data-diagramm-flaeche="" style={flaecheStil}>
+        {linien
           .filter((w) => w > 0)
           .map((w) => (
             <div key={w} data-hilfslinie={w} style={linieStil(w / oben)}>
@@ -201,18 +150,8 @@ export default function Diagramm({ balken, kachel }: Props) {
                 : [{ art: 'buecher', wert: b.buecher, farbe: farben.buecher }];
             return (
               <div key={i} data-balken={i} data-wert={wert} data-beschriftung={b.beschriftung} style={spalteStil}>
-                {zeit && wert > 0 ? (
-                  <>
-                    {schmal ? null : (
-                      <span data-hauszahl="" style={hauszahlStil}>
-                        {wert}
-                      </span>
-                    )}
-                    <span data-dach="" style={dachStil(schmal)} />
-                  </>
-                ) : null}
                 {wert > 0 ? (
-                  <div data-saeule="" style={zeit ? { ...saeuleStil(wert / oben, schmal), position: 'relative', flex: '0 0 auto', minHeight: '10px', borderRadius: 0 } : saeuleStil(wert / oben, schmal)}>
+                  <div data-saeule="" style={saeuleStil(wert / oben, schmal)}>
                     {teile
                       .filter((t) => t.wert > 0)
                       .map((t) => (
@@ -223,39 +162,16 @@ export default function Diagramm({ balken, kachel }: Props) {
                           style={{ flex: `0 0 ${(t.wert / wert) * 100}%`, backgroundColor: t.farbe }}
                         />
                       ))}
-                    {zeit && !schmal ? <span style={fensterreihenStil} /> : null}
                   </div>
                 ) : (
-                  <div data-grundlinie="" style={zeit ? wieseStil : grundlinieStil} />
+                  <div data-grundlinie="" style={grundlinieStil} />
                 )}
               </div>
             );
           })}
         </div>
       </div>
-  );
-  return (
-    <div data-diagramm={kachel} style={rahmenStil}>
-      {zeit ? (
-        <div data-stadt={zeit}>
-          <div style={{ padding: '0 6px' }}>
-            <div style={stadtStil}>
-              <svg aria-hidden="true" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-                <Himmelsbaender b={340} h={230} kanten={[74, 128, 176]} />
-                <Sterne b={340} h={230} />
-                <Wolke x={44} y={62} s={0.8} />
-                <Wolke x={150} y={34} s={0.6} />
-                <Gestirn x={zeit === 'morgen' ? 52 : 268} y={zeit === 'morgen' ? 178 : 48} r={17} zeit={zeit} />
-              </svg>
-              {saeulen}
-            </div>
-          </div>
-          <div style={bankStil} />
-        </div>
-      ) : (
-        saeulen
-      )}
-      <div data-achse="" style={zeit ? { ...achseStil, marginRight: 0, padding: '0 23px' } : achseStil}>
+      <div data-achse="" style={achseStil}>
         {balken.map((b, i) => (
           <span key={i} data-achse-text={i} style={achsenTextStil}>
             {b.beschriftung}

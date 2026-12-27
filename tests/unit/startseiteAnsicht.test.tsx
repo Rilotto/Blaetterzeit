@@ -213,7 +213,7 @@ describe('Profil › App › Versionsinfo (REQ-113)', () => {
     await tippe(zeile);
     const fenster = document.querySelector('[role="dialog"][aria-label="Versionsinfo"]')!;
     expect(fenster.querySelector('input')).toBeNull();
-    expect(fenster.querySelectorAll('[data-update-version="0.19.0"] [data-update-punkt]')).toHaveLength(5);
+    expect(fenster.querySelectorAll('[data-update-version="0.19.0"] [data-update-punkt]')).toHaveLength(7);
     await tippe(fenster.querySelector('[aria-label="Schließen"]')!);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     cleanup();

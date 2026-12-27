@@ -48,7 +48,7 @@ describe('updatePruefen', () => {
     expect(await einstellungsstandLesen(r)).toEqual({ einstellungen: false });
     await r.speichern('zuletztGeseheneVersion', '0.18.1');
     expect(await einstellungsstandLesen(r)).toEqual({ gesehen: '0.18.1', einstellungen: false });
-    await r.speichern('stil', 'feuilleton');
+    await r.speichern('stil', 'fensterplatz');
     expect((await einstellungsstandLesen(r)).einstellungen).toBe(true);
   });
 });

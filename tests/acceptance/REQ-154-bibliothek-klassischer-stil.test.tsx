@@ -1,7 +1,7 @@
 /**
  * Akzeptanztests REQ-154 – Reiter „Bibliothek“ im klassischen Blätterzeit-Stil: Werkzeugleiste als Karte mit
  * „+ Bücher hinzufügen“, beschriftete Werkzeuge, aktive Sekundär-Pille, Hinweis in Ghost-Karte, Pillen wie die
- * Filterpillen der Seite „Bücher“, keine Feuilleton-Sonderformen, schmal. Abgeleitet aus dem REQ-Text
+ * Filterpillen der Seite „Bücher“, keine Fensterplatz-Sonderformen, schmal. Abgeleitet aus dem REQ-Text
  * (Nacharbeit 0.16.1, Paket A). data-Attribute: [data-werkzeugleiste], [data-buecher-hinzufuegen],
  * [data-werkzeug-beschriftung], [data-sekundaer-pille="aktiv|inaktiv"], [data-ghost-karte], [data-editor-tipp].
  * Grenzen von jsdom: Höhen werden aus den Stilen und den zentralen Maßen abgeschätzt (AK-8), Gesamteindruck prüft der CEO.
@@ -392,10 +392,10 @@ describe('REQ-154 Klassischer Stil im Reiter „Bibliothek“', () => {
     });
   });
 
-  describe('AK-6 Keine Feuilleton-Sonderformen', () => {
-    it('[REQ-154/AK-6] Stil „Feuilleton“: Bücherauswahl, Einräumen und Aussehen zeigen Pillen wie „Klassisch“, ohne Stil-Rollen (kein Unterstrich), Farben aus dem Farbdesign', async () => {
-      await appBibliothek('feuilleton');
-      expect(q('[data-app-wurzel]')).toHaveAttribute('data-stil', 'feuilleton');
+  describe('AK-6 Keine Fensterplatz-Sonderformen', () => {
+    it('[REQ-154/AK-6] Stil „Fensterplatz“: Bücherauswahl, Einräumen und Aussehen zeigen Pillen wie „Klassisch“, ohne Stil-Rollen (kein Unterstrich), Farben aus dem Farbdesign', async () => {
+      await appBibliothek('fensterplatz');
+      expect(q('[data-app-wurzel]')).toHaveAttribute('data-stil', 'fensterplatz');
       const ohneStilRolle = (wurzel: HTMLElement) => expect(alle('[data-stil-rolle]', wurzel).map((e) => e.outerHTML.slice(0, 60))).toEqual([]);
       const regal = q('[data-bibliothek-regal]')!;
       await editor();

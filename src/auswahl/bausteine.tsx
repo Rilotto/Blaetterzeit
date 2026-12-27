@@ -47,7 +47,7 @@ const pilleStil = (an: boolean, gesperrt: boolean, ausschluss = false): CSSPrope
     : {}),
 });
 
-/** Umschaltbare Pille: gewählt vollfarbig, im Stil „Feuilleton“ wie ein aktiver Reiter (REQ-071 F4). */
+/** Umschaltbare Pille: gewählt vollfarbig. */
 export function Pille({
   an,
   gesperrt = false,

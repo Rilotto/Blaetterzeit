@@ -15,10 +15,10 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe('REQ-198 Stil „Fensterplatz“', () => {
-  it('[REQ-198/AK-1] steht als dritter Stil in der Liste, gilt sofort und nach einem Neustart', async () => {
+  it('[REQ-198/AK-1] steht als zweiter Stil in der Liste, gilt sofort und nach einem Neustart', async () => {
     const { repo, unmount } = await starte();
     await oeffneDesign('stil');
-    expect(qa('button[data-stil-zeile] [data-stil-name]').map((e) => e.textContent)).toEqual(['Klassisch', 'Feuilleton', 'Fensterplatz']);
+    expect(qa('button[data-stil-zeile] [data-stil-name]').map((e) => e.textContent)).toEqual(['Klassisch', 'Fensterplatz']);
     await tippe(q('[data-stil-zeile="fensterplatz"]'));
     expect(wurzel()).toHaveAttribute('data-stil', 'fensterplatz');
     expect(q('[data-stil-zeile="fensterplatz"] [data-haken]')).not.toBeNull();

@@ -1,6 +1,6 @@
 /**
- * Grober Test REQ-071 – Design-Stil „Feuilleton“.
- * Aufbau aus dem feinen Test tests/acceptance/REQ-071-design-stil-feuilleton.test.tsx.
+ * Grober Test REQ-071 – Design-Stil „Fensterplatz“.
+ * Aufbau aus dem feinen Test tests/acceptance/REQ-071-design-stil.test.tsx.
  */
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -21,11 +21,6 @@ const nav = () => screen.getByRole('navigation', { name: 'Hauptnavigation' });
 const wurzel = () => document.querySelector<HTMLElement>('[data-app-wurzel]')!;
 const fenster = () => screen.queryByRole('dialog', { name: 'Design' });
 const zeile = (id: string) => fenster()!.querySelector<HTMLElement>(`button[data-stil-zeile="${id}"]`)!;
-/** Berechnete Linie oben der Hauptnavigation (Rahmen oder Innenschatten) – Feuilleton ändert sie. */
-const navLinie = () => {
-  const s = getComputedStyle(nav());
-  return [s.borderTopStyle, s.borderTopWidth, s.borderTopColor, s.boxShadow].join('|');
-};
 async function tippe(el: Element) {
   await act(async () => {
     fireEvent.click(el);
@@ -50,18 +45,16 @@ async function oeffneStil() {
   return f;
 }
 
-it('[REQ-071/GROB] „Feuilleton“ wählen wirkt sofort und bleibt nach Neustart aktiv', async () => {
+it('[REQ-071/GROB] „Fensterplatz“ wählen wirkt sofort und bleibt nach Neustart aktiv', async () => {
   const repo = starte();
   await oeffneStil();
   expect(wurzel()).toHaveAttribute('data-stil', 'klassisch');
   expect(zeile('klassisch').querySelector('[data-haken]')).not.toBeNull();
-  const vorher = navLinie();
-  await tippe(zeile('feuilleton'));
-  expect(wurzel()).toHaveAttribute('data-stil', 'feuilleton');
-  expect(zeile('feuilleton').querySelector('[data-haken]')).not.toBeNull();
-  expect(navLinie()).not.toBe(vorher);
-  await vi.waitFor(async () => expect(await repo.lesen('stil')).toBe('feuilleton'), W);
+  await tippe(zeile('fensterplatz'));
+  expect(wurzel()).toHaveAttribute('data-stil', 'fensterplatz');
+  expect(zeile('fensterplatz').querySelector('[data-haken]')).not.toBeNull();
+  await vi.waitFor(async () => expect(await repo.lesen('stil')).toBe('fensterplatz'), W);
   cleanup();
   starte(repo);
-  await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-stil', 'feuilleton'), W);
+  await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-stil', 'fensterplatz'), W);
 });

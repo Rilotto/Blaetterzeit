@@ -31,7 +31,7 @@ const bingoOeffnen = async () => {
 };
 
 describe('REQ-203 „Fensterplatz“ durchgängig', () => {
-  it('[REQ-203/AK-1] Buchdetails: Buch vor dem Himmel, Seitenanzeige darunter, Kerze bei „Längste Serie“', async () => {
+  it('[REQ-203/AK-1] Buchdetails: Buch vor dem Himmel, Seitenanzeige darunter, Flamme bei „Längste Serie“', async () => {
     await starte({ stil: 'fensterplatz' });
     await alleBuecher();
     await buchOeffnen();
@@ -40,8 +40,8 @@ describe('REQ-203 „Fensterplatz“ durchgängig', () => {
     expect(kopf.querySelector('[aria-label="Zurück"]')).not.toBeNull();
     expect(kopf.querySelector('[data-seitenanzeige]')).toBeNull();
     expect(q('[data-seitenanzeige]')).not.toBeNull();
-    expect(q('[data-statistik] [data-serienkerze]')).not.toBeNull();
-    expect(q('[data-statistik]')).toHaveTextContent(/2\s*Längste Serie/);
+    expect(q('[data-statistik] [data-serienkerze]')).toBeNull();
+    expect(q('[data-statistik] [data-flamme]')).not.toBeNull();
   });
 
   it('[REQ-203/AK-2] jedes Cover steht auf einem Brett', async () => {

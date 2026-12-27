@@ -383,8 +383,8 @@ describe('REQ-189 Start: Versuche und Geräteeinstellungen', () => {
       expect(await alleTitel()).toEqual(['Momo']);
       expect(ansicht()).toBe(andere);
       const e = (await import('@/storage')).createEinstellungRepository();
-      await e.speichern('stil', 'feuilleton');
-      expect(await e.lesen('stil')).toBe('feuilleton');
+      await e.speichern('stil', 'fensterplatz');
+      expect(await e.lesen('stil')).toBe('fensterplatz');
       // … aber nicht über das Beenden der App.
       await starte();
       await appDa();
@@ -399,7 +399,7 @@ describe('REQ-189 Start: Versuche und Geräteeinstellungen', () => {
     nativ();
     const id = (Object.keys(farbdesigns) as FarbdesignId[]).find((d) => farbdesigns[d].name === 'Nachtwald')!;
     localStorage.setItem('blaetterzeit.einstellung.farbdesign', id);
-    localStorage.setItem('blaetterzeit.einstellung.stil', 'feuilleton');
+    localStorage.setItem('blaetterzeit.einstellung.stil', 'fensterplatz');
     const lesen = Storage.prototype.getItem;
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, k: string) {
       if (k.endsWith('.stil')) throw new Error('gesperrt');
@@ -410,7 +410,7 @@ describe('REQ-189 Start: Versuche und Geräteeinstellungen', () => {
     const wurzel = q('[data-app-wurzel]')!;
     for (const [n, w] of Object.entries(farbVariablen(id)).filter(([k]) => k.startsWith('--bz-farbe-'))) expect(wurzel.style.getPropertyValue(n).trim(), n).toBe(w);
     vi.restoreAllMocks();
-    expect(localStorage.getItem('blaetterzeit.einstellung.stil')).toBe('feuilleton');
+    expect(localStorage.getItem('blaetterzeit.einstellung.stil')).toBe('fensterplatz');
   });
 });
 

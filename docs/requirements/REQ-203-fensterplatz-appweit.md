@@ -22,9 +22,9 @@ Die einzelnen Gestaltungen sind **Auslegung** (vom Scrum Master festgelegt, dem 
 
 Solange „Fensterplatz“ aktiv ist, muss das System:
 
-- in den Buchdetails das Buch vor dem Himmel der Tageszeit auf einer Fensterbank zeigen und „Längste Serie“ mit Kerze statt Flamme;
+- in den Buchdetails das Buch vor dem Himmel der Tageszeit auf einer Fensterbank zeigen; „Längste Serie“ zeigt wie in den anderen Stilen die Flamme;
 - auf geöffneten Listen, Listenübersichten, „Gelesen“, „Bingo“ und „Vergangene Jahre“ hinter Zurück-Pfeil und Titel den Himmel der Tageszeit mit Fensterbank zeigen;
-- in Übersichten jede Coverreihe, in der Listenansicht jedes Buch und in Listenübersichten jede Liste auf ein Brett stellen;
+- in Übersichten jede Coverreihe, in der Listenansicht jedes Buch und in Listenübersichten jede Liste auf ein Brett stellen. Bretter sind aus dunklem Walnussholz mit leicht abgerundeten Ecken, auch die Bänke der Buchreihen; durchgehende Balken bleiben eckig und in den Farben des Stils (**Auslegung**: neben den Buchdetails auch Köpfe der Unterseiten, Startfenster und Haus);
 - für Listen ohne Bücher und Listenübersichten ohne Listen ein leeres Fenster zeigen;
 - Bingofelder oben gerundet wie Fenster zeigen;
 - Blätter und Menüs mit einer Holzkante oben zeigen, ihre Titel in der Überschriftenschrift, gewählte Pillen in „Primär“. Menüs sind deckend.
@@ -37,7 +37,7 @@ Das Update-Fenster bleibt in „Pergament“ (REQ-165). Kamera und Zuschnitt ble
 - **Gegeben** „Fensterplatz“ ist aktiv
 - **Wenn** der Nutzer ein Buch öffnet
 - **Dann** steht das Buch vor dem Himmel auf der Fensterbank, die Seitenanzeige darunter
-- **Und** „Längste Serie“ zeigt eine Kerze und die Zahl
+- **Und** „Längste Serie“ zeigt die Flamme mit der Zahl
 
 ### AK-2 Übersichten und Listen
 - **Gegeben** „Fensterplatz“ ist aktiv
@@ -73,3 +73,4 @@ Das Update-Fenster bleibt in „Pergament“ (REQ-165). Kamera und Zuschnitt ble
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-27 | Erstellt nach CEO-Wunsch, umgesetzt in 0.19.0. Status „Implementiert“ | Scrum Master |
+| 2026-12-27 | CEO: in den Buchdetails wieder die Flamme statt der Kerze; Regalbretter abgerundet und in dunklem Walnussholz, durchgehende Balken (Buchdetails, Köpfe, Startfenster) unverändert | Scrum Master |

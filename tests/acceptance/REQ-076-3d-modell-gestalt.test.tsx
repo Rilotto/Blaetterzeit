@@ -293,11 +293,11 @@ describe('REQ-076 Gestalt des Modells', () => {
       ['klassisch', 'klassisch'],
       ['nachtlektuere', 'klassisch'],
       ['polarnacht', 'klassisch'],
-      ['klassisch', 'feuilleton'],
-      ['polarnacht', 'feuilleton'],
+      ['klassisch', 'fensterplatz'],
+      ['polarnacht', 'fensterplatz'],
     ];
 
-    it('[REQ-076/AK-8] Schnitt ohne Bild, Ober- und Unterkante: in Klassisch, Nachtlektüre, Polarnacht und den Stilen Klassisch/Feuilleton identisch aus der Rolle „Buchseiten“', async () => {
+    it('[REQ-076/AK-8] Schnitt ohne Bild, Ober- und Unterkante: in Klassisch, Nachtlektüre, Polarnacht und den Stilen Klassisch/Fensterplatz identisch aus der Rolle „Buchseiten“', async () => {
       const ergebnisse: ReturnType<typeof muster>[] = [];
       for (const [design, stil] of kombis) {
         await oeffne3d({ format: 'print', unterformat: 'taschenbuch' }, [], design, stil);

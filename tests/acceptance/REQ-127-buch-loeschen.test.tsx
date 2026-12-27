@@ -152,7 +152,7 @@ async function startseite(w: Welt) {
 
 // ============================================================================= AK-1 bis AK-3
 describe('REQ-127 Aufruf und Rückfrage', () => {
-  it.each(['klassisch', 'feuilleton'])('[REQ-127/AK-1] Stil „%s“: „Buch löschen“ ist das letzte Element im Reiter „Details“, Text ohne Knopfform, in Primär', async (stil) => {
+  it.each(['klassisch', 'fensterplatz'])('[REQ-127/AK-1] Stil „%s“: „Buch löschen“ ist das letzte Element im Reiter „Details“, Text ohne Knopfform, in Primär', async (stil) => {
     document.documentElement.setAttribute('data-stil', stil);
     const b = buch('Iron Flame');
     const w = await welt([b]);
@@ -165,7 +165,7 @@ describe('REQ-127 Aufruf und Rückfrage', () => {
     // Text ohne Pille/Knopf: kein Hintergrund, kein Rahmen
     expect(['', 'none', 'transparent']).toContain(k.style.background || k.style.backgroundColor);
     expect(['', 'none', '0', '0px']).toContain(k.style.borderStyle || k.style.border.split(' ')[0] || '');
-    // in beiden Stilen gleich: keine Stil-Rolle, über die Feuilleton/Klassisch abweichende Regeln greifen
+    // in beiden Stilen gleich: keine Stil-Rolle, über die Fensterplatz/Klassisch abweichende Regeln greifen
     expect(k.getAttribute('data-stil-rolle')).toBeNull();
   });
 

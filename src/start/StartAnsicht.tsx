@@ -626,7 +626,7 @@ export default function StartAnsicht({
               )}
             </span>
           </div>
-          <KalenderKarte kalender={kalender(alle, zeitraumFuer('woche', heute), heute)} art="woche" frontcover={frontcover} />
+          <KalenderKarte kalender={kalender(alle, zeitraumFuer('woche', heute), heute)} art="woche" frontcover={frontcover} alsFenster />
         </div>
       </section>
     ),

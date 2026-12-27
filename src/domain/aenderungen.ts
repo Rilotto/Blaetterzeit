@@ -28,6 +28,8 @@ export const AENDERUNGEN: VersionsAenderungen[] = [
       { stichwort: 'Kerzen', text: 'An jedem Lesetag steht dein Buch im Fenster und eine Kerze brennt.' },
       { stichwort: 'Farben', text: 'Alle bisherigen Paletten passen auch zum neuen Stil.' },
       { stichwort: 'Fensterhimmel', text: 'Mit Fensterplatz gibt es ihn auch als Wand für deine Bibliotheken.' },
+      { stichwort: 'Regalbretter', text: 'Sie sind jetzt aus dunklem Walnussholz mit runden Ecken.' },
+      { stichwort: 'Feuilleton', text: 'Diesen Stil gibt es nicht mehr. War er gewählt, siehst du jetzt „Klassisch“.' },
     ],
   },
   {

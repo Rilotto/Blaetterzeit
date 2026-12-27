@@ -1,6 +1,6 @@
 ---
 id: REQ-201
-titel: Fensterplatz – Lesetage als Fenster mit Cover und Kerze, Balken als Häuser
+titel: Fensterplatz – Lesetage auf der Startseite als Fenster mit Cover und Kerze
 status: Implementiert
 prioritaet: Must
 art: funktional
@@ -20,11 +20,11 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 
 ## Anforderung (Satzschablone)
 
-- Das System muss im Stil „Fensterplatz“ in „Diese Woche“ (REQ-103) und im Kalender der Statistik (REQ-088, Woche und Monat) jeden Tag als Bogenfenster zeigen: an Lesetagen das Cover (Regeln wie REQ-088) und davor eine brennende Kerze, die es überschneidet; an anderen Tagen ein leeres Fenster mit einer Kerze, die nicht brennt.
+- Das System muss im Stil „Fensterplatz“ in „Diese Woche“ (REQ-103) jeden Tag als Bogenfenster zeigen: an Lesetagen das Cover (Regeln wie REQ-088) und davor eine brennende Kerze, die es überschneidet; an anderen Tagen ein leeres Fenster mit einer Kerze, die nicht brennt.
 - Auch heute erscheint das Cover erst, wenn an dem Tag gelesen wurde. Heute trägt einen zusätzlichen Rahmen.
-- Auf der Fensterbank steht in der Woche Wochentag und Tag („Mo 21“), im Monat der Tag.
+- Auf der Fensterbank stehen Wochentag und Tag („Mo 21“).
 - Neben der Serie steht statt der Flamme eine Kerze: brennend, ruhend oder aus wie in REQ-108; auf der Startseite dazu „n Tage in Folge“ bzw. „1 Tag“, ohne Serie kein Text (**Auslegung**).
-- Das Balkendiagramm (REQ-083, REQ-084) zeigt die Balken als Häuser vor dem Himmel, „aus beendeten Büchern“ als obere Stockwerke. Bis zwölf Balken steht der Wert über dem Haus, dafür entfallen Hilfslinien und Skala (**Auslegung**). Werte und Verhältnisse bleiben gleich.
+- Die Statistik zeigt im Kalender die Cover ohne Fenster und Kerzen wie in REQ-088, das Diagramm schlichte Balken wie in REQ-083 und REQ-084. Eine neue Darstellung des Diagramms wählt der CEO aus drei Vorschlägen.
 
 ## Akzeptanzkriterien
 
@@ -42,8 +42,8 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 ### AK-3 Statistik
 - **Gegeben** „Fensterplatz“ ist aktiv
 - **Wenn** die Statistik für Woche bzw. Monat angezeigt wird
-- **Dann** zeigt der Kalender Fenster
-- **Und** das Diagramm zeigt Häuser mit denselben Werten wie in „Klassisch“
+- **Dann** zeigt der Kalender die Cover ohne Fenster und Kerzen
+- **Und** das Diagramm zeigt schlichte Balken mit denselben Werten wie in „Klassisch“
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -55,10 +55,11 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 
 ## Offene Fragen
 
-- Keine.
+- Neue Darstellung des Diagramms: Auswahl des CEO aus drei Vorschlägen steht aus.
 
 ## Änderungshistorie
 
 | Datum | Änderung | durch |
 |---|---|---|
 | 2026-12-27 | Erstellt aus den Konzeptbildern und CEO-Entscheidungen, umgesetzt in 0.19.0. Status „Implementiert“ | Scrum Master |
+| 2026-12-27 | CEO: Häuser und „Büsche“ gefallen nicht, im Kalender der Statistik wieder Cover statt Fenster mit Kerzen. Bis zur Auswahl eines neuen Diagramms schlichte Balken | Scrum Master |

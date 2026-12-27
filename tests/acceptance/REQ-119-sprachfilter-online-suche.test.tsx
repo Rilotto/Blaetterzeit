@@ -418,7 +418,7 @@ describe('REQ-119 Merken', () => {
 });
 
 describe('REQ-119 Darstellung', () => {
-  async function imStil(stil: 'feuilleton' | 'klassisch') {
+  async function imStil(stil: 'klassisch') {
     const einst = new InMemoryEinstellungRepository();
     await einst.speichern('stil', stil);
     render(
@@ -432,30 +432,7 @@ describe('REQ-119 Darstellung', () => {
     await tippe((await screen.findByRole('menu', { name: 'Buch hinzufügen' }, W)).querySelector('[data-option="online"]')!);
     await vi.waitFor(() => expect(gewaehlt('online')).toEqual(['ger']), W);
   }
-  const keineFlaeche = (e: Element) => ['transparent', 'rgba(0, 0, 0, 0)'].includes(getComputedStyle(e).backgroundColor);
-  const unterstrich = (e: Element) => {
-    const c = getComputedStyle(e);
-    // Rahmen zählt nur, wenn er sichtbar ist (Feuilleton lässt Klassisch-Rahmen in transparent stehen, F8).
-    const sichtbarerRahmen = c.borderBottomStyle === 'solid' && !['transparent', 'rgba(0, 0, 0, 0)'].includes(c.borderBottomColor);
-    return /inset/.test(c.boxShadow) || sichtbarerRahmen || /underline/.test(c.textDecorationLine);
-  };
-
-  it('[REQ-119/AK-9] Feuilleton, nur Deutsch: beide als Text ohne Pillenfläche, „Deutsch“ unterstrichen, „Englisch“ nicht', async () => {
-    await imStil('feuilleton');
-    const de = knopf('online', 'ger');
-    const en = knopf('online', 'eng');
-    expect(keineFlaeche(de)).toBe(true);
-    expect(keineFlaeche(en)).toBe(true);
-    expect(unterstrich(de)).toBe(true);
-    expect(unterstrich(en)).toBe(false);
-    expect(de).toHaveAttribute('aria-pressed', 'true');
-    expect(en).toHaveAttribute('aria-pressed', 'false');
-    // Unterstrich folgt der Auswahl.
-    await tippe(en);
-    expect(unterstrich(en)).toBe(true);
-  });
-
-  it('[REQ-119/AK-9] Gegenstück Klassisch: Pillen, gewählte anders dargestellt als nicht gewählte', async () => {
+  it('[REQ-119/AK-9] Pillen, gewählte anders dargestellt als nicht gewählte', async () => {
     await imStil('klassisch');
     const de = knopf('online', 'ger');
     const en = knopf('online', 'eng');

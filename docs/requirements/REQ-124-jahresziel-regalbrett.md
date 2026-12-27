@@ -47,7 +47,7 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 - Antippen des Regals außerhalb eines Buches (Brett, freie Fläche, Hinweis) öffnet nichts (**Auslegung**). Antippen der Kachel außerhalb des Regals regelt REQ-104/REQ-123.
 
 **Holzfarben**
-- Das System muss die Holz- und Eisenfarben aus eigenen zentralen Farbrollen beziehen, die kein Farbdesign überschreibt; sie sind in allen Farbdesigns gleich, auch in dunklen: „Holz Oberkante“, „Holz Brett“, „Holz Maserung“, „Eisen“. Standardwerte #7A5232, #5C3A21, #4A2E1A, #2B2622; die Werte sind auf Zuruf änderbar und kein Akzeptanzkriterium (wie „Farben auf Zuruf“).
+- Das System muss die Holz- und Eisenfarben aus eigenen zentralen Farbrollen beziehen, die kein Farbdesign überschreibt; sie sind in allen Farbdesigns gleich, auch in dunklen: „Holz Oberkante“, „Holz Brett“, „Holz Maserung“, „Eisen“. Dunkles Walnussholz, Ecken leicht abgerundet (Standard 4 px). Standardwerte #5E3F2A, #3F2818, #2B1A0F, #2B2622; die Werte sind auf Zuruf änderbar und kein Akzeptanzkriterium (wie „Farben auf Zuruf“).
 
 ## Akzeptanzkriterien
 
@@ -145,3 +145,4 @@ CEO (2026-11-30, im Chat festgelegt): Unter Titel und Fortschrittslinie der Kach
 | 2026-11-30 | Erstellt (S14-5). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (kein Regal ohne Ziel und ohne Buch, Hinweis im leeren Jahr, Abstand, Brettbreite, Ausblenden rechts, Brett scrollt mit, Rückwege der 3D-Ansicht, Hörbuch öffnet Buchdetails, Antippen außerhalb der Bücher). Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | Mini-Änderung S15-3 (Fehlerbehebung): Regal höchstens kachel-/bildschirmbreit, Bücher scrollen darin. Anforderung ergänzt, AK-11 neu. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-07 | Nacharbeit 0.16.1, Punkt 6 (Fehler: Brett läuft mit den Büchern über den Rand, zweiter Winkel fehlt). Die Brettbreite war nicht eindeutig gefordert; die Auslegung „Brett läuft beim Scrollen mit“ widersprach der CEO-Vorgabe. Anforderung präzisiert (Brett höchstens kachelbreit, beide Winkel sichtbar, nur Bücher scrollen), AK-6 angepasst, AK-12 neu. CEO (2026-12-07): „starte komplett mit der Umsetzung“. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | CEO (wörtlich): „Runde die Regalbretter bitte überall leicht ab an den Ecken und mach sie dunkler (dunkles Walnussholz).“ Neue Standardwerte, Ecken leicht abgerundet, gilt auch in Bibliothek und Vorschauen | Scrum Master |

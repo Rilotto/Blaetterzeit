@@ -17,7 +17,7 @@ import {
 // Bausteine des klassischen Blätterzeit-Stils für den Reiter „Bibliothek“ (REQ-154). Sie übernehmen Maße und
 // Farbrollen der übrigen Reiter: Karten der Startseite, Filterpillen der Seite „Bücher“, Blätter von unten,
 // Suchfeld der Online-Suche, „Sichern“-Pille, Hervorhebung der Hauptnavigation. Bewusst ohne Stil-Rolle
-// (`data-stil-rolle`): Im Reiter „Bibliothek“ gibt es in keinem Stil Feuilleton-Sonderformen (REQ-154, AK-6).
+// (`data-stil-rolle`): Im Reiter „Bibliothek“ gibt es in keinem Stil Sonderformen (REQ-154, AK-6).
 
 /** Unterer sicherer Bereich (System-Navigationsleiste) wie in der Hauptnavigation und den Blättern (REQ-131, AK-10). */
 export const SICHERER_BEREICH_UNTEN = 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))';

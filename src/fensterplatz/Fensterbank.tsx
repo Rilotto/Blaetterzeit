@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { coverHoehe } from '@/components/coverFlaeche';
 import { useFensterplatz } from '@/design/designwahl';
 import { Himmelsbaender } from './Himmel';
-import { abstandsraster, szenenFarbe as f } from '@/theme';
+import { abstandsraster, brettVerlauf, szenenFarbe as f } from '@/theme';
 
 /** Luft zwischen Bogen und Oberkante der Cover. */
 const LUFT = 26;
@@ -41,7 +41,7 @@ export default function Fensterbank({ children }: { children: ReactNode }) {
             </g>
           </svg>
         </div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: BANK, backgroundColor: f('holz'), borderTop: `3px solid ${f('holzkante')}`, boxSizing: 'border-box' }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: BANK, background: brettVerlauf, borderRadius: '4px' }} />
       </div>
       <div data-fensterbank-inhalt="" style={{ position: 'relative' }}>
         {children}
