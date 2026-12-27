@@ -3,6 +3,7 @@ import { neuesteBuecher } from '@/domain/uebersicht';
 import { Bucheintrag, LeereListePlatzhalter, alleAnsehenStil, buchreiheStil } from './AbschnittNochZuLesen';
 import { abschnittKonfiguration } from './abschnittKonfiguration';
 import { abschnittKopfStil, abschnittStil, abschnittsueberschriftStil } from './layout';
+import Fensterbank from '@/fensterplatz/Fensterbank';
 import { ueberschriftAttr } from '@/theme';
 
 interface Props {
@@ -33,13 +34,17 @@ export default function AbschnittAlleBuecher({ buecher, frontcover, onBuchAntipp
         </button>
       </div>
       {auswahl === undefined ? null : auswahl.length === 0 ? (
-        <LeereListePlatzhalter text={platzhaltertext} />
+        <Fensterbank>
+          <LeereListePlatzhalter text={platzhaltertext} />
+        </Fensterbank>
       ) : (
-        <ul aria-label={titel} style={buchreiheStil}>
-          {auswahl.map((b) => (
-            <Bucheintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />
-          ))}
-        </ul>
+        <Fensterbank>
+          <ul aria-label={titel} style={buchreiheStil}>
+            {auswahl.map((b) => (
+              <Bucheintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />
+            ))}
+          </ul>
+        </Fensterbank>
       )}
     </section>
   );

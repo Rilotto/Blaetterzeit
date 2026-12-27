@@ -148,7 +148,7 @@ export default function Fortschritt({ buch: gespeichert, onAktuelleSeite, onBuch
         aria-valuemax={100}
         aria-valuenow={prozent}
         onClick={onAktuelleSeite}
-        // Erweiterte Tippfläche (REQ-065 AK-9); wirkt, sobald der Balken nicht mehr abschneidet (Feuilleton, REQ-071).
+        // Erweiterte Tippfläche (REQ-065 AK-9); wirkt, sobald der Balken nicht mehr abschneidet.
         {...tippflaecheAttr}
         {...stilRolle('balken')}
         style={zeile ? { ...balkenStil, flex: '1 1 auto', width: 'auto', minWidth: 0 } : balkenStil}

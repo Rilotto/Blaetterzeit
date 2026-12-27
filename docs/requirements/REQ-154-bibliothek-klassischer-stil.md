@@ -32,7 +32,7 @@ Quelle: Nacharbeit 0.16.1, Punkt 9 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 **Klassischer Stil im ganzen Reiter**
 - Das System muss Pillen, Fenster von unten, Knöpfe, Eingabefelder, Haken, Schrift, Abstände, Karten und Schatten im Reiter „Bibliothek“ mit denselben Bausteinen und Farbrollen darstellen wie die übrigen Reiter im Stil „Klassisch“ (REQ-071). Das gilt für Kopf, Bibliotheksmenü (REQ-133), Bücherauswahl (REQ-137), Bearbeitungsleiste (REQ-138), Bretter (REQ-139, REQ-144), Einräumen (REQ-145), Aussehen (REQ-147) und die Rückfrage „Änderungen verwerfen?“ (REQ-134).
 - Pillen in Bücherauswahl, Bibliotheksmenü, Bearbeitungsleiste, Aussehen, Einräumen und Bretter sehen aus wie die Pillen der übrigen Reiter, z. B. die Filterpillen der Seite „Bücher“ (REQ-006).
-- Im Reiter „Bibliothek“ gibt es keine Feuilleton-Sonderformen, z. B. unterstrichenen Text statt Pillen.
+- Im Reiter „Bibliothek“ gibt es keine Sonderformen anderer Stile, z. B. unterstrichenen Text statt Pillen.
 - **Auslegung:** Das gilt in jedem gewählten Stil. Farben folgen weiterhin dem gewählten Farbdesign (REQ-068). Ausgenommen sind die eigenen Farbrollen für Holz, Eisen, Wand, Leuchtrahmen und Kopfschrift (REQ-124, REQ-137, REQ-151).
 - Alle Farben im Reiter kommen aus zentralen Farbrollen; es gibt keine fest eingetragenen Farbwerte (**Auslegung**).
 
@@ -78,8 +78,8 @@ Quelle: Nacharbeit 0.16.1, Punkt 9 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 - **Wenn** die Pillen darin betrachtet werden
 - **Dann** nutzen alle denselben Pillen-Baustein und dieselben Farbrollen wie die Filterpillen der Seite „Bücher“ im Stil „Klassisch“
 
-### AK-6 Keine Feuilleton-Sonderformen
-- **Gegeben** der Stil „Feuilleton“ ist gewählt (REQ-071)
+### AK-6 Keine Sonderformen anderer Stile
+- **Gegeben** der Stil „Fensterplatz“ ist gewählt (REQ-071)
 - **Wenn** der Nutzer im Reiter „Bibliothek“ Bücherauswahl, Einräumen und Aussehen öffnet
 - **Dann** erscheinen die Auswahlmöglichkeiten als Pillen wie im Stil „Klassisch“, nicht als unterstrichener Text
 - **Und** die Farben entsprechen dem gewählten Farbdesign
@@ -119,3 +119,4 @@ Quelle: Nacharbeit 0.16.1, Punkt 9 (`sprints/sprint-16/nacharbeit-0.16.1.md`). C
 | 2026-12-07 | Erstellt aus Nacharbeit 0.16.1, Punkt 9. CEO (2026-12-07): klassischer Stil der übrigen Reiter, schmal, Feuilleton nicht Maßstab, Vorgabe Werkzeugleiste angenommen, keine vorherige Abgleich-Liste. Beauftragt (wörtlich): „starte komplett mit der Umsetzung“. Auslegungen markiert (Bausteine der Karten, Pille unabhängig vom Werkzeug, Zuordnung der Beschriftungen, Schriftgröße und Kontrast des Hinweises, klassische Formen in jedem Stil, keine festen Farbwerte, höchstens 25 % Höhe). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-08 | Mini-Änderung AK-2 (Entscheidung Scrum Master, als Auslegung markiert): Sekundär-Pille nur für Werkzeuge mit Leiste unter der Werkzeugleiste (Verschieben, Einräumen, Deko, Bretter); „Aussehen“ ist eigenes Fenster, Werkzeugleiste währenddessen ausgeblendet, danach wieder sichtbar mit „Verschieben“ aktiv. AK-2 prüft den Wechsel nun mit „Einräumen“. | Anforderungsmanager |
 | 2026-12-22 | Mini-Änderung 0.18.3, Kleinigkeit 2: Abstand zwischen „Verschieben“ und „Einräumen“ (Anforderung, AK-1). Status unverändert | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

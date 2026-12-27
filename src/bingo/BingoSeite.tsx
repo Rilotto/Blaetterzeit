@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import iconX from '@/assets/icons/icon-x.png';
 import type { Bildquelle } from '@/bild/bildquelle';
+import Himmelskopf from '@/fensterplatz/Himmelskopf';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import { kopfSchaltflaecheStil } from '@/buchdetails/stile';
 import { sichernStil } from '@/buchdetails/BlattUnten';
@@ -170,6 +171,7 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
 
   return (
     <div ref={wurzel} data-bingo-seite={jahr} style={seiteStil}>
+      <Himmelskopf>
       <Kopfzeile
         onZurueck={zurueck}
         rechts={
@@ -207,6 +209,9 @@ export default function BingoSeite({ jahr: startJahr, bingo, buecher, frontcover
               : `${geschafft(karte)} von ${karte.felder.length} Feldern · ${spielbar(karte, heute) ? reihenText(karte) : spielbarAbText(jahr)}`}
           </p>
         )}
+      </div>
+      </Himmelskopf>
+      <div style={{ ...seitenInhaltStil, paddingTop: 0 }}>
         {entwurf ? (
           <div role="group" aria-label="Größe" style={groessenStil}>
             {BINGO_GROESSEN.map((g) => (

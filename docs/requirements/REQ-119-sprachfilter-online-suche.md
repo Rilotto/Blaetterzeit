@@ -20,7 +20,7 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 
 **Ort und Aufbau**
 - Das System muss im Suchfenster „Online suchen“ (REQ-116) und im Fenster „Cover online suchen“ (REQ-118) jeweils über der Such- bzw. Suchzeile den Filter mit der Beschriftung „Sprache“ und den Wahlmöglichkeiten „Deutsch“ und „Englisch“ in dieser Reihenfolge anzeigen (**Auslegung**: Reihenfolge).
-- Darstellung (**Auslegung**): im Stil „Klassisch“ (REQ-071) als zwei Pillen; gewählte wie ein aktiver Filter (REQ-006), nicht gewählte wie ein inaktiver Filter. Im Stil „Feuilleton“ als Text; gewählte unterstrichen, nicht gewählte ohne Unterstrich (wie REQ-071 „Text mit Unterstrich statt Pillen“). In beiden Stilen ist der gewählte Zustand zusätzlich für Bedienhilfen erkennbar (ausgewählt/nicht ausgewählt).
+- Darstellung (**Auslegung**): als zwei Pillen; gewählte wie ein aktiver Filter (REQ-006), nicht gewählte wie ein inaktiver Filter. In allen Stilen ist der gewählte Zustand zusätzlich für Bedienhilfen erkennbar (ausgewählt/nicht ausgewählt).
 
 **Auswahl**
 - Das System muss Mehrfachauswahl erlauben: Antippen einer Sprache schaltet sie zwischen gewählt und nicht gewählt um; beide Sprachen können gleichzeitig gewählt sein.
@@ -87,10 +87,10 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 - **Wenn** dieselbe Suche im Fenster „Cover online suchen“ abgeschlossen ist
 - **Dann** erscheint sein Cover hinter dem Cover des Treffers in der gewählten Sprache (REQ-118 AK-20)
 
-### AK-9 Darstellung im Stil „Feuilleton“
-- **Gegeben** der Stil „Feuilleton“ ist gewählt und nur „Deutsch“ ist gewählt
+### AK-9 Darstellung
+- **Gegeben** nur „Deutsch“ ist gewählt
 - **Wenn** der Nutzer ein Suchfenster öffnet
-- **Dann** sind „Deutsch“ und „Englisch“ als Text ohne Pillenfläche dargestellt, „Deutsch“ unterstrichen, „Englisch“ nicht
+- **Dann** sind beide Sprachen Pillen, „Deutsch“ sichtbar anders als „Englisch“
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -105,7 +105,7 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 
 ## Abhängigkeiten
 
-- **REQ-116, REQ-117** (Suchfenster „Online suchen“; REQ-116 per Verweis ergänzt), **REQ-118** (Fenster „Cover online suchen“), **REQ-006** (Gestaltung aktiver/inaktiver Filter), **REQ-071** (Stil „Feuilleton“), **REQ-114** (Muster „mindestens eine Auswahl“), ADR-0002.
+- **REQ-116, REQ-117** (Suchfenster „Online suchen“; REQ-116 per Verweis ergänzt), **REQ-118** (Fenster „Cover online suchen“), **REQ-006** (Gestaltung aktiver/inaktiver Filter), **REQ-071** (Stile), **REQ-114** (Muster „mindestens eine Auswahl“), ADR-0002.
 
 ## Offene Fragen
 
@@ -118,3 +118,4 @@ CEO (2026-11-26, im Chat festgelegt): Über der Suchzeile bei „Cover online su
 | 2026-11-26 | Erstellt. Inhalte vom CEO am 2026-11-26 im Chat festgelegt, Umsetzung beauftragt. Auslegungen markiert (gemeinsame Auswahl, Hinweis wie REQ-114, Darstellung Pille/Unterstrich, Neu-Suche bei Änderung, Treffer ohne Sprachangabe entfallen). Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | S14-2: Treffer ohne Sprachangabe in „Cover online suchen“ nicht mehr verworfen, sondern hinten angestellt; in „Online suchen“ unverändert verworfen (Auslegung). Anforderung und AK-8 geändert. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „alright, starte bitte mit der Umsetzung des Prototypen“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-11-30 | S15-5: Filter gilt auch für Google Books (REQ-130). Anforderung ergänzt. Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

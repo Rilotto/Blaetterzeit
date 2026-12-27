@@ -43,7 +43,7 @@ interface Props {
   onLoeschen?: () => void;
 }
 
-// „Buch löschen“ (REQ-127, AK-1): Text in Primär ohne Pille/Knopf wie im Stil „Feuilleton“, in beiden Stilen gleich
+// „Buch löschen“ (REQ-127, AK-1): Text in Primär ohne Pille/Knopf, in allen Stilen gleich
 // (keine Stil-Rolle, daher von den Stil-Regeln unberührt).
 const buchLoeschenStil: CSSProperties = {
   display: 'block',

@@ -19,7 +19,7 @@ CEO (2026-11-30, im Chat festgelegt): In den Buchdetails ganz unten „Buch lös
 ## Anforderung (Satzschablone)
 
 **Aufruf**
-- Das System muss in den Buchdetails im Reiter „Details“ (REQ-051) als letztes Element den Text „Buch löschen“ in der Farbrubrik „Primär“ anzeigen, als Text ohne Pille/Knopf wie im Stil „Feuilleton“ (REQ-071), in beiden Stilen gleich (**Auslegung**: Reiter „Details“; gleich in beiden Stilen).
+- Das System muss in den Buchdetails im Reiter „Details“ (REQ-051) als letztes Element den Text „Buch löschen“ in der Farbrubrik „Primär“ anzeigen, als Text ohne Pille/Knopf, in allen Stilen gleich (**Auslegung**: Reiter „Details“; gleich in beiden Stilen).
 - Wenn der Nutzer „Buch löschen“ antippt, muss das System ein Fenster mit „‚<Titel>‘ wirklich löschen? Das lässt sich nicht rückgängig machen.“ und den Knöpfen „Löschen“ und „Abbrechen“ anzeigen.
 
 **Abbrechen**
@@ -34,7 +34,7 @@ CEO (2026-11-30, im Chat festgelegt): In den Buchdetails ganz unten „Buch lös
 ## Akzeptanzkriterien
 
 ### AK-1 Text ganz unten
-- **Gegeben** die Buchdetails eines Buches, Reiter „Details“, Stil „Klassisch“ und im zweiten Durchlauf „Feuilleton“
+- **Gegeben** die Buchdetails eines Buches, Reiter „Details“, Stil „Klassisch“ und im zweiten Durchlauf „Fensterplatz“
 - **Wenn** der Nutzer ans Ende scrollt
 - **Dann** steht als letztes Element „Buch löschen“ als Text in Primär
 
@@ -87,3 +87,4 @@ CEO (2026-11-30, im Chat festgelegt): In den Buchdetails ganz unten „Buch lös
 | 2026-11-30 | Erstellt (S15-2). Inhalte vom CEO am 2026-11-30 im Chat festgelegt. Auslegungen markiert (Reiter „Details“, beide Stile, Schließwege, Umfang inkl. Rezension/Zitate/Lesefortschritt, leere Listen bleiben, Statistik/Streaks neu berechnet, Rückweg aus 3D-Ansicht). Beauftragt (wörtlich): „setze den Sprint 15 so jetzt um“. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Rückseitenfoto und Ausgangsbilder werden mitgelöscht (REQ-168, REQ-169). AKs unverändert. Status unverändert | Anforderungsmanager |
 | 2026-12-26 | Anpassung 0.18.8 (REQ-190): Karten einer Saga bleiben beim Löschen eines Buches erhalten. Anforderung ergänzt, AKs unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import Himmelskopf from '@/fensterplatz/Himmelskopf';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import Uebersicht from '@/buecher/Uebersicht';
 import { beendetText } from '@/domain/ausgabe';
@@ -68,14 +69,14 @@ export default function GelesenUebersicht({ jahr, buecher, frontcover, ansichtRe
           onBuchAntippen(b);
         }}
         kopf={
-          <>
+          <Himmelskopf>
             <Kopfzeile onZurueck={zurueck} />
             <header style={kopfStil}>
               <h1 data-gelesen-titel="" {...ueberschriftAttr} {...stilRolle('seitentitel')} style={ueberschriftStil}>
                 {titel}
               </h1>
             </header>
-          </>
+          </Himmelskopf>
         }
         ohneFilterleiste
         auswahl={(alle) => gelesenSortiert(beendeteBuecherImJahr(alle, jahr), sortierung)}

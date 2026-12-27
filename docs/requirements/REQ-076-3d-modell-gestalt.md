@@ -81,7 +81,7 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 
 ### AK-8 Buchseiten immer warmweiß
 - **Gegeben** ein Buch ohne Schnittbild
-- **Wenn** die 3D-Ansicht nacheinander mit „Klassisch“, „Nachtlektüre“ und „Polarnacht“ sowie mit den Stilen „Klassisch“ und „Feuilleton“ geöffnet wird
+- **Wenn** die 3D-Ansicht nacheinander mit „Klassisch“, „Nachtlektüre“ und „Polarnacht“ sowie mit den Stilen „Klassisch“ und „Fensterplatz“ geöffnet wird
 - **Dann** haben Schnitt, Ober- und Unterkante jedes Mal dieselben Farben aus der Farbrolle „Buchseiten“ (warmweiße Fläche, etwas dunklere Linien)
 - **Und** weder Primär noch eine andere Farbe des Designs wird für das Seitenmuster verwendet
 
@@ -112,3 +112,4 @@ Antworten des CEO (2026-11-21, über den Scrum Master): Rückseite, Rücken und 
 | 2026-12-16 | Folge-Mini-Änderung (0.17.2): Flächen ohne Bild zeigen eine gesetzte Buchfarbe statt „Primär“ (REQ-163). AKs unverändert (gelten für Buchfarbe „Standard“). Status unverändert | Anforderungsmanager |
 | 2026-12-22 | Folgeänderung 0.18.2 (CEO-Entscheidungen 2026-12-22, Plan 0.18.2): Rückseite zeigt das hinterlegte Foto (REQ-168); AK-3 auf „ohne Foto der Rückseite“ präzisiert, Abgrenzung angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-23 | Folgeänderung 0.18.4 (Plan 0.18.4, CEO-bestätigt): Rückseite ohne Foto zeigt „Worum geht es?“ (REQ-177). Anforderung angepasst; AK-3, AK-4, AK-7 auf „ohne Text“ präzisiert. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

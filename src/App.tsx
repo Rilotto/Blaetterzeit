@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
 import UpdateHinweis from '@/aenderungen/UpdateHinweis';
 import { einstellungsstandLesen, type Einstellungsstand } from '@/aenderungen/updatePruefen';
-import { DesignAnbieter, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
+import { DesignAnbieter, designFarbVariablen, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
 import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
 import { verwaisteZugehoerigkeitenEntfernen } from '@/buchdetails/buchLoeschen';
 import { figurenAbgleichen, figurenBilderAufraeumen } from '@/figuren/figurenSpeicher';
@@ -16,7 +16,6 @@ import Speicherwarnung, { Speicherhinweis } from '@/speicher/Speicherwarnung';
 import { useSpeicherstart } from '@/speicher/speicherstart';
 import { createEinstellungRepository, type EinstellungRepository, type ImageStore } from '@/storage';
 import {
-  farbVariablen,
   rubrikFarbe,
   schrift,
   schriftgroesse,
@@ -30,7 +29,7 @@ import { ansichten } from '@/views';
 const appStil = (wahl: Designwahl): CSSProperties => ({
   // Farben des aktiven Designs (REQ-068), Schriften (REQ-158) und Buchschatten (REQ-157) der aktuellen Wahl,
   // Stufen und Maße (REQ-065).
-  ...(farbVariablen(wahl.farbdesign) as CSSProperties),
+  ...(designFarbVariablen(wahl) as CSSProperties),
   ...(designVariablen(wahl) as CSSProperties),
   ...(typografieVariablen() as CSSProperties),
   // Alle Texte der App erben die zentral festgelegte Text-Schrift (REQ-003, REQ-158); Überschriften setzen
@@ -103,7 +102,7 @@ export default function App({ einstellungRepository, jetzt, bildspeicher, speich
   const repo = useMemo(() => einstellungRepository ?? standardEinstellungRepository(), [einstellungRepository]);
   const speicher = useSpeicherstart(speicherOeffnen);
   return (
-    <DesignAnbieter repository={repo}>
+    <DesignAnbieter repository={repo} jetzt={jetzt}>
       {speicher.offen ? (
         <GestarteteApp repo={repo} jetzt={jetzt} bildspeicher={bildspeicher} />
       ) : (
@@ -159,6 +158,7 @@ function Wurzel({ children }: { children: ReactNode }) {
       data-schrift-ueberschrift={schriftUeberschrift}
       data-schrift-text={schriftText}
       data-stil={stil}
+      {...(stil === 'fensterplatz' ? { 'data-tageszeit': design.fenster.zeit } : {})}
       style={appStil(design)}
     >
       {children}

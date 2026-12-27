@@ -7,8 +7,9 @@ import type { Buch } from '@/domain/buch';
 import { useZurueckTaste } from '@/plattform/zurueckTaste';
 import Regal from '@/regal/Regal';
 import { REGAL_VARIANTEN, REGAL_VARIANTEN_NAMEN, regalBuecher, type RegalVariante } from '@/regal/regal';
-import { BRETTER, STANDARD_WAENDE, aussehenText, type Aussehen } from '@/bibliothek/aussehen';
+import { BRETTER, STANDARD_WAENDE, aussehenText, waendeFuer, wandEintragFuer, type Aussehen } from '@/bibliothek/aussehen';
 import { wandHintergrund } from '@/bibliothek/AussehenAnsicht';
+import { useFensterplatz } from '@/design/designwahl';
 import { abstand, rezensionFarbe, stilRolle } from '@/theme';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
 import { Marke } from './FensterDesign';
@@ -61,6 +62,7 @@ interface Props {
  * Stufe. Stil wie die Fenster „Design“ und „Logo“.
  */
 export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek, onBibliothekWaehlen, onSchliessen }: Props) {
+  const fensterplatz = useFensterplatz() !== null;
   const [stufe, setStufe] = useState<'regalbretter' | 'buecherziel' | 'bibliothek'>('regalbretter');
   const stufeRef = useRef(stufe);
   useEffect(() => {
@@ -154,7 +156,7 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek
               zeilenAttribute={{ 'data-regalbretter-zeile': 'bibliothek' }}
               anzeigeAttribute={{ 'data-bibliothek-anzeige': '' }}
               beschriftung="Bibliothek"
-              wert={`${aussehenText(bibliothek)} `}
+              wert={`${aussehenText(bibliothek, fensterplatz)} `}
               pfeil
               onAntippen={() => setStufe('bibliothek')}
             />
@@ -172,8 +174,8 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek
           <>
             <div role="radiogroup" aria-label="Wand" data-standard-gruppe="wand" style={gruppenStil}>
               <h3 style={{ ...zeileNameStil, margin: 0 }}>Wand</h3>
-              {STANDARD_WAENDE.map((w) => {
-                const aktiv = w.id === bibliothek.wand;
+              {waendeFuer(fensterplatz, STANDARD_WAENDE).map((w) => {
+                const aktiv = w.id === wandEintragFuer(bibliothek.wand, fensterplatz).id;
                 return (
                   <button
                     key={w.id}

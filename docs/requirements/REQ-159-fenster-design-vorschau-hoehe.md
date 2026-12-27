@@ -35,7 +35,7 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-3, vom CEO am 2026-12-0
 - Die Vorschau bleibt beim Scrollen oben stehen, ebenso die Leiste „Farben | Schriftart | Stil“.
 
 **Leiste und Reiter**
-- Die Leiste „Farben | Schriftart | Stil“ bleibt wie bisher (volle Breite, Fläche GhostFrame, wandernde Pille in „Primär“, aktive Schrift in „Hintergrund“, inaktive in „Tertiär“; im Feuilleton nach Regel F4).
+- Die Leiste „Farben | Schriftart | Stil“ bleibt wie bisher (volle Breite, Fläche GhostFrame, wandernde Pille in „Primär“, aktive Schrift in „Hintergrund“, inaktive in „Tertiär“).
 - **Farben:** unverändert: Leiste „Hell | Dunkel“ (REQ-110), darunter die Farbdesigns als Zeilen mit Name, fünf Farbkreisen (Hintergrund, Primär, Sekundär, Tertiär, Dunkelbraun) und Haken bzw. leerem Kreis (REQ-068 bzw. REQ-160).
 - **Schriftart (neu unterteilt):** Das System muss unter „Schriftart“ eine Leiste „Überschriften | Text“ darstellen, die genauso aussieht und sich genauso verhält wie die Leiste „Hell | Dunkel“ (REQ-110, auch nach Stil). Darunter stehen die Schriften des gewählten Bereichs als Zeilen wie bisher (REQ-158).
 - **Stil:** unverändert (REQ-071).
@@ -120,3 +120,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 | 2026-12-09 | Erstellt aus Sprint-17-Planung S17-3 (CEO-Entscheidungen 2026-12-09). Auslegungen: feste Beispielbücher und nicht antippbare Filter in der Vorschau, „Überschriften“ beim Wechsel auf „Schriftart“ zuerst aktiv und nicht gespeichert, Leiste „Farben | Schriftart | Stil“ scrollt mit. Status „Entwurf“ | Anforderungsmanager |
 | 2026-12-09 | CEO-Antwort eingearbeitet: Leiste „Farben | Schriftart | Stil“ bleibt mit der Vorschau oben fixiert, nur der Reiterinhalt scrollt (Anforderung, AK-6). Vom CEO bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-16 | Mini-Änderung (0.17.2, CEO-Feedback `feedback-0.17.2.md`, Punkt 2): Vorschau zeigt nur noch ein Buch statt zwei (Titel, Anforderung, Auslegung, AK-1, AK-3). Status bleibt „Implementiert“ | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

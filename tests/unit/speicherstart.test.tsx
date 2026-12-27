@@ -136,13 +136,13 @@ describe('Einstellungen und Ansichten bei gesperrtem localStorage', () => {
     const st = await import('@/storage');
     const e = st.createEinstellungRepository();
     const a = st.createAnsichtRepository();
-    await e.speichern('stil', 'feuilleton');
+    await e.speichern('stil', 'fensterplatz');
     await a.speichern('alle', 'liste');
-    expect([await e.lesen('stil'), await e.lesen('farbdesign'), await a.lesen('alle')]).toEqual(['feuilleton', 'nachtwald', 'liste']);
+    expect([await e.lesen('stil'), await e.lesen('farbdesign'), await a.lesen('alle')]).toEqual(['fensterplatz', 'nachtwald', 'liste']);
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('gesperrt');
     });
-    expect([await e.lesen('stil'), await e.lesen('farbdesign'), await a.lesen('alle')]).toEqual(['feuilleton', undefined, 'liste']);
+    expect([await e.lesen('stil'), await e.lesen('farbdesign'), await a.lesen('alle')]).toEqual(['fensterplatz', undefined, 'liste']);
   });
 });
 

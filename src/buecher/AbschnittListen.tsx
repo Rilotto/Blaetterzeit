@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { coverBreite, coverFlaecheStil } from '@/components/coverFlaeche';
 import { listenDerArt, type Liste, type ListenArt } from '@/domain/listen';
+import Fensterbank from '@/fensterplatz/Fensterbank';
 import { buecherFarbe, stilRolle, ueberschriftAttr } from '@/theme';
 import { alleAnsehenStil, buchreiheStil } from './AbschnittNochZuLesen';
 import { abschnittKonfiguration } from './abschnittKonfiguration';
@@ -61,24 +62,26 @@ export default function AbschnittListen({ art, listen, listenbilder, onAlleAnseh
           Alle ansehen ›
         </button>
       </div>
-      {eigene.length === 0 ? (
-        <PlatzhalterInhalt platzhaltertext={konf.platzhaltertext} />
-      ) : (
-        <ul aria-label={konf.titel} style={buchreiheStil}>
-          {eigene.map((l) => (
-            <li key={l.id} data-listeneintrag={l.id} style={eintragStil} onClick={() => onListeAntippen(l)}>
-              {listenbilder?.[l.id] ? (
-                <img data-listenbild={l.id} src={listenbilder[l.id]} alt="" {...stilRolle('cover')} style={bildStil} />
-              ) : (
-                <CoverPlatzhalter />
-              )}
-              <p data-listentitel="" {...stilRolle('buchtitel')} style={nameStil}>
-                {l.name}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Fensterbank>
+        {eigene.length === 0 ? (
+          <PlatzhalterInhalt platzhaltertext={konf.platzhaltertext} />
+        ) : (
+          <ul aria-label={konf.titel} style={buchreiheStil}>
+            {eigene.map((l) => (
+              <li key={l.id} data-listeneintrag={l.id} style={eintragStil} onClick={() => onListeAntippen(l)}>
+                {listenbilder?.[l.id] ? (
+                  <img data-listenbild={l.id} src={listenbilder[l.id]} alt="" {...stilRolle('cover')} style={bildStil} />
+                ) : (
+                  <CoverPlatzhalter />
+                )}
+                <p data-listentitel="" {...stilRolle('buchtitel')} style={nameStil}>
+                  {l.name}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fensterbank>
     </section>
   );
 }

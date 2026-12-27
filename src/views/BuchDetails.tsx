@@ -20,6 +20,7 @@ import { bildAenderungEinreihen } from '@/buchdetails/bildWarteschlange';
 import Buchdarstellung, { type Bilder } from '@/buchdetails/Buchdarstellung';
 import Fortschritt from '@/buchdetails/Fortschritt';
 import KameraAnsicht from '@/buchdetails/KameraAnsicht';
+import Himmelskopf, { FENSTERBANK_HOEHE } from '@/fensterplatz/Himmelskopf';
 import Kopfzeile from '@/buchdetails/Kopfzeile';
 import Statistik from '@/buchdetails/Statistik';
 import Statuspille from '@/buchdetails/Statuspille';
@@ -43,7 +44,7 @@ import Icon from '@/components/Icon';
 import { beendetAusText, eintragungsdatumAusText, erscheinungAusText, erschienenEingabeText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Zitat } from '@/domain/zitat';
 import { autorSetzen, autorText as autorTextIn, hatAutor, STANDARD_AUTORFORMAT } from '@/domain/autor';
-import { useAutorText, useDesign } from '@/design/designwahl';
+import { useAutorText, useDesign, useFensterplatz } from '@/design/designwahl';
 import type { KatalogArt } from '@/domain/katalog';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
 import FigurenBereich from '@/figuren/FigurenBereich';
@@ -266,6 +267,7 @@ export default function BuchDetails({
 }: BuchDetailsProps) {
   const autorText = useAutorText();
   const design = useDesign();
+  const fensterplatz = useFensterplatz();
   const coverSucheAktiv = useMemo(() => coverSuche ?? standardCoverSuche(), [coverSuche]);
   // Fenster „Cover online suchen“ (REQ-118) mit der Vorbelegung beim Öffnen.
   const [coverSucheText, setCoverSucheText] = useState<string | null>(null);
@@ -876,9 +878,7 @@ export default function BuchDetails({
 
   const verwischt = ansicht3d && !backdrop;
   const sagen = buch ? sagenDesBuches(listen ?? [], zug, buch) : [];
-  return (
-    <>
-    <section ref={wurzel} aria-label="Buchdetails" style={verwischt ? { ...ansichtStil, filter: UNSCHAERFE } : ansichtStil}>
+  const kopfzeile = (
       <Kopfzeile
         onZurueck={zurueck}
         rechts={
@@ -888,9 +888,22 @@ export default function BuchDetails({
           </button>
         }
       />
+  );
+
+  return (
+    <>
+    <section ref={wurzel} aria-label="Buchdetails" style={verwischt ? { ...ansichtStil, filter: UNSCHAERFE } : ansichtStil}>
+      {buch ? null : kopfzeile}
       {buch ? (
         <>
-          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} rueckseitentext={buch.worumGehtEs} onAntippen={bereichAntippen} seite={seite} onSeite={seiteWechseln} />
+          <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} rueckseitentext={buch.worumGehtEs} onAntippen={bereichAntippen} seite={seite} onSeite={seiteWechseln}
+            rahmen={(b) => (
+              <Himmelskopf hoch>
+                {kopfzeile}
+                {b}
+              </Himmelskopf>
+            )}
+          />
           <h1 data-buchdetails-titel="" {...stilRolle('seitentitel', 'buchtitel')} onClick={() => setBlatt('titel')} style={{ ...titelStil, ...antippbar }}>
             {buch.titel}
           </h1>
@@ -1050,7 +1063,7 @@ export default function BuchDetails({
       ) : null}
       {menue !== null ? (
         <Auswahlmenue
-          oben={menueOben(darstellungsMasse(buch).hoehe)}
+          oben={menueOben(darstellungsMasse(buch).hoehe) + (fensterplatz ? FENSTERBANK_HOEHE : 0)}
           mitEntfernen={Boolean(bilder[menue])}
           mitOnline={menue === 'cover'}
           mitGalerieSpeichern={menue === 'cover' && Boolean(bilder.cover)}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { Bildbereich } from '@/storage/ImageStore';
 import { buchdetailsFarbe, textformatAlleAnsehen, textstufe, abstand } from '@/theme';
 import { buchfarbeAnzeige, buchfarbeAttr, type BuchfarbeAnzeige } from '@/components/buchfarbeAnzeige';
@@ -25,6 +25,8 @@ interface Props {
   seite?: Buchseite;
   /** Wechsel der Seite durch Wischen oder Antippen der Seitenanzeige. */
   onSeite?: (seite: Buchseite) => void;
+  /** Umhüllt nur das Buch, nicht die Seitenanzeige darunter (Fensterbank des Stils „Fensterplatz“, REQ-203). */
+  rahmen?: (buch: ReactNode) => ReactNode;
 }
 
 const reiheStil: CSSProperties = {
@@ -166,7 +168,7 @@ function Inhalt({ bereich, titel, bild, farbe, verdeckt }: { bereich: Bildbereic
  * Buchdarstellung aus Buchrücken, Cover und Schnitt (REQ-014), Proportionen aus den Maßen (REQ-073). Die Mitte lässt sich
  * zur Rückseite wenden (REQ-168); im DOM steht nur die sichtbare Seite, die andere nur während des Umdrehens.
  */
-export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, rueckseitentext, onAntippen, seite = 'cover', onSeite }: Props) {
+export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, rueckseitentext, onAntippen, seite = 'cover', onSeite, rahmen }: Props) {
   const d = darstellungsMasse(masse);
   const farbe = buchfarbeAnzeige(buchfarbe);
   // Ecken als fester px-Wert aus der Einstellung „Buchschatten“ (REQ-157); ohne Anbieter der Standard.
@@ -249,8 +251,7 @@ export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, rueck
   };
 
   const wendet = verdeckte !== null && verdeckte !== seite;
-  return (
-    <>
+  const reihe = (
       <div data-buchdarstellung="" style={reiheStil}>
         {flaeche('ruecken')}
         <div
@@ -278,6 +279,10 @@ export default function Buchdarstellung({ titel, bilder, masse, buchfarbe, rueck
         </div>
         {flaeche('schnitt')}
       </div>
+  );
+  return (
+    <>
+      {rahmen ? rahmen(reihe) : reihe}
       <Seitenanzeige seite={seite} onSeite={(s) => onSeite?.(s)} />
     </>
   );

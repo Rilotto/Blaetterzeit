@@ -2,11 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import sternDunkel from '@/assets/bingo/stern-dunkel.png';
 import sternHell from '@/assets/bingo/stern-hell.png';
 import { bewegungReduziert } from '@/buchdetails/wenden';
-import { useDesign } from '@/design/designwahl';
+import { useDesign, useDunkleOberflaeche } from '@/design/designwahl';
 import { beendetDatumText } from '@/domain/ausgabe';
 import { bingoFeier, geschafftSetzen, kartenDatum, reihen, type BingoFeier, type BingoGeschafft, type BingoKarte } from '@/domain/bingo';
 import type { Buch } from '@/domain/buch';
-import { abstand, bingoFarbe, bingoKonfettiFarben, farbdesignGruppe, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
+import { abstand, bingoFarbe, bingoKonfettiFarben, textstufe, ueberschrift, ueberschriftAttr } from '@/theme';
 import BingoBrett from './BingoBrett';
 import { BingoSpeicherfehler } from './BingoMeldung';
 import BingoGross, { SCHLIESSEN_MS } from './BingoGross';
@@ -71,6 +71,7 @@ export default function BingoSpiel({ karte, bingo, buecher, frontcover, heute, g
   const stempel = useRef<HTMLDivElement>(null);
   const liste = useRef<HTMLElement>(null);
   const { farbdesign } = useDesign();
+  const dunkel = useDunkleOberflaeche();
   const [offen, setOffen] = useState<{ index: number; quelle: HTMLElement } | null>(null);
   const [ereignis, setEreignis] = useState<Ereignis | null>(null);
   // Ließ sich das Feld nicht speichern, ist es wieder offen: Feier und Stempel entfallen.
@@ -143,7 +144,7 @@ export default function BingoSpiel({ karte, bingo, buecher, frontcover, heute, g
     liste.current?.querySelectorAll('[data-neu]').forEach((el) => spiel(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: ab + 170, easing: WEICH, fill: 'backwards' }));
 
     konfetti.current?.ende();
-    const k = konfettiErstellen(bingoKonfettiFarben(farbdesign), farbdesignGruppe(farbdesign) === 'dunkel' ? sternDunkel : sternHell);
+    const k = konfettiErstellen(bingoKonfettiFarben(farbdesign), dunkel ? sternDunkel : sternHell);
     konfetti.current = k;
     gesperrtBis.current = performance.now() + ab + 400;
     const wurf = (anzahl: number, ms: number) => setTimeout(() => flaeche.current && k.werfen(anzahl, flaeche.current), ab + ms);

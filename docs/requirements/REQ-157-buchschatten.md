@@ -41,7 +41,6 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-1, vom CEO am 2026-12-0
 - Das System muss Schatten und Eckenrundung nach dieser Einstellung überall anwenden, wo Bücher zu sehen sind, **außer in der 3D-Ansicht** (REQ-074 bis REQ-076).
 - Im Reiter „Bibliothek“ (Ausstellungsregal) gilt die Einstellung vorerst für alle Lagen: Rücken, Cover, Schnitt und liegend. Eine Feinanpassung je Lage ist nicht Teil dieses REQ.
 - **Auslegung (Umfang „überall“):** Dazu zählen die Buchlisten und Übersichten, die Startseite (z. B. „Gerade am Lesen“), die Buchdarstellung in den Buchdetails, das Regal auf der Jahresziel-Kachel (REQ-124), das Ausstellungsregal, Auswahl- und Suchfenster mit Cover, die Live-Vorschau im Fenster „Design“ (REQ-159) und Cover-Platzhalter (REQ-010) im Stil „Klassisch“.
-- **Auslegung (Stil „Feuilleton“, REQ-071):** Die Einstellung gilt auch im Feuilleton für Bücher mit Bild. Cover-Platzhalter bleiben dort nach Regel F5 eckig, ohne Fläche und ohne Schatten.
 
 **Schattenfarbe**
 - In hellen Farbdesigns hat der Schatten die Farbe der Farbrubrik „Dunkelbraun“ (in der CEO-Planung „Dunkel“) des aktiven Farbdesigns.
@@ -146,3 +145,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 | 2026-12-09 | CEO-Antworten eingearbeitet: Standard = heutiges Aussehen (heutiger Schatten als fester Punkt zwischen „Aus“ und „Papier“, Ecken 6 px bezogen auf 112 px Coverbreite, proportionale Skalierung als Auslegung); Anforderung, Tabelle, AK-3, AK-4, AK-5, AK-7 angepasst. Vom CEO mit diesen Änderungen bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-25 | Mini-Änderung 0.18.5 (REQ-178): Zeile „Deine Startseite“ zwischen „Buchschatten“ und „Logo“. AK-1 angepasst. Status unverändert | Anforderungsmanager |
 | 2026-12-26 | Mini-Änderung 0.18.8 (REQ-195): Zeile „Charakterkarten“ direkt über „Buchschatten“; Anforderung zugleich an REQ-178 angeglichen („Deine Startseite“ direkt darunter). Anforderung und AK-1 angepasst. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

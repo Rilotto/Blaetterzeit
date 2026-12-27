@@ -12,7 +12,9 @@ import type { EinstellungRepository, RegalRepository } from '@/storage';
 /** Eine Wand. `textur`: Bilddatei der App; `eigenesBild`: das hochgeladene Bild der Bibliothek. */
 export type WandEintrag =
   | { id: string; name: string; art: 'textur'; bild: string }
-  | { id: string; name: string; art: 'eigenesBild' };
+  | { id: string; name: string; art: 'eigenesBild' }
+  /** Gezeichneter Himmel der Tageszeit, nur im Stil „Fensterplatz“ (REQ-198). */
+  | { id: string; name: string; art: 'himmel' };
 
 /** Ein Regalbrett: Walnussbrett mit den Winkeln einer Variante aus REQ-125 („ohne“: ohne Winkel, REQ-153). */
 export interface BrettEintrag {
@@ -28,6 +30,17 @@ export const WAENDE: readonly WandEintrag[] = [
   { id: STANDARD_WAND, name: 'Helles Holz', art: 'textur', bild: wandHellesHolz },
   { id: WAND_EIGENES_BILD, name: 'Eigenes Bild', art: 'eigenesBild' },
 ];
+
+/** Wand „Fensterhimmel“ (REQ-198): nur im Stil „Fensterplatz“ wählbar und sichtbar. */
+export const WAND_FENSTERHIMMEL: WandEintrag = { id: 'fensterhimmel', name: 'Fensterhimmel', art: 'himmel' };
+
+/** Wählbare Wände; im Stil „Fensterplatz“ zusätzlich der Fensterhimmel direkt hinter „Helles Holz“. */
+export const waendeFuer = (fensterplatz: boolean, waende: readonly WandEintrag[] = WAENDE): readonly WandEintrag[] =>
+  fensterplatz ? [waende[0], WAND_FENSTERHIMMEL, ...waende.slice(1)] : waende;
+
+/** Gezeigte Wand: Der Fensterhimmel erscheint in anderen Stilen als „Helles Holz“, die Wahl bleibt gespeichert. */
+export const wandEintragFuer = (id: string | undefined, fensterplatz: boolean): WandEintrag =>
+  fensterplatz && id === WAND_FENSTERHIMMEL.id ? WAND_FENSTERHIMMEL : wandEintrag(id);
 
 /** Regalbretter in der Reihenfolge der Auswahl (REQ-147, Varianten wie REQ-125). */
 export const BRETTER: readonly BrettEintrag[] = [
@@ -63,7 +76,7 @@ export const STANDARD_AUSSEHEN: Aussehen = { wand: STANDARD_WAND, brett: STANDAR
 /** Gespeicherte Standardwahl prüfen: nur Katalogeinträge, die im Profil angeboten werden; sonst Standard. */
 export function gueltigesStandardAussehen(wand: string | undefined, brett: string | undefined): Aussehen {
   return {
-    wand: STANDARD_WAENDE.find((w) => w.id === wand)?.id ?? STANDARD_AUSSEHEN.wand,
+    wand: waendeFuer(true, STANDARD_WAENDE).find((w) => w.id === wand)?.id ?? STANDARD_AUSSEHEN.wand,
     brett: BRETTER.find((b) => b.id === brett)?.id ?? STANDARD_AUSSEHEN.brett,
   };
 }
@@ -85,7 +98,7 @@ export async function standardAussehenSpeichern(einstellungen: EinstellungReposi
 }
 
 /** Wert der Zeile „Bibliothek“ im Fenster „Regalbretter“: „Helles Holz · Schlicht“ (REQ-148, AK-1). */
-export const aussehenText = (a: Aussehen): string => `${wandEintrag(a.wand).name} · ${brettEintrag(a.brett).name}`;
+export const aussehenText = (a: Aussehen, fensterplatz = false): string => `${wandEintragFuer(a.wand, fensterplatz).name} · ${brettEintrag(a.brett).name}`;
 
 /** Regal einer neuen Bibliothek mit dem Standard-Aussehen aus dem Profil (REQ-148). */
 export async function regalFuerNeueBibliothek(listeId: string, einstellungen: EinstellungRepository): Promise<Regal> {

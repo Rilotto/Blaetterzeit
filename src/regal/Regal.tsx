@@ -21,6 +21,9 @@ const RAND = 10;
 /** Breite der Ausblendung am rechten Rand. */
 const AUSBLENDEN_PX = 40;
 
+/** Leicht abgerundete Brettecken in px (CEO 2026-12-27). */
+const BRETT_RUNDUNG = 4;
+
 /** Walnussbrett: Oberkante, Brett und Maserung; waagerecht gestreckt auf die volle Breite. */
 export function Brett({ hoehe }: { hoehe: number }) {
   return (
@@ -31,7 +34,7 @@ export function Brett({ hoehe }: { hoehe: number }) {
       height={hoehe}
       viewBox="0 0 200 12"
       preserveAspectRatio="none"
-      style={{ display: 'block' }}
+      style={{ display: 'block', borderRadius: `${BRETT_RUNDUNG}px` }}
     >
       <rect data-holz="brett" x="0" y="0" width="200" height="12" fill={holzFarbe('brett')} />
       <rect data-holz="oberkante" x="0" y="0" width="200" height={OBERKANTE_PX} fill={holzFarbe('oberkante')} />

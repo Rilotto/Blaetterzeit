@@ -32,7 +32,7 @@ Bilder (maßgeblich): [Genres](referenzen/KONZEPT-018-3-1_Genres.png), [Tropes](
 - „Alle“ enthält auch Favoriten und häufig Genutzte (**Auslegung SM, bestätigt**).
 
 **Auswahl**
-- Das System muss gewählte Pillen vollfarbig darstellen (Fläche „Primär“, Schrift „Hintergrund“), an allen Stellen gleichzeitig. Im Stil „Feuilleton“ gilt stattdessen dessen Muster für aktive Einträge (REQ-071 F4) (**Auslegung**).
+- Das System muss gewählte Pillen vollfarbig darstellen (Fläche „Primär“, Schrift „Hintergrund“), an allen Stellen gleichzeitig.
 - Höchstens wählbar sind 10 Genres („3 von 10“) und 20 Tropes („3 von 20“); Inhaltswarnungen haben keine Grenze („2 ausgewählt“). Ist die Grenze erreicht, lassen sich weitere Pillen nicht wählen, gewählte aber abwählen (**Auslegung SM (neu)**).
 - „Sichern“ speichert die Auswahl dauerhaft beim Buch und schließt das Fenster. Solange nichts geändert ist, ist „Sichern“ blass und wirkungslos. „✕“, Tippen auf die Abdunklung und Android-Zurück verwerfen die Auswahl (**Auslegung SM (neu)**).
 - Gespeichert wird in der Reihenfolge der Auswahl: schon Gewähltes behält seine Reihenfolge, neu Gewähltes kommt ans Ende (**Auslegung**). Die Bibliothek sortiert unverändert nach dem ersten Genre (REQ-137, REQ-145; **Auslegung SM, bestätigt**).
@@ -158,3 +158,4 @@ Bilder (maßgeblich): [Genres](referenzen/KONZEPT-018-3-1_Genres.png), [Tropes](
 | 2026-12-22 | Erstellt aus den CEO-Entscheidungen vom 2026-12-22 (Plan 0.18.3), Konzept bestätigt und beauftragt („1. ja 2. ja“). Ersetzt REQ-054. Auslegungen markiert. Status „In Umsetzung“ (Festlegung Scrum Master) | Anforderungsmanager |
 | 2026-12-22 | Auslegungen des Entwicklers ergänzt: Einträge anderer Bücher, Angleichen der Schreibweise, „✕“ im Suchfeld. AKs unverändert | Anforderungsmanager |
 | 2026-12-22 | Umgesetzt und getestet (Testbericht 0.18.3), Status „Implementiert“ | Scrum Master |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |

@@ -298,12 +298,12 @@ describe('REQ-159 Fenster „Design“', () => {
       expect(farbe(aufloesen('var(--bz-farbe-hintergrund)', fenster()!))).toBe(farbe(d.werte.hintergrund));
     });
 
-    it('[REQ-159/AK-2] Stil „Feuilleton“: die Vorschau übernimmt den Stil sofort', async () => {
+    it('[REQ-159/AK-2] Stil „Fensterplatz“: die Vorschau übernimmt den Stil sofort', async () => {
       await starte();
       await oeffne();
       await tippe(reiter('stil'));
-      await tippe(fenster()!.querySelector('button[data-stil-zeile="feuilleton"]'));
-      expect(vorschau().closest('[data-stil]')?.getAttribute('data-stil')).toBe('feuilleton');
+      await tippe(fenster()!.querySelector('button[data-stil-zeile="fensterplatz"]'));
+      expect(vorschau().closest('[data-stil]')?.getAttribute('data-stil')).toBe('fensterplatz');
       // Vorschau-Elemente tragen Stilrollen, damit die Regeln des Stils (REQ-071) auf sie wirken
       expect(inV('[data-stil-rolle]').length).toBeGreaterThan(0);
       expect(inV('[data-vorschau-buch]').every((b) => b.matches('[data-stil-rolle]') || b.querySelector('[data-stil-rolle]'))).toBe(true);
@@ -393,7 +393,7 @@ describe('REQ-159 Fenster „Design“', () => {
 
     const EIG = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'fontFamily', 'height', 'minHeight', 'borderRadius', 'boxShadow', 'textDecorationLine', 'borderBottomStyle', 'borderBottomWidth'] as const;
     const stilVon = (e: Element) => Object.fromEntries(EIG.map((k) => [k, cs(e)[k]]));
-    it.each(['klassisch', 'feuilleton'] as const)('[REQ-159/AK-4] Stil „%s“: aktive/inaktive Pille der Leiste sieht aus wie bei „Hell | Dunkel“', async (stil) => {
+    it.each(['klassisch', 'fensterplatz'] as const)('[REQ-159/AK-4] Stil „%s“: aktive/inaktive Pille der Leiste sieht aus wie bei „Hell | Dunkel“', async (stil) => {
       await starte({ stil });
       await oeffne();
       expect(istAktiv(pille('Hell'))).toBe(true);

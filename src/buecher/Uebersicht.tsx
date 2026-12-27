@@ -9,6 +9,8 @@ import type { Buch } from '@/domain/buch';
 import { filterAnwenden, filterAnzahl, LEERER_FILTER, ohneWarnungsangabe, type Buchfilter } from '@/domain/buchfilter';
 import { alphabetisch, anzahlText, kartenzusatz, suchen, suchfeldText } from '@/domain/uebersicht';
 import type { AnsichtRepository, Uebersichtsansicht } from '@/storage';
+import LeeresFenster from '@/fensterplatz/LeeresFenster';
+import Regalbrett from '@/fensterplatz/Regalbrett';
 import { buchfilterFarbe, uebersichtFarbe, textstufe, pillenhoehe, kartenSchatten, abstand, stilRolle } from '@/theme';
 import { AktiveFilter, KeinTreffer, Trichter } from './BuchfilterAnzeige';
 import BlattFilter from './BlattFilter';
@@ -149,6 +151,8 @@ const listeBasis: CSSProperties = { margin: `${abstand('l')} 0 0`, padding: `0 $
 /** Spalten der Rasteransicht (REQ-037 AK-10, REQ-098 AK-10): immer drei, unabhängig von der Bildschirmbreite. */
 export const RASTER_SPALTEN = 3;
 
+const RASTER_LUECKE = `clamp(8px, 3.5vw, ${abstand('m')})`;
+
 // Raster: immer drei gleich breite Spalten, die sich die verfügbare Breite teilen. Cover (2:3) und Abstände
 // skalieren mit der Bildschirmbreite; kein waagerechtes Scrollen.
 const rasterStil: CSSProperties = {
@@ -156,7 +160,7 @@ const rasterStil: CSSProperties = {
   display: 'grid',
   gridTemplateColumns: `repeat(${RASTER_SPALTEN}, minmax(0, 1fr))`,
   rowGap: abstand('l'),
-  columnGap: `clamp(8px, 3.5vw, ${abstand('m')})`,
+  columnGap: RASTER_LUECKE,
 };
 
 /** Cover im Raster: volle Spaltenbreite, Höhe aus dem Seitenverhältnis 2:3. */
@@ -321,6 +325,7 @@ function Rastereintrag({ buch, cover, onAntippen, datum }: { buch: Buch; cover?:
   return (
     <li data-rastereintrag={buch.id} style={{ minWidth: 0, cursor: 'pointer' }} onClick={() => onAntippen(buch)}>
       {cover ? <img src={cover} alt={buch.titel} {...buchFormAttr(coverBreite)} style={{ ...coverBildStil, ...rasterCoverStil }} /> : <CoverPlatzhalter fuellend buchfarbe={buch.buchfarbe} />}
+      <Regalbrett abstand={RASTER_LUECKE} />
       <p data-buchtitel="" {...stilRolle('buchtitel')} style={{ ...titelStil, marginTop: abstand('s') }}>
         {buch.titel}
       </p>
@@ -518,6 +523,7 @@ export default function Uebersicht({
         </p>
       ) : null}
       {keinTreffer ? <KeinTreffer onZuruecksetzen={() => buchfilter?.onFilter(LEERER_FILTER)} /> : null}
+      {alle?.length === 0 ? <LeeresFenster /> : null}
       {istLeer ? (
         <p {...leer.attribute} style={leerStil}>
           {leer.text}

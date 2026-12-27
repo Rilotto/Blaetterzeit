@@ -90,14 +90,6 @@ async function schliesse() {
   await tippe(fenster()!.querySelector('[data-design-schliessen]')!);
   await vi.waitFor(() => expect(fenster()).toBeNull(), W);
 }
-function farbe(ausdruck: string) {
-  const p = document.createElement('span');
-  p.style.setProperty('color', ausdruck);
-  wurzel().appendChild(p);
-  const w = cs(p).color;
-  p.remove();
-  return w;
-}
 
 describe('REQ-110 Pillen „Hell“ / „Dunkel“', () => {
   it('[REQ-110/AK-1] unter der Umschaltpille: „Hell“ vor „Dunkel“, genau eine aktiv, darunter nur deren Designs', async () => {
@@ -262,16 +254,8 @@ describe('REQ-110 Pillen „Hell“ / „Dunkel“', () => {
   // ---- AK-6 Aussehen nach Stil ----
   const EIG = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'fontFamily', 'height', 'minHeight', 'borderRadius', 'boxShadow', 'textDecorationLine', 'borderBottomStyle', 'borderBottomWidth'] as const;
   const stilVon = (e: Element) => Object.fromEntries(EIG.map((k) => [k, cs(e)[k]]));
-  const keineFlaeche = (e: Element) => ['transparent', 'rgba(0, 0, 0, 0)'].includes(cs(e).backgroundColor);
-  /** Unterstrich: Rahmen unten, innenliegender Schatten unten oder text-decoration underline. */
-  function hatUnterstrich(e: Element, f: string) {
-    const s = cs(e);
-    if (s.borderBottomStyle === 'solid' && (parseFloat(s.borderBottomWidth) || 0) > 0 && s.borderBottomColor === f) return true;
-    if (/underline/.test(s.textDecorationLine || s.textDecoration)) return true;
-    return (s.boxShadow ?? '').split(/,(?![^(]*\))/).some((sh) => /inset/.test(sh) && /-\d/.test(sh) && farbe(sh.replace(/inset|-?\d*\.?\d+px|\b0\b/g, '').trim()) === f);
-  }
 
-  it.each(['klassisch', 'feuilleton'] as const)('[REQ-110/AK-6] Stil „%s“: aktive/inaktive Pille „Hell“/„Dunkel“ sieht aus wie aktive/inaktive Umschaltpille', async (stil) => {
+  it.each(['klassisch', 'fensterplatz'] as const)('[REQ-110/AK-6] Stil „%s“: aktive/inaktive Pille „Hell“/„Dunkel“ sieht aus wie aktive/inaktive Umschaltpille', async (stil) => {
     await starte({ stil });
     await oeffne();
     expect(aktivePille()).toEqual(['Hell']);
@@ -282,29 +266,6 @@ describe('REQ-110 Pillen „Hell“ / „Dunkel“', () => {
     expect(stilVon(pille('Hell'))).toEqual(stilVon(reiter('schriftart')));
   });
 
-  it('[REQ-110/AK-6] Feuilleton: reiner Text ohne Pillenfläche, inaktiv Tertiär, aktiv Primär mit Unterstrich – auch nach Wechsel', async () => {
-    await starte({ stil: 'feuilleton' });
-    await oeffne();
-    const PRIMAER = farbe('var(--bz-farbe-primaer)');
-    const TERTIAER = farbe('var(--bz-farbe-tertiaer)');
-    for (const [aktiv, inaktiv] of [['Hell', 'Dunkel'], ['Dunkel', 'Hell']] as const) {
-      await tippe(pille(aktiv));
-      const a = pille(aktiv);
-      const i = pille(inaktiv);
-      expect(keineFlaeche(a)).toBe(true);
-      expect(keineFlaeche(i)).toBe(true);
-      expect(cs(a).color).toBe(PRIMAER);
-      expect(cs(i).color).toBe(TERTIAER);
-      expect(hatUnterstrich(a, PRIMAER)).toBe(true);
-      expect(hatUnterstrich(i, PRIMAER)).toBe(false);
-      // keine sichtbare wandernde Pillenfläche in der Leiste
-      for (const n of Array.from(a.parentElement!.querySelectorAll('*'))) {
-        if (n === a || n === i || a.contains(n) || i.contains(n)) continue;
-        if (sichtbar(n)) expect(keineFlaeche(n), `Fläche in der Leiste: ${n.outerHTML.slice(0, 80)}`).toBe(true);
-      }
-    }
-  });
-
   it('[REQ-110/AK-6] Klassisch: aktive Pille unterscheidbar von der inaktiven', async () => {
     await starte();
     await oeffne();
@@ -313,7 +274,7 @@ describe('REQ-110 Pillen „Hell“ / „Dunkel“', () => {
     expect(a).not.toEqual(i);
   });
 
-  it.each(['klassisch', 'feuilleton'] as const)('[REQ-110/AK-6] Tippfläche, Stil „%s“: Pillen sind Schaltflächen mit erweiterter Tippfläche (≥ 44 px, REQ-065), gleich hoch wie die Umschaltpille', async (stil) => {
+  it.each(['klassisch', 'fensterplatz'] as const)('[REQ-110/AK-6] Tippfläche, Stil „%s“: Pillen sind Schaltflächen mit erweiterter Tippfläche (≥ 44 px, REQ-065), gleich hoch wie die Umschaltpille', async (stil) => {
     await starte({ stil });
     await oeffne();
     for (const n of ['Hell', 'Dunkel'] as const) {

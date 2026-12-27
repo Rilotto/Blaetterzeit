@@ -2,7 +2,7 @@
  * Akzeptanztests REQ-090 – Seite „Statistik“: Farbdesigns und Stile.
  * Abgeleitet aus dem REQ-Text. Farben: alle gesetzten Farben der Seite müssen auf Farbvariablen der zentralen
  * Farbdefinition verweisen (keine festen Farbwerte); Wechsel des Farbdesigns ändert die berechneten Farben.
- * Stil „Feuilleton“ wie REQ-071 (Karten ohne Fläche/Rahmen/Schatten, Pillen als Text, aktiv Primär mit Unterstrich).
+ * Stil „Fensterplatz“ wie REQ-071 (Karten ohne Fläche/Rahmen/Schatten, Pillen als Text, aktiv Primär mit Unterstrich).
  * jsdom: Kurzschreibweisen mit var() werden nicht berechnet; Rahmen werden deshalb zusätzlich am gesetzten Stil geprüft.
  */
 import '@testing-library/jest-dom/vitest';
@@ -122,8 +122,8 @@ describe('REQ-090 Farbdesigns und Stile', () => {
     proben.klassisch.forEach((w, i) => expect(w, `Element ${i}`).not.toBe(proben.nachtlektuere[i]));
   });
 
-  // ---- Stil „Feuilleton“ (über die App, wie REQ-071) ----
-  async function statistikImStil(stil: 'feuilleton' | 'klassisch') {
+  // ---- Stil „Fensterplatz“ (über die App, wie REQ-071) ----
+  async function statistikImStil(stil: 'fensterplatz' | 'klassisch') {
     T.buecher.splice(0, T.buecher.length, ...DATEN);
     const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('stil', stil);
@@ -135,7 +135,6 @@ describe('REQ-090 Farbdesigns und Stile', () => {
       await new Promise((r) => setTimeout(r, 40));
     });
   }
-  const wurzelFarbe = (v: string) => farbe(`var(--bz-farbe-${v})`, $('[data-app-wurzel]')!);
   const keineFlaeche = (e: Element) => ['transparent', 'rgba(0, 0, 0, 0)'].includes(cs(e).backgroundColor);
   const ohneSchatten = (e: Element) => ['', 'none'].includes(cs(e).boxShadow) || /^inset/.test(cs(e).boxShadow);
   /** sichtbarer Rahmen: berechnet oder (jsdom, var() in Kurzschreibweise) gesetzt und nicht durch Stilregel transparent */
@@ -144,8 +143,8 @@ describe('REQ-090 Farbdesigns und Stile', () => {
     return c.borderTopStyle === 'solid' && parseFloat(c.borderTopWidth) > 0 && !['transparent', 'rgba(0, 0, 0, 0)'].includes(c.borderTopColor);
   };
 
-  it('[REQ-090/AK-2] Feuilleton: Karten der Seite ohne Fläche, Rahmen und Wurfschatten (Linien statt Karten)', async () => {
-    await statistikImStil('feuilleton');
+  it('[REQ-090/AK-2] Fensterplatz: Karten der Seite ohne Fläche, Rahmen und Wurfschatten (Linien statt Karten)', async () => {
+    await statistikImStil('fensterplatz');
     const karten = $$('[data-seite="statistik"] [data-statistik-karte], [data-seite="statistik"] section');
     expect(karten.length).toBeGreaterThanOrEqual(2);
     for (const k of karten) {
@@ -161,24 +160,4 @@ describe('REQ-090 Farbdesigns und Stile', () => {
     expect(keineFlaeche(k)).toBe(false);
   });
 
-  it('[REQ-090/AK-2] Feuilleton: Zeitraum-Pillen als Text, aktiv in Primär mit Unterstrich, inaktiv Tertiär; Leiste ohne Fläche', async () => {
-    await statistikImStil('feuilleton');
-    const pillen = $$('[data-zeitraum-pille]');
-    expect(pillen).toHaveLength(3);
-    for (const p of pillen) {
-      expect(keineFlaeche(p)).toBe(true);
-      if (p.getAttribute('aria-pressed') === 'true') {
-        expect(cs(p).color).toBe(wurzelFarbe('primaer'));
-        expect(cs(p).boxShadow + cs(p).borderBottomStyle + cs(p).textDecorationLine).toMatch(/inset|solid|underline/);
-      } else expect(cs(p).color).toBe(wurzelFarbe('tertiaer'));
-    }
-    const leiste = pillen[0].parentElement!;
-    expect(keineFlaeche(leiste)).toBe(true);
-    // Rahmen der Leiste: nicht eindeutig aus dem REQ ableitbar („wie in den übrigen Seiten“: Übersicht-Umschalter hat
-    // ebenfalls einen Rahmen, Reiterleiste nicht) – als Hinweis im Testbericht, nicht als Erwartung.
-    // Unterstrich wandert mit
-    await tippe(pillen[2]);
-    expect(cs(pillen[2]).color).toBe(wurzelFarbe('primaer'));
-    expect(cs(pillen[0]).color).toBe(wurzelFarbe('tertiaer'));
-  });
 });

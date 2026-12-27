@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import { hilfslinien, kachelWert, type Balken, type Kachel } from '@/domain/statistik';
-import { abstand, statistikFarbe, textstufe } from '@/theme';
+import { useFensterplatz } from '@/design/designwahl';
+import { Brett } from '@/regal/Regal';
+import { abstand, rubrikFarbe, rueckenFarbe, rueckenLicht, statistikFarbe, textstufe } from '@/theme';
 
 // Balkendiagramm (REQ-083) mit gestapelten Seiten (REQ-084). Maße nach REF-statistik-01/-07, kein Akzeptanzkriterium.
 const HOEHE = 150;
@@ -110,6 +112,38 @@ const punktStil = (farbe: string): CSSProperties => ({
   backgroundColor: farbe,
 });
 
+// Stil „Fensterplatz“ (REQ-201): Jeder Abschnitt mit Wert ist ein stehender Buchrücken auf einem Walnussbrett.
+const REGAL_HOEHE = 196;
+/** Platz über dem höchsten Buch für die Zahl. */
+const REGAL_OBEN = 28;
+/** Kleinste Höhe, damit auch wenige Seiten als Buch erkennbar sind. */
+const RUECKEN_MIN = 8;
+const rueckenStil = (anteil: number, schmal: boolean): CSSProperties => ({
+  position: 'relative',
+  flex: '0 0 auto',
+  width: schmal ? '100%' : '62%',
+  maxWidth: '36px',
+  height: `${anteil * (REGAL_HOEHE - REGAL_OBEN)}px`,
+  minHeight: `${RUECKEN_MIN}px`,
+  display: 'flex',
+  flexDirection: 'column-reverse',
+  borderRadius: schmal ? '3px 3px 0 0' : '5px 5px 0 0',
+  overflow: 'hidden',
+});
+/** Zierlinien und Lichtkante des Buchrückens. */
+const zierStil = (schmal: boolean): CSSProperties => {
+  const linie = `color-mix(in srgb, ${rubrikFarbe('hintergrund')} 70%, transparent)`;
+  const quer = `linear-gradient(${linie}, ${linie})`;
+  return {
+    position: 'absolute',
+    inset: 0,
+    background: schmal
+      ? `${quer} 0 7px / 100% 1.5px no-repeat, ${quer} 0 calc(100% - 8px) / 100% 1.5px no-repeat, ${rueckenLicht}`
+      : `${quer} 0 9px / 100% 2px no-repeat, ${quer} 0 14px / 100% 2px no-repeat, ${quer} 0 calc(100% - 13px) / 100% 2px no-repeat, ${rueckenLicht}`,
+  };
+};
+const rueckenZahlStil: CSSProperties = { flex: '0 0 auto', marginBottom: '4px', ...textstufe('meta'), fontWeight: 600, lineHeight: 1.2, color: rubrikFarbe('dunkelbraun') };
+
 interface Props {
   balken: Balken[];
   kachel: Kachel;
@@ -119,16 +153,19 @@ interface Props {
  * Balkendiagramm des Zeitraums: Wert der gewählten Kachel je Abschnitt, Hilfslinien mit Skala rechts (REQ-083).
  * „Seiten“: gestapelt „in Sessions“ (Primär) unten und „aus beendeten Büchern“ (Gold) darüber, Legende darunter
  * (REQ-084). „Bücher“: einfarbig Primär. Wert 0 = leere Grundlinie.
+ * Im Stil „Fensterplatz“ Buchrücken auf einem Brett statt Balken, ohne Hilfslinien; Wert 0 = leerer Platz (REQ-201).
  */
 export default function Diagramm({ balken, kachel }: Props) {
+  const alsRegal = useFensterplatz() !== null;
   const werte = balken.map((b) => kachelWert(b, kachel));
   const linien = hilfslinien(Math.max(0, ...werte));
-  const oben = linien[linien.length - 1];
+  const oben = alsRegal ? Math.max(1, ...werte) : linien[linien.length - 1];
   const schmal = balken.length > 12;
+  const farben = { sessions: statistikFarbe('balkenSessions'), beendet: statistikFarbe('balkenBeendet'), buecher: statistikFarbe('balkenBuecher') };
   return (
     <div data-diagramm={kachel} style={rahmenStil}>
-      <div data-diagramm-flaeche="" style={flaecheStil}>
-        {linien
+      <div data-diagramm-flaeche="" style={alsRegal ? { ...flaecheStil, height: `${REGAL_HOEHE}px`, marginRight: 0 } : flaecheStil}>
+        {(alsRegal ? [] : linien)
           .filter((w) => w > 0)
           .map((w) => (
             <div key={w} data-hilfslinie={w} style={linieStil(w / oben)}>
@@ -143,14 +180,19 @@ export default function Diagramm({ balken, kachel }: Props) {
             const teile =
               kachel === 'seiten'
                 ? [
-                    { art: 'sessions', wert: b.inSessions, farbe: statistikFarbe('balkenSessions') },
-                    { art: 'beendet', wert: b.ausBeendeten, farbe: statistikFarbe('balkenBeendet') },
+                    { art: 'sessions', wert: b.inSessions, farbe: farben.sessions },
+                    { art: 'beendet', wert: b.ausBeendeten, farbe: farben.beendet },
                   ]
-                : [{ art: 'buecher', wert: b.buecher, farbe: statistikFarbe('balkenBuecher') }];
+                : [{ art: 'buecher', wert: b.buecher, farbe: farben.buecher }];
             return (
               <div key={i} data-balken={i} data-wert={wert} data-beschriftung={b.beschriftung} style={spalteStil}>
+                {alsRegal && wert > 0 && !schmal ? (
+                  <span data-ruecken-zahl="" style={rueckenZahlStil}>
+                    {wert}
+                  </span>
+                ) : null}
                 {wert > 0 ? (
-                  <div data-saeule="" style={saeuleStil(wert / oben, schmal)}>
+                  <div data-saeule="" {...(alsRegal ? { 'data-buchruecken': '' } : {})} style={alsRegal ? rueckenStil(wert / oben, schmal) : saeuleStil(wert / oben, schmal)}>
                     {teile
                       .filter((t) => t.wert > 0)
                       .map((t) => (
@@ -158,11 +200,12 @@ export default function Diagramm({ balken, kachel }: Props) {
                           key={t.art}
                           data-balken-teil={t.art}
                           data-wert={t.wert}
-                          style={{ flex: `0 0 ${(t.wert / wert) * 100}%`, backgroundColor: t.farbe }}
+                          style={{ flex: `0 0 ${(t.wert / wert) * 100}%`, backgroundColor: alsRegal ? rueckenFarbe(t.farbe, i) : t.farbe }}
                         />
                       ))}
+                    {alsRegal ? <span aria-hidden="true" style={zierStil(schmal)} /> : null}
                   </div>
-                ) : (
+                ) : alsRegal ? null : (
                   <div data-grundlinie="" style={grundlinieStil} />
                 )}
               </div>
@@ -170,7 +213,12 @@ export default function Diagramm({ balken, kachel }: Props) {
           })}
         </div>
       </div>
-      <div data-achse="" style={achseStil}>
+      {alsRegal ? (
+        <div data-diagramm-brett="">
+          <Brett hoehe={12} />
+        </div>
+      ) : null}
+      <div data-achse="" style={alsRegal ? { ...achseStil, marginRight: 0 } : achseStil}>
         {balken.map((b, i) => (
           <span key={i} data-achse-text={i} style={achsenTextStil}>
             {b.beschriftung}
@@ -180,11 +228,11 @@ export default function Diagramm({ balken, kachel }: Props) {
       {kachel === 'seiten' ? (
         <div data-legende="" style={legendeStil}>
           <span data-legende-eintrag="sessions" style={legendeEintragStil}>
-            <span data-legende-farbe="sessions" style={punktStil(statistikFarbe('balkenSessions'))} />
+            <span data-legende-farbe="sessions" style={punktStil(farben.sessions)} />
             in Sessions
           </span>
           <span data-legende-eintrag="beendet" style={legendeEintragStil}>
-            <span data-legende-farbe="beendet" style={punktStil(statistikFarbe('balkenBeendet'))} />
+            <span data-legende-farbe="beendet" style={punktStil(farben.beendet)} />
             aus beendeten Büchern
           </span>
         </div>

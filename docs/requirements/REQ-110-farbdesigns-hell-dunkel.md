@@ -29,7 +29,7 @@ Erweitert REQ-068 (Liste der Farbdesigns) im Fenster „Design“ (REQ-067). Wel
 - **Auslegung:** Wenn der Nutzer eine Pille antippt, muss das System nur die angezeigte Liste wechseln. Das aktive Farbdesign bleibt unverändert, und es wird nichts gespeichert.
 - Das System muss beim aktiven Farbdesign ein Häkchen darstellen. Ist es nicht in der angezeigten Liste, tragen dort alle Designs einen leeren Kreis.
 - Wenn der Nutzer ein Farbdesign aus der angezeigten Liste antippt, gilt das Verhalten aus REQ-068: Das Design wird sofort angewendet und dauerhaft gespeichert.
-- **Auslegung:** Die Pillen „Hell“ / „Dunkel“ müssen genauso aussehen und sich genauso verhalten wie die übrigen Umschaltpillen der App (Umschaltpille im Fenster „Design“, REQ-067, Mechanik der Reiterleiste REQ-043) und dem gewählten Stil folgen (REQ-071): bei „Klassisch“ als Pille, bei „Feuilleton“ als Text mit Unterstrich (Regel F4).
+- **Auslegung:** Die Pillen „Hell“ / „Dunkel“ müssen genauso aussehen und sich genauso verhalten wie die übrigen Umschaltpillen der App (Umschaltpille im Fenster „Design“, REQ-067, Mechanik der Reiterleiste REQ-043) und dem gewählten Stil folgen (REQ-071).
 
 ## Akzeptanzkriterien
 
@@ -66,9 +66,8 @@ Erweitert REQ-068 (Liste der Farbdesigns) im Fenster „Design“ (REQ-067). Wel
 
 ### AK-6 Aussehen nach Stil (Auslegung)
 - **Gegeben** das Fenster „Design“ mit aktivem „Farben“
-- **Wenn** der Stil „Klassisch“ bzw. „Feuilleton“ (REQ-071) aktiv ist
+- **Wenn** der Stil „Klassisch“ bzw. „Fensterplatz“ (REQ-071) aktiv ist
 - **Dann** sehen die Pillen „Hell“ / „Dunkel“ aus wie die Umschaltpille „Farben | Schriftart | Stil“ im selben Stil
-- **Und** bei „Feuilleton“ sind sie reiner Text ohne Pillenfläche, die inaktive in Tertiär, die aktive in Primär mit Unterstrich
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -93,3 +92,4 @@ Erweitert REQ-068 (Liste der Farbdesigns) im Fenster „Design“ (REQ-067). Wel
 |---|---|---|
 | 2026-11-25 | Erstellt aus dem CEO-Wunsch vom 2026-11-23 und der Bestätigung vom 2026-11-25. Auslegungen: Pille des aktiven Designs beim Öffnen, Tipp auf die Pille wechselt nur die Liste, Aussehen wie die übrigen Umschaltpillen und nach Stil. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-160): Listen und Namen an die Farbdesigns nach Sprint 17 angepasst („Klassisch“ → „Pergament“ usw.). Anforderung, AK-2, AK-3, AK-4, AK-5 angepasst; Mechanik unverändert. Status unverändert | Anforderungsmanager |
+| 2026-12-27 | Stil „Feuilleton“ entfernt (REQ-071 AK-13), Verweise angepasst | Scrum Master |
