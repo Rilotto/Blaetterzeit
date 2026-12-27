@@ -1221,6 +1221,16 @@ export const holzFarben: Record<HolzFarbrolle, Farbrubrik> = {
 /** Farbwert einer Farbrolle des Regalbretts (unabhängig vom aktiven Farbdesign). */
 export const holzFarbe = (rolle: HolzFarbrolle): string => holzFarben[rolle].wert;
 
+/** Leichte Farbunterschiede benachbarter Buchrücken im Statistik-Diagramm (REQ-201): Anteil Weiß bzw. Schwarz. */
+const rueckenToene = ["", "white 14%", "black 16%", "white 7%"] as const;
+/** Farbe des i-ten Buchrückens aus einer Farbrolle. */
+export const rueckenFarbe = (farbe: string, i: number): string => {
+  const ton = rueckenToene[i % rueckenToene.length];
+  return ton ? `color-mix(in srgb, ${farbe}, ${ton})` : farbe;
+};
+/** Lichtkante eines Buchrückens. */
+export const rueckenLicht = "linear-gradient(90deg, transparent 8%, rgb(255 255 255 / 18%) 8% 22%, transparent 22%)";
+
 /** Einfaches Walnussbrett (Oberkante 3 px, darunter das Brett) für die Regalbretter im Stil „Fensterplatz“. */
 export const brettVerlauf = `linear-gradient(${holzFarben.oberkante.wert} 0 3px, ${holzFarben.brett.wert} 3px)`;
 

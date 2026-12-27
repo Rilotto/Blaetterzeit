@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { hilfslinien, kachelWert, type Balken, type Kachel } from '@/domain/statistik';
 import { useFensterplatz } from '@/design/designwahl';
 import { Brett } from '@/regal/Regal';
-import { abstand, rubrikFarbe, statistikFarbe, textstufe } from '@/theme';
+import { abstand, rubrikFarbe, rueckenFarbe, rueckenLicht, statistikFarbe, textstufe } from '@/theme';
 
 // Balkendiagramm (REQ-083) mit gestapelten Seiten (REQ-084). Maße nach REF-statistik-01/-07, kein Akzeptanzkriterium.
 const HOEHE = 150;
@@ -118,12 +118,6 @@ const REGAL_HOEHE = 196;
 const REGAL_OBEN = 28;
 /** Kleinste Höhe, damit auch wenige Seiten als Buch erkennbar sind. */
 const RUECKEN_MIN = 8;
-/** Leichte Farbunterschiede benachbarter Bücher; Anteil Schwarz bzw. Weiß in der Buchfarbe. */
-const RUECKEN_TOENE = ['transparent 0%', 'white 14%', 'black 16%', 'white 7%'] as const;
-const rueckenFarbe = (farbe: string, i: number): string => {
-  const ton = RUECKEN_TOENE[i % RUECKEN_TOENE.length];
-  return ton.startsWith('transparent') ? farbe : `color-mix(in srgb, ${farbe}, ${ton})`;
-};
 const rueckenStil = (anteil: number, schmal: boolean): CSSProperties => ({
   position: 'relative',
   flex: '0 0 auto',
@@ -140,13 +134,12 @@ const rueckenStil = (anteil: number, schmal: boolean): CSSProperties => ({
 const zierStil = (schmal: boolean): CSSProperties => {
   const linie = `color-mix(in srgb, ${rubrikFarbe('hintergrund')} 70%, transparent)`;
   const quer = `linear-gradient(${linie}, ${linie})`;
-  const licht = 'linear-gradient(90deg, transparent 8%, rgb(255 255 255 / 18%) 8% 22%, transparent 22%)';
   return {
     position: 'absolute',
     inset: 0,
     background: schmal
-      ? `${quer} 0 7px / 100% 1.5px no-repeat, ${quer} 0 calc(100% - 8px) / 100% 1.5px no-repeat, ${licht}`
-      : `${quer} 0 9px / 100% 2px no-repeat, ${quer} 0 14px / 100% 2px no-repeat, ${quer} 0 calc(100% - 13px) / 100% 2px no-repeat, ${licht}`,
+      ? `${quer} 0 7px / 100% 1.5px no-repeat, ${quer} 0 calc(100% - 8px) / 100% 1.5px no-repeat, ${rueckenLicht}`
+      : `${quer} 0 9px / 100% 2px no-repeat, ${quer} 0 14px / 100% 2px no-repeat, ${quer} 0 calc(100% - 13px) / 100% 2px no-repeat, ${rueckenLicht}`,
   };
 };
 const rueckenZahlStil: CSSProperties = { flex: '0 0 auto', marginBottom: '4px', ...textstufe('meta'), fontWeight: 600, lineHeight: 1.2, color: rubrikFarbe('dunkelbraun') };
