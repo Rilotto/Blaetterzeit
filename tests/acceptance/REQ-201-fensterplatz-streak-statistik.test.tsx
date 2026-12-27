@@ -45,7 +45,7 @@ describe('REQ-201 Streak und Statistik', () => {
     expect(q('[data-serienkerze]')).toHaveAttribute('data-serienkerze', 'aktiv');
   });
 
-  it('[REQ-201/AK-3] Statistik: Cover ohne Fenster und Kerzen, schlichte Balken mit denselben Werten wie in „Klassisch“', async () => {
+  it('[REQ-201/AK-3] Statistik: Cover ohne Fenster und Kerzen, Buchrücken auf einem Brett mit denselben Werten wie in „Klassisch“', async () => {
     const werte = async (stil: string) => {
       const { unmount } = await starte({ stil });
       await zu('Statistik');
@@ -53,9 +53,16 @@ describe('REQ-201 Streak und Statistik', () => {
       return { w: qa('[data-balken]').map((e) => e.dataset.wert), unmount };
     };
     const klassisch = await werte('klassisch');
+    expect(q('[data-buchruecken], [data-diagramm-brett]')).toBeNull();
     klassisch.unmount();
     expect((await werte('fensterplatz')).w).toEqual(klassisch.w);
-    expect(q('[data-stadt], [data-hauszahl], [data-dach]')).toBeNull();
+    const gelesen = klassisch.w.filter((x) => x !== '0');
+    expect(qa('[data-buchruecken]')).toHaveLength(gelesen.length);
+    expect(qa('[data-ruecken-zahl]').map((e) => e.textContent)).toEqual(gelesen);
+    expect(q('[data-diagramm-brett] [data-regal-brett]')).not.toBeNull();
+    // Ohne Lesen bleibt der Platz leer; neben der Serie steht die Flamme statt der Kerze.
+    expect(q('[data-grundlinie], [data-hilfslinie], [data-serienkerze]')).toBeNull();
+    expect(q('[data-statistik-zeile] [data-flamme]')).not.toBeNull();
     for (const [zeitraum, tage] of [['woche', 7], ['monat', 31]] as const) {
       await tippe(q(`[data-zeitraum-pille="${zeitraum}"]`));
       expect(qa('[data-kalender-raster] [data-kalender-tag]')).toHaveLength(tage);

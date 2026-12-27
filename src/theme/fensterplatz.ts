@@ -32,7 +32,7 @@ export type SzenenFarbe =
   | 'rahmen' | 'rahmenkante' | 'dunkel' | 'holz' | 'holzkante'
   | 'gestirn' | 'krater' | 'wolke' | 'stern' | 'dampf'
   | 'himmelschrift' | 'himmelnebenschrift' | 'leiste'
-  | 'haus' | 'hausoben' | 'hauswand' | 'hausglas' | 'hauszahl'
+  | 'hauswand' | 'hausglas'
   | 'scheibeGelesen' | 'schein' | 'scheibeLeer' | 'scheibenrahmen' | 'kerze' | 'kerzeAus';
 
 type Szene = Record<SzenenFarbe, string>;
@@ -86,7 +86,7 @@ export const fensterplatzFarben: Record<Fensterzeit, Zeitfarben> = {
       rahmen: '#FFFBF9', rahmenkante: '#DDBFC2', dunkel: '#4A3A58', holz: '#A06A76', holzkante: '#C6929A',
       gestirn: '#FFF6F0', krater: '#FFF6F0', wolke: '#FFFFFF', stern: '#FFFFFF00', dampf: '#8F7F98',
       himmelschrift: '#35263A', himmelnebenschrift: '#4E3B55', leiste: '#FFF8F5',
-      haus: '#DB8A78', hausoben: '#9C3B60', hauswand: '#F3DEDC', hausglas: '#F9C9B4', hauszahl: '#35263A',
+      hauswand: '#F3DEDC', hausglas: '#F9C9B4',
       scheibeGelesen: '#F6CFD0', schein: '#F59F8C', scheibeLeer: '#E3DCEB', scheibenrahmen: '#CFA6AF', kerze: '#FFFBF9', kerzeAus: '#B5A5BC',
     },
   },
@@ -102,7 +102,7 @@ export const fensterplatzFarben: Record<Fensterzeit, Zeitfarben> = {
       rahmen: '#FFFFFF', rahmenkante: '#A7C0D2', dunkel: '#33475E', holz: '#946671', holzkante: '#BB8A92',
       gestirn: '#FFF7F1', krater: '#FFF7F1', wolke: '#FFFFFF', stern: '#FFFFFF00', dampf: '#FFFFFF',
       himmelschrift: '#1D2C40', himmelnebenschrift: '#2F4257', leiste: '#F9FBFD',
-      haus: '#E2937F', hausoben: '#A23C62', hauswand: '#F4F1F2', hausglas: '#BFDCEB', hauszahl: '#1D2C40',
+      hauswand: '#F4F1F2', hausglas: '#BFDCEB',
       scheibeGelesen: '#C3DDEC', schein: '#F6B3A2', scheibeLeer: '#D9E5ED', scheibenrahmen: '#A3BACB', kerze: '#FFFFFF', kerzeAus: '#9DB1C0',
     },
   },
@@ -118,7 +118,7 @@ export const fensterplatzFarben: Record<Fensterzeit, Zeitfarben> = {
       rahmen: '#171D33', rahmenkante: '#39426A', dunkel: '#171D33', holz: '#7A4F5C', holzkante: '#A56F76',
       gestirn: '#FBE3D6', krater: '#FBE3D6', wolke: '#FFFFFF00', stern: '#F3ECE8', dampf: '#FBE3D6',
       himmelschrift: '#F3ECE8', himmelnebenschrift: '#DAD5E6', leiste: '#171D33',
-      haus: '#F3B899', hausoben: '#B9507A', hauswand: '#39426A', hausglas: '#F3B899', hauszahl: '#FFF6F1',
+      hauswand: '#39426A', hausglas: '#F3B899',
       scheibeGelesen: '#46345F', schein: '#B4607C', scheibeLeer: '#1A2143', scheibenrahmen: '#4C5686', kerze: '#F6E6DF', kerzeAus: '#8C86A6',
     },
   },
@@ -134,7 +134,7 @@ export const fensterplatzFarben: Record<Fensterzeit, Zeitfarben> = {
       rahmen: '#070A16', rahmenkante: '#2B325A', dunkel: '#070A16', holz: '#543B4C', holzkante: '#765463',
       gestirn: '#F4ECF0', krater: '#D3C6D2', wolke: '#FFFFFF00', stern: '#ECE8EF', dampf: '#C5C5DA',
       himmelschrift: '#ECE8EF', himmelnebenschrift: '#C5C5DA', leiste: '#0A0D1B',
-      haus: '#D9937F', hausoben: '#8E3F62', hauswand: '#262D50', hausglas: '#EDAE93', hauszahl: '#ECE8EF',
+      hauswand: '#262D50', hausglas: '#EDAE93',
       scheibeGelesen: '#2C2247', schein: '#9A4E66', scheibeLeer: '#0B0F22', scheibenrahmen: '#363E68', kerze: '#EBD9D6', kerzeAus: '#5C5C7E',
     },
   },
@@ -186,11 +186,8 @@ export function szeneAusPalette(design: FarbdesignId, zeit: Fensterzeit): Szene 
     himmelschrift: hellerHimmel ? (dunkel ? w.hintergrund : w.dunkelbraun) : '#FFF6F0',
     himmelnebenschrift: hellerHimmel ? (dunkel ? w.hintergrund : mischen(w.tertiaer, w.dunkelbraun, 0.75)) : '#EBDDD6',
     leiste: dunkel ? mischen(w.hintergrund, SCHWARZ, 0.35) : w.kartenflaeche,
-    haus: dunkel ? w.primaer : mischen(w.primaer, licht, 0.35),
-    hausoben: dunkel ? mischen(w.sekundaer, w.primaer, 0.3) : mischen(w.primaer, SCHWARZ, 0.25),
     hauswand: hellerHimmel ? mischen(w.kartenflaeche, dunkel ? WEISS : w.sekundaer, 0.12) : mischen(schatten, licht, 0.18),
     hausglas: hellerHimmel ? mischen(licht, WEISS, 0.5) : '#F3B899',
-    hauszahl: hellerHimmel ? (dunkel ? w.hintergrund : w.dunkelbraun) : '#FFF6F0',
     scheibeGelesen: dunkel ? mischen(tief, schatten, 0.35) : mischen(licht, WEISS, 0.35),
     schein: mischen(licht, '#E98A78', dunkel ? 0.35 : 0.6),
     scheibeLeer: dunkel ? mischen(w.hintergrund, SCHWARZ, 0.4) : w.ghost,

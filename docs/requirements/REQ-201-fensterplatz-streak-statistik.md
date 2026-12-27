@@ -23,8 +23,9 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 - Das System muss im Stil „Fensterplatz“ in „Diese Woche“ (REQ-103) jeden Tag als Bogenfenster zeigen: an Lesetagen das Cover (Regeln wie REQ-088) und davor eine brennende Kerze, die es überschneidet; an anderen Tagen ein leeres Fenster mit einer Kerze, die nicht brennt.
 - Auch heute erscheint das Cover erst, wenn an dem Tag gelesen wurde. Heute trägt einen zusätzlichen Rahmen.
 - Auf der Fensterbank stehen Wochentag und Tag („Mo 21“).
-- Neben der Serie steht statt der Flamme eine Kerze: brennend, ruhend oder aus wie in REQ-108; auf der Startseite dazu „n Tage in Folge“ bzw. „1 Tag“, ohne Serie kein Text (**Auslegung**).
-- Die Statistik zeigt im Kalender die Cover ohne Fenster und Kerzen wie in REQ-088, das Diagramm schlichte Balken wie in REQ-083 und REQ-084. Eine neue Darstellung des Diagramms wählt der CEO aus drei Vorschlägen.
+- Auf der Startseite steht neben der Serie statt der Flamme eine Kerze: brennend, ruhend oder aus wie in REQ-108; dazu „n Tage in Folge“ bzw. „1 Tag“, ohne Serie kein Text (**Auslegung**).
+- Die Statistik zeigt im Kalender die Cover ohne Fenster und Kerzen wie in REQ-088, neben der Serie die Flamme.
+- Das Diagramm (REQ-083, REQ-084) zeigt statt Balken Buchrücken, die auf einem Walnussbrett stehen: Höhe nach dem Wert, oben der Anteil „aus beendeten Büchern“. Bis zwölf Abschnitte steht der Wert über dem Buch; Hilfslinien und Skala entfallen. Ohne Wert bleibt der Platz leer. In „Klassisch“ bleiben die Balken.
 
 ## Akzeptanzkriterien
 
@@ -42,8 +43,8 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 ### AK-3 Statistik
 - **Gegeben** „Fensterplatz“ ist aktiv
 - **Wenn** die Statistik für Woche bzw. Monat angezeigt wird
-- **Dann** zeigt der Kalender die Cover ohne Fenster und Kerzen
-- **Und** das Diagramm zeigt schlichte Balken mit denselben Werten wie in „Klassisch“
+- **Dann** zeigt der Kalender die Cover ohne Fenster und Kerzen, neben der Serie steht die Flamme
+- **Und** das Diagramm zeigt Buchrücken auf einem Brett mit denselben Werten wie in „Klassisch“
 
 ## Abgrenzung (nicht Teil dieses REQ)
 
@@ -55,7 +56,7 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 
 ## Offene Fragen
 
-- Neue Darstellung des Diagramms: Auswahl des CEO aus drei Vorschlägen steht aus.
+- Keine.
 
 ## Änderungshistorie
 
@@ -63,3 +64,4 @@ Quelle: Konzeptbilder „Fensterplatz“ und Entscheidungen des CEO im Chat am 2
 |---|---|---|
 | 2026-12-27 | Erstellt aus den Konzeptbildern und CEO-Entscheidungen, umgesetzt in 0.19.0. Status „Implementiert“ | Scrum Master |
 | 2026-12-27 | CEO: Häuser und „Büsche“ gefallen nicht, im Kalender der Statistik wieder Cover statt Fenster mit Kerzen. Bis zur Auswahl eines neuen Diagramms schlichte Balken | Scrum Master |
+| 2026-12-27 | CEO wählt aus drei Vorschlägen „Buchrücken“ für das Diagramm; Flamme statt Kerze neben der Serie in der Statistik (CEO: „ja bitte“) | Scrum Master |

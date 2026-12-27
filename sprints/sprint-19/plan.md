@@ -9,7 +9,7 @@
 | REQ-198 | Stil „Fensterplatz“ mit Fensterszenen auf den Hauptseiten, Wand „Fensterhimmel“ |
 | REQ-199 | Himmel und Farben nach der Tageszeit, wahlweise fest |
 | REQ-200 | Eigene Farben als Standard, alle elf Farbdesigns wählbar |
-| REQ-201 | Lesetage als Fenster mit Cover und Kerze, Balken als Häuser |
+| REQ-201 | Lesetage als Fenster mit Cover und Kerze, Diagramm als Buchrücken |
 | REQ-202 | Fraunces und Work Sans als Vorschlag |
 | REQ-203 | Durchgängig: Unterseiten, Listen, Bingo, Blätter und Menüs |
 | REQ-071, REQ-113 | Folgeänderungen (Liste der Stile, Version) |

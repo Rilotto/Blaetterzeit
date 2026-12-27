@@ -118,7 +118,7 @@ const fensterplatzZusatz = (): string => {
     block([`${s} [data-stil-rolle~="reiter"][aria-pressed="true"]:not([data-kachel])`], { 'background-color': rubrikFarbe('primaer'), color: rubrikFarbe('hintergrund') }),
     block([`${s} [data-stil-rolle~="blatt"]:not([data-update-fenster])`], { 'box-shadow': `inset 0 5px 0 ${szenenFarbe('holz')}, inset 0 6.5px 0 ${szenenFarbe('holzkante')}, 0 -6px 24px color-mix(in srgb, ${szenenFarbe('dunkel')} 30%, transparent)` }),
     // Work Sans läuft breiter: „Figuren & Orte“ passt auch auf schmalen Geräten in die Pille.
-    block([`${s} [data-reiter-bezeichnung]`], { 'font-size': `min(${schriftgroesse('meta')}, 3.5vw)` }),
+    block([`${s} [data-reiter-bezeichnung]`, `${s} [data-zeitraum-pille]`], { 'font-size': `min(${schriftgroesse('meta')}, 3.5vw)` }),
     // Menüs decken vollständig, der Text dahinter scheint nicht durch.
     block([`${s} [role="menu"][data-stil-rolle~="blatt"]`], { 'background-color': rubrikFarbe('hintergrund'), 'backdrop-filter': 'none' }),
     // Listenansicht: Das Buch steht auf einem Brett.
