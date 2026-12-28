@@ -1,10 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { useFensterplatz } from '@/design/designwahl';
-import { abstand, szenenFarbe as f } from '@/theme';
+import { useElixier, useFensterplatz } from '@/design/designwahl';
+import Szenenkopf from '@/elixier/Szenenkopf';
+import { abstand, STATUSLEISTE, szenenFarbe as f } from '@/theme';
 import { Gestirn, Himmelsbaender, Sterne, Wolke } from './Himmel';
 
-/** Oberer sicherer Bereich (Statusleiste): Der Himmel reicht bis an den Bildschirmrand. */
-export const STATUSLEISTE = 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))';
 export const FENSTERBANK_HOEHE = 12;
 
 // Texte und Symbole vor dem Himmel richten sich nach dem Himmel, nicht nach der Oberfläche (REQ-200 AK-4). Die Farbrollen
@@ -31,10 +30,17 @@ function Landschaft({ hoch }: { hoch: boolean }) {
 
 /**
  * Kopf der Unterseiten im Stil „Fensterplatz“ (REQ-203): Himmel der Tageszeit hinter Zurück-Pfeil und Titel, darunter die
- * Fensterbank. `hoch`: Buchdetails, das Buch steht darauf. In anderen Stilen bleiben die Kinder unverändert.
+ * Fensterbank. `hoch`: Buchdetails, das Buch steht darauf. Im Stil „Elixier“ steht dort die Alchemistennische (REQ-208), `schild` ist ihr Messingschild am Brett. In anderen Stilen bleiben die Kinder unverändert.
  */
-export default function Himmelskopf({ children, hoch = false }: { children: ReactNode; hoch?: boolean }) {
+export default function Himmelskopf({ children, hoch = false, schild }: { children: ReactNode; hoch?: boolean; schild?: ReactNode }) {
   const zeit = useFensterplatz();
+  const elixier = useElixier();
+  if (elixier)
+    return (
+      <Szenenkopf hoch={hoch} schild={schild}>
+        {children}
+      </Szenenkopf>
+    );
   if (!zeit) return <>{children}</>;
   return (
     <div

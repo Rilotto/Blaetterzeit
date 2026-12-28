@@ -1,3 +1,5 @@
+import { Messingschild } from '@/elixier/Messingschild';
+import { DETAILS_UNTEN } from '@/elixier/Szenenkopf';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import AuswahlFenster from '@/auswahl/AuswahlFenster';
 import { buecherAendern } from '@/auswahl/buecherAendern';
@@ -44,7 +46,7 @@ import Icon from '@/components/Icon';
 import { beendetAusText, eintragungsdatumAusText, erscheinungAusText, erschienenEingabeText, type Formatangaben, type Masse } from '@/domain/ausgabe';
 import type { Zitat } from '@/domain/zitat';
 import { autorSetzen, autorText as autorTextIn, hatAutor, STANDARD_AUTORFORMAT } from '@/domain/autor';
-import { useAutorText, useDesign, useFensterplatz } from '@/design/designwahl';
+import { useAutorText, useDesign, useElixier, useFensterplatz } from '@/design/designwahl';
 import type { KatalogArt } from '@/domain/katalog';
 import { sagaZeileText, sagenDesBuches, type ListenArt } from '@/domain/listen';
 import FigurenBereich from '@/figuren/FigurenBereich';
@@ -57,7 +59,7 @@ import { useListen } from '@/listen/gemeinsam';
 import ListenNavigation, { type ListenZiel } from '@/listen/ListenNavigation';
 import { bewertungAntippen, kriterienAuswahlSetzen, rezensionSichern, type KriterienAuswahl, type KriteriumId } from '@/domain/bewertung';
 import { bandnummerSetzen, kalendertag, statusSetzen, type Buch, type Fortschrittsmodus, type LesestatusId } from '@/domain/buch';
-import { fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
+import { anzeigeProzent, fortschrittEntfernen, fortschrittSichernAm, gespeicherteEingabe, hatSeitenanzahl, istNachtrag, modusVon, sitzungstage } from '@/domain/fortschritt';
 import {
   BILDBEREICHE,
   type BookRepository,
@@ -268,6 +270,7 @@ export default function BuchDetails({
   const autorText = useAutorText();
   const design = useDesign();
   const fensterplatz = useFensterplatz();
+  const elixier = useElixier();
   const coverSucheAktiv = useMemo(() => coverSuche ?? standardCoverSuche(), [coverSuche]);
   // Fenster „Cover online suchen“ (REQ-118) mit der Vorbelegung beim Öffnen.
   const [coverSucheText, setCoverSucheText] = useState<string | null>(null);
@@ -890,6 +893,12 @@ export default function BuchDetails({
       />
   );
 
+  const lesestand = (b: Buch) => (
+    <Messingschild label={hatSeitenanzahl(b) ? `Seitenzahl aktualisieren, ${anzeigeProzent(b)} % gelesen` : 'Buchlänge festlegen'} attribute={{ 'data-lesestand': b.id }} onAntippen={fortschrittOeffnen}>
+      {hatSeitenanzahl(b) ? `${anzeigeProzent(b)} %` : 'Seiten?'}
+    </Messingschild>
+  );
+
   return (
     <>
     <section ref={wurzel} aria-label="Buchdetails" style={verwischt ? { ...ansichtStil, filter: UNSCHAERFE } : ansichtStil}>
@@ -898,7 +907,7 @@ export default function BuchDetails({
         <>
           <Buchdarstellung titel={buch.titel} bilder={bilder} masse={buch} buchfarbe={buch.buchfarbe} rueckseitentext={buch.worumGehtEs} onAntippen={bereichAntippen} seite={seite} onSeite={seiteWechseln}
             rahmen={(b) => (
-              <Himmelskopf hoch>
+              <Himmelskopf hoch schild={elixier ? lesestand(buch) : undefined}>
                 {kopfzeile}
                 {b}
               </Himmelskopf>
@@ -930,7 +939,8 @@ export default function BuchDetails({
           <div style={pillenBereichStil}>
             <Statuspille status={buch.status} onWaehlen={statusWaehlen} />
           </div>
-          <Fortschritt buch={buch} onAktuelleSeite={fortschrittOeffnen} onBuchlaenge={fortschrittOeffnen} />
+          {/* Im Stil „Elixier“ hängt der Lesestand als Schild am Brett (REQ-208). */}
+          {elixier ? null : <Fortschritt buch={buch} onAktuelleSeite={fortschrittOeffnen} onBuchlaenge={fortschrittOeffnen} />}
           <Statistik buch={buch} jetzt={jetzt()} />
           <Reiterleiste aktiv={reiter} onWaehlen={setReiter} />
           <ReiterBereich
@@ -1063,7 +1073,7 @@ export default function BuchDetails({
       ) : null}
       {menue !== null ? (
         <Auswahlmenue
-          oben={menueOben(darstellungsMasse(buch).hoehe) + (fensterplatz ? FENSTERBANK_HOEHE : 0)}
+          oben={menueOben(darstellungsMasse(buch).hoehe) + (fensterplatz ? FENSTERBANK_HOEHE : elixier ? DETAILS_UNTEN : 0)}
           mitEntfernen={Boolean(bilder[menue])}
           mitOnline={menue === 'cover'}
           mitGalerieSpeichern={menue === 'cover' && Boolean(bilder.cover)}

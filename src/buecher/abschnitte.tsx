@@ -5,7 +5,7 @@
 // erscheint dort automatisch und ist sichtbar, solange er nicht ausdrücklich ausgeblendet wurde.
 import type { ReactNode } from 'react';
 import type { Buch } from '@/domain/buch';
-import type { Liste, ListenArt } from '@/domain/listen';
+import type { Liste, ListenArt, Zugehoerigkeit } from '@/domain/listen';
 import { nachReihenfolge } from '@/domain/reihenfolge';
 import { idListeLesen, idListeSpeichern, type EinstellungRepository } from '@/storage';
 import AbschnittAlleBuecher from './AbschnittAlleBuecher';
@@ -19,6 +19,7 @@ export interface AbschnittKontext {
   frontcover: Record<string, string>;
   listen: Liste[] | undefined;
   listenbilder: Record<string, string>;
+  zugehoerigkeiten: readonly Zugehoerigkeit[];
   onBuchAntippen: (buch: Buch) => void;
   /** „Alle ansehen ›“ einer Übersicht der Seite „Bücher“ (Filter-ID, z. B. „alle“). */
   onUebersicht: (liste: string) => void;
@@ -44,6 +45,9 @@ const listenAbschnitt = (art: Extract<ListenArt, 'saga' | 'sammlung'>) => (k: Ab
     art={art}
     listen={k.listen}
     listenbilder={k.listenbilder}
+    zug={k.zugehoerigkeiten}
+    buecher={k.buecher}
+    frontcover={k.frontcover}
     onAlleAnsehen={() => k.onListenUebersicht(art)}
     onListeAntippen={k.onListeAntippen}
   />

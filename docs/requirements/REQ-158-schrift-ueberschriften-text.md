@@ -51,6 +51,7 @@ Quelle: Sprint 17 (0.17.0, Schwerpunkt Optik), Punkt S17-2, vom CEO am 2026-12-0
 - **Wenn** der Nutzer „Überschriften“ und danach „Text“ wählt
 - **Dann** stehen unter „Überschriften“ genau „Systemschrift“, „Fraunces“, „Great Vibes“, „Work Sans“ und „EB Garamond“ in dieser Reihenfolge
 - **Und** unter „Text“ stehen genau „Systemschrift“, „Fraunces“, „Work Sans“ und „EB Garamond“ in dieser Reihenfolge, „Great Vibes“ fehlt
+- **Und** im Stil „Elixier“ steht unter „Überschriften“ zusätzlich zuerst „IM Fell English“ (REQ-204)
 - **Und** jede Zeile zeigt Name und Beispielsatz „Deine Bücher warten auf dich …“ in der jeweiligen Schrift
 
 ### AK-2 Standard bei Erstinstallation
@@ -144,3 +145,4 @@ Folgende Inhalte bestehender REQs werden mit Umsetzung dieses REQ abgelöst. Sie
 | 2026-12-09 | CEO-Antworten eingearbeitet: Migration nur bei ausdrücklich gewählter Fraunces → Fraunces, sonst Systemschrift (Anforderung, AK-3); Format der Zeile „Design“ bestätigt. Vom CEO mit diesen Änderungen bestätigt. Status „Abgestimmt“ | Anforderungsmanager |
 | 2026-12-09 | Mini-Änderung (0.17.1): AK-11 ergänzt – bei Überschriften-Schrift Great Vibes keine Versalien und keine Sperrung, höchstens erster Buchstabe eines Wortes groß (CEO-Vorgabe 2026-12-09). Auslegung: hinterlegte Schreibweise des Titels gilt. Status bleibt „Implementiert“ | Anforderungsmanager |
 | 2026-12-16 | Mini-Änderung (0.17.2, CEO-Feedback `feedback-0.17.2.md`, Punkt 1): Great Vibes wird 30 % größer als bisher gesetzt, Standardfaktor gegenüber den anderen Schriften etwa 1,7 statt 1,3 (Anforderung „Besonderheiten“). AK-7 unverändert (Faktor ist Standardwert auf Zuruf, kein AK). Status bleibt „Implementiert“ | Anforderungsmanager |
+| 2026-12-28 | 0.19.1: „IM Fell English“ nur im Stil „Elixier“ in der Liste „Überschriften“ (REQ-204). Status unverändert | Scrum Master |

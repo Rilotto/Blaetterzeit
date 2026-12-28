@@ -1,3 +1,5 @@
+import Lesebrett, { BRETT_BUECHER } from '@/elixier/Lesebrett';
+import StartKopf from '@/elixier/StartKopf';
 import { Fragment, useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import type { Bildquelle } from '@/bild/bildquelle';
 import BingoSeite from '@/bingo/BingoSeite';
@@ -25,7 +27,7 @@ import {
 } from '@/buecher/buchQuelle';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { buchForm, buchFormAttr, coverFlaecheStilFuer } from '@/components/coverFlaeche';
-import { useAutorText, useDesign, useFensterplatz } from '@/design/designwahl';
+import { useAutorText, useDesign, useElixier, useFensterplatz } from '@/design/designwahl';
 import Fensterbank from '@/fensterplatz/Fensterbank';
 import { SerienKerze } from '@/fensterplatz/Kerze';
 import StartFenster from '@/fensterplatz/StartFenster';
@@ -263,6 +265,7 @@ export default function StartAnsicht({
   const jahr = heute.getFullYear();
   const design = useDesign();
   const fensterplatz = useFensterplatz();
+  const elixier = useElixier();
   const autorText = useAutorText();
   const [ersatz] = useState(fluechtig);
   const einstellungen = einstellungRepository ?? design.einstellungRepository ?? ersatz;
@@ -494,6 +497,8 @@ export default function StartAnsicht({
   const reihenfolge = anpassung ? sichtbareStartbereiche(anpassung.reihenfolge, anpassung.ausgeblendet) : [];
   // Ist „Gerade am Lesen“ ausgeblendet (REQ-178), steht auch kein Buch im Fenster.
   const fensterbuch = fensterplatz && reihenfolge.includes('lesen') ? lesend[0] : undefined;
+  // Stil „Elixier“ (REQ-205): bis zu drei Bücher stehen auf dem Lesebrett, weitere folgen als Zeilen.
+  const brettbuecher = elixier ? lesend.slice(0, BRETT_BUECHER) : [];
   const serieTage = serie(alle, heute);
   const wuensche = wunschlisteSortiert(wunschbuecher(alle), anpassung?.sortierung ?? STANDARD_WUNSCH_SORTIERUNG);
   /** Darstellung je Bereich aus src/domain/startbereiche.ts; ein neuer Bereich braucht hier genau einen Eintrag. */
@@ -502,11 +507,14 @@ export default function StartAnsicht({
       <section aria-label={geradeAmLesenTitel} data-start-abschnitt="lesen" style={abschnittStil}>
         {/* Direkt unter dem Fenster mit dem Buch erklärt sich der Bereich selbst. */}
         {fensterbuch && reihenfolge[0] === 'lesen' ? null : <h2 {...ueberschriftAttr} style={ueberschriftStil}>{geradeAmLesenTitel}</h2>}
+        {brettbuecher.length > 0 ? (
+          <Lesebrett buecher={brettbuecher} frontcover={frontcover} onBuch={(b) => setAnsicht({ art: 'details', buch: b })} onFortschritt={fortschrittOeffnen} />
+        ) : null}
         {buecher === undefined ? null : lesend.length === 0 ? (
           <p data-start-leer="" style={leerStil}>
             Gerade kein Buch offen
           </p>
-        ) : (
+        ) : elixier && brettbuecher.length === lesend.length ? null : (
           <ul style={lesekartenStil}>
             {fensterbuch ? (
               <li data-start-lesekarte={fensterbuch.id} style={fensterLesezeileStil} onClick={() => setAnsicht({ art: 'details', buch: fensterbuch })}>
@@ -536,7 +544,7 @@ export default function StartAnsicht({
                 </button>
               </li>
             ) : null}
-            {lesend.filter((b) => b !== fensterbuch).map((b) => (
+            {lesend.filter((b) => b !== fensterbuch && !brettbuecher.includes(b)).map((b) => (
               <li key={b.id} data-start-lesekarte={b.id} {...stilRolle('karte')} style={lesekarteStil} onClick={() => setAnsicht({ art: 'details', buch: b })}>
                 <div style={{ gridColumn: 1, gridRow: '1 / span 3' }}>
                   {frontcover[b.id] ? (
@@ -583,9 +591,9 @@ export default function StartAnsicht({
             {WUNSCHLISTE_LEER}
           </p>
         ) : (
-          <div style={fensterplatz ? { margin: `0 -${seitenRand}px` } : undefined}>
+          <div style={fensterplatz || elixier ? { margin: `0 -${seitenRand}px` } : undefined}>
             <Fensterbank>
-              <ul aria-label={WUNSCHLISTE_NAME} style={fensterplatz ? buchreiheStil : wunschReiheStil}>
+              <ul aria-label={WUNSCHLISTE_NAME} style={fensterplatz || elixier ? buchreiheStil : wunschReiheStil}>
                 {wuensche.map((b) => (
                   <Bucheintrag key={b.id} buch={b} cover={frontcover[b.id] ?? b.cover} onAntippen={(x) => setAnsicht({ art: 'details', buch: x })} />
                 ))}
@@ -646,7 +654,8 @@ export default function StartAnsicht({
           <span data-jahresziel-text="" style={{ ...jahreszielStil(ziel !== undefined), display: 'block' }}>
             {jahreszielText(beendeteImJahr(alle, jahr), ziel, jahr)}
           </span>
-          {ziel !== undefined ? (
+          {/* Im Stil „Elixier“ zeigt das Jahreselixier oben den Stand (REQ-205). */}
+          {ziel !== undefined && !elixier ? (
             <span
               role="progressbar"
               aria-valuemin={0}
@@ -707,6 +716,7 @@ export default function StartAnsicht({
               if (b) setAnsicht({ art: 'details', buch: b, reiter: 'notizbuch' });
             }}
             {...stilRolle('karte')}
+            {...(elixier ? { 'data-pergament': '' } : {})}
             style={kachelStil}
           >
             <span data-zitat-titel="" style={{ ...ueberschriftStil, display: 'block' }}>Zitat des Tages</span>
@@ -719,7 +729,7 @@ export default function StartAnsicht({
       ) : zitatHeute === null ? (
         // Standard-Zitat ohne eigene Zitate (REQ-106, AK-1/AK-6): keine Schaltfläche, Antippen öffnet nichts.
         <section aria-label="Zitat des Tages" data-start-abschnitt="zitat" style={abschnittStil}>
-          <div data-start-zitat="standard" data-standard-zitat="true" {...stilRolle('karte')} style={{ ...kachelStil, cursor: 'default' }}>
+          <div data-start-zitat="standard" data-standard-zitat="true" {...(elixier ? { 'data-pergament': '' } : {})} {...stilRolle('karte')} style={{ ...kachelStil, cursor: 'default' }}>
             <span data-zitat-titel="" style={{ ...ueberschriftStil, display: 'block' }}>Zitat des Tages</span>
             <span data-zitat-text="" style={zitatTextStil}>
               {zitatAnzeige(STANDARD_ZITAT.text)}
@@ -734,7 +744,7 @@ export default function StartAnsicht({
   };
   return (
     <>
-    <div data-startseite="" style={{ ...seiteStil, ...(fensterplatz ? { paddingTop: 0 } : {}), ...(ansicht3d && !backdrop ? { filter: UNSCHAERFE } : {}) }}>
+    <div data-startseite="" style={{ ...seiteStil, ...(fensterplatz || elixier ? { paddingTop: 0 } : {}), ...(ansicht3d && !backdrop ? { filter: UNSCHAERFE } : {}) }}>
       {fensterplatz ? (
         <StartFenster
           zeit={fensterplatz}
@@ -763,6 +773,19 @@ export default function StartAnsicht({
               </button>
             ) : undefined
           }
+        />
+      ) : elixier ? (
+        <StartKopf
+          datum={
+            <>
+              <span data-start-tag="">{datumKopfText(heute)}</span>
+              {' · '}
+              <span data-start-uhrzeit="">{uhrzeitText(heute)}</span>
+            </>
+          }
+          gruss={name === undefined ? '' : grussText(heute, name ?? undefined)}
+          grussAttribute={{ 'data-tageszeit': zeit }}
+          jahr={buecher !== undefined && reihenfolge.includes('jahresziel') ? { gelesen: beendet.length, ziel, jahr, onAntippen: kachelAntippen } : undefined}
         />
       ) : (
       <header data-start-kopf="" style={kopfStil}>

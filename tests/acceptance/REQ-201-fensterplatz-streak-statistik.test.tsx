@@ -10,8 +10,15 @@ const T = vi.hoisted(() => {
   return { buecher: [{ id: '19800000-0000-4000-8000-000000000001', titel: 'Momo', status: 'am_lesen', seitenanzahl: 300, aktuelleSeite: 150, sitzungen: [s(23, 40), s(24, 80), s(25, 120), s(26, 150)] }] };
 });
 vi.mock('@/buecher/demodaten', () => ({ demoBuecher: T.buecher }));
-beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+// Die Statistik nimmt den heutigen Tag aus der Systemzeit: Sonntag, 27.12.2026.
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 27, 18, 24) });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const tag = (d: number) => q(`[data-kalender-tag="2026-12-${d}"]`)!;
 const wocheDa = () => vi.waitFor(() => expect(tag(23)).toHaveAttribute('data-gelesen', 'true'), W);

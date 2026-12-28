@@ -251,7 +251,7 @@ export default function BuecherAnsicht({
   const buchfilter = useBuchfilter(einstellungen, ansicht.art === 'liste');
   const [blattOffen, setBlattOffen] = useState(false);
   const listenRepo = useMemo(() => listenRepository ?? standardListenRepository(), [listenRepository]);
-  const { listen, neuLaden: listenNeuLaden } = useListen(listenRepo);
+  const { listen, zug, neuLaden: listenNeuLaden } = useListen(listenRepo);
   const filterliste = useMemo(() => geordneteFilter(filter ?? filterKonfiguration, pillenReihenfolge), [filter, pillenReihenfolge]);
   const [stand, setStand] = useState(0);
   const alle = useBuecher(buecher, repository, stand);
@@ -495,6 +495,7 @@ export default function BuecherAnsicht({
     frontcover,
     listen,
     listenbilder,
+    zugehoerigkeiten: zug,
     onBuchAntippen: oeffnen,
     onUebersicht: uebersichtOeffnen,
     // Platzhalter öffnet dasselbe Menü wie die Plus-Schaltfläche (REQ-011 AK-3, REQ-029).

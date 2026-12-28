@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { KOPFSCHRIFTEN, type Kopfschrift } from '@/domain/regal';
 import { Brett, Winkel } from '@/regal/Regal';
-import { useFensterplatz } from '@/design/designwahl';
+import { useElixier, useFensterplatz } from '@/design/designwahl';
 import { abstand, bibliothekFarbe, detailsFarbe, himmelVerlauf, regalSchatten, textstufe } from '@/theme';
 import { BRETTER, brettEintrag, waendeFuer, wandEintragFuer, type WandEintrag } from './aussehen';
 import { panelStil } from './Bearbeitungsleiste';
@@ -81,7 +81,8 @@ interface Props {
 
 export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onKopfschrift, onBildWaehlen, onSichern, onVerwerfen }: Props) {
   const fensterplatz = useFensterplatz() !== null;
-  const wand = wandEintragFuer(entwurf.wand, fensterplatz);
+  const elixier = useElixier();
+  const wand = wandEintragFuer(entwurf.wand, fensterplatz, elixier);
   const brett = brettEintrag(entwurf.brett);
   const hatBild = !!entwurf.wandBild;
   const gruppe = (id: 'wand' | 'brett' | 'kopfschrift', titel: string, inhalt: ReactNode) => (
@@ -116,7 +117,7 @@ export default function AussehenAnsicht({ entwurf, bildUrl, onWand, onBrett, onK
           'wand',
           'Wand',
           <>
-            {waendeFuer(fensterplatz).map((w) => {
+            {waendeFuer(fensterplatz, undefined, elixier).map((w) => {
               const an = w.id === wand.id;
               return (
                 <button

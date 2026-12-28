@@ -112,15 +112,17 @@ describe('REQ-071 Stil', () => {
     expect(f.querySelector('[data-design-reiter="stil"]')).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('[REQ-071/AK-2] Liste: „Klassisch“ und „Fensterplatz“ mit kursivem Satz, Mini-Skizze links; Häkchen/Kreis', async () => {
+  it('[REQ-071/AK-2] Liste: „Klassisch“, „Fensterplatz“ und „Elixier“ mit kursivem Satz, Mini-Skizze links; Häkchen/Kreis', async () => {
     await starte();
     const f = await oeffneStil();
     const zeilen = Array.from(f.querySelectorAll<HTMLElement>('button[data-stil-zeile]'));
-    expect(zeilen.map((z) => z.getAttribute('data-stil-zeile'))).toEqual(['klassisch', 'fensterplatz']);
+    expect(zeilen.map((z) => z.getAttribute('data-stil-zeile'))).toEqual(['klassisch', 'fensterplatz', 'elixier']);
     const soll = [
       ['Klassisch', 'Karten, Pillen, weiche Schatten'],
       // Seit 0.19.0; Aussehen prüft REQ-198.
       ['Fensterplatz', 'Fenster, Kerzen und ein Himmel, der mit dem Tag geht'],
+      // Seit 0.19.1; Aussehen prüft REQ-204.
+      ['Elixier', 'Alte Steine, Efeu und Elixiere im Kerzenlicht'],
     ];
     zeilen.forEach((z, i) => {
       expect(norm(z.querySelector('[data-stil-name]')?.textContent)).toBe(soll[i][0]);
@@ -205,7 +207,7 @@ describe('REQ-071 Stil', () => {
     await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-stil', 'fensterplatz'), W);
   });
 
-  it('[REQ-071/AK-13] der entfernte Stil „Feuilleton“ war gewählt: „Klassisch“ gilt, die Liste hat nur zwei Stile', async () => {
+  it('[REQ-071/AK-13] der entfernte Stil „Feuilleton“ war gewählt: „Klassisch“ gilt, die Liste hat nur die übrigen Stile', async () => {
     const repo = gesehen(new InMemoryEinstellungRepository());
     await repo.speichern('stil', 'feuilleton');
     await repo.speichern('farbdesign', 'salbei');
@@ -213,7 +215,7 @@ describe('REQ-071 Stil', () => {
     await vi.waitFor(() => expect(wurzel()).toHaveAttribute('data-farbdesign', 'salbei'), W);
     expect(wurzel()).toHaveAttribute('data-stil', 'klassisch');
     const f = await oeffneStil();
-    expect(f.querySelectorAll('button[data-stil-zeile]')).toHaveLength(2);
+    expect(f.querySelectorAll('button[data-stil-zeile]')).toHaveLength(3);
     expect(hatHaken('klassisch')).toBe(true);
   });
 
@@ -243,8 +245,8 @@ describe('REQ-071 Stil', () => {
     // Skizzen-Farben folgen den App-Farben (Variablen), nicht festen Werten
     const aktivFilter = stilZeile('klassisch').querySelector('[data-skizze-filter="aktiv"]')!;
     expect(aktivFilter).not.toBeNull();
-    // Die Skizze „Fensterplatz“ zeigt fest den Abend (REQ-198).
-    const htmlSkizzen = Array.from(f.querySelectorAll('[data-stil-skizze]:not([data-stil-skizze="fensterplatz"])')).map((s) => s.outerHTML).join('');
+    // Die Skizze „Fensterplatz“ zeigt fest den Abend (REQ-198), „Elixier“ seine festen Farben (REQ-204).
+    const htmlSkizzen = Array.from(f.querySelectorAll('[data-stil-skizze]:not([data-stil-skizze="fensterplatz"], [data-stil-skizze="elixier"])')).map((s) => s.outerHTML).join('');
     expect(htmlSkizzen).toContain('var(--bz-farbe-');
     expect(htmlSkizzen).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
   });

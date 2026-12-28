@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import FensterVersionsinfo from '@/aenderungen/FensterVersionsinfo';
 import BlattFeld from '@/buchdetails/BlattFeld';
 import { KartenZeile, karteDetails } from '@/buchdetails/reiter/DetailsBereich';
-import { useDesign, useFensterplatz } from '@/design/designwahl';
+import { useDesign, useElixier, useFensterplatz } from '@/design/designwahl';
+import Exlibris from '@/elixier/Exlibris';
 import HausSzene from '@/fensterplatz/HausSzene';
 import { ladeBuecher, standardProfilRepository } from '@/buecher/buchQuelle';
 import { betragText, bibliothekswertCent } from '@/domain/bibliothekswert';
@@ -86,6 +87,7 @@ export default function ProfilAnsicht({
 }: Props = {}) {
   const kontextUhr = useUhr();
   const fensterplatz = useFensterplatz();
+  const elixier = useElixier();
   const jahr = (jetzt ?? kontextUhr)().getFullYear();
   const { farbdesign, schriftUeberschrift, schriftText, stil, fenster, einstellungRepository: designEinstellungen, autorformat: kontextAutorformat, autorformatWaehlen } = useDesign();
   // Logo-Wahl (REQ-122) über die Repository-Schnittstelle (ADR-0002); ohne Anbieter (Tests) im Arbeitsspeicher.
@@ -266,9 +268,9 @@ export default function ProfilAnsicht({
     void profil.nameSpeichern(neu).catch((f: unknown) => console.warn('Name nicht gespeichert:', f));
   };
   return (
-    <div data-profil-seite="" style={fensterplatz ? { ...seiteStil, paddingTop: 0 } : seiteStil}>
-      {fensterplatz ? <HausSzene zeit={fensterplatz} name={name} /> : null}
-      <section aria-label="Du" data-profil-abschnitt="du" style={fensterplatz ? { marginTop: abstand('l') } : undefined}>
+    <div data-profil-seite="" style={fensterplatz || elixier ? { ...seiteStil, paddingTop: 0 } : seiteStil}>
+      {fensterplatz ? <HausSzene zeit={fensterplatz} name={name} /> : elixier ? <Exlibris name={name} /> : null}
+      <section aria-label="Du" data-profil-abschnitt="du" style={fensterplatz || elixier ? { marginTop: abstand('l') } : undefined}>
         <h2 data-profil-ueberschrift="" {...ueberschriftAttr} style={ueberschriftStil}>
           Du
         </h2>
@@ -290,7 +292,7 @@ export default function ProfilAnsicht({
           Deine Bibliothek
         </h2>
         {/* Nur Anzeige (REQ-121 AK-6), gestaltet wie die Zeilen der Karte „App“, ohne Pfeil; eigene Kennung, damit [data-profil-karte] die Karte „App“ bleibt. */}
-        <div data-profil-karte-bibliothek="" {...stilRolle('karte')} style={karteDetails}>
+        <div data-profil-karte-bibliothek="" {...(elixier ? { 'data-pergament': '' } : {})} {...stilRolle('karte')} style={karteDetails}>
           <KartenZeile
             zeilenAttribute={{ 'data-profil-bibliothek-zeile': 'wert' }}
             anzeigeAttribute={{ 'data-bibliothekswert': '' }}
@@ -320,8 +322,8 @@ export default function ProfilAnsicht({
             zeilenAttribute={{ 'data-profil-zeile': 'design' }}
             anzeigeAttribute={{ 'data-design-anzeige': '' }}
             beschriftung="Design"
-            // Mit den eigenen Farben des Stils „Fensterplatz“ gilt kein Farbdesign (REQ-200).
-            wert={`${fensterplatz && fenster.farben === 'eigene' ? '' : `${farbdesigns[farbdesign].name} · `}${schriftAnzeige(schriftUeberschrift, schriftText)} · ${stile[stil].name} `}
+            // Mit den eigenen Farben der Stile „Fensterplatz“ (REQ-200) und „Elixier“ (REQ-204) gilt kein Farbdesign.
+            wert={`${elixier || (fensterplatz && fenster.farben === 'eigene') ? '' : `${farbdesigns[farbdesign].name} · `}${schriftAnzeige(schriftUeberschrift, schriftText)} · ${stile[stil].name} `}
             pfeil
             onAntippen={() => setOffen(true)}
           />

@@ -6,6 +6,7 @@
  */
 import wandHellesHolz from '@/assets/bibliothek/wand-helles-holz.jpg';
 import { STANDARD_BRETT_ART, STANDARD_WAND, standardRegal, type Regal } from '@/domain/regal';
+import { elixierBilder } from '@/theme';
 import type { RegalVariante } from '@/regal/regal';
 import type { EinstellungRepository, RegalRepository } from '@/storage';
 
@@ -34,13 +35,19 @@ export const WAENDE: readonly WandEintrag[] = [
 /** Wand „Fensterhimmel“ (REQ-198): nur im Stil „Fensterplatz“ wählbar und sichtbar. */
 export const WAND_FENSTERHIMMEL: WandEintrag = { id: 'fensterhimmel', name: 'Fensterhimmel', art: 'himmel' };
 
+/**
+ * Wand des Stils „Elixier“ (REQ-206) an der Stelle von „Helles Holz“ und mit derselben ID: Sie gilt ohne neue Wahl für jede
+ * Bibliothek mit der Standardwand, und in anderen Stilen steht dort wieder „Helles Holz“.
+ */
+export const WAND_ALCHEMISTENNISCHE: WandEintrag = { id: STANDARD_WAND, name: 'Alchemistennische', art: 'textur', bild: elixierBilder.wand };
+
 /** Wählbare Wände; im Stil „Fensterplatz“ zusätzlich der Fensterhimmel direkt hinter „Helles Holz“. */
-export const waendeFuer = (fensterplatz: boolean, waende: readonly WandEintrag[] = WAENDE): readonly WandEintrag[] =>
-  fensterplatz ? [waende[0], WAND_FENSTERHIMMEL, ...waende.slice(1)] : waende;
+export const waendeFuer = (fensterplatz: boolean, waende: readonly WandEintrag[] = WAENDE, elixier = false): readonly WandEintrag[] =>
+  elixier ? [WAND_ALCHEMISTENNISCHE, ...waende.slice(1)] : fensterplatz ? [waende[0], WAND_FENSTERHIMMEL, ...waende.slice(1)] : waende;
 
 /** Gezeigte Wand: Der Fensterhimmel erscheint in anderen Stilen als „Helles Holz“, die Wahl bleibt gespeichert. */
-export const wandEintragFuer = (id: string | undefined, fensterplatz: boolean): WandEintrag =>
-  fensterplatz && id === WAND_FENSTERHIMMEL.id ? WAND_FENSTERHIMMEL : wandEintrag(id);
+export const wandEintragFuer = (id: string | undefined, fensterplatz: boolean, elixier = false): WandEintrag =>
+  elixier && wandEintrag(id).id === STANDARD_WAND ? WAND_ALCHEMISTENNISCHE : fensterplatz && id === WAND_FENSTERHIMMEL.id ? WAND_FENSTERHIMMEL : wandEintrag(id);
 
 /** Regalbretter in der Reihenfolge der Auswahl (REQ-147, Varianten wie REQ-125). */
 export const BRETTER: readonly BrettEintrag[] = [
@@ -98,7 +105,7 @@ export async function standardAussehenSpeichern(einstellungen: EinstellungReposi
 }
 
 /** Wert der Zeile „Bibliothek“ im Fenster „Regalbretter“: „Helles Holz · Schlicht“ (REQ-148, AK-1). */
-export const aussehenText = (a: Aussehen, fensterplatz = false): string => `${wandEintragFuer(a.wand, fensterplatz).name} · ${brettEintrag(a.brett).name}`;
+export const aussehenText = (a: Aussehen, fensterplatz = false, elixier = false): string => `${wandEintragFuer(a.wand, fensterplatz, elixier).name} · ${brettEintrag(a.brett).name}`;
 
 /** Regal einer neuen Bibliothek mit dem Standard-Aussehen aus dem Profil (REQ-148). */
 export async function regalFuerNeueBibliothek(listeId: string, einstellungen: EinstellungRepository): Promise<Regal> {

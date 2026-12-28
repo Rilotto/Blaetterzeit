@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { useElixier } from '@/design/designwahl';
 import type { Buch } from '@/domain/buch';
-import { anzeigeProzent, laengsterStreak } from '@/domain/fortschritt';
+import { anzeigeProzent, anzeigeStand, hatSeitenanzahl, laengsterStreak, seiteVon } from '@/domain/fortschritt';
 import { fortschrittFarbe, textstufe, kartenSchatten, abstand, stilRolle } from '@/theme';
 import Flamme from './Flamme';
 import { RAND } from './masse';
@@ -80,19 +81,22 @@ function Teil({ merkmal, oben, text }: { merkmal: string; oben: ReactNode; text:
 /** Statistik-Pille: „Längste Serie“ des Buches (REQ-109), Fortschritt in % und Sitzungen (REQ-026, REQ-027). Ohne Zitat darunter. */
 export default function Statistik({ buch }: Props) {
   // Rekord je Buch (REQ-109): unabhängig von heute, daher nie ausgegraut.
+  // Stil „Elixier“ (REQ-208): Die Prozentzahl steht schon am Brett, hier daher die Seiten.
+  const elixier = useElixier();
+  const alsSeiten = elixier && hatSeitenanzahl(buch);
   const tage = laengsterStreak(buch.sitzungen);
   return (
-    <div data-statistik="" {...stilRolle('eintrag')} style={pilleStil}>
+    <div data-statistik="" {...(elixier ? { 'data-pergament': '' } : {})} {...stilRolle('eintrag')} style={pilleStil}>
       <Teil merkmal="data-streak" oben={<Flamme zahl={tage} />} text="Längste Serie" />
       <div data-trennlinie="" aria-hidden="true" style={trennlinieStil} />
       <Teil
         merkmal="data-prozent"
         oben={
           <span data-statistik-zahl="" style={zahlStil}>
-            {`${anzeigeProzent(buch)} %`}
+            {alsSeiten ? seiteVon(anzeigeStand(buch)) : `${anzeigeProzent(buch)} %`}
           </span>
         }
-        text="gelesen"
+        text={alsSeiten ? `von ${buch.seitenanzahl} Seiten` : 'gelesen'}
       />
       <div data-trennlinie="" aria-hidden="true" style={trennlinieStil} />
       <Teil

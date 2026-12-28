@@ -34,11 +34,11 @@ export default function AbschnittAlleBuecher({ buecher, frontcover, onBuchAntipp
         </button>
       </div>
       {auswahl === undefined ? null : auswahl.length === 0 ? (
-        <Fensterbank>
+        <Fensterbank variante={2}>
           <LeereListePlatzhalter text={platzhaltertext} />
         </Fensterbank>
       ) : (
-        <Fensterbank>
+        <Fensterbank variante={2}>
           <ul aria-label={titel} style={buchreiheStil}>
             {auswahl.map((b) => (
               <Bucheintrag key={b.id} buch={b} cover={frontcover?.[b.id] ?? b.cover} onAntippen={onBuchAntippen} />

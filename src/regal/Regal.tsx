@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
-import { holzFarbe, startFarbe, textstufe } from '@/theme';
+import { useElixier } from '@/design/designwahl';
+import { elixierBilder, holzFarbe, startFarbe, textstufe } from '@/theme';
 import { buchForm, buchFormAttr } from '@/components/coverFlaeche';
 import type { RegalBuch, RegalVariante } from './regal';
 
@@ -26,6 +27,13 @@ const BRETT_RUNDUNG = 4;
 
 /** Walnussbrett: Oberkante, Brett und Maserung; waagerecht gestreckt auf die volle Breite. */
 export function Brett({ hoehe }: { hoehe: number }) {
+  // Stil „Elixier“ (REQ-206): gealtertes Brett mit Moos; Oberkante und Dicke liegen an derselben Stelle.
+  if (useElixier())
+    return (
+      <div data-regal-brett="" aria-hidden="true" style={{ position: 'relative', height: hoehe }}>
+        <div style={{ position: 'absolute', left: -4, right: -4, top: -0.75 * hoehe, height: 2.35 * hoehe, zIndex: -1, backgroundImage: `url("${elixierBilder.brett1}")`, backgroundSize: '100% 100%' }} />
+      </div>
+    );
   return (
     <svg
       data-regal-brett=""

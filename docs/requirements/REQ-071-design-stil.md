@@ -1,6 +1,6 @@
 ---
 id: REQ-071
-titel: Fenster „Design“ – dritte Pille „Stil“ mit „Klassisch“ und „Fensterplatz“
+titel: Fenster „Design“ – dritte Pille „Stil“ mit „Klassisch“, „Fensterplatz“ und „Elixier“
 status: Implementiert
 prioritaet: Should
 art: funktional
@@ -23,10 +23,11 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 **Pille und Liste**
 - Das System muss die Umschaltpille im Fenster „Design“ (REQ-067) um eine dritte Pille „Stil“ erweitern, Reihenfolge „Farben | Schriftart | Stil“.
 - Wenn „Stil“ aktiv ist, muss das System darunter die Liste der Stile anzeigen.
-- Das System muss Stile an genau einer zentralen Stelle definieren und „Klassisch“ und „Fensterplatz“ (REQ-198) in dieser Reihenfolge bereitstellen.
+- Das System muss Stile an genau einer zentralen Stelle definieren und „Klassisch“, „Fensterplatz“ (REQ-198) und „Elixier“ (REQ-204) in dieser Reihenfolge bereitstellen.
 - Das System muss je Stil eine Zeile darstellen: links eine Mini-Skizze im jeweiligen Stil und in den aktuellen Farben (Filterreihe, Bucheintrag mit Cover und Fortschrittsbalken), rechts den Namen und darunter einen kurzen kursiven Satz:
   - „Klassisch“: „Karten, Pillen, weiche Schatten“
   - „Fensterplatz“: siehe REQ-198
+  - „Elixier“: siehe REQ-204
 - Das System muss beim aktiven Stil ein Häkchen darstellen und bei allen anderen einen leeren Kreis.
 
 **Wirkung und Speicherung**
@@ -52,7 +53,7 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 ### AK-2 Liste der Stile
 - **Gegeben** „Stil“ ist aktiv
 - **Wenn** der Nutzer die Liste betrachtet
-- **Dann** stehen dort „Klassisch“ mit „Karten, Pillen, weiche Schatten“ (kursiv) und „Fensterplatz“ (REQ-198), je mit Mini-Skizze links
+- **Dann** stehen dort „Klassisch“ mit „Karten, Pillen, weiche Schatten“ (kursiv), „Fensterplatz“ (REQ-198) und „Elixier“ (REQ-204), je mit Mini-Skizze links
 - **Und** der aktive Stil trägt ein Häkchen, die anderen einen leeren Kreis
 
 ### AK-3 Standard „Klassisch“ unverändert
@@ -119,3 +120,4 @@ Erweitert REQ-067 (Fenster „Design“) und REQ-066 (Zeile „Design“). Name 
 | 2026-12-09 | Mini-Änderung Sprint 17 (REQ-158, REQ-160): Farbdesign-Namen „Pergament“/„Salbeigarten“ in Beispiel und AK; der Stil „Klassisch“ behält seinen Namen. Status unverändert | Anforderungsmanager |
 | 2026-12-27 | 0.19.0: dritter Stil „Fensterplatz“ (REQ-198), Liste und AK-2 ergänzt. Status unverändert | Scrum Master |
 | 2026-12-27 | CEO (wörtlich): „lösche bitte komplett den Stil Feuilleton. Wenn jemand des Stil asugewählt hat, soll der klassische Stil angezeigt werden nach dem update.“ Regeln F1–F8 und AK-7, -8, -9, -11, -12 entfallen, neu AK-13; Datei umbenannt | Scrum Master |
+| 2026-12-28 | Dritter Stil „Elixier“ (REQ-204) | Scrum Master |
