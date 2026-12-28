@@ -7,7 +7,7 @@ import { HINTERGRUND_BEREICH } from '@/profil/hintergrundbild';
 import { APP_VERSION } from '@/plattform/version';
 import { InMemoryEinstellungRepository } from '@/storage';
 import { InMemoryImageStore } from '@/storage/InMemoryImageStore';
-import { elixierWerte, farbdesigns } from '@/theme';
+import { elixierWerte, farbdesigns, rubrikFarbe, stilRegeln } from '@/theme';
 import { oeffneDesign, q, starte, tippe, variable, W, wurzel } from './fensterplatzHilfen';
 
 beforeEach(() => localStorage.clear());
@@ -68,5 +68,20 @@ describe('REQ-204 Stil „Elixier“', () => {
     await vi.waitFor(() => expect(q('[data-hintergrundbild]')).not.toBeNull(), W);
     expect(wurzel().dataset.stil).toBe('elixier');
     expect(q('[data-elixier-mauer]')).toBeNull();
+  });
+
+  it('[REQ-204/AK-5] Knopfregeln greifen in der App, aber nicht im Update-Fenster', () => {
+    const regel = stilRegeln().split('}\n').find((r) => r.includes('[data-stil="elixier"]') && r.includes('[role="button"]:is('))!;
+    const auswahl = regel.slice(0, regel.lastIndexOf('{'));
+    render(
+      <div data-stil="elixier">
+        <button data-app-knopf="" style={{ backgroundColor: rubrikFarbe('primaer') }} />
+        <div data-update-fenster="">
+          <button data-update-knopf="" style={{ backgroundColor: rubrikFarbe('primaer') }} />
+        </div>
+      </div>,
+    );
+    expect(q('[data-app-knopf]')!.matches(auswahl)).toBe(true);
+    expect(q('[data-update-knopf]')!.matches(auswahl)).toBe(false);
   });
 });

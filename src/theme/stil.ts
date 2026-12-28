@@ -181,6 +181,8 @@ const elixierZusatz = (): string => {
   const s = '[data-stil="elixier"]';
   // Beide Schreibweisen des Hintergrunds in den Inline-Stilen.
   const inPrimaer = `:is([style*="background-color: ${rubrikFarbe('primaer')}"], [style*="background: ${rubrikFarbe('primaer')}"])`;
+  // Das Update-Fenster behält sein Aussehen „Pergament“ (REQ-165).
+  const knopfwahl = 'button:not([data-update-fenster] *)';
   const inHintergrund = `[style*="background-color: ${rubrikFarbe('hintergrund')}"]`;
   const folie: Deklarationen = {
     'font-family': schreibschrift,
@@ -220,11 +222,11 @@ const elixierZusatz = (): string => {
     block([`${s} [data-buchdetails-titel]`], { 'font-family': ueberschriftSchrift, 'font-size': `calc(${schriftgroesse('seite')} * 1.1 * var(--bz-ueberschrift-faktor))` }),
     block([`${s} [data-stil-rolle~="blatt"]:not([data-update-fenster]) h2`], { 'font-family': ueberschriftSchrift, 'font-weight': '400' }),
     // Knöpfe: gefüllte Flächen in „Primär“ werden dunkel mit Goldlinie; ihre Schrift und Symbole golden.
-    block([`${s} button${inPrimaer}`, `${s} [role="button"]${inPrimaer}`, `${s} button[aria-pressed="true"][data-stil-rolle~="reiter"]:not([data-kachel])`, `${s} [data-modus][aria-pressed="true"]`], knopfAktiv),
+    block([`${s} ${knopfwahl}${inPrimaer}`, `${s} [role="button"]${inPrimaer}`, `${s} button[aria-pressed="true"][data-stil-rolle~="reiter"]:not([data-kachel])`, `${s} [data-modus][aria-pressed="true"]`], knopfAktiv),
     block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"]`], { color: rubrikFarbe('primaer') }),
     block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"] ${inHintergrund}`], { 'background-color': rubrikFarbe('primaer') }),
-    block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"] svg`, `${s} button${inPrimaer} svg`], { color: rubrikFarbe('primaer') }),
-    block([`${s} button${inPrimaer} ${inHintergrund}`], { 'background-color': rubrikFarbe('primaer') }),
+    block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"] svg`, `${s} ${knopfwahl}${inPrimaer} svg`], { color: rubrikFarbe('primaer') }),
+    block([`${s} ${knopfwahl}${inPrimaer} ${inHintergrund}`], { 'background-color': rubrikFarbe('primaer') }),
     block([`${s} [data-filter]:not([aria-pressed="true"])`], knopf),
     block([`${s} header > div > button[style*="background-color"]:not(${inPrimaer})`], { ...knopf, border: 'none' }),
     // Blätter, Fenster und Menüs: dichte dunkle Fläche mit Goldkante. Das Update-Fenster bleibt Pergament.

@@ -51,6 +51,11 @@ Quelle: Konzeptbilder „Elixier“ und Entscheidungen des CEO im Chat am 2026-1
 - **Wenn** „Elixier“ aktiv ist
 - **Dann** steht das eigene Bild statt der Mauer hinter den Seiten
 
+### AK-5 Update-Fenster
+- **Gegeben** „Elixier“ ist aktiv und eine Version wurde noch nicht gesehen
+- **Wenn** das Update-Fenster erscheint
+- **Dann** behält sein Knopf „Alles klar“ die Farben von „Pergament“
+
 ## Abgrenzung (nicht Teil dieses REQ)
 
 - Szenen nach Tageszeit.
