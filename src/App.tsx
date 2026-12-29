@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { NavigationsWaechter } from '@/bibliothek/BibliothekRegal';
 import UpdateHinweis from '@/aenderungen/UpdateHinweis';
 import { einstellungsstandLesen, type Einstellungsstand } from '@/aenderungen/updatePruefen';
-import { DesignAnbieter, designFarbVariablen, designVariablen, useDesign, type Designwahl } from '@/design/designwahl';
+import { Efeurahmen, Mauer } from '@/elixier/Hintergrund';
+import { DesignAnbieter, designFarbVariablen, designVariablen, useDesign, useElixier, type Designwahl } from '@/design/designwahl';
 import { sammelbibliothekEinrichten } from '@/bibliothek/sammelbibliothek';
 import { verwaisteZugehoerigkeitenEntfernen } from '@/buchdetails/buchLoeschen';
 import { figurenAbgleichen, figurenBilderAufraeumen } from '@/figuren/figurenSpeicher';
@@ -175,6 +176,7 @@ interface InhaltProps {
 function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProps) {
   const hz = useHintergrundZustand(hintergrund);
   const bild = aktivesBild(hz);
+  const elixier = useElixier();
   const [aktiv, setAktiv] = useState<MenuePunktId>(startMenuePunkt);
   // Jedes Antippen eines Menüpunkts ruft dessen Seite neu auf – auch den bereits aktiven
   // (z. B. „Bücher“ aus den Buchdetails zurück zu „Deine Bücher“, REQ-013 AK-7).
@@ -201,10 +203,13 @@ function AppInhalt({ hintergrund, einstellungen, einstellungsstand }: InhaltProp
         <div data-hintergrundbild="" aria-hidden="true" style={bildEbeneStil(bild)}>
           <div data-hintergrund-abdeckung="" data-abdeckung={String(hz.abdeckung)} style={abdeckungStil(hz.abdeckung)} />
         </div>
+      ) : elixier ? (
+        <Mauer />
       ) : null}
-      <main style={inhaltStil(bild !== undefined)}>
+      <main style={inhaltStil(elixier || bild !== undefined)}>
         <Ansicht key={aufruf} ziel={ziel} navigieren={auswaehlen} navigationAbfangen={navigationAbfangen} />
       </main>
+      {elixier ? <Efeurahmen /> : null}
       <Hauptnavigation aktiv={aktiv} onAuswahl={(id) => auswaehlen(id)} />
       <UpdateHinweis einstellungen={einstellungen} stand={einstellungsstand} />
     </Wurzel>

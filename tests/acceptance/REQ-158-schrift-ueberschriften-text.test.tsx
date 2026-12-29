@@ -232,8 +232,8 @@ describe('REQ-158 Schrift für Überschriften und Text', () => {
       }
     });
 
-    it('[REQ-158/AK-1] zentrale Definition enthält genau die fünf Schriften', () => {
-      expect(Object.values(schriften).map((s) => s.name).sort()).toEqual([...UEBERSCHRIFT_LISTE].sort());
+    it('[REQ-158/AK-1] zentrale Definition enthält genau die fünf Schriften und die Überschriften von „Elixier“', () => {
+      expect(Object.values(schriften).map((s) => s.name).sort()).toEqual([...UEBERSCHRIFT_LISTE, 'IM Fell English'].sort());
       for (const s of Object.values(schriften)) expect(s.folge, s.name).toMatch(/(serif|sans-serif|cursive|monospace|system-ui)\s*$/);
     });
   });

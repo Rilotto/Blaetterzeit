@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { coverBreite, coverFlaecheStil } from '@/components/coverFlaeche';
-import { listenDerArt, type Liste, type ListenArt } from '@/domain/listen';
+import type { Buch } from '@/domain/buch';
+import { useElixier } from '@/design/designwahl';
+import { listenDerArt, type Liste, type ListenArt, type Zugehoerigkeit } from '@/domain/listen';
+import { Glocken, Schubladen } from '@/elixier/Listen';
 import Fensterbank from '@/fensterplatz/Fensterbank';
 import { buecherFarbe, stilRolle, ueberschriftAttr } from '@/theme';
 import { alleAnsehenStil, buchreiheStil } from './AbschnittNochZuLesen';
@@ -15,6 +18,10 @@ interface Props {
   listen: Liste[] | undefined;
   /** Listenbilder je Listen-ID (REQ-100): an Stelle des Cover-Platzhalters. */
   listenbilder?: Record<string, string>;
+  /** Zugehörigkeiten, Bücher und Frontcover: nur für den Stil „Elixier“ (REQ-206). */
+  zug?: readonly Zugehoerigkeit[];
+  buecher?: readonly Buch[];
+  frontcover?: Record<string, string>;
   /** „Alle ansehen ›“: Listenübersicht der Art (REQ-097, AK-10). */
   onAlleAnsehen: () => void;
   /** Liste angetippt: direkt die geöffnete Liste (REQ-097, AK-8). */
@@ -50,7 +57,9 @@ const nameStil: CSSProperties = {
  * „Alle ansehen ›“; mit Listen je Liste ein Cover-Platzhalter mit dem Namen an der Titelstelle (A–Z, horizontale
  * Reihe wie „Noch zu lesen“); ohne Listen der bisherige Platzhalter ohne Funktion.
  */
-export default function AbschnittListen({ art, listen, listenbilder, onAlleAnsehen, onListeAntippen }: Props) {
+export default function AbschnittListen({ art, listen, listenbilder, zug = [], buecher = [], frontcover = {}, onAlleAnsehen, onListeAntippen }: Props) {
+  const elixier = useElixier();
+  const Elixierliste = art === 'saga' ? Glocken : Schubladen;
   const konf = art === 'saga' ? abschnittKonfiguration.sagas : abschnittKonfiguration.sammlungen;
   // Solange die Listen laden, steht der Platzhalter (wie ohne Listen, REQ-012).
   const eigene = listenDerArt(listen ?? [], art);
@@ -62,26 +71,30 @@ export default function AbschnittListen({ art, listen, listenbilder, onAlleAnseh
           Alle ansehen ›
         </button>
       </div>
-      <Fensterbank>
-        {eigene.length === 0 ? (
-          <PlatzhalterInhalt platzhaltertext={konf.platzhaltertext} />
-        ) : (
-          <ul aria-label={konf.titel} style={buchreiheStil}>
-            {eigene.map((l) => (
-              <li key={l.id} data-listeneintrag={l.id} style={eintragStil} onClick={() => onListeAntippen(l)}>
-                {listenbilder?.[l.id] ? (
-                  <img data-listenbild={l.id} src={listenbilder[l.id]} alt="" {...stilRolle('cover')} style={bildStil} />
-                ) : (
-                  <CoverPlatzhalter />
-                )}
-                <p data-listentitel="" {...stilRolle('buchtitel')} style={nameStil}>
-                  {l.name}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Fensterbank>
+      {elixier && eigene.length > 0 ? (
+        <Elixierliste titel={konf.titel} listen={eigene} zug={zug} buecher={buecher} frontcover={frontcover} listenbilder={listenbilder ?? {}} onAntippen={onListeAntippen} />
+      ) : (
+        <Fensterbank>
+          {eigene.length === 0 ? (
+            <PlatzhalterInhalt platzhaltertext={konf.platzhaltertext} />
+          ) : (
+            <ul aria-label={konf.titel} style={buchreiheStil}>
+              {eigene.map((l) => (
+                <li key={l.id} data-listeneintrag={l.id} style={eintragStil} onClick={() => onListeAntippen(l)}>
+                  {listenbilder?.[l.id] ? (
+                    <img data-listenbild={l.id} src={listenbilder[l.id]} alt="" {...stilRolle('cover')} style={bildStil} />
+                  ) : (
+                    <CoverPlatzhalter />
+                  )}
+                  <p data-listentitel="" {...stilRolle('buchtitel')} style={nameStil}>
+                    {l.name}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Fensterbank>
+      )}
     </section>
   );
 }

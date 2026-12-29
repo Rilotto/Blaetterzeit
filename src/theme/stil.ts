@@ -9,11 +9,12 @@
 // (`data-stil-skizze`, `data-skizze-rolle`), damit die Skizze „Klassisch“ unabhängig vom App-Stil bleibt.
 
 import { brettVerlauf, rubrikFarbe } from './farben';
+import { elixierBilder as b, elixierFarben as e, goldfolie } from './elixier';
 import { szenenFarbe } from './fensterplatz';
-import { ueberschriftSchrift } from './schrift';
+import { schreibschrift, ueberschriftSchrift } from './schrift';
 import { schriftgroesse } from './typografie';
 
-export type StilId = 'klassisch' | 'fensterplatz';
+export type StilId = 'klassisch' | 'fensterplatz' | 'elixier';
 
 export interface Stil {
   /** Anzeigename in der Stil-Liste. */
@@ -26,10 +27,11 @@ export interface Stil {
 export const stile: Record<StilId, Stil> = {
   klassisch: { name: 'Klassisch', satz: 'Karten, Pillen, weiche Schatten' },
   fensterplatz: { name: 'Fensterplatz', satz: 'Fenster, Kerzen und ein Himmel, der mit dem Tag geht' },
+  elixier: { name: 'Elixier', satz: 'Alte Steine, Efeu und Elixiere im Kerzenlicht' },
 };
 
 /** Reihenfolge in der Stil-Liste (REQ-071). */
-export const stilReihenfolge: readonly StilId[] = ['klassisch', 'fensterplatz'];
+export const stilReihenfolge: readonly StilId[] = ['klassisch', 'fensterplatz', 'elixier'];
 
 /** Stil ohne Nutzerwahl (REQ-071 AK-3). */
 export const standardStil: StilId = 'klassisch';
@@ -108,6 +110,12 @@ const fensterplatzZusatz = (): string => {
       'padding-left': '0',
       'padding-right': '0',
     }),
+    block([`${s} [data-pergament] [data-kachel]`], { 'background-color': 'transparent', 'border-color': 'transparent', 'box-shadow': 'none', color: e.tinte }),
+    block([`${s} [data-pergament] [data-kachel][aria-pressed="true"]`], { 'background-color': e.tinteFlaeche, 'box-shadow': `inset 0 0 0 1px ${e.tinteLinie}` }),
+    // Bibliothek: Bücher ohne Foto des Rückens in Leder mit goldener Schrift.
+    block([`${s} [data-regal-buch]`], { '--bz-farbe-primaer': e.leder, '--bz-farbe-hintergrund': e.lederschrift }),
+    // Der Setzkasten ist selbst die Karte.
+    block([`${s} [data-kalender-karte]:not([data-kalender-karte="jahr"])`], { 'background-color': 'transparent', 'box-shadow': 'none', padding: '0' }),
     block([`${s} [data-statistik-karte]`, `${s} [data-start-abschnitt] > [data-stil-rolle~="karte"]`], { 'padding-top': '0', 'padding-bottom': '0' }),
     block([`${s} [data-abschnitt] [data-ueberschrift]`], { color: rubrikFarbe('dunkelbraun') }),
     block([`${s} [data-filter][aria-pressed="true"]`], { 'background-color': rubrikFarbe('primaer') }),
@@ -148,10 +156,125 @@ const fensterplatzZusatz = (): string => {
   ].join('\n');
 };
 
+/** Dezenter Knopf: dunkel mit feiner Goldlinie; aktiv nur etwas wärmer (CEO 2026-12-28). */
+const knopf: Deklarationen = { 'background-color': e.flaeche, color: rubrikFarbe('dunkelbraun'), 'box-shadow': `inset 0 0 0 1px ${rubrikFarbe('sekundaer')}` };
+const knopfAktiv: Deklarationen = { 'background-color': e.knopf, color: rubrikFarbe('primaer'), 'box-shadow': `inset 0 0 0 1px ${e.goldlinie}` };
+
+/**
+ * Stil „Elixier“ (REQ-204): dunkle, leicht durchscheinende Flächen mit feiner Goldlinie vor der Steinmauer. Die Szenen
+ * stehen in src/elixier/ und werden nur in diesem Stil gezeigt.
+ */
+function elixierRegeln(): Regel[] {
+  return [
+    // `isolation`: Bretter liegen hinter den Büchern, aber vor der Fläche ihrer Karte.
+    { rolle: 'karte', deklarationen: { isolation: 'isolate', 'background-color': e.flaeche, 'border-color': 'transparent', 'box-shadow': `inset 0 0 0 1px ${rubrikFarbe('sekundaer')}, 0 6px 18px ${e.schleier}80` } },
+    { rolle: 'leiste', deklarationen: knopf },
+    { rolle: 'leistenpille', deklarationen: knopfAktiv },
+    { rolle: 'chip', deklarationen: knopfAktiv },
+    { rolle: 'navigation', deklarationen: { position: 'relative', 'background-color': e.flaecheDicht, 'box-shadow': `inset 0 1px 0 ${rubrikFarbe('sekundaer')}, 0 -8px 22px ${e.schleier}99` } },
+    { rolle: 'navmarke', deklarationen: { 'background-color': 'transparent' } },
+  ];
+}
+
+/** Zusätzliche Regeln des Stils „Elixier“, app-weit. */
+const elixierZusatz = (): string => {
+  const s = '[data-stil="elixier"]';
+  // Beide Schreibweisen des Hintergrunds in den Inline-Stilen.
+  const inPrimaer = `:is([style*="background-color: ${rubrikFarbe('primaer')}"], [style*="background: ${rubrikFarbe('primaer')}"])`;
+  // Das Update-Fenster behält sein Aussehen „Pergament“ (REQ-165).
+  const knopfwahl = 'button:not([data-update-fenster] *)';
+  const inHintergrund = `[style*="background-color: ${rubrikFarbe('hintergrund')}"]`;
+  const folie: Deklarationen = {
+    'font-family': schreibschrift,
+    'font-weight': '400',
+    'font-size': `calc(${schriftgroesse('seite')} * var(--bz-schreibschrift-faktor))`,
+    'line-height': '1.15',
+    'text-transform': 'none',
+    'letter-spacing': 'normal',
+  };
+  return [
+    block([`${s} main`], { 'text-shadow': e.textschatten }),
+    // Auf Flächen, Blättern, Pergament und Messing ist kein Schein hinter dem Text nötig.
+    block([`${s} [data-stil-rolle~="blatt"]`, `${s} [role="dialog"]`, `${s} [role="menu"]`, `${s} [data-pergament]`, `${s} [data-bibliothek-flaeche]`], { 'text-shadow': 'none' }),
+    // Schreibschrift mit Goldfolie für Gruß und Seitentitel.
+    block([`${s} [data-stil-rolle~="seitentitel"]`, `${s} [data-schreibschrift]`], {
+      ...folie,
+      color: 'transparent',
+      background: goldfolie,
+      '-webkit-background-clip': 'text',
+      'background-clip': 'text',
+      'text-shadow': 'none',
+      filter: `drop-shadow(0 2px 2px ${e.schleier}) drop-shadow(0 0 9px ${e.schleier})`,
+      'padding-right': '.12em',
+    }),
+    block([`${s} [data-tintenschrift]`], { 'font-family': schreibschrift, 'font-size': `calc(${schriftgroesse('seite')} * var(--bz-schreibschrift-faktor) * 1.05)`, 'text-transform': 'none' }),
+    block([`${s} [data-kapitaelchen]`], { 'font-family': ueberschriftSchrift, 'font-weight': '400' }),
+    // Überschriften in Kapitälchen und warmem Weiß.
+    block([`${s} [data-start-abschnitt] [data-ueberschrift]`, `${s} [data-zitat-titel]`, `${s} [data-profil-ueberschrift]`, `${s} [data-abschnitt] [data-ueberschrift]`, `${s} [data-abschnitt-ueberschrift]`], {
+      'font-family': ueberschriftSchrift,
+      'font-size': `calc(${schriftgroesse('abschnitt')} * 1.08)`,
+      'font-weight': '400',
+      'text-transform': 'none',
+      'letter-spacing': '.01em',
+      color: rubrikFarbe('dunkelbraun'),
+    }),
+    block([`${s} [data-ueberschrift]`], { 'font-weight': '400' }),
+    block([`${s} [data-buchdetails-titel]`], { 'font-family': ueberschriftSchrift, 'font-size': `calc(${schriftgroesse('seite')} * 1.1 * var(--bz-ueberschrift-faktor))` }),
+    block([`${s} [data-stil-rolle~="blatt"]:not([data-update-fenster]) h2`], { 'font-family': ueberschriftSchrift, 'font-weight': '400' }),
+    // Knöpfe: gefüllte Flächen in „Primär“ werden dunkel mit Goldlinie; ihre Schrift und Symbole golden.
+    block([`${s} ${knopfwahl}${inPrimaer}`, `${s} [role="button"]${inPrimaer}`, `${s} button[aria-pressed="true"][data-stil-rolle~="reiter"]:not([data-kachel])`, `${s} [data-modus][aria-pressed="true"]`], knopfAktiv),
+    block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"]`], { color: rubrikFarbe('primaer') }),
+    block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"] ${inHintergrund}`], { 'background-color': rubrikFarbe('primaer') }),
+    block([`${s} [data-stil-rolle~="reiter"][aria-selected="true"] svg`, `${s} ${knopfwahl}${inPrimaer} svg`], { color: rubrikFarbe('primaer') }),
+    block([`${s} ${knopfwahl}${inPrimaer} ${inHintergrund}`], { 'background-color': rubrikFarbe('primaer') }),
+    block([`${s} [data-filter]:not([aria-pressed="true"])`], knopf),
+    block([`${s} header > div > button[style*="background-color"]:not(${inPrimaer})`], { ...knopf, border: 'none' }),
+    // Blätter, Fenster und Menüs: dichte dunkle Fläche mit Goldkante. Das Update-Fenster bleibt Pergament.
+    block([`${s} [data-stil-rolle~="blatt"]:not([data-update-fenster])`], { 'background-color': rubrikFarbe('hintergrund'), 'backdrop-filter': 'none', 'box-shadow': `inset 0 1px 0 ${e.goldlinie}, 0 -8px 30px ${e.schleier}` }),
+    block([`${s} [role="menu"][data-stil-rolle~="blatt"]`], { 'box-shadow': `inset 0 0 0 1px ${e.goldlinie}, 0 10px 30px ${e.schleier}` }),
+    // Kennzahlen, Statistik und Zitat stehen auf Pergament, mit Tinte geschrieben.
+    block([`${s} [data-pergament]`], {
+      'background-color': 'transparent',
+      'box-shadow': 'none',
+      border: '14px solid transparent',
+      'border-image': `url("${b.pergament}") 42 fill / 14px / 5px stretch`,
+      'border-radius': '0',
+      color: e.tinte,
+      '--bz-farbe-dunkelbraun': e.tinte,
+      '--bz-farbe-tertiaer': e.tinte,
+      '--bz-farbe-primaer': e.tinte,
+      '--bz-farbe-sekundaer': e.tinteLinie,
+      '--bz-farbe-ghostframe': e.tinteLinie,
+      '--bz-farbe-ghost': e.tinteFlaeche,
+    }),
+    block([`${s} [data-pergament] [data-kachel]`], { 'background-color': 'transparent', 'border-color': 'transparent', 'box-shadow': 'none', color: e.tinte }),
+    block([`${s} [data-pergament] [data-kachel][aria-pressed="true"]`], { 'background-color': e.tinteFlaeche, 'box-shadow': `inset 0 0 0 1px ${e.tinteLinie}` }),
+    // Bibliothek: Bücher ohne Foto des Rückens in Leder mit goldener Schrift.
+    block([`${s} [data-regal-buch]`], { '--bz-farbe-primaer': e.leder, '--bz-farbe-hintergrund': e.lederschrift }),
+    // Der Setzkasten ist selbst die Karte.
+    block([`${s} [data-kalender-karte]:not([data-kalender-karte="jahr"])`], { 'background-color': 'transparent', 'box-shadow': 'none', padding: '0' }),
+    block([`${s} [data-statistik-karte]`, `${s} [data-start-abschnitt="woche"] > [data-stil-rolle~="karte"]`], { 'background-color': 'transparent', 'box-shadow': 'none', padding: '0' }),
+    // Titel stehen unter dem Brett (src/elixier/Kerzenregal.tsx).
+    block([`${s} [data-kerzenregal-inhalt] [data-buchtitel]`, `${s} [data-kerzenregal-inhalt] [data-platzhaltertext]`], { 'margin-top': '34px' }),
+    block([`${s} [data-listenkarte]`], { 'background-color': e.flaeche, 'box-shadow': `inset 0 0 0 1px ${rubrikFarbe('sekundaer')}` }),
+    block([`${s} [data-kalender-tag][data-stil-rolle~="karte"]`], { 'background-color': e.flaeche }),
+    block([`${s} [data-bingo-feld]`, `${s} [data-bingo-vorschau]`], { 'border-radius': '4px' }),
+    // Jahreskalender: Tage ohne Lesen müssen sich von der dunklen Karte abheben.
+    block([`${s} [data-jahreskalender]`], { '--bz-farbe-ghost': `color-mix(in srgb, ${rubrikFarbe('sekundaer')} 42%, transparent)`, '--bz-farbe-ghostframe': `color-mix(in srgb, ${rubrikFarbe('sekundaer')} 42%, transparent)` }),
+    block([`${s} [data-vorschau-filter]:first-child`], knopfAktiv),
+    block([`${s} [aria-label="Fortschrittsmodus"]`], knopf),
+    block([`${s} [aria-label="Fortschrittsmodus"] button:not([aria-pressed="true"])`], { 'background-color': 'transparent' }),
+    // Dunkles Schmiedeeisen hebt sich sonst nicht von der Mauer ab.
+    block([`${s} [data-regal-winkel]`], { filter: 'brightness(1.9) sepia(.6)' }),
+    block([`${s} [data-stil-rolle~="navigation"] button`], { 'white-space': 'nowrap' }),
+  ].join('\n');
+};
+
 /** Regeln je Stil; „Klassisch“ hat keine (bisheriges Aussehen aus den Inline-Stilen, REQ-071 AK-3). */
 const regelnJeStil: Record<StilId, () => Regel[]> = {
   klassisch: () => [],
   fensterplatz: fensterplatzRegeln,
+  elixier: elixierRegeln,
 };
 
 const block = (selektoren: string[], d: Deklarationen): string =>
@@ -167,6 +290,6 @@ function selektoren(stil: StilId, r: Regel): string[] {
 export function stilRegeln(): string {
   return stilReihenfolge
     .flatMap((stil) => regelnJeStil[stil]().map((r) => block(selektoren(stil, r), r.deklarationen)))
-    .concat(fensterplatzZusatz())
+    .concat(fensterplatzZusatz(), elixierZusatz())
     .join('\n');
 }

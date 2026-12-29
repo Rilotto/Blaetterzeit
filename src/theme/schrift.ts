@@ -13,7 +13,7 @@
 import type { CSSProperties } from 'react';
 import { labelSperrung, schriftgroesse, textstufe, type Schriftstufe } from './typografie';
 
-export type SchriftId = 'system' | 'fraunces' | 'greatvibes' | 'worksans' | 'ebgaramond';
+export type SchriftId = 'system' | 'fraunces' | 'greatvibes' | 'worksans' | 'ebgaramond' | 'imfell';
 
 /** Bereich einer Schriftwahl (REQ-158). */
 export type SchriftBereich = 'ueberschrift' | 'text';
@@ -36,10 +36,19 @@ export const schriften: Record<SchriftId, Schrift> = {
   greatvibes: { name: 'Great Vibes', folge: "'Great Vibes', cursive", ueberschriftFaktor: 1.7, ohneVersalien: true },
   worksans: { name: 'Work Sans', folge: "'Work Sans Variable', 'Work Sans', sans-serif", ueberschriftFaktor: 1 },
   ebgaramond: { name: 'EB Garamond', folge: "'EB Garamond Variable', 'EB Garamond', Garamond, serif", ueberschriftFaktor: 1 },
+  // Überschriften des Stils „Elixier“ (REQ-204); nur dort in der Liste.
+  imfell: { name: 'IM Fell English', folge: "'IM Fell English SC', 'EB Garamond Variable', Garamond, serif", ueberschriftFaktor: 1.12, ohneVersalien: true },
 };
 
 /** Alle Schriften in Listenreihenfolge (REQ-158). */
 export const schriftReihenfolge: readonly SchriftId[] = ['system', 'fraunces', 'greatvibes', 'worksans', 'ebgaramond'];
+
+/** Überschriften-Schrift des Stils „Elixier“ (REQ-204). */
+export const ELIXIER_UEBERSCHRIFT: SchriftId = 'imfell';
+
+/** Schriftliste im Fenster „Design“: im Stil „Elixier“ oder nach seiner Wahl kommt dessen Schrift dazu (REQ-204). */
+export const schriftenZurWahl = (bereich: SchriftBereich, elixier: boolean, aktiv: SchriftId): readonly SchriftId[] =>
+  bereich === 'ueberschrift' && (elixier || aktiv === ELIXIER_UEBERSCHRIFT) ? [ELIXIER_UEBERSCHRIFT, ...schriftenJeBereich.ueberschrift] : schriftenJeBereich[bereich];
 
 /** Wählbare Schriften je Bereich in Listenreihenfolge (REQ-158 AK-1); Great Vibes nur für Überschriften. */
 export const schriftenJeBereich: Record<SchriftBereich, readonly SchriftId[]> = {
@@ -57,11 +66,11 @@ export const schriftBereiche: readonly { id: SchriftBereich; name: string }[] = 
 export const standardSchrift: SchriftId = 'system';
 
 export const istSchriftId = (wert: unknown): wert is SchriftId =>
-  typeof wert === 'string' && (schriftReihenfolge as readonly string[]).includes(wert);
+  typeof wert === 'string' && Object.hasOwn(schriften, wert);
 
 /** Ist `wert` eine im Bereich wählbare Schrift? */
 export const istSchriftFuer = (bereich: SchriftBereich, wert: unknown): wert is SchriftId =>
-  istSchriftId(wert) && schriftenJeBereich[bereich].includes(wert);
+  istSchriftId(wert) && (schriftenJeBereich[bereich].includes(wert) || (bereich === 'ueberschrift' && wert === ELIXIER_UEBERSCHRIFT));
 
 /**
  * Migration der Schriftwahl aus 0.16.x (eine Schrift für alles, Einstellung „schrift“) beim Update (REQ-158 AK-3):
@@ -99,13 +108,24 @@ export const ueberschriftSchrift = `var(${ueberschriftVariable})`;
  */
 export const zahlSchrift = `var(${zahlSchriftVariable})`;
 
+/** Ersatz für Schriften, deren Ziffern schlecht lesbar sind. */
+const ZAHLEN_ERSATZ: Partial<Record<SchriftId, SchriftId>> = { greatvibes: 'fraunces', imfell: 'ebgaramond' };
+
+/** Schreibschrift für Gruß und Seitentitel im Stil „Elixier“ (REQ-204); mit eigener Schriftwahl gilt diese. */
+const schreibschriftVariable = '--bz-schreibschrift';
+export const schreibschrift = `var(${schreibschriftVariable})`;
+export const schreibschriftVariablen = (ueberschrift: SchriftId): Record<string, string> => ({
+  [schreibschriftVariable]: ueberschrift === ELIXIER_UEBERSCHRIFT ? "'Pinyon Script', cursive" : schriften[ueberschrift].folge,
+  '--bz-schreibschrift-faktor': ueberschrift === ELIXIER_UEBERSCHRIFT ? '1.62' : String(1.2 * schriften[ueberschrift].ueberschriftFaktor),
+});
+
 /** CSS-Variablen der Schriften für die App-Wurzel bzw. <html>. */
 export function schriftVariablen(text: SchriftId = standardSchrift, ueberschrift: SchriftId = text): Record<string, string> {
   return {
     [schriftVariable]: schriften[text].folge,
     [ueberschriftVariable]: schriften[ueberschrift].folge,
     [ueberschriftFaktorVariable]: String(schriften[ueberschrift].ueberschriftFaktor),
-    [zahlSchriftVariable]: schriften[ueberschrift === 'greatvibes' ? 'fraunces' : ueberschrift].folge,
+    [zahlSchriftVariable]: schriften[ZAHLEN_ERSATZ[ueberschrift] ?? ueberschrift].folge,
     [ueberschriftVersalienVariable]: schriften[ueberschrift].ohneVersalien ? 'none' : 'uppercase',
     [ueberschriftSperrungVariable]: schriften[ueberschrift].ohneVersalien ? 'normal' : labelSperrung,
   };

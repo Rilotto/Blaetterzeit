@@ -12,6 +12,8 @@ import {
   buecherFarbe,
   designVorschauRubriken,
   detailsFarbe,
+  elixierBilder,
+  elixierFarben,
   farbdesignGruppe,
   farbdesignGruppen,
   farbdesigns,
@@ -27,7 +29,7 @@ import {
   schriftBeispiel,
   schriftBereiche,
   schriften,
-  schriftenJeBereich,
+  schriftenZurWahl,
   skizzeRolle,
   stile,
   stilReihenfolge,
@@ -278,8 +280,20 @@ function FensterSkizze() {
 }
 
 /** Mini-Skizze eines Stils in den aktuellen Farben (REQ-071 AK-2, AK-6). */
+/** Mini-Skizze „Elixier“ (REQ-204): Flakon und Buch auf einem alten Brett vor der Steinmauer. */
+function ElixierSkizze() {
+  return (
+    <span data-stil-skizze="elixier" aria-hidden="true" style={{ ...skizzeStil, position: "relative", display: "block", height: "58px", overflow: "hidden", backgroundImage: `url("${elixierBilder.wand}")`, backgroundSize: "210%", backgroundPosition: "center 30%" }}>
+      <span style={{ position: "absolute", left: "-10%", right: "-10%", bottom: "5px", height: "15px", backgroundImage: `url("${elixierBilder.brett1}")`, backgroundSize: "auto 100%" }} />
+      <span style={{ position: "absolute", left: "16%", bottom: "14px", width: "19px", height: "30px", backgroundImage: `url("${elixierBilder.flakon1}")`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "bottom" }} />
+      <span data-skizze-cover="" {...skizzeRolle("cover")} style={{ position: "absolute", right: "20%", bottom: "14px", width: "17px", height: "26px", borderRadius: "1px 2px 2px 1px", backgroundColor: elixierFarben.sessions, boxShadow: `0 0 9px ${elixierFarben.lichtGold}` }} />
+    </span>
+  );
+}
+
 function StilSkizze({ id }: { id: StilId }) {
   if (id === "fensterplatz") return <FensterSkizze />;
+  if (id === "elixier") return <ElixierSkizze />;
   return (
     <span data-stil-skizze={id} aria-hidden="true" style={skizzeStil}>
       <span data-skizze-filterreihe="" style={skizzeFilterReiheStil}>
@@ -494,6 +508,7 @@ export default function FensterDesign({ onSchliessen }: Props) {
     fensterFarbenWaehlen,
   } = useDesign();
   const fensterplatz = stil === "fensterplatz";
+  const elixier = stil === "elixier";
   // Mit den eigenen Farben des Stils ist kein Farbdesign aktiv (REQ-200).
   const eigeneFarben = fensterplatz && fenster.farben === "eigene";
   const [reiter, setReiter] = useState<DesignReiter>("farben");
@@ -678,50 +693,58 @@ export default function FensterDesign({ onSchliessen }: Props) {
                   </div>
                 </>
               ) : null}
-              <Unterleiste eintraege={farbdesignGruppen} aktiv={gruppe} onWaehlen={setGruppe} label="Hell oder Dunkel" attr="gruppen" />
-              <div
-                role="radiogroup"
-                aria-label="Farbdesigns"
-                data-design-liste="farben"
-                data-gruppe={gruppe}
-                style={listeStil}
-              >
-                {farbdesignsDerGruppe(gruppe).map((id) => {
-                  const aktiv = !eigeneFarben && id === farbdesign;
-                  const design = farbdesigns[id];
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={aktiv}
-                      data-farbdesign={id}
-                      data-aktiv={aktiv ? "true" : "false"}
-                      onClick={() => {
-                        farbdesignWaehlen(id);
-                        if (fensterplatz) fensterFarbenWaehlen("palette");
-                      }}
-                      {...stilRolle("eintrag")}
-                      style={zeileStil(aktiv)}
-                    >
-                      <span data-farbdesign-name="" style={zeileNameStil}>
-                        {design.name}
-                      </span>
-                      <span data-farbkreise="" style={kreiseStil}>
-                        {designVorschauRubriken.map((rubrik) => (
-                          <span
-                            key={rubrik}
-                            data-farbkreis={rubrik}
-                            data-farbwert={design.werte[rubrik]}
-                            style={farbkreisStil(design.werte[rubrik])}
-                          />
-                        ))}
-                      </span>
-                      <Marke aktiv={aktiv} />
-                    </button>
-                  );
-                })}
-              </div>
+              {elixier ? (
+                <p data-elixier-farben="" style={{ ...textstufe("text"), margin: `${abstand("l")} 0`, color: detailsFarbe("zeileWert") }}>
+                  „Elixier“ hat feste, dunkle Farben, passend zu seinen Bildern. Dein Farbdesign „{farbdesigns[farbdesign].name}“ bleibt gespeichert und gilt wieder, sobald du einen anderen Stil wählst.
+                </p>
+              ) : (
+                <>
+                  <Unterleiste eintraege={farbdesignGruppen} aktiv={gruppe} onWaehlen={setGruppe} label="Hell oder Dunkel" attr="gruppen" />
+                  <div
+                    role="radiogroup"
+                    aria-label="Farbdesigns"
+                    data-design-liste="farben"
+                    data-gruppe={gruppe}
+                    style={listeStil}
+                  >
+                    {farbdesignsDerGruppe(gruppe).map((id) => {
+                      const aktiv = !eigeneFarben && id === farbdesign;
+                      const design = farbdesigns[id];
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          role="radio"
+                          aria-checked={aktiv}
+                          data-farbdesign={id}
+                          data-aktiv={aktiv ? "true" : "false"}
+                          onClick={() => {
+                            farbdesignWaehlen(id);
+                            if (fensterplatz) fensterFarbenWaehlen("palette");
+                          }}
+                          {...stilRolle("eintrag")}
+                          style={zeileStil(aktiv)}
+                        >
+                          <span data-farbdesign-name="" style={zeileNameStil}>
+                            {design.name}
+                          </span>
+                          <span data-farbkreise="" style={kreiseStil}>
+                            {designVorschauRubriken.map((rubrik) => (
+                              <span
+                                key={rubrik}
+                                data-farbkreis={rubrik}
+                                data-farbwert={design.werte[rubrik]}
+                                style={farbkreisStil(design.werte[rubrik])}
+                              />
+                            ))}
+                          </span>
+                          <Marke aktiv={aktiv} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </>
           ) : reiter === "schriftart" ? (
             <>
@@ -733,7 +756,7 @@ export default function FensterDesign({ onSchliessen }: Props) {
                 data-schriftbereich={bereich}
                 style={listeStil}
               >
-                {schriftenJeBereich[bereich].map((id) => {
+                {schriftenZurWahl(bereich, elixier, aktiveSchrift).map((id) => {
                   const aktiv = id === aktiveSchrift;
                   const s = schriften[id];
                   // Ausnahme von der zentralen App-Schrift: Name und Beispiel in der eigenen Schrift (REQ-069).

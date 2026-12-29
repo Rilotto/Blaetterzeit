@@ -5,8 +5,10 @@ import { systemUhr, TAKT_MS, type Uhr } from '@/plattform/uhr';
 import type { EinstellungRepository } from '@/storage';
 import {
   BUCHSCHATTEN_STANDARD,
+  ELIXIER_UEBERSCHRIFT,
   buchschattenBereinigen,
   buchschattenVariablen,
+  elixierVariablen,
   farbdesignAusGespeichert,
   farbdesigns,
   farbVariablen,
@@ -16,6 +18,7 @@ import {
   istFensterzeitWahl,
   istSchriftFuer,
   istStilId,
+  schreibschriftVariablen,
   schriftAusAlterWahl,
   schriftVariablen,
   standardFarbdesign,
@@ -99,20 +102,28 @@ export const buchschattenAusGespeichert = (wert: string | undefined): Buchschatt
   }
 };
 
+/** Ist die Oberfläche dunkel? „Elixier“ immer (REQ-204), „Fensterplatz“ mit eigenen Farben nach der Tageszeit (REQ-199). */
+const istDunkel = (w: Pick<Designwahl, 'stil' | 'farbdesign' | 'fenster'>): boolean =>
+  w.stil === 'elixier' || (w.stil === 'fensterplatz' ? fensterDunkel(w.farbdesign, w.fenster) : farbdesigns[w.farbdesign].dunkel);
+
 /** Alle CSS-Variablen der Designwahl (Farben, Schriften, Buchschatten) für <html>, App-Wurzel und Vorschauen. */
 export function designVariablen(w: Designwahl): Record<string, string> {
   return {
     ...schriftVariablen(w.schriftText, w.schriftUeberschrift),
-    ...buchschattenVariablen(w.buchschatten, w.stil === 'fensterplatz' ? fensterDunkel(w.farbdesign, w.fenster) : farbdesigns[w.farbdesign].dunkel),
+    ...schreibschriftVariablen(w.schriftUeberschrift),
+    ...buchschattenVariablen(w.buchschatten, istDunkel(w)),
   };
 }
 
 /** Farb-CSS-Variablen der Designwahl: das Farbdesign, im Stil „Fensterplatz“ die Farben der Tageszeit (REQ-199, REQ-200). */
 export const designFarbVariablen = (w: Designwahl): Record<string, string> =>
-  w.stil === 'fensterplatz' ? fensterVariablen(w.farbdesign, w.fenster) : farbVariablen(w.farbdesign);
+  w.stil === 'elixier' ? elixierVariablen() : w.stil === 'fensterplatz' ? fensterVariablen(w.farbdesign, w.fenster) : farbVariablen(w.farbdesign);
 
 /** Schriften des Stils „Fensterplatz“, solange der Nutzer keine eigene gewählt hat (REQ-202). */
 export const FENSTERPLATZ_SCHRIFTEN: Record<SchriftBereich, SchriftId> = { ueberschrift: 'fraunces', text: 'worksans' };
+/** Schriften des Stils „Elixier“, solange der Nutzer keine eigene gewählt hat (REQ-204). */
+export const ELIXIER_SCHRIFTEN: Record<SchriftBereich, SchriftId> = { ueberschrift: ELIXIER_UEBERSCHRIFT, text: 'ebgaramond' };
+const stilSchriften: Partial<Record<StilId, Record<SchriftBereich, SchriftId>>> = { fensterplatz: FENSTERPLATZ_SCHRIFTEN, elixier: ELIXIER_SCHRIFTEN };
 
 /** Aktuelle Tageszeit nach der Uhr; prüft nur, solange `aktiv`, und rendert nur bei einem Wechsel neu. */
 function useTageszeit(uhr: Uhr, aktiv: boolean): Fensterzeit {
@@ -152,10 +163,12 @@ export function useFensterplatz(): Fensterzeit | null {
   return stil === 'fensterplatz' ? fenster.zeit : null;
 }
 
+/** Ist der Stil „Elixier“ aktiv (REQ-204)? Nur dann zeigen Seiten ihre Szenen der Alchemistennische. */
+export const useElixier = (): boolean => useContext(Kontext).stil === 'elixier';
+
 /** Ist die Oberfläche gerade dunkel? Im Stil „Fensterplatz“ entscheidet mit eigenen Farben die Tageszeit (REQ-199). */
 export function useDunkleOberflaeche(): boolean {
-  const { stil, fenster, farbdesign } = useContext(Kontext);
-  return stil === 'fensterplatz' ? fensterDunkel(farbdesign, fenster) : farbdesigns[farbdesign].dunkel;
+  return istDunkel(useContext(Kontext));
 }
 
 /** Autor eines Buches im gewählten Format „Autorennamen“ (REQ-156); ohne Autor undefined. */
@@ -181,11 +194,12 @@ export function DesignAnbieter({ repository, jetzt = systemUhr, children }: { re
   const uhrzeit = useTageszeit(jetzt, gespeicherteWahl.stil === 'fensterplatz');
   const wahl = useMemo<Designwahl>(() => {
     const w = gespeicherteWahl;
-    if (w.stil !== 'fensterplatz') return w;
+    const vorschlag = stilSchriften[w.stil];
+    if (!vorschlag) return w;
     return {
       ...w,
-      schriftUeberschrift: eigeneSchrift.ueberschrift ? w.schriftUeberschrift : FENSTERPLATZ_SCHRIFTEN.ueberschrift,
-      schriftText: eigeneSchrift.text ? w.schriftText : FENSTERPLATZ_SCHRIFTEN.text,
+      schriftUeberschrift: eigeneSchrift.ueberschrift ? w.schriftUeberschrift : vorschlag.ueberschrift,
+      schriftText: eigeneSchrift.text ? w.schriftText : vorschlag.text,
       fenster: { ...w.fenster, zeit: w.fenster.zeitwahl === 'auto' ? uhrzeit : w.fenster.zeitwahl },
     };
   }, [gespeicherteWahl, eigeneSchrift, uhrzeit]);

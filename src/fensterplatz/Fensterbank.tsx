@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { coverHoehe } from '@/components/coverFlaeche';
-import { useFensterplatz } from '@/design/designwahl';
+import { useElixier, useFensterplatz } from '@/design/designwahl';
+import Kerzenregal from '@/elixier/Kerzenregal';
 import { Himmelsbaender } from './Himmel';
 import { abstandsraster, brettVerlauf, szenenFarbe as f } from '@/theme';
 
@@ -10,10 +11,12 @@ const BANK = 12;
 
 /**
  * Waagerechte Buchreihe auf einer Fensterbank (REQ-198): Hinter den Covern liegt ein breites Fenster mit dem Himmel der
- * Tageszeit, die Titel stehen unter der Bank. In anderen Stilen bleibt die Reihe unverändert.
+ * Tageszeit, die Titel stehen unter der Bank. In anderen Stilen bleibt die Reihe unverändert; im Stil „Elixier“ steht sie auf einem alten Brett (REQ-206).
  */
-export default function Fensterbank({ children }: { children: ReactNode }) {
+export default function Fensterbank({ children, variante }: { children: ReactNode; variante?: 1 | 2 }) {
   const zeit = useFensterplatz();
+  const elixier = useElixier();
+  if (elixier) return <Kerzenregal variante={variante}>{children}</Kerzenregal>;
   if (!zeit) return <>{children}</>;
   // Die Buchreihen haben über den Covern die Luft `xs`.
   const unten = LUFT + abstandsraster.xs + coverHoehe;

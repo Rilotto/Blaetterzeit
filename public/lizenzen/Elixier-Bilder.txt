@@ -1,0 +1,8 @@
+Die Szenen des Stils „Elixier“ (src/assets/elixier) sind eigene 3D-Renderings für Blätterzeit.
+
+Verwendete Vorlagen, alle unter CC0 1.0 (Public Domain, https://creativecommons.org/publicdomain/zero/1.0/):
+- Poly Haven (https://polyhaven.com): rustic_stone_wall, rough_wood, dark_wood, brown_leather, leather_red_02,
+  periwinkle_plant, flower_heliophila, fireplace
+- ambientCG (https://ambientcg.com): LeafSet029
+
+Flaschen, Kerzen, Flieder, Rahmen, Schilder, Pergament und Ornamente sind selbst modelliert bzw. gezeichnet.

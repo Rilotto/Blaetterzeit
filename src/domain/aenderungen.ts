@@ -21,6 +21,16 @@ export interface VersionsAenderungen {
 /** Alle Änderungseinträge, neueste Version zuerst. */
 export const AENDERUNGEN: VersionsAenderungen[] = [
   {
+    version: '0.19.1',
+    punkte: [
+      { stichwort: 'Elixier', text: 'Ein neuer Stil mit alten Steinen, Efeu und Kerzenlicht. Du findest ihn im Profil unter „Design“ › „Stil“.' },
+      { stichwort: 'Jahreselixier', text: 'Die große Flasche auf der Startseite zeigt dir, wie weit dein Jahresziel ist.' },
+      { stichwort: 'Lesestand', text: 'Tippe im Stil „Elixier“ auf die Prozentzahl unter dem Buch, um deine Seite einzutragen.' },
+      { stichwort: 'Sagas', text: 'Sie stehen dort unter Glasglocken, Sammlungen liegen in Schubladen.' },
+      { stichwort: 'Bibliothek', text: 'Aus der Wand „Helles Holz“ wird in „Elixier“ eine Alchemistennische.' },
+    ],
+  },
+  {
     version: '0.19.0',
     punkte: [
       { stichwort: 'Fensterplatz', text: 'Ein neuer Stil für die ganze App. Du findest ihn im Profil unter „Design“ › „Stil“.' },

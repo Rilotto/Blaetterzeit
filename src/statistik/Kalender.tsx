@@ -1,7 +1,8 @@
+import { Setzkasten, Wochenbrett } from '@/elixier/Tage';
 import type { CSSProperties } from 'react';
 import CoverPlatzhalter from '@/components/CoverPlatzhalter';
 import { KALENDER_WOCHENTAGE, type Kalender, type MiniMonat } from '@/domain/statistik';
-import { useFensterplatz } from '@/design/designwahl';
+import { useElixier, useFensterplatz } from '@/design/designwahl';
 import { KerzeAus, KerzeBrennt } from '@/fensterplatz/Kerze';
 import { abstand, fensterFesteFarben, statistikFarbe, szenenFarbe, stilRolle, textstufe } from '@/theme';
 
@@ -133,7 +134,7 @@ interface KalenderProps {
   art: 'woche' | 'monat';
   /** Frontcover je Buch-ID (REQ-020). */
   frontcover: Record<string, string>;
-  /** Startseite „Diese Woche“: im Stil „Fensterplatz“ Fenster mit Kerzen; in der Statistik immer Cover (REQ-201). */
+  /** Startseite „Diese Woche“: im Stil „Fensterplatz“ Fenster mit Kerzen, in „Elixier“ das Wochenbrett (REQ-205); in der Statistik immer Cover (REQ-201). */
   alsFenster?: boolean;
 }
 
@@ -144,6 +145,8 @@ interface KalenderProps {
  */
 export function KalenderKarte({ kalender, art, frontcover, alsFenster = false }: KalenderProps) {
   const fensterplatz = useFensterplatz();
+  const elixier = useElixier();
+  if (elixier) return <div data-kalender={art}>{alsFenster ? <Wochenbrett kalender={kalender} frontcover={frontcover} /> : <Setzkasten kalender={kalender} frontcover={frontcover} art={art} />}</div>;
   if (fensterplatz && alsFenster) {
     return (
       <div data-kalender={art}>

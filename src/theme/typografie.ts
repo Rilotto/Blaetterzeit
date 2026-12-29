@@ -104,6 +104,9 @@ export const abstandVariable = (a: Abstand): string => `--bz-abstand-${a}`;
 export const abstand = (a: Abstand): string => `var(${abstandVariable(a)})`;
 
 /** Bildschirmrand in px (links und rechts jeder Seite). */
+/** Oberer sicherer Bereich (Statusleiste). */
+export const STATUSLEISTE = 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))';
+
 export const bildschirmrandPx = 20;
 /** CSS-Ausdruck des Bildschirmrands. */
 export const bildschirmrand = 'var(--bz-rand)';

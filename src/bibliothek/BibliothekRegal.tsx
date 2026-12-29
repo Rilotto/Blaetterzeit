@@ -41,7 +41,7 @@ import {
   type ZweitesKriterium,
 } from './einraeumen';
 import { cssFarbeZuHex, farbeAusBild, farbrolleAufloesen } from './farbe';
-import { useDesign, useFensterplatz } from '@/design/designwahl';
+import { useDesign, useElixier, useFensterplatz } from '@/design/designwahl';
 import Buecherauswahl, { neuerAuswahlZustand, type AuswahlZustand } from './Buecherauswahl';
 import { buchMitMass, masseAusBuechern, masseGleich, masseWieVorher } from './buchMasse';
 import {
@@ -403,6 +403,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
   };
   const { farbdesign } = useDesign();
   const fensterplatz = useFensterplatz();
+  const elixier = useElixier();
   /** Wert der Standardfarbe im Regal („Primär“ des aktiven Farbdesigns) als „#RRGGBB“. */
   const standardHex = (): string => {
     const el = wurzelRef.current;
@@ -1121,7 +1122,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
 
   // Wand und Regalbrett der Bibliothek (REQ-131, REQ-147); ein eigenes Bild ohne Abdeckung, steht beim Scrollen still.
   const einAnzeige = regalAnzeige?.einstellungen;
-  const wand = wandEintragFuer(einAnzeige?.wand, fensterplatz !== null);
+  const wand = wandEintragFuer(einAnzeige?.wand, fensterplatz !== null, elixier);
   const eigeneWandUrl = wand.art === 'eigenesBild' ? wandUrl(einAnzeige?.wandBild) : undefined;
   const brettArt = brettEintrag(einAnzeige?.brett);
   // Solange das eigene Bild lädt (oder fehlt), steht die Standardwand dahinter.
@@ -1140,7 +1141,7 @@ export default function BibliothekRegal(props: BibliothekRegalProps) {
 
   // Kopfschrift der Bibliothek (REQ-151): „dunkel“ = bisherige Darstellung, „hell“ = Farbrolle „Kopfschrift hell“.
   // Vor dem Fensterhimmel richtet sie sich nach der Tageszeit, damit sie immer lesbar ist (REQ-198).
-  const kopfschrift = wand.art === 'himmel' ? (fensterplatz === 'abend' || fensterplatz === 'nacht' ? 'hell' : 'dunkel') : kopfschriftVon(einAnzeige);
+  const kopfschrift = wand.art === 'himmel' ? (fensterplatz === 'abend' || fensterplatz === 'nacht' ? 'hell' : 'dunkel') : elixier && wand.art === 'textur' ? 'hell' : kopfschriftVon(einAnzeige);
   const kopfFarbe = (dunkel: string): string => (kopfschrift === 'hell' ? bibliothekFesteFarbe('kopfschriftHell') : dunkel);
   const kopfIcon = kopfFarbe(bibliothekFesteFarbe('kopfIcon'));
   // Hintergrund hinter den Kopfknöpfen passend zur Kopfschrift, damit der Kontrast in beiden Fällen stimmt.

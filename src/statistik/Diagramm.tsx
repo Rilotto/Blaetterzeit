@@ -1,8 +1,9 @@
+import Lederruecken from '@/elixier/Lederruecken';
 import type { CSSProperties } from 'react';
 import { hilfslinien, kachelWert, type Balken, type Kachel } from '@/domain/statistik';
-import { useFensterplatz } from '@/design/designwahl';
+import { useElixier, useFensterplatz } from '@/design/designwahl';
 import { Brett } from '@/regal/Regal';
-import { abstand, rubrikFarbe, rueckenFarbe, rueckenLicht, statistikFarbe, textstufe } from '@/theme';
+import { abstand, elixierFarben, rubrikFarbe, rueckenFarbe, rueckenLicht, statistikFarbe, textstufe } from '@/theme';
 
 // Balkendiagramm (REQ-083) mit gestapelten Seiten (REQ-084). Maße nach REF-statistik-01/-07, kein Akzeptanzkriterium.
 const HOEHE = 150;
@@ -154,14 +155,18 @@ interface Props {
  * „Seiten“: gestapelt „in Sessions“ (Primär) unten und „aus beendeten Büchern“ (Gold) darüber, Legende darunter
  * (REQ-084). „Bücher“: einfarbig Primär. Wert 0 = leere Grundlinie.
  * Im Stil „Fensterplatz“ Buchrücken auf einem Brett statt Balken, ohne Hilfslinien; Wert 0 = leerer Platz (REQ-201).
+ * Im Stil „Elixier“ Lederrücken: unten violett „in Sessions“, darüber petrol „aus beendeten Büchern“ (REQ-207).
  */
 export default function Diagramm({ balken, kachel }: Props) {
-  const alsRegal = useFensterplatz() !== null;
+  const elixier = useElixier();
+  const alsRegal = useFensterplatz() !== null || elixier;
   const werte = balken.map((b) => kachelWert(b, kachel));
   const linien = hilfslinien(Math.max(0, ...werte));
   const oben = alsRegal ? Math.max(1, ...werte) : linien[linien.length - 1];
   const schmal = balken.length > 12;
-  const farben = { sessions: statistikFarbe('balkenSessions'), beendet: statistikFarbe('balkenBeendet'), buecher: statistikFarbe('balkenBuecher') };
+  const farben = elixier
+    ? { sessions: elixierFarben.sessions, beendet: elixierFarben.beendet, buecher: elixierFarben.sessions }
+    : { sessions: statistikFarbe('balkenSessions'), beendet: statistikFarbe('balkenBeendet'), buecher: statistikFarbe('balkenBuecher') };
   return (
     <div data-diagramm={kachel} style={rahmenStil}>
       <div data-diagramm-flaeche="" style={alsRegal ? { ...flaecheStil, height: `${REGAL_HOEHE}px`, marginRight: 0 } : flaecheStil}>
@@ -200,10 +205,10 @@ export default function Diagramm({ balken, kachel }: Props) {
                           key={t.art}
                           data-balken-teil={t.art}
                           data-wert={t.wert}
-                          style={{ flex: `0 0 ${(t.wert / wert) * 100}%`, backgroundColor: alsRegal ? rueckenFarbe(t.farbe, i) : t.farbe }}
+                          style={{ flex: `0 0 ${(t.wert / wert) * 100}%`, ...(elixier ? {} : { backgroundColor: alsRegal ? rueckenFarbe(t.farbe, i) : t.farbe }) }}
                         />
                       ))}
-                    {alsRegal ? <span aria-hidden="true" style={zierStil(schmal)} /> : null}
+                    {elixier ? <Lederruecken anteilUnten={kachel === 'seiten' ? b.inSessions / wert : 1} schmal={schmal} /> : alsRegal ? <span aria-hidden="true" style={zierStil(schmal)} /> : null}
                   </div>
                 ) : alsRegal ? null : (
                   <div data-grundlinie="" style={grundlinieStil} />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Flamme from '@/buchdetails/Flamme';
 import { ladeBuecher, standardBildspeicher } from '@/buecher/buchQuelle';
-import { useDesign } from '@/design/designwahl';
+import { useDesign, useElixier } from '@/design/designwahl';
 import type { Buch } from '@/domain/buch';
 import {
   balken,
@@ -205,6 +205,8 @@ const fluechtig = (): EinstellungRepository => {
  */
 export default function StatistikAnsicht({ buecher, repository, bildspeicher, einstellungRepository, jetzt }: Props) {
   const design = useDesign();
+  // Stil „Elixier“ (REQ-207): Die Kennzahlen stehen auf Pergament, die große Zahl darunter entfällt.
+  const elixier = useElixier();
   const [ersatz] = useState(fluechtig);
   const einstellungen = einstellungRepository ?? design.einstellungRepository ?? ersatz;
   const speicher = useMemo(() => bildspeicher ?? standardBildspeicher(), [bildspeicher]);
@@ -319,7 +321,7 @@ export default function StatistikAnsicht({ buecher, repository, bildspeicher, ei
       </div>
 
       <section aria-label="Kennzahlen" data-statistik-karte="" {...stilRolle('karte')} style={karteStil}>
-        <div data-kacheln="" style={kachelnStil}>
+        <div data-kacheln="" {...(elixier ? { 'data-pergament': '' } : {})} style={kachelnStil}>
           {(
             [
               ['seiten', 'Seiten'],
@@ -344,14 +346,16 @@ export default function StatistikAnsicht({ buecher, repository, bildspeicher, ei
             </button>
           ))}
         </div>
-        <div data-kennzahl={kachel} style={kennzahlZeileStil}>
-          <span data-kennzahl-wert="" style={kennzahlStil}>
-            {kachelWert(k, kachel)}
-          </span>
-          <span data-kennzahl-einheit="" style={einheitStil}>
-            {kachel === 'seiten' ? 'Seiten' : 'beendet'}
-          </span>
-        </div>
+        {elixier ? null : (
+          <div data-kennzahl={kachel} style={kennzahlZeileStil}>
+            <span data-kennzahl-wert="" style={kennzahlStil}>
+              {kachelWert(k, kachel)}
+            </span>
+            <span data-kennzahl-einheit="" style={einheitStil}>
+              {kachel === 'seiten' ? 'Seiten' : 'beendet'}
+            </span>
+          </div>
+        )}
         <p data-vergleich="" style={vergleichStil}>
           {vergleichText(alle, zeitraum, kachel)}
         </p>

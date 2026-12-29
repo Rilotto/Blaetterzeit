@@ -9,7 +9,7 @@ import Regal from '@/regal/Regal';
 import { REGAL_VARIANTEN, REGAL_VARIANTEN_NAMEN, regalBuecher, type RegalVariante } from '@/regal/regal';
 import { BRETTER, STANDARD_WAENDE, aussehenText, waendeFuer, wandEintragFuer, type Aussehen } from '@/bibliothek/aussehen';
 import { wandHintergrund } from '@/bibliothek/AussehenAnsicht';
-import { useFensterplatz } from '@/design/designwahl';
+import { useElixier, useFensterplatz } from '@/design/designwahl';
 import { abstand, rezensionFarbe, stilRolle } from '@/theme';
 import { fensterStil, griffBereichStil, griffStil, hintergrundStil, kopfStil, listeStil, schliessenStil, titelStil, zeileNameStil, zeileStil } from './blattStil';
 import { Marke } from './FensterDesign';
@@ -63,6 +63,7 @@ interface Props {
  */
 export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek, onBibliothekWaehlen, onSchliessen }: Props) {
   const fensterplatz = useFensterplatz() !== null;
+  const elixier = useElixier();
   const [stufe, setStufe] = useState<'regalbretter' | 'buecherziel' | 'bibliothek'>('regalbretter');
   const stufeRef = useRef(stufe);
   useEffect(() => {
@@ -156,7 +157,7 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek
               zeilenAttribute={{ 'data-regalbretter-zeile': 'bibliothek' }}
               anzeigeAttribute={{ 'data-bibliothek-anzeige': '' }}
               beschriftung="Bibliothek"
-              wert={`${aussehenText(bibliothek, fensterplatz)} `}
+              wert={`${aussehenText(bibliothek, fensterplatz, elixier)} `}
               pfeil
               onAntippen={() => setStufe('bibliothek')}
             />
@@ -174,8 +175,8 @@ export default function FensterRegalbretter({ buecherziel, onWaehlen, bibliothek
           <>
             <div role="radiogroup" aria-label="Wand" data-standard-gruppe="wand" style={gruppenStil}>
               <h3 style={{ ...zeileNameStil, margin: 0 }}>Wand</h3>
-              {waendeFuer(fensterplatz, STANDARD_WAENDE).map((w) => {
-                const aktiv = w.id === wandEintragFuer(bibliothek.wand, fensterplatz).id;
+              {waendeFuer(fensterplatz, STANDARD_WAENDE, elixier).map((w) => {
+                const aktiv = w.id === wandEintragFuer(bibliothek.wand, fensterplatz, elixier).id;
                 return (
                   <button
                     key={w.id}

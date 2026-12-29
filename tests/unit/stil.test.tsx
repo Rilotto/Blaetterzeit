@@ -14,8 +14,8 @@ const designOeffnen = () => fireEvent.click(document.querySelector('[data-profil
 const stilReiter = () => fireEvent.click(document.querySelector('[data-design-reiter="stil"]') as HTMLElement);
 
 describe('Stil-Definition (REQ-071)', () => {
-  it('genau Klassisch und Fensterplatz (REQ-198), Standard Klassisch', () => {
-    expect(stilReihenfolge.map((id) => stile[id].name)).toEqual(['Klassisch', 'Fensterplatz']);
+  it('genau Klassisch, Fensterplatz (REQ-198) und Elixier (REQ-204), Standard Klassisch', () => {
+    expect(stilReihenfolge.map((id) => stile[id].name)).toEqual(['Klassisch', 'Fensterplatz', 'Elixier']);
     expect(stile.klassisch.satz).toBe('Karten, Pillen, weiche Schatten');
     expect(standardStil).toBe('klassisch');
     expect(istStilId('fensterplatz')).toBe(true);
@@ -24,7 +24,7 @@ describe('Stil-Definition (REQ-071)', () => {
     expect(istStilId('format')).toBe(false);
   });
 
-  it('Regeln nur für Fensterplatz, an data-stil bzw. data-stil-skizze gebunden', () => {
+  it('Regeln für Fensterplatz und Elixier, an data-stil bzw. data-stil-skizze gebunden', () => {
     const css = stilRegeln();
     expect(css).not.toContain('[data-stil="klassisch"]');
     expect(css).toContain('[data-stil="fensterplatz"] [data-stil-rolle~="karte"]');
@@ -42,7 +42,7 @@ describe('Pille „Stil“ im Fenster Design (REQ-071)', () => {
     stilReiter();
     const liste = container.querySelector('[data-design-liste="stil"]') as HTMLElement;
     const zeilen = liste.querySelectorAll('[data-stil-zeile]');
-    expect([...zeilen].map((z) => z.getAttribute('data-stil-zeile'))).toEqual(['klassisch', 'fensterplatz']);
+    expect([...zeilen].map((z) => z.getAttribute('data-stil-zeile'))).toEqual(['klassisch', 'fensterplatz', 'elixier']);
     expect(zeilen[0].querySelector('[data-stil-skizze="klassisch"] [data-skizze-cover]')).not.toBeNull();
     expect(zeilen[1].querySelector('[data-stil-skizze="fensterplatz"]')).not.toBeNull();
     expect((zeilen[1].querySelector('[data-stil-satz]') as HTMLElement).style.fontStyle).toBe('italic');
